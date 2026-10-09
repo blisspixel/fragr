@@ -20,7 +20,7 @@ static func validation_error(snapshot: Dictionary) -> String:
 			owners[str(actor.get("id", ""))] = true
 	var counts: Dictionary[String, int] = {}
 	var ids: Array[int] = []
-	for key: String in ["grenades", "mines", "remote_mines", "projectiles", "explosions"]:
+	for key: String in ["grenades", "mines", "remote_mines", "projectiles", "explosions", "rockets"]:
 		var others: Variant = snapshot.get(key, [])
 		if not others is Array:
 			return INVALID
