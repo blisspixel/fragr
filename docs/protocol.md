@@ -2721,8 +2721,12 @@ not block a ground bay. No new action or snapshot field is added.
   after a drop. This makes the drop visible in replicated snapshots even when
   the defender is standing on the fallen carrier. The 400-tick return clock
   starts at the drop and includes this touch window. Combat resolves before
-  objective touches, and eligible touches use Union then Coalition side order,
-  followed by ascending participant UUID within each side. Parked resume pawns
+  objective touches. On one tick every owner return happens before any enemy
+  take, so a defender standing on a dropped flag returns it even when an
+  attacker is standing there too. That flag stays home for the rest of the
+  tick. Among returns, and among takes, the lowest participant id goes first.
+  A capture is resolved after those touches. An enemy already touching a
+  home flag takes it before that capture is scored. Parked resume pawns
   cannot touch flags until the socket resumes. Dropped flags rest on the
   reachable support below the carrier rather than hanging in the air.
   Captures, not frags, decide the winner at the capture limit or clock. Equal
