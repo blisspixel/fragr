@@ -4,6 +4,13 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.23 - 2026-11-28
+
+- A dropped flag returns to the side that touches it before an attacker can
+  take it on that same tick. The Coalition flag follows the same rule as the
+  Union flag. A flag just returned stays home for the rest of the tick. An
+  enemy already touching a home flag takes it before a capture on that tick.
+
 ## v0.99.22 - 2026-11-28
 
 - A repeated or older numbered action is ignored before it can change a map
