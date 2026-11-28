@@ -171,7 +171,10 @@ impl GameState {
             }
         }
 
-        let mut actors: Vec<(usize, Uuid)> = self
+        // Identity order is the tiebreak inside one pass. Side index is not:
+        // Union-before-Coalition let a Union attacker take the Coalition flag
+        // on a tick its owners were also touching it.
+        let mut actors: Vec<Uuid> = self
             .players
             .iter()
             .filter(|p| {
@@ -182,17 +185,17 @@ impl GameState {
                     && !p.detached
                     && p.team.is_some()
             })
-            .map(|p| (p.team.expect("filtered side").index(), p.id))
+            .map(|p| p.id)
             .collect();
         actors.sort_unstable();
-        for (_, id) in actors {
+        let mut returned = [false; 2];
+        for id in actors.iter().copied() {
             let Some(p) = self.players.iter().find(|p| p.id == id) else {
                 continue;
             };
             let side = p.team.expect("filtered side");
             let feet = [p.x, p.y - PLAYER_FLOOR_Y, p.z];
             let own = side.index();
-            let enemy = side.other().index();
             // Keep a combat drop in replicated state before either side touches
             // it. Otherwise an overlapping defender can return it in one tick.
             if flags[own]
@@ -201,7 +204,21 @@ impl GameState {
                 && touches(feet, flags[own].position)
             {
                 flags[own].return_home();
+                returned[own] = true;
                 self.flag_event(FlagEventKind::Returned, side, Some(id));
+            }
+        }
+        for id in actors.iter().copied() {
+            let Some(p) = self.players.iter().find(|p| p.id == id) else {
+                continue;
+            };
+            let side = p.team.expect("filtered side");
+            let feet = [p.x, p.y - PLAYER_FLOOR_Y, p.z];
+            let enemy = side.other().index();
+            // A flag an owner just returned stays home for the rest of the
+            // tick, including when the drop was on the stand under an attacker.
+            if returned[enemy] {
+                continue;
             }
             if flags[enemy].carrier.is_none()
                 && flags[enemy]
@@ -216,6 +233,16 @@ impl GameState {
                 let name = self.name_of(id);
                 self.react(HostReactionKind::FlagTaken, name, None, Some(side));
             }
+        }
+        let mut limit_reached = false;
+        for id in actors {
+            let Some(p) = self.players.iter().find(|p| p.id == id) else {
+                continue;
+            };
+            let side = p.team.expect("filtered side");
+            let feet = [p.x, p.y - PLAYER_FLOOR_Y, p.z];
+            let own = side.index();
+            let enemy = side.other().index();
             if flags[enemy].carrier == Some(id)
                 && flags[own].is_home()
                 && touches(feet, flags[own].stand)
@@ -233,13 +260,14 @@ impl GameState {
                         .capture_limit
                         .unwrap_or(crate::rules::CTF_CAPTURE_LIMIT)
                 {
-                    self.flags = Some(flags);
-                    self.end_round("Capture limit reached".to_string());
-                    return;
+                    limit_reached = true;
                 }
             }
         }
         self.flags = Some(flags);
+        if limit_reached {
+            self.end_round("Capture limit reached".to_string());
+        }
     }
 
     pub(super) fn wire_flags(&self) -> Option<[FlagState; 2]> {

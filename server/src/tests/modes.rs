@@ -1224,7 +1224,7 @@ fn ctf_airborne_drop_lands_on_reachable_support() {
 #[test]
 fn ctf_same_tick_owner_return_precedes_enemy_retake() {
     let mut state = ctf();
-    // Give the enemy a lower UUID to prove team order wins over identity order.
+    // The attacker has the lower id. The return still wins.
     let first_carrier = join(&mut state, 2, Role::Human);
     let owner_toucher = join(&mut state, 3, Role::Human);
     let enemy_toucher = join(&mut state, 1, Role::Human);
@@ -1273,6 +1273,101 @@ fn ctf_same_tick_owner_return_precedes_enemy_retake() {
         "a touch return is credited to the toucher"
     );
     assert_eq!(state.objective_tally(enemy_toucher), None);
+}
+
+#[test]
+fn ctf_coalition_return_beats_a_union_attacker_on_the_same_tick() {
+    let mut state = ctf();
+    // First joiner is Coalition, second is Union. The Union id is lower, which
+    // used to take the flag before the owners could return it.
+    let owner = join(&mut state, 10, Role::Human);
+    let attacker = join(&mut state, 1, Role::Human);
+    let spare = join(&mut state, 2, Role::Human);
+    let carrier = join(&mut state, 3, Role::Human);
+    assert_eq!(player(&state, owner).team, Some(Team::Coalition));
+    assert_eq!(player(&state, attacker).team, Some(Team::Union));
+    assert_eq!(player(&state, carrier).team, Some(Team::Union));
+    state.start_round();
+    place(&mut state, carrier, 70.0, 0.0);
+    place(&mut state, attacker, 0.0, 0.0);
+    place(&mut state, owner, 10.0, 0.0);
+    place(&mut state, spare, 40.0, 40.0);
+    state.tick(0.05);
+    assert_eq!(
+        state.snapshot().flags.unwrap()[Team::Coalition.index()].carrier,
+        Some(carrier)
+    );
+
+    place(&mut state, carrier, 0.0, 0.0);
+    state.remove_player(carrier);
+    place(&mut state, owner, 0.0, 0.0);
+    place(&mut state, attacker, 0.0, 0.0);
+    state.take_events();
+    wait(&mut state, 9);
+    assert_eq!(
+        state.snapshot().flags.unwrap()[Team::Coalition.index()].status,
+        crate::protocol::FlagStatus::Dropped
+    );
+    wait(&mut state, 1);
+    let flag = state.snapshot().flags.unwrap()[Team::Coalition.index()].clone();
+    assert_eq!(flag.status, crate::protocol::FlagStatus::Home);
+    assert_eq!(flag.carrier, None);
+    let flag_events: Vec<_> = events(&mut state)
+        .into_iter()
+        .filter(|event| matches!(event, GameEvent::Flag { .. }))
+        .collect();
+    assert!(matches!(
+        flag_events.as_slice(),
+        [GameEvent::Flag {
+            kind: crate::protocol::FlagEventKind::Returned,
+            player_id: Some(id),
+            ..
+        }] if *id == owner
+    ));
+    assert_eq!(state.objective_tally(owner).map(|t| t.returns), Some(1));
+    assert_eq!(state.objective_tally(attacker), None);
+}
+
+#[test]
+fn ctf_a_touch_on_a_home_flag_beats_a_same_tick_capture() {
+    let mut state = ctf();
+    // Union used to capture before Coalition could touch the home flag.
+    let thief = join(&mut state, 1, Role::Human);
+    let carrier = join(&mut state, 2, Role::Human);
+    assert_eq!(player(&state, thief).team, Some(Team::Coalition));
+    assert_eq!(player(&state, carrier).team, Some(Team::Union));
+    state.start_round();
+    place(&mut state, carrier, 70.0, 0.0);
+    place(&mut state, thief, 40.0, 40.0);
+    state.tick(0.05);
+    assert_eq!(
+        state.snapshot().flags.unwrap()[Team::Coalition.index()].carrier,
+        Some(carrier)
+    );
+
+    place(&mut state, carrier, -70.0, 0.0);
+    place(&mut state, thief, -70.0, 0.0);
+    state.take_events();
+    state.tick(0.05);
+    let flags = state.snapshot().flags.unwrap();
+    assert_eq!(flags[Team::Union.index()].carrier, Some(thief));
+    assert_eq!(flags[Team::Coalition.index()].carrier, Some(carrier));
+    assert_eq!(state.capture_scores.union, 0);
+    assert_eq!(state.round_state, RoundState::Active);
+    let flag_events: Vec<_> = events(&mut state)
+        .into_iter()
+        .filter(|event| matches!(event, GameEvent::Flag { .. }))
+        .collect();
+    assert!(matches!(
+        flag_events.as_slice(),
+        [GameEvent::Flag {
+            kind: crate::protocol::FlagEventKind::Taken,
+            player_id: Some(id),
+            ..
+        }] if *id == thief
+    ));
+    assert_eq!(state.objective_tally(carrier).map(|t| t.captures), None);
+    assert_eq!(state.objective_tally(thief).map(|t| t.captures), None);
 }
 
 #[test]
