@@ -2026,8 +2026,8 @@ pub struct PlayerState {
     #[serde(default, skip_serializing_if = "is_false")]
     pub golden: bool,
     /// Short stance. Omitted while standing. True while the key is held or a
-    /// low ceiling will not allow the standing body. Shot volume, eye, and
-    /// contact height follow it.
+    /// solid, including a vehicle hull, will not allow the standing body.
+    /// Shot volume, eye, and contact height follow it.
     #[serde(default, skip_serializing_if = "is_false")]
     pub ducking: bool,
     /// Off the ground: rising from a jump, falling, or thrusting on a jetpack.

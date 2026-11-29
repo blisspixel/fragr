@@ -45,6 +45,184 @@ fn low_aircraft_overflight_uses_the_victims_actual_stance_height() {
     )
     .is_none());
 }
+/// A hull is a solid. Releasing crouch while the standing body intersects it
+/// used to stand the fighter on the server, while prediction kept the crouch
+/// because it fits the body against the same hull. The head above a jeep
+/// (hull top 1.35 m, standing crown 1.8 m) was then a real target.
+#[test]
+fn vehicle_hull_keeps_a_released_crouch_and_the_head_above_it() {
+    let mut state = GameState::new();
+    state.config.boss_spawn_ticks = None;
+    state.config.compliance_ping_ticks = None;
+    state.start_round();
+    state.add_jeep([0.0; 3], 0.0).expect("open pad");
+    let victim = Uuid::from_u128(70);
+    let shooter = Uuid::from_u128(71);
+    let witness = Uuid::from_u128(72);
+    state.add_player(victim, "Crouch".into(), Role::Agent);
+    state.add_player(shooter, "Sight".into(), Role::Agent);
+    state.add_player(witness, "Clear".into(), Role::Agent);
+    let shooter_floor = state.current_arena().support_height(-8.0, 0.0, 1.0);
+    {
+        let body = state.players.iter_mut().find(|p| p.id == victim).unwrap();
+        body.x = 0.0;
+        body.z = 0.0;
+        body.y = PLAYER_FLOOR_Y;
+        body.vy = 0.0;
+        body.ducking = true;
+    }
+    {
+        let bystander = state.players.iter_mut().find(|p| p.id == witness).unwrap();
+        bystander.x = 0.0;
+        bystander.z = 4.0;
+        bystander.y = PLAYER_FLOOR_Y;
+        bystander.vy = 0.0;
+        bystander.ducking = true;
+    }
+    {
+        let gun = state.players.iter_mut().find(|p| p.id == shooter).unwrap();
+        gun.x = -8.0;
+        gun.z = 0.0;
+        gun.yaw = 0.0;
+        gun.vy = 0.0;
+        gun.inventory =
+            crate::inventory::Inventory::new(crate::protocol::EquipmentPolicy::Discovery);
+        gun.inventory.grant_weapon(WeaponType::Sniper);
+        gun.weapon = WeaponType::Sniper;
+        gun.fire_cooldown = 0;
+        gun.y = PLAYER_FLOOR_Y + shooter_floor;
+        let (_, pitch) = crate::combat::aim_at(
+            [-8.0, shooter_floor + crate::movement::EYE_HEIGHT, 0.0],
+            [0.0, 1.55, 0.0],
+        )
+        .expect("aim");
+        gun.pitch = pitch;
+    }
+    let open = state.current_arena();
+    assert!(
+        open.fits_height(0.0, 0.0, 0.0, crate::movement::BODY_HEIGHT),
+        "the pad itself allows a standing body"
+    );
+    assert!(
+        open.fits_height(0.0, 4.0, 0.0, crate::movement::BODY_HEIGHT),
+        "the spot beside the pad allows a standing body"
+    );
+    let hull = crate::vehicles::hull(&state.vehicles[0].state);
+    assert!(
+        hull.top > 1.35 - 0.01 && hull.top < 1.35 + 0.01,
+        "jeep hull top {}",
+        hull.top
+    );
+    let mut covered_world = open.into_owned();
+    covered_world.solids.push(hull);
+    assert!(
+        !covered_world.fits_height(0.0, 0.0, 0.0, crate::movement::BODY_HEIGHT),
+        "the hull refuses the standing body"
+    );
+    assert!(
+        covered_world.fits_height(0.0, 4.0, 0.0, crate::movement::BODY_HEIGHT),
+        "the hull does not reach the body beside it"
+    );
+
+    let before = state.players.iter().find(|p| p.id == victim).unwrap().hp;
+    let beside_before = state.players.iter().find(|p| p.id == witness).unwrap().hp;
+    state.set_action(
+        victim,
+        Action {
+            duck: false,
+            ..Action::default()
+        },
+    );
+    state.set_action(
+        witness,
+        Action {
+            duck: false,
+            ..Action::default()
+        },
+    );
+    state.set_action(
+        shooter,
+        Action {
+            fire: true,
+            ..Action::default()
+        },
+    );
+    state.tick(0.05);
+    let covered = state.players.iter().find(|p| p.id == victim).unwrap();
+    assert!(
+        covered.ducking,
+        "a vehicle hull keeps the crouch after the key is released"
+    );
+    assert!(
+        state.shot_results.iter().any(|shot| {
+            shot.shooter_id == shooter
+                && !shot.hit
+                && shot.trace.as_ref().is_some_and(|trace| trace.end[0] > 0.0)
+        }),
+        "the ray clears the hull and the crouched crown: {:?}",
+        state.shot_results
+    );
+    assert_eq!(covered.hp, before);
+    let beside = state.players.iter().find(|p| p.id == witness).unwrap();
+    assert!(
+        !beside.ducking,
+        "a body outside the hull stands when the key is released"
+    );
+    assert_eq!(beside.hp, beside_before);
+
+    // Release the trigger so the next press is a new shot, still under the hull.
+    state.set_action(shooter, Action::default());
+    state.set_action(
+        victim,
+        Action {
+            duck: false,
+            ..Action::default()
+        },
+    );
+    state.tick(0.05);
+    assert!(
+        state
+            .players
+            .iter()
+            .find(|p| p.id == victim)
+            .unwrap()
+            .ducking,
+        "the hull still holds the crouch"
+    );
+
+    state.vehicles.clear();
+    {
+        let gun = state.players.iter_mut().find(|p| p.id == shooter).unwrap();
+        gun.fire_cooldown = 0;
+        gun.weapon_ready_at = None;
+    }
+    state.set_action(
+        victim,
+        Action {
+            duck: false,
+            ..Action::default()
+        },
+    );
+    state.set_action(
+        shooter,
+        Action {
+            fire: true,
+            ..Action::default()
+        },
+    );
+    state.tick(0.05);
+    let clear = state.players.iter().find(|p| p.id == victim).unwrap();
+    assert!(
+        !clear.ducking,
+        "releasing crouch stands once the hull is gone"
+    );
+    assert!(
+        clear.hp < before,
+        "the same ray hits the standing head, hp {}",
+        clear.hp
+    );
+}
+
 fn use_vehicle(state: &mut GameState, id: Uuid) {
     state.set_action(
         id,

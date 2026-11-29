@@ -2501,6 +2501,8 @@ impl GameState {
     }
 
     /// Publish the crouch before contact and movement read the body.
+    /// `arena` is the movement world, so a vehicle hull keeps a duck the
+    /// same way a low ceiling does. Prediction already fits against that hull.
     fn resolve_stances(&mut self, arena: &crate::movement::Arena, occupied: &[Uuid]) {
         for player in &mut self.players {
             if occupied.contains(&player.id) {
@@ -2543,7 +2545,7 @@ impl GameState {
         });
         let movement_arena = vehicle_arena.as_ref().unwrap_or(arena);
         self.drain_plate();
-        self.resolve_stances(arena, &occupied);
+        self.resolve_stances(movement_arena, &occupied);
         let mut respawn_ids = Vec::new();
         let contact_before = self.contact_bodies();
         let before: Vec<[f32; 3]> = self

@@ -974,7 +974,8 @@ World-point aim:
   present, because an older `Action` rejects unknown fields and would drop the
   whole input. While it is set, a participant fighter is 1.35 m tall, the eye
   is at 1.15 m, and horizontal speed is 0.34 of the speed already chosen.
-  Releasing it stands back up unless the ceiling will not allow 1.8 m. The
+  Releasing it stands back up unless a solid, including a vehicle hull, will
+  not allow 1.8 m. The
   snapshot field is the resolved stance, not the raw key. Campaign enemies,
   Notaries, Crawlers, and bosses ignore it. Jump is unchanged.
 - `weapon_swap`: (optional) `"fists"` | `"shiv"` | `"tack"` | `"flechette"` | `"rail"` | `"scatter"` | `"sniper"` | `"repeater"` | `"arc"` | `"rocket"`. MCP advertises and validates these native weapon IDs from the same typed arsenal. Selection requires ownership and grants no ammunition.
@@ -1833,8 +1834,9 @@ instead (see "Snapshot deltas (capability 63)").
   - `lives`: (optional) lives left this round, this one included, when lives are limited
   - `golden`: (optional) true while holding the golden Railgun, omitted otherwise
   - `ducking`: (optional) resolved crouch, omitted while standing. True while
-    the duck key is held or the ceiling will not allow the 1.8 m body. The
-    shot volume, eye, and contact height follow it. Older readers ignore it.
+    the duck key is held or a solid will not allow the 1.8 m body, including
+    a vehicle hull. The shot volume, eye, and contact height follow it.
+    Older readers ignore it.
   - `airborne`: (optional) true while the fighter is off the ground: rising
     from a jump, falling, or thrusting on a jetpack. Omitted while standing on
     a floor. It is presentation only: the client plays a jump when it rises and

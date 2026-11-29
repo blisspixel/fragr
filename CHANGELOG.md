@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.24 - 2026-11-29
+
+- A crouch stays down while a vehicle hull will not take the standing body.
+  The shot volume stays with that crouch. Letting go stands up once the hull
+  is clear.
+
 ## v0.99.23 - 2026-11-28
 
 - A dropped flag returns to the side that touches it before an attacker can
