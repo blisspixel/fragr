@@ -57,8 +57,22 @@ on the pinned engine. Confirmed server launches play through a fixed spatial
 Effects pool; the firing pose alone produces no sound. There is no external
 request, asset charge or weapon-gunshot substitution.
 
+Occupied vehicles, the jetpack, the Paver's charge and strike, and a Sabotage
+charge play reviewed recordings. The batch spec is
+`tools/audiogen/specs/heard-machines-20261130.json`. Shipped files are mono
+24 kHz PCM made from the stereo download: channels mixed, DC removed, peaks
+brought under full scale, trailing silence trimmed on one-shots, and a short
+crossfade on the boat and aircraft loops. `vehicle_audio.gd` and
+`works_audio.gd` load those files and keep the synthesized cue when a file is
+missing. `sabotage_audio.gd` already preferred a file of the same name.
+Provenance is in `audiogen-manifest.json`.
+
 | File | Used for |
 |---|---|
+| `vehicles/jeep.wav`, `vehicles/motorcycle.wav`, `vehicles/boat.wav`, `vehicles/light_aircraft.wav` | Occupied vehicle engine loops |
+| `vehicles/jetpack.wav` | Jetpack thrust loop |
+| `works/projector_charge.wav`, `works/work_thud.wav` | Paver projector charge and strike |
+| `sabotage/beep.wav`, `sabotage/hum.wav`, `sabotage/arm.wav`, `sabotage/planted.wav`, `sabotage/defused.wav`, `sabotage/detonation.wav` | Sabotage charge timer, hum, arm, plant, defuse and blast |
 | `fire.wav`, `hit.wav` | Fallback weapon fire and the generic hit (health drops without a resolved shot) |
 | `fire_tack.wav`, `fire_flechette.wav`, `fire_rail.wav`, `fire_scatter.wav` | Per-weapon fire |
 | `fire_repeater.wav` | The Repeater's short report, through the same firing-feedback seam |

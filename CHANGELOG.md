@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.26 - 2026-11-30
+
+- An occupied jeep, motorcycle, boat and light aircraft, the jetpack, a Paver's
+  charge and strike, and a Sabotage charge play a reviewed recording. A missing
+  file keeps the synthesized cue.
+
 ## v0.99.25 - 2026-11-30
 
 - A grenade, a mine and a remote charge stop on a live vehicle hull. The sphere

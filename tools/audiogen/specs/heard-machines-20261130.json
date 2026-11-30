@@ -1,0 +1,128 @@
+{
+  "out_dir": ".agents/audio-20261130",
+  "items": [
+    {
+      "kind": "sfx",
+      "name": "sabotage/beep",
+      "title": "Charge timer beep",
+      "prompt": "One short electronic timer beep, a single clean mid tone with a fast attack and a very short dry decay. Compact game UI tick, no echo, no second beep, no voice, no music.",
+      "seconds": 0.5,
+      "influence": 0.75,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "sabotage/hum",
+      "title": "Charge hum",
+      "prompt": "Seamless loop of a quiet electrical charge hum, low and steady, a small device idling in a hand. Even level across the seam. No beep, alarm, voice, music or swell.",
+      "seconds": 2.0,
+      "influence": 0.7,
+      "loop": true,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "sabotage/arm",
+      "title": "Charge arm clicks",
+      "prompt": "Two quick dry mechanical clicks of a small charge latch, close and physical, with a short gap between them. No beep, explosion, voice or music.",
+      "seconds": 0.6,
+      "influence": 0.7,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "sabotage/planted",
+      "title": "Charge planted",
+      "prompt": "A short falling two-note mechanical confirmation that a charge is set and running. Dry, close, no voice, no music, no explosion.",
+      "seconds": 0.9,
+      "influence": 0.65,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "sabotage/defused",
+      "title": "Charge defused",
+      "prompt": "A short rising two-note mechanical confirmation that a charge is safe. Dry, close, no voice, no music, no explosion.",
+      "seconds": 0.9,
+      "influence": 0.65,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "sabotage/detonation",
+      "title": "Charge detonation",
+      "prompt": "One compact demolition charge blast. A sharp dry crack, a low body and a brief gritty debris tail. Clear attack, quick decay, no ringing ears, no voice, no music, no cinematic swell.",
+      "seconds": 1.6,
+      "influence": 0.6,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "vehicles/jeep",
+      "title": "Jeep engine loop",
+      "prompt": "Seamless loop of a small civilian utility jeep engine at a steady idle. Four-cylinder mechanical pulse, dry and close, constant RPM, even level across the seam. No horn, skid, voice, music or acceleration.",
+      "seconds": 2.5,
+      "influence": 0.7,
+      "loop": true,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "vehicles/motorcycle",
+      "title": "Motorcycle engine loop",
+      "prompt": "Seamless loop of a small courier motorcycle engine at a steady RPM. Single-cylinder pulse, dry and close, even level across the seam. No horn, skid, voice, music or revving.",
+      "seconds": 2.0,
+      "influence": 0.7,
+      "loop": true,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "vehicles/boat",
+      "title": "Boat engine loop",
+      "prompt": "Seamless loop of a small outboard motor at a steady throttle. Low two-stroke pulse, dry and close, even level across the seam. No splash dominating, no horn, voice, music or acceleration.",
+      "seconds": 2.5,
+      "influence": 0.7,
+      "loop": true,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "vehicles/light_aircraft",
+      "title": "Aircraft engine loop",
+      "prompt": "Seamless loop of a small single-prop aircraft engine at a steady RPM. Mechanical drone, dry and close, even level across the seam. No radio chatter, voice, music or throttle change.",
+      "seconds": 2.5,
+      "influence": 0.7,
+      "loop": true,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "vehicles/jetpack",
+      "title": "Jetpack thrust loop",
+      "prompt": "Seamless loop of a compact civilian jetpack at steady thrust. Low rumble under a soft hiss, even level across the seam. No voice, music, explosion or throttle change.",
+      "seconds": 2.0,
+      "influence": 0.7,
+      "loop": true,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "works/projector_charge",
+      "title": "Paver projector charge",
+      "prompt": "A rising industrial projector charge, about one and a half seconds, from a low motor hum to a higher electric tone, then a short stop. Dry, physical, no voice, music, alarm or explosion.",
+      "seconds": 1.6,
+      "influence": 0.65,
+      "format": "pcm_24000"
+    },
+    {
+      "kind": "sfx",
+      "name": "works/work_thud",
+      "title": "Paver work thud",
+      "prompt": "One dull ground thud with a short grind, a machine striking packed earth. Dry, close, quick decay. No voice, music or explosion.",
+      "seconds": 0.5,
+      "influence": 0.7,
+      "format": "pcm_24000"
+    }
+  ]
+}
