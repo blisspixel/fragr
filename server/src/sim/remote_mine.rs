@@ -320,6 +320,7 @@ impl GameState {
             return;
         }
         let arena = self.current_arena().into_owned();
+        let flight = grenade::arena_with_live_hulls(arena.clone(), &self.vehicles);
         let tick = self.tick;
         let mut live = std::mem::take(&mut self.remote_mines);
         live.retain(|mine| self.remote_owner_alive(mine.state.owner_id));
@@ -330,7 +331,7 @@ impl GameState {
             if !self.remote_owner_alive(mine.state.owner_id) {
                 continue;
             }
-            match mine.advance(tick, dt, &arena) {
+            match mine.advance(tick, dt, &flight) {
                 Ok(RemoteStep::Live) => survivors.push(mine),
                 Ok(RemoteStep::Detonate) => self.resolve_blast(
                     &grenade::Blast {

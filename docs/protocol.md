@@ -1774,7 +1774,10 @@ instead (see "Snapshot deltas (capability 63)").
   `id` (monotonic u32), `owner_id`, finite three-component `position`, remaining
   `fuse_ticks` (1 through 40), and `bounce_count` (0 through 640). The count
   advances for actual impacts with at least 1 m/s normal speed; settled support
-  is not a bounce. Initial observations never replay earlier contact cues.
+  is not a bounce. A live vehicle hull stops the flight. The sphere meets the
+  same radius-expanded box a rocket strikes, then bounces. A wreck does not
+  stop it. Blast occlusion stays the map solids, as a rocket's splash does.
+  Initial observations never replay earlier contact cues.
 - `explosions`: Optional resolved array for this tick, omitted when empty.
   Each strict entry has `id`, `owner_id`, finite `position`, `radius` (4), and
   up to 256 unique `hits`. A hit has `target_id`, actual `hp_damage`,
@@ -1789,7 +1792,8 @@ instead (see "Snapshot deltas (capability 63)").
   unit `normal` of the surface it stuck to (zero while flying), `phase` and the
   `phase_started` and `phase_ends` ticks. Phases: `flying` (window zero),
   `arming` (exactly 40 ticks after sticking), `armed` (window zero) and
-  `tripped` (exactly 4 ticks to the blast). An armed mine trips when its owner,
+  `tripped` (exactly 4 ticks to the blast). Flight sticks against a live vehicle
+  hull instead of passing through it. An armed mine trips when its owner,
   or any living active body the owner's damage would land on, is within 2 m of
   its centre with clear sight. A companion or teammate the owner cannot hurt
   never trips it. A mine that has not stuck within 100 ticks leaves without a
@@ -3654,8 +3658,9 @@ Placement consumes the separate `loadout.remote_mines` stock, omitted at zero
 and bounded by six. Four devices per owner and 32 globally bound live state.
 A trigger captures that owner's armed devices at that instant, with a four-tick
 fuse; holding the command cannot queue a later unarmed charge. Forty ticks after
-real surface contact arm a charge. Death disables all owned devices, including
-triggered charges that have not resolved. Blasts use shared covered damage. Explicit
+real surface contact arm a charge. A live vehicle hull is one of those surfaces,
+and a wreck is not. Death disables all owned devices, including triggered
+charges that have not resolved. Blasts use shared covered damage. Explicit
 leave, campaign reset and map reset retire devices through the shared seam.
 
 `Snapshot.remote_mines`, omitted while empty, lists strict objects with `id`,
