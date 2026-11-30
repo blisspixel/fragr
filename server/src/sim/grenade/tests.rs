@@ -833,3 +833,63 @@ fn the_lesson_heavy_lobs_once_after_its_tell_and_not_before() {
         assert_eq!(thrown.len(), 1, "a second lob inside the cooldown");
     }
 }
+
+fn open_lot() -> GameState {
+    let document = serde_json::json!({
+        "version": 1,
+        "map_id": 1103,
+        "name": "Hull flight",
+        "half_extent": 40,
+        "ground": "concrete",
+        "equipment": "discovery",
+        "solids": [],
+        "spawns": [{"id": "entry", "feet": [0.0, 0.0, -8.0], "yaw": 0.0}],
+        "landmarks": [{"id": "exit", "feet": [0.0, 0.0, 8.0]}]
+    });
+    let map =
+        crate::maps::AuthoredMap::read(serde_json::to_vec(&document).unwrap().as_slice()).unwrap();
+    GameState::with_authored_map(map)
+}
+
+fn fast_grenade() -> Grenade {
+    Grenade {
+        id: 1,
+        owner_id: Uuid::from_u128(1),
+        position: [-6.0, 0.8, 0.0],
+        velocity: [200.0, 0.0, 0.0],
+        fuse_ticks: FUSE_TICKS,
+        launched_at: 0,
+        bounce_count: 0,
+    }
+}
+
+#[test]
+fn a_live_hull_stops_a_grenade_and_a_wreck_does_not() {
+    let mut state = open_lot();
+    state.tick = 4;
+    state
+        .vehicles
+        .push(crate::vehicles::Jeep::new(1, [0.0, 0.0, 0.0], 0.0));
+    state.grenades.push(fast_grenade());
+    state.tick_grenades(0.05);
+    let stopped = &state.grenades[0];
+    assert!(
+        stopped.position[0] < -crate::vehicles::HALF_LENGTH,
+        "a live hull let the grenade through at x {}",
+        stopped.position[0]
+    );
+    assert!(stopped.velocity[0] < 0.0);
+    assert!(stopped.bounce_count >= 1);
+    assert!(state.explosion_results.is_empty());
+
+    state.vehicles[0].state.hp = 0;
+    state.grenades[0] = fast_grenade();
+    state.tick_grenades(0.05);
+    let crossed = &state.grenades[0];
+    assert!(
+        crossed.position[0] > crate::vehicles::HALF_LENGTH,
+        "a wreck stopped the grenade at x {}",
+        crossed.position[0]
+    );
+    assert_eq!(crossed.bounce_count, 0);
+}

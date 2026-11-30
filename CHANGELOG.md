@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.25 - 2026-11-30
+
+- A grenade, a mine and a remote charge stop on a live vehicle hull. The sphere
+  bounces or sticks instead of flying through the body. A wreck does not stop
+  it. The blast still uses the map's solids.
+
 ## v0.99.24 - 2026-11-29
 
 - A crouch stays down while a vehicle hull will not take the standing body.

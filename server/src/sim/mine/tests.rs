@@ -479,3 +479,46 @@ fn an_explicit_placement_keeps_its_aim_and_never_invents_a_mine() {
     loadout.proximity_mines = 0;
     assert!(!crate::inventory::control_action(owner, &snapshot, Some(&loadout), action).place_mine);
 }
+
+fn hull_mine(owner: Uuid) -> Mine {
+    Mine {
+        id: 7,
+        owner_id: owner,
+        position: [-6.0, 0.8, 0.0],
+        velocity: [200.0, 0.0, 0.0],
+        normal: [0.0; 3],
+        phase: MinePhase::Flying,
+        phase_started: 0,
+        phase_ends: 0,
+    }
+}
+
+#[test]
+fn a_live_hull_sticks_a_mine_and_a_wreck_does_not() {
+    let (mut state, owner, _) = combat(false);
+    state.tick = 3;
+    state
+        .vehicles
+        .push(crate::vehicles::Jeep::new(1, [0.0, 0.0, 0.0], 0.0));
+    state.mines.push(hull_mine(owner));
+    state.tick_mines(0.05);
+    let stuck = &state.mines[0];
+    assert_eq!(stuck.phase, MinePhase::Arming);
+    assert!(
+        stuck.position[0] < -crate::vehicles::HALF_LENGTH,
+        "a live hull let the mine through at x {}",
+        stuck.position[0]
+    );
+    assert!(stuck.normal[0] < -0.5);
+
+    state.vehicles[0].state.hp = 0;
+    state.mines[0] = hull_mine(owner);
+    state.tick_mines(0.05);
+    let crossed = &state.mines[0];
+    assert_eq!(crossed.phase, MinePhase::Flying);
+    assert!(
+        crossed.position[0] > crate::vehicles::HALF_LENGTH,
+        "a wreck stopped the mine at x {}",
+        crossed.position[0]
+    );
+}
