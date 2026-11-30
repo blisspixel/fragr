@@ -25,8 +25,12 @@ static func _cached(name: String) -> bool:
 		var recording: Variant = load(path)
 		if recording is AudioStreamWAV:
 			if name == "hum":
-				recording = (recording as AudioStreamWAV).duplicate()
-				(recording as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+				var loop: AudioStreamWAV = (recording as AudioStreamWAV).duplicate()
+				loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+				loop.loop_begin = 0
+				if loop.loop_end <= 0:
+					loop.loop_end = maxi(1, int(loop.get_length() * loop.mix_rate))
+				recording = loop
 			_cache[name] = recording
 			return true
 	return false
