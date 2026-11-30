@@ -11,6 +11,9 @@ extends SceneTree
 const RadioScript := preload("res://scripts/radio.gd")
 ## Full combat must take music down at least this far through the mixer.
 const MIN_MEASURED_DUCK_DB: float = 8.0
+## The probe has to outlast the whole take. A one second tone can end, and
+## the radio's finished handler then starts a station track under the sample.
+const PROBE_SECONDS: float = 12.0
 
 var _failures: int = 0
 
@@ -93,18 +96,20 @@ func _check_tables() -> void:
 	score.free()
 
 
-static func _tone() -> AudioStreamWAV:
+static func _tone(seconds: float) -> AudioStreamWAV:
 	var rate: int = 44100
+	var frames: int = maxi(1, int(round(seconds * float(rate))))
 	var data: PackedByteArray = PackedByteArray()
-	data.resize(rate * 2)
-	for frame: int in range(rate):
+	data.resize(frames * 2)
+	for frame: int in range(frames):
 		data.encode_s16(frame * 2, int(round(0.25 * 32767.0 * sin(TAU * 440.0 * float(frame) / float(rate)))))
 	var clip: AudioStreamWAV = AudioStreamWAV.new()
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	clip.mix_rate = rate
 	clip.data = data
 	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	clip.loop_end = rate
+	clip.loop_begin = 0
+	clip.loop_end = frames
 	return clip
 
 
@@ -130,12 +135,19 @@ func _check_radio_through_the_mixer() -> void:
 	recorder.format = AudioStreamWAV.FORMAT_16_BITS
 	AudioServer.add_bus_effect(master, recorder)
 	var radio: Node = RadioScript.new()
+	# Off before it enters the tree, so ready does not start a station track.
+	radio.enabled = false
 	root.add_child(radio)
 	await process_frame
+	var finished: Callable = Callable(radio, "_on_track_finished")
+	if radio.player.finished.is_connected(finished):
+		radio.player.finished.disconnect(finished)
 	radio.enabled = true
 	radio.set_human_mode(true)
-	radio.player.stream = _tone()
+	var probe: AudioStreamWAV = _tone(PROBE_SECONDS)
+	radio.player.stream = probe
 	radio.player.play()
+	radio._apply_volume(0.0, true)
 	await create_timer(0.5).timeout
 	var calm: float = await _level(recorder, 0.4)
 	# A burst of nearby fire, the way game_manager feeds it each tick.
@@ -149,6 +161,7 @@ func _check_radio_through_the_mixer() -> void:
 		await create_timer(0.05).timeout
 	var held: float = await _level(recorder, 0.3)
 	await create_timer(CombatDuck.MAX_HEAT / CombatDuck.COOL_PER_SECOND + RadioScript.DUCK_RECOVER_SECONDS + 0.5).timeout
+	_check(radio.player.stream == probe and radio.player.playing and str(radio.current_title) == "", "the probe tone is still what the radio is playing")
 	var after: float = await _level(recorder, 0.4)
 	print("test_combat_duck: radio through Master: calm %.1f dB, in the fight %.1f dB (%.1f), held %.1f dB, recovered %.1f dB" % [calm, fight, fight - calm, held, after])
 	_check(calm > -60.0, "the radio is audible before the fight: %.1f" % calm)
