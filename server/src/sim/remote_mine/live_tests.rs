@@ -443,3 +443,55 @@ fn remote_placement_uses_crouched_eye_height_when_ducking() {
         mine.state().position[1]
     );
 }
+
+#[test]
+fn a_live_hull_sticks_a_remote_charge_and_a_wreck_does_not() {
+    let (mut state, owner, _) = combat(false);
+    state.tick = 3;
+    state
+        .vehicles
+        .push(crate::vehicles::Jeep::new(1, [0.0, 0.0, 0.0], 0.0));
+    let mut charge = RemoteMine::launch(
+        9,
+        owner,
+        [-6.0, 0.8, 0.0],
+        [0.0, 0.0],
+        0,
+        &state.current_arena(),
+    )
+    .unwrap();
+    charge.velocity = [200.0, 0.0, 0.0];
+    charge.last_tick = 0;
+    state.remote_mines.push(charge);
+    state.tick_remote_mines(0.05);
+    let stuck = state.remote_mines[0].state();
+    assert_eq!(stuck.phase, RemoteMinePhase::Arming);
+    assert!(
+        stuck.position[0] < -crate::vehicles::HALF_LENGTH,
+        "a live hull let the charge through at x {}",
+        stuck.position[0]
+    );
+    assert!(stuck.normal[0] < -0.5);
+
+    state.vehicles[0].state.hp = 0;
+    let mut again = RemoteMine::launch(
+        10,
+        owner,
+        [-6.0, 0.8, 0.0],
+        [0.0, 0.0],
+        0,
+        &state.current_arena(),
+    )
+    .unwrap();
+    again.velocity = [200.0, 0.0, 0.0];
+    again.last_tick = 0;
+    state.remote_mines = vec![again];
+    state.tick_remote_mines(0.05);
+    let crossed = state.remote_mines[0].state();
+    assert_eq!(crossed.phase, RemoteMinePhase::Flying);
+    assert!(
+        crossed.position[0] > crate::vehicles::HALF_LENGTH,
+        "a wreck stopped the charge at x {}",
+        crossed.position[0]
+    );
+}

@@ -152,6 +152,7 @@ impl GameState {
             return;
         }
         let arena = self.current_arena().into_owned();
+        let flight = grenade::arena_with_live_hulls(arena.clone(), &self.vehicles);
         let tick = self.tick;
         let mut live = std::mem::take(&mut self.mines);
         let mut removed = Vec::new();
@@ -165,7 +166,8 @@ impl GameState {
                         removed.push(mine.id);
                         continue;
                     }
-                    if let Some(normal) = fly(mine, dt.clamp(0.0, crate::movement::DT_LIVE), &arena)
+                    if let Some(normal) =
+                        fly(mine, dt.clamp(0.0, crate::movement::DT_LIVE), &flight)
                     {
                         mine.normal = normal;
                         mine.velocity = [0.0; 3];

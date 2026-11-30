@@ -212,6 +212,8 @@ impl GameState {
             return;
         }
         let arena = self.current_arena().into_owned();
+        // The blast keeps the map. Splash through a hull matches a rocket.
+        let flight = arena_with_live_hulls(arena.clone(), &self.vehicles);
         let mut live = std::mem::take(&mut self.grenades);
         for grenade in &mut live {
             if grenade.launched_at == self.tick {
@@ -219,7 +221,7 @@ impl GameState {
             }
             // Public ticks are fixed-step; reject invalid diagnostic deltas rather
             // than feeding unbounded displacement into the contact solver.
-            advance(grenade, dt.clamp(0.0, crate::movement::DT_LIVE), &arena);
+            advance(grenade, dt.clamp(0.0, crate::movement::DT_LIVE), &flight);
             grenade.fuse_ticks = grenade.fuse_ticks.saturating_sub(1);
             if grenade.fuse_ticks == 0 {
                 self.resolve_blast(&grenade.blast(), &arena);
@@ -431,6 +433,16 @@ fn inflated(solid: &Solid) -> Solid {
         bottom: solid.bottom - RADIUS,
         top: solid.top + RADIUS,
     }
+}
+
+/// Map solids plus every live vehicle hull. A wreck stays out, matching a rocket.
+pub(super) fn arena_with_live_hulls(mut arena: Arena, vehicles: &[crate::vehicles::Jeep]) -> Arena {
+    for vehicle in vehicles {
+        if vehicle.state.hp > 0 {
+            arena.solids.push(crate::vehicles::hull(&vehicle.state));
+        }
+    }
+    arena
 }
 
 pub(super) fn clear_sphere(position: [f32; 3], arena: &Arena) -> bool {
