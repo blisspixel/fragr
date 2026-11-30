@@ -496,7 +496,7 @@ pub fn movement_cone_share(horizontal_speed: f32, on_ground: bool) -> f32 {
     }
 }
 
-/// Held key, or already short under a ceiling that will not take the standing body.
+/// Held key, or already short where the standing body does not fit.
 pub fn ducked_stance(want: bool, was: bool, fits_standing: bool) -> bool {
     want || (was && !fits_standing)
 }
