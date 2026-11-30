@@ -3,7 +3,10 @@ extends AudioStreamPlayer3D
 
 ## A cached mechanical loop, mixed on the ordinary Effects bus. Engine intensity
 ## reads authoritative motion and never implies throttle acceptance or damage.
+## A reviewed recording at res://assets/audio/vehicles/<kind>.wav replaces the
+## synthesized loop. The sine fallback stays for a kind that has no file.
 static var _loops: Dictionary[String, AudioStreamWAV] = {}
+const DIRECTORY: String = "res://assets/audio/vehicles/"
 const RATE: int = 22050
 
 func _ready() -> void:
@@ -27,9 +30,27 @@ func apply(kind: String, speed: float, occupied: bool, destroyed: bool, audible:
 	if not playing:
 		play()
 
+static func _recorded(kind: String) -> AudioStreamWAV:
+	var path: String = DIRECTORY + kind + ".wav"
+	if not ResourceLoader.exists(path):
+		return null
+	var recording: Variant = load(path)
+	if not recording is AudioStreamWAV:
+		return null
+	var loop: AudioStreamWAV = (recording as AudioStreamWAV).duplicate()
+	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	loop.loop_begin = 0
+	if loop.loop_end <= 0:
+		loop.loop_end = maxi(1, int(loop.get_length() * loop.mix_rate))
+	return loop
+
 static func _loop(kind: String) -> AudioStreamWAV:
 	if _loops.has(kind):
 		return _loops[kind]
+	var recorded: AudioStreamWAV = _recorded(kind)
+	if recorded != null:
+		_loops[kind] = recorded
+		return recorded
 	var fundamental: float = 95.0 if kind == "light_aircraft" else 42.0 if kind == "boat" else 55.0
 	var bytes: PackedByteArray = []
 	bytes.resize(RATE * 2)

@@ -1,14 +1,39 @@
 class_name WorksAudio
 extends RefCounted
-## Small synthesized cues for restoration work and the coalition jetpack,
-## built once in memory. Placeholder sound until reviewed recordings exist;
-## every cue also has a visual path and a caption.
+## Restoration and jetpack cues. A reviewed recording under
+## res://assets/audio/works/ replaces the synthesized placeholder. The jetpack
+## thrust recording lives with the other vehicle loops. Every cue also has a
+## visual path and a caption.
 
 const RATE: int = 22050
 static var _cache: Dictionary[String, AudioStreamWAV] = {}
 
+static func _file(key: String, looped: bool) -> AudioStreamWAV:
+	var path: String = "res://assets/audio/works/" + key + ".wav"
+	if key == "jet_thrust":
+		path = "res://assets/audio/vehicles/jetpack.wav"
+	if not ResourceLoader.exists(path):
+		return null
+	var cache_key: String = key + "-file"
+	if _cache.has(cache_key):
+		return _cache[cache_key]
+	var recording: Variant = load(path)
+	if not recording is AudioStreamWAV:
+		return null
+	var stream: AudioStreamWAV = (recording as AudioStreamWAV).duplicate()
+	if looped:
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_begin = 0
+		if stream.loop_end <= 0:
+			stream.loop_end = maxi(1, int(stream.get_length() * stream.mix_rate))
+	_cache[cache_key] = stream
+	return stream
+
 ## Rising projector charge for a Paver preparation, about 1.6 s.
 static func projector_charge() -> AudioStreamWAV:
+	var recorded: AudioStreamWAV = _file("projector_charge", false)
+	if recorded != null:
+		return recorded
 	return _cached("projector_charge", func() -> PackedFloat32Array:
 		var samples: PackedFloat32Array = PackedFloat32Array()
 		var count: int = int(RATE * 1.6)
@@ -27,6 +52,9 @@ static func projector_charge() -> AudioStreamWAV:
 
 ## One worked pulse: a dull ground thud with a short grind.
 static func work_thud() -> AudioStreamWAV:
+	var recorded: AudioStreamWAV = _file("work_thud", false)
+	if recorded != null:
+		return recorded
 	return _cached("work_thud", func() -> PackedFloat32Array:
 		var samples: PackedFloat32Array = PackedFloat32Array()
 		var count: int = int(RATE * 0.32)
@@ -45,6 +73,9 @@ static func work_thud() -> AudioStreamWAV:
 
 ## A seamless thrust loop: rumble under a soft hiss.
 static func jet_thrust() -> AudioStreamWAV:
+	var recorded: AudioStreamWAV = _file("jet_thrust", true)
+	if recorded != null:
+		return recorded
 	var stream: AudioStreamWAV = _cached("jet_thrust", func() -> PackedFloat32Array:
 		var samples: PackedFloat32Array = PackedFloat32Array()
 		var count: int = int(RATE * 0.6)
