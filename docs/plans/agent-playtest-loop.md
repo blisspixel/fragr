@@ -70,6 +70,14 @@ objective, `water_tanks`, as a separate standalone endpoint. Keep its market
 boundary byte-identical to the market survey and report deaths, exhaustion
 and timeouts on the continuation separately.
 
+`--survey-mission m19-roof` carries that tanks run on to `roof_loop` and
+stops before `tram_trench`. Keep the tanks receipt byte-identical to the
+tanks survey. The ground arrival is the endpoint. A flight over the roofs
+is not required and is not claimed. Seed 44 hesitant Assisted reaches the
+tanks, drops through the gap between the west and middle roofs, and the
+riverbank sweeper exhausts the run. Retain that failure. Do not treat it
+as a clear and do not add ammunition to hide it.
+
 The historical measurements below describe their dated builds, not today's game.
 
 ## First combat numbers (2026-09-19)

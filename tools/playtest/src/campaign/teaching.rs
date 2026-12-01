@@ -22,6 +22,8 @@ pub enum Stage {
     Market,
     /// After `market_strips`, only when the survey continues to the tanks.
     Tanks,
+    /// After `water_tanks`, only when the survey continues to the roof loop.
+    Roof,
 }
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize, PartialEq)]
@@ -100,12 +102,21 @@ pub(super) struct Recorder {
     seen_windows: BTreeSet<(u32, Stage, &'static str)>,
     /// Label steps after `market_strips` as their own stage.
     through_tanks: bool,
+    /// Label steps after `water_tanks` as their own stage.
+    through_roof: bool,
 }
 
 impl Recorder {
     /// Keep recording past the market under a separate tanks stage.
     pub(super) fn through_tanks(mut self) -> Self {
         self.through_tanks = true;
+        self
+    }
+
+    /// Keep recording past the tanks under a separate roof stage.
+    pub(super) fn through_roof(mut self) -> Self {
+        self.through_tanks = true;
+        self.through_roof = true;
         self
     }
 
@@ -132,6 +143,7 @@ impl Recorder {
             windows: Vec::new(),
             seen_windows: BTreeSet::new(),
             through_tanks: false,
+            through_roof: false,
         }
     }
 
@@ -178,7 +190,14 @@ impl Recorder {
         let Some(facts) = &state.m19 else {
             return false;
         };
-        let stage = if self.through_tanks
+        let stage = if self.through_roof
+            && facts
+                .completed
+                .iter()
+                .any(|objective| objective == "water_tanks")
+        {
+            Stage::Roof
+        } else if self.through_tanks
             && facts
                 .completed
                 .iter()
@@ -312,6 +331,11 @@ impl Recorder {
             if pack.thrusting {
                 self.window("jetpack_flight", me, map_info);
             }
+        }
+        if self.stage == Stage::Roof {
+            // The walk after the tanks, at whatever height the route uses.
+            // The ground arrival is enough; this window does not claim a flight.
+            self.window("roof_leg", me, map_info);
         }
         if self.stage == Stage::Tanks {
             // The walk out of the market, then the first rise toward the

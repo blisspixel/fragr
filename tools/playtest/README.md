@@ -6,7 +6,7 @@ authoritative server on a free loopback port, connects agents over WebSocket,
 and observes frags, gaps, spawn deaths, idle/stuck time, weapon use, and payload
 sizes. These measurements support playtesting; they do not establish fun alone.
 
-The guided campaign survey runs Recall Notice, its earned carry into a bounded M02 window, or M19's bounded teaching and market segments, through the authoritative
+The guided campaign survey runs Recall Notice, its earned carry into a bounded M02 window, or M19's bounded teaching, market, tanks and roof segments, through the authoritative
 session at 20 simulated ticks per second. It uses the shared mission navigator
 and inventory controller with ordinary human actions, finite magazines, earned
 pickups, real deaths and the three episode continues. No equipment or health is
@@ -156,6 +156,23 @@ standalone endpoint, not an inherited M19 clear or fresh-player acceptance.
 
 ```bash
 cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-tanks --survey-seeds 2 --seed 42 --max-seconds 600 --report .agents/playtest/m19-tanks.json
+```
+
+Select `--survey-mission m19-roof` to continue the same earned tanks run to
+the next authored objective, `roof_loop`, and stop as it completes, before
+acting on the tram trench. The tanks completion receipt stays as a
+non-terminal boundary. Roof facts after it are recorded separately from the
+tanks continuation. A death after the tanks retries from the attempt start,
+so the market and the tanks are earned again. No kit, save or objective is
+added. The ground arrival is enough. The survey does not require a flight
+over the roofs. Seed 44 hesitant Assisted reaches the tanks and then dies
+to the riverbank sweeper after dropping through the gap between the west
+and middle roofs; the three continues repeat that descent and the run
+exhausts. That is a retained failure, not a clear. This is a standalone
+endpoint, not an inherited M19 clear or fresh-player acceptance.
+
+```bash
+cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-roof --survey-seeds 2 --seed 42 --max-seconds 600 --report .agents/playtest/m19-roof.json
 ```
 
 Decisions and actions run at 20 Hz for every profile. Reaction delay limits

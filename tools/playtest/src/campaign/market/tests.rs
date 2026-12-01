@@ -315,6 +315,28 @@ fn tanks_continuation_keeps_market_completion_and_separates_its_own_failures() {
         row.receipts[3].current_objective.as_deref(),
         Some("roof_loop")
     );
+    let (mut state, status) = fixture();
+    let mut recorder = Recorder::through_roof();
+    completed(&mut state, 7);
+    recorder.observe(5, &state, Some(status.clone()));
+    let row = recorder.finish().attempts.pop().unwrap();
+    assert_eq!(row.outcome, Outcome::Complete);
+    assert_eq!(
+        row.receipts.iter().map(|r| r.event).collect::<Vec<_>>(),
+        [
+            Event::Entry,
+            Event::MarketEntry,
+            Event::MarketComplete,
+            Event::TanksComplete,
+            Event::RoofComplete
+        ]
+    );
+    assert_eq!(
+        row.receipts[4].current_objective.as_deref(),
+        Some("tram_trench")
+    );
+    assert!(row.continuation.is_some());
+    assert!(row.roof.is_some());
 }
 
 #[test]
