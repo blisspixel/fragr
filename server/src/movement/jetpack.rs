@@ -97,6 +97,12 @@ pub fn hop_input(state: MoveState, landing: [f32; 3]) -> MoveInput {
     }
 }
 
+/// The body is on the landing floor, within the reach `simulate_hop` accepts.
+pub fn hop_landed(feet: [f32; 3], landing: [f32; 3]) -> bool {
+    (feet[1] - landing[1]).abs() <= 0.05
+        && (feet[0] - landing[0]).hypot(feet[2] - landing[2]) <= 0.6
+}
+
 /// Fly one hop with the actual live step and a full pack. Returns the ticks
 /// taken when the body ends supported on the landing's floor within reach.
 pub fn simulate_hop(
@@ -131,9 +137,7 @@ pub fn simulate_hop(
         state = moved;
         pack = next;
         let support = arena.support_height(state.x, state.z, state.y);
-        if grounded(state.y, support, state.vy)
-            && (state.y - landing[1]).abs() <= 0.05
-            && (state.x - landing[0]).hypot(state.z - landing[2]) <= 0.6
+        if grounded(state.y, support, state.vy) && hop_landed([state.x, state.y, state.z], landing)
         {
             return Some(tick);
         }

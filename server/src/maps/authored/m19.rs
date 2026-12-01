@@ -251,16 +251,35 @@ impl Definition {
             walked = *place;
         }
 
-        // Every authored hop is walkable to its launch and actually lands
-        // with one full pack under the ordinary live step.
+        // Every authored hop stands and lands with one full pack. A launch
+        // may be reached on foot from the mission start or from the landing
+        // of an earlier hop, so a roof chain does not need a walking bridge.
         for hop in &geometry.jet_hops {
             if !standing(arena, hop.launch)
                 || !standing(arena, hop.landing)
-                || navigation.route(start, hop.launch, SEARCH_LIMIT).status != RouteStatus::Complete
                 || crate::movement::jetpack::simulate_hop(arena, hop.launch, hop.landing, ceiling)
                     .is_none()
             {
                 return Err(invalid("M19 jetpack hop does not land"));
+            }
+        }
+        let mut reached = vec![start];
+        let mut pending: Vec<usize> = (0..geometry.jet_hops.len()).collect();
+        while !pending.is_empty() {
+            let before = pending.len();
+            pending.retain(|index| {
+                let hop = geometry.jet_hops[*index];
+                let reachable = reached.iter().any(|from| {
+                    navigation.route(*from, hop.launch, SEARCH_LIMIT).status
+                        == RouteStatus::Complete
+                });
+                if reachable {
+                    reached.push(hop.landing);
+                }
+                !reachable
+            });
+            if pending.len() == before {
+                return Err(invalid("M19 jetpack hop launch is unreachable"));
             }
         }
 
