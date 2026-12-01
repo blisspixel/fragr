@@ -74,10 +74,10 @@ and timeouts on the continuation separately.
 stops before `tram_trench`. Keep the tanks receipt byte-identical to the
 tanks survey. The ground arrival is the endpoint. The authored hops are a
 separate flight the carried-kit route uses. Seed 44 hesitant Assisted
-reaches the tanks, then dies on the workshop floor to a working strip with
-no ranged rounds left, and the continues repeat that until the run exhausts.
-Retain that failure. Do not treat it as a clear and do not add ammunition
-to hide it.
+reaches the tanks, then takes the west-roof crate, reloads the empty
+Flechette, and lives through the workshop strip. The budget ends on
+`roof_loop` with rounds left. Retain that timeout. Do not treat it as a
+clear and do not add ammunition to hide it.
 
 The historical measurements below describe their dated builds, not today's game.
 

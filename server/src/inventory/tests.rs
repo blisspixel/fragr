@@ -1102,3 +1102,113 @@ fn ray_objective_requests_real_empty_human_magazine_reload_and_preserves_loaded_
     );
     assert!(!action.reload);
 }
+
+#[test]
+fn empty_magazine_with_reserve_is_equipped_when_nothing_else_can_fire() {
+    let id = Uuid::from_u128(19);
+    let mut game = crate::sim::GameState::new();
+    game.add_player(id, "Dry magazine".into(), crate::protocol::Role::Human);
+    let mut snapshot = game.snapshot();
+    snapshot.pickups.clear();
+    let mut inventory = Inventory::new(EquipmentPolicy::Discovery);
+    inventory.arm_magazines();
+    assert!(inventory.grant_weapon(WeaponType::Flechette));
+    while inventory.try_fire(WeaponType::Flechette) {}
+    let dry = view(&inventory, WeaponType::Fists, 0);
+    assert_eq!(dry.shots(WeaponType::Flechette), Some(0));
+    assert!(dry.ammo(AmmoPool::Bullets) > 0);
+    let action = control_action(
+        id,
+        &snapshot,
+        Some(&dry),
+        Action {
+            fire: true,
+            ..Default::default()
+        },
+    );
+    assert_eq!(action.weapon_swap, Some(WeaponType::Flechette));
+    assert!(action.reload);
+    assert!(!action.fire);
+
+    // Equipping that gun must not stop the close. Gun range would hold at 15 m.
+    let enemy = Uuid::from_u128(20);
+    game.add_player(enemy, "In the open".into(), crate::protocol::Role::Human);
+    let mut snapshot = game.snapshot();
+    snapshot.pickups.clear();
+    for player in &mut snapshot.players {
+        player.hp = 100;
+        player.team = None;
+        player.campaign = None;
+        if player.id == id {
+            player.x = 0.0;
+            player.z = 0.0;
+        } else {
+            player.x = 15.0;
+            player.z = 0.0;
+        }
+    }
+    let action = control_action(
+        id,
+        &snapshot,
+        Some(&dry),
+        Action {
+            fire: true,
+            ..Default::default()
+        },
+    );
+    assert_eq!(action.weapon_swap, Some(WeaponType::Flechette));
+    assert!(action.reload);
+    assert!(!action.fire);
+    assert!(action.forward);
+
+    // Holding the empty gun keeps it selected and still closes to fist range.
+    // A swap to fists would cancel the reload. A gun-range hold would stop short.
+    let held_dry = view(&inventory, WeaponType::Flechette, 0);
+    let action = control_action(
+        id,
+        &snapshot,
+        Some(&held_dry),
+        Action {
+            fire: true,
+            ..Default::default()
+        },
+    );
+    assert_eq!(action.weapon_swap, None);
+    assert!(action.reload);
+    assert!(!action.fire);
+    assert!(action.forward);
+
+    assert!(inventory.request_reload(WeaponType::Flechette, 1));
+    let reloading = view(&inventory, WeaponType::Flechette, 1);
+    let action = control_action(
+        id,
+        &snapshot,
+        Some(&reloading),
+        Action {
+            fire: true,
+            ..Default::default()
+        },
+    );
+    assert_eq!(action.weapon_swap, None);
+    assert!(!action.reload);
+    assert!(!action.fire);
+    assert!(action.forward);
+
+    // A gun that can already fire stays ahead of the empty magazine.
+    assert!(inventory.grant_weapon(WeaponType::Scatter));
+    let ready = view(&inventory, WeaponType::Fists, 2);
+    assert!(ready
+        .shots(WeaponType::Scatter)
+        .is_some_and(|shots| shots > 0));
+    let action = control_action(
+        id,
+        &snapshot,
+        Some(&ready),
+        Action {
+            fire: true,
+            ..Default::default()
+        },
+    );
+    assert_eq!(action.weapon_swap, Some(WeaponType::Scatter));
+    assert!(!action.reload);
+}

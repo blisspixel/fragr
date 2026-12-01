@@ -36,6 +36,50 @@ fn melee(loadout: &LoadoutState) -> WeaponType {
     }
 }
 
+/// Owned guns in the order a dry fighter should bring one up.
+const RANGED_READY: [WeaponType; 8] = [
+    WeaponType::Repeater,
+    WeaponType::Flechette,
+    WeaponType::Tack,
+    WeaponType::Scatter,
+    WeaponType::Rail,
+    WeaponType::Sniper,
+    WeaponType::Arc,
+    WeaponType::Rocket,
+];
+
+/// This magazine is empty, not already reloading, and the pool holds rounds
+/// that are not sitting in another gun's magazine.
+fn magazine_needs_reserve(loadout: &LoadoutState, weapon: WeaponType) -> bool {
+    let Some(pool) = weapon.ammo_pool() else {
+        return false;
+    };
+    let Some(magazine) = loadout
+        .loaded
+        .iter()
+        .find(|magazine| magazine.weapon == weapon)
+    else {
+        return false;
+    };
+    if magazine.rounds != 0 || magazine.ready_at.is_some() {
+        return false;
+    }
+    let loaded = loadout
+        .loaded
+        .iter()
+        .filter(|magazine| magazine.weapon.ammo_pool() == Some(pool))
+        .map(|magazine| magazine.rounds)
+        .sum::<u16>();
+    loadout.ammo(pool) > loaded
+}
+
+fn magazine_reloading(loadout: &LoadoutState, weapon: WeaponType) -> bool {
+    loadout
+        .loaded
+        .iter()
+        .any(|magazine| magazine.weapon == weapon && magazine.ready_at.is_some())
+}
+
 /// How close melee closes before it stops walking in, inside its reach.
 fn melee_close(weapon: WeaponType) -> f32 {
     weapon.range_units() - 0.5
@@ -255,18 +299,9 @@ pub fn control_action_with_target_filter(
         .or_else(|| usable(loadout, held).then_some(held))
         .filter(|weapon| weapon.ammo_pool().is_some())
         .or_else(|| {
-            [
-                WeaponType::Repeater,
-                WeaponType::Flechette,
-                WeaponType::Tack,
-                WeaponType::Scatter,
-                WeaponType::Rail,
-                WeaponType::Sniper,
-                WeaponType::Arc,
-                WeaponType::Rocket,
-            ]
-            .into_iter()
-            .find(|weapon| usable(loadout, *weapon))
+            RANGED_READY
+                .into_iter()
+                .find(|weapon| usable(loadout, *weapon))
         })
         .unwrap_or_else(|| melee(loadout));
     // A hostile beyond the chosen gun's reach but inside the Sniper's takes
@@ -324,10 +359,41 @@ pub fn control_action_with_target_filter(
     {
         selected = WeaponType::Sniper;
     }
+    // An empty magazine is not usable, so this tick still walks at fist range.
+    // Steering as the dry gun changes the route. Swapping to fists would
+    // cancel the reload on the server. Keep the held gun selected, and ask
+    // it to reload when its pool still has rounds. The other miss is fists
+    // in hand while an owned gun is empty and its pool has rounds: equip
+    // that gun, without taking this tick's movement off the melee fallback.
+    // A gun that can already fire stayed ahead of both.
+    let keep_held_magazine = requested.is_none()
+        && selected.ammo_pool().is_none()
+        && (magazine_reloading(loadout, held) || magazine_needs_reserve(loadout, held));
+    let arm_dry = if !keep_held_magazine && requested.is_none() && selected.ammo_pool().is_none() {
+        RANGED_READY
+            .into_iter()
+            .find(|weapon| magazine_needs_reserve(loadout, *weapon))
+    } else {
+        None
+    };
     action.weapon_swap = (selected != held).then_some(selected);
+    if keep_held_magazine {
+        action.weapon_swap = None;
+        action.fire = false;
+        if magazine_needs_reserve(loadout, held) {
+            action.reload = true;
+        }
+    } else if let Some(gun) = arm_dry {
+        action.weapon_swap = Some(gun);
+        action.reload = true;
+        action.fire = false;
+    }
     let dry = !usable(loadout, selected);
     if dry {
         action.fire = false;
+        if magazine_needs_reserve(loadout, selected) {
+            action.reload = true;
+        }
     }
 
     let melee_only = selected.ammo_pool().is_none();
@@ -361,6 +427,7 @@ pub fn control_action_with_target_filter(
             return Action {
                 forward: true,
                 weapon_swap: action.weapon_swap,
+                reload: action.reload,
                 look_at: Some(LookAt {
                     x: Some(gun.x),
                     y: Some(gun.y),
@@ -385,6 +452,7 @@ pub fn control_action_with_target_filter(
             return Action {
                 forward: true,
                 weapon_swap: action.weapon_swap,
+                reload: action.reload,
                 look_at: Some(LookAt {
                     x: Some(supply.x),
                     y: Some(supply.y),
@@ -415,6 +483,14 @@ pub fn control_action_with_target_filter(
                 ..LookAt::default()
             });
         }
+    }
+    // The melee block above arms a fist swing. An empty magazine must not
+    // take that trigger. A held dry gun also has to stay selected.
+    if keep_held_magazine {
+        action.fire = false;
+        action.weapon_swap = None;
+    } else if arm_dry.is_some() {
+        action.fire = false;
     }
     action
 }

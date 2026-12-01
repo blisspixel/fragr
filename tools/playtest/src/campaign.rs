@@ -659,7 +659,12 @@ fn drive(
     let mut visited = BTreeSet::new();
     let mut reload_down = false;
     let mut heard: Option<(u64, [f32; 3])> = None;
+    // Same interval the sweep waits on before it first arms. After a sweep
+    // this holds the next one off so the route can take a step. It is not
+    // progress: a body that never changes cell stays stalled.
+    const SCAN_GAP_TICKS: u64 = 60;
     let mut scan_remaining = 0.0_f32;
+    let mut scan_ready_at = 0_u64;
     let mut evade: Option<(u64, [f32; 2], f32)> = None;
     let mut review = None;
     let mut frames = VecDeque::new();
@@ -773,6 +778,7 @@ fn drive(
             heard = None;
             evade = None;
             scan_remaining = 0.0;
+            scan_ready_at = 0;
             reload_down = false;
             visited.clear();
             last_supply = 0;
@@ -969,7 +975,8 @@ fn drive(
         // no unseen actor position or encounter roster informs this decision.
         if scenario.is_m19()
             && scan_remaining <= 0.0
-            && snapshot.tick.saturating_sub(progress) >= 60
+            && snapshot.tick >= scan_ready_at
+            && snapshot.tick.saturating_sub(progress) >= SCAN_GAP_TICKS
             && state.m19.as_ref().and_then(|facts| facts.current.as_ref()).is_some_and(|objective| {
                 matches!(&objective.action, localexception_server::protocol::MissionObjectiveAction::Arrival { region, .. } if region.contains(report.last_feet))
             })
@@ -986,6 +993,12 @@ fn drive(
         {
             let step = (profile.turn_degrees_per_second.to_radians() * DT).min(scan_remaining);
             scan_remaining -= step;
+            // One sweep, then the route. Arming the next sweep on the following
+            // tick, while the body is still in the same cell, never lets it
+            // take a step. The stall clock stays on the last cell change.
+            if scan_remaining <= 0.0 {
+                scan_ready_at = snapshot.tick.saturating_add(SCAN_GAP_TICKS);
+            }
             action = Action {
                 yaw: Some(me.yaw + step),
                 pitch: Some(0.0),
@@ -1955,10 +1968,12 @@ mod tests {
 
     #[test]
     fn m19_roof_keeps_the_tanks_prefix_and_records_the_workshop_strip() {
-        // Seed 44 hesitant/Assisted reaches the tanks with the same receipt,
-        // then dies on the workshop floor to a working strip. Every attempt
-        // repeats that strip with no ranged rounds left, and the run exhausts.
-        // No kit, position, save or objective edits, and no clear is invented.
+        // Seed 44 hesitant/Assisted reaches the tanks with the same receipt.
+        // On the roof it takes the west-roof crate, reloads the empty
+        // Flechette, and lives through the workshop strip. The budget ends
+        // on roof_loop with rounds left and the body on the workshop floor.
+        // That is not a clear and not a fresh-player acceptance. No kit,
+        // position, save or objective edits.
         let play = |scenario, ticks, idle_after: Option<u64>| {
             let mut actions = 0_u64;
             let (row, _, _) = scenario_trial_with_actions(
@@ -1987,13 +2002,14 @@ mod tests {
             .unwrap()
             .clone();
         assert_eq!(tanks_terminal.event, market::Event::TanksComplete);
-        let (failed, _) = play(Scenario::M19Roof, 8_000, None);
-        assert!(!Scenario::M19Roof.accepts(&failed), "{failed:?}");
-        assert_eq!(failed.outcome, "exhausted");
-        assert_eq!(failed.final_attempt, 4);
-        assert_eq!((failed.deaths, failed.continues_spent), (4, 3));
-        let attempt = &failed.market.as_ref().unwrap().attempts[0];
-        assert_eq!(attempt.outcome, market::Outcome::Death);
+        let (open, _) = play(Scenario::M19Roof, 8_000, None);
+        assert!(!Scenario::M19Roof.accepts(&open), "{open:?}");
+        assert_eq!(open.outcome, "timeout");
+        assert_eq!(open.final_attempt, 1);
+        assert_eq!((open.deaths, open.continues_spent), (0, 0));
+        assert_eq!(open.reloads, 6);
+        let attempt = &open.market.as_ref().unwrap().attempts[0];
+        assert_eq!(attempt.outcome, market::Outcome::Timeout);
         assert_eq!(
             attempt.receipts.iter().map(|r| r.event).collect::<Vec<_>>(),
             [
@@ -2001,39 +2017,39 @@ mod tests {
                 market::Event::MarketEntry,
                 market::Event::MarketComplete,
                 market::Event::TanksComplete,
-                market::Event::Death
+                market::Event::Timeout
             ]
         );
         assert_eq!(attempt.receipts[3], tanks_terminal);
-        let death = &attempt.receipts[4];
-        assert_eq!(death.current_objective.as_deref(), Some("roof_loop"));
-        assert_eq!(death.continues, tanks_terminal.continues);
-        let status = death.status.as_ref().unwrap();
-        assert_eq!(status.hp, 0);
-        assert_eq!(status.loadout.ammo(AmmoPool::Bullets), 0);
-        let roof = attempt.roof.as_ref().unwrap();
-        assert!(roof.decision_steps > 0);
-        assert!(roof.shot_loss.is_empty());
-        assert_eq!(roof.unattributed_loss, 0);
-        let killed = roof.death.as_ref().unwrap();
-        assert_eq!(killed.cause, "strip");
-        assert_eq!(killed.ranged_rounds, 0);
-        assert_eq!((killed.hp_before, killed.armor_before), (11, 0));
+        let timeout = &attempt.receipts[4];
+        assert_eq!(timeout.current_objective.as_deref(), Some("roof_loop"));
+        assert_eq!(timeout.continues, tanks_terminal.continues);
+        let status = timeout.status.as_ref().unwrap();
+        assert_eq!((status.hp, status.armor), (29, 0));
+        assert_eq!(
+            status.loadout.selected,
+            localexception_server::protocol::WeaponType::Flechette
+        );
+        assert_eq!(status.loadout.ammo(AmmoPool::Bullets), 40);
+        assert_eq!(
+            status
+                .loadout
+                .shots(localexception_server::protocol::WeaponType::Flechette),
+            Some(20)
+        );
         assert!(
             status.feet[1].abs() < 0.05
-                && (34.5..35.5).contains(&status.feet[0])
-                && (38.5..39.5).contains(&status.feet[2]),
+                && (30.0..46.0).contains(&status.feet[0])
+                && (38.0..52.0).contains(&status.feet[2]),
             "{:?}",
             status.feet
         );
-        assert!(failed.market.as_ref().unwrap().attempts.iter().all(|row| {
-            row.roof.as_ref().is_some_and(|facts| {
-                facts.shot_loss.is_empty()
-                    && facts.death.as_ref().is_some_and(|death| {
-                        death.cause == "strip" && death.ranged_rounds == 0 && death.hp_before == 11
-                    })
-            })
-        }));
+        let roof = attempt.roof.as_ref().unwrap();
+        assert!(roof.decision_steps > 0);
+        assert!(roof.death.is_none());
+        assert!(roof.shot_loss.is_empty());
+        assert_eq!(roof.strip_loss, 54);
+        assert_eq!(roof.unattributed_loss, 0);
         assert!(attempt.continuation.as_ref().unwrap().decision_steps > 0);
         let tanks_tick = tanks_terminal.tick;
         let (idle, _) = play(Scenario::M19Roof, tanks_tick + 400, Some(tanks_tick));
@@ -2102,6 +2118,8 @@ mod tests {
             true,
             |_, _| true,
         );
+        assert_eq!(wanted.weapon_swap, None);
+        assert!(wanted.reload);
         let action = apply_reload(wanted, &gear, false);
         assert!(action.reload);
         assert_ne!(
@@ -2119,6 +2137,8 @@ mod tests {
             true,
             |_, _| true,
         );
+        assert_eq!(wanted.weapon_swap, None);
+        assert!(!wanted.reload);
         let action = apply_reload(wanted, &gear, true);
         assert_eq!(action.weapon_swap, None);
         assert!(!action.reload && !action.fire);
