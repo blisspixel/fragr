@@ -770,3 +770,59 @@ fn the_trench_opens_the_waterworks_and_departure_needs_the_whole_party_aboard() 
     assert_eq!(f.completed.len(), 9);
     assert!(f.current.is_none());
 }
+
+#[test]
+fn the_roof_crossing_is_two_hops_and_the_second_launch_is_reached_from_the_first() {
+    use crate::movement::jetpack::simulate_hop;
+    use crate::navigation::{RouteStatus, SEARCH_LIMIT};
+    use crate::protocol::MissionObjectiveAction;
+    let world = crate::maps::RuntimeMap::Authored(map());
+    let g = world.m19_geometry().unwrap();
+    assert_eq!(g.jet_hops.len(), 3);
+    assert_eq!(g.jet_hops[0].launch, [-49.0, 1.5, -14.5]);
+    assert_eq!(g.jet_hops[0].landing, [-49.0, 4.5, -6.0]);
+    let gap = g.jet_hops[1];
+    let workshop = g.jet_hops[2];
+    assert_eq!(gap.launch, [-3.0, 6.0, 45.0]);
+    assert_eq!(gap.landing, [5.5, 6.5, 45.0]);
+    assert_eq!(workshop.launch, [23.0, 6.5, 44.0]);
+    assert_eq!(workshop.landing, [28.5, 6.0, 45.0]);
+    let arena = world.arena();
+    let ceiling = g.jetpack_ceiling;
+    let short = |launch: [f32; 3], landing: [f32; 3]| {
+        simulate_hop(arena, launch, landing, ceiling).is_some()
+            && simulate_hop(
+                arena,
+                [launch[0] - 0.4, launch[1], launch[2]],
+                landing,
+                ceiling,
+            )
+            .is_some()
+    };
+    assert!(short(gap.launch, gap.landing));
+    assert!(short(workshop.launch, workshop.landing));
+    assert!(simulate_hop(arena, gap.launch, workshop.landing, ceiling).is_none());
+    let nav = world.navigation();
+    let start = [-55.0, 0.0, -26.0];
+    assert_eq!(
+        nav.route(start, gap.launch, SEARCH_LIMIT).status,
+        RouteStatus::Complete
+    );
+    assert_eq!(
+        nav.route(start, workshop.launch, SEARCH_LIMIT).status,
+        RouteStatus::Unreachable
+    );
+    let from_tanks = nav.route([-36.0, 6.0, 25.5], gap.launch, SEARCH_LIMIT);
+    assert_eq!(from_tanks.status, RouteStatus::Complete);
+    assert!(from_tanks.points.iter().all(|point| point[1] >= 5.99));
+    let link = nav.route(gap.landing, workshop.launch, SEARCH_LIMIT);
+    assert_eq!(link.status, RouteStatus::Complete);
+    assert!(link.points.iter().all(|point| point[1] >= 6.49));
+    let roof = match &g.objectives[6].action {
+        MissionObjectiveAction::Arrival { region, .. } => region,
+        _ => panic!("roof_loop is an arrival"),
+    };
+    assert!(roof.contains(workshop.landing));
+    assert!(!roof.contains(gap.landing));
+    assert!(!roof.contains(gap.launch));
+}

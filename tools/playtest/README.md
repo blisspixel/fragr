@@ -164,11 +164,11 @@ acting on the tram trench. The tanks completion receipt stays as a
 non-terminal boundary. Roof facts after it are recorded separately from the
 tanks continuation. A death after the tanks retries from the attempt start,
 so the market and the tanks are earned again. No kit, save or objective is
-added. The ground arrival is enough. The survey does not require a flight
-over the roofs. Seed 44 hesitant Assisted reaches the tanks and then dies
-to the riverbank sweeper after dropping through the gap between the west
-and middle roofs; the three continues repeat that descent and the run
-exhausts. That is a retained failure, not a clear. This is a standalone
+added. The ground arrival is enough. The authored hops are a separate
+flight. Seed 44 hesitant Assisted reaches the tanks and then dies on the
+workshop floor to a working strip, with no ranged rounds left; the three
+continues repeat that strip and the run exhausts. That is a retained
+failure, not a clear. This is a standalone
 endpoint, not an inherited M19 clear or fresh-player acceptance.
 
 ```bash

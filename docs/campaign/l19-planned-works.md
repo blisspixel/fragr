@@ -54,9 +54,10 @@ hits are strips that were not in the delayed observation at that step. Eight
 earned market clears also reach the water tanks with no further loss; that
 `m19-tanks` endpoint is standalone evaluation, not an inherited clear or
 fresh-player acceptance. The `m19-roof` endpoint continues that prefix and
-stops at `roof_loop`. Seed 44 hesitant Assisted dies to the riverbank
-sweeper in the gap between the west and middle roofs and exhausts; that
-failure is retained, not a clear.
+stops at `roof_loop`. Two authored hops cross the gap and the workshop.
+Seed 44 hesitant Assisted still reaches the tanks, then dies on the
+workshop floor to a working strip and exhausts; that failure is retained,
+not a clear.
 The middle third of
 [the wipe (levels 18 to 20)](l18-all-systems-normal.md) in the
 [twenty-level expansion](../plans/campaign-expansion.md): survival minutes 10
