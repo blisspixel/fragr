@@ -19,6 +19,12 @@ const DISTANT_IDLE: f32 = 12.0;
 const ROOF_LOWER_FLOOR: f32 = 2.0;
 /// Inside an arrival whose group still stands, close on hostiles this near.
 const HUNT_RANGE: f32 = 60.0;
+/// A same-floor ammunition pad this close is taken before a roof hop.
+/// The dry survey already aims at the west-roof crate from farther away.
+/// The hop walk closes that gap; only the last few metres yield to the crate.
+const ROOF_AMMO_DETOUR: f32 = 10.0;
+/// Vertical slack for that pad. One roof step is inside it; the ground is not.
+const ROOF_AMMO_FLOOR: f32 = 1.5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub(super) struct HopState {
@@ -31,6 +37,9 @@ pub(super) struct HopState {
     hunt: Option<(Uuid, usize)>,
     /// The side chosen to leave the strip currently stood in.
     exit: StripExit,
+    /// Ammunition pad the roof hop yielded to. A stale launch route is
+    /// cleared once when this changes, then the walk is allowed to finish.
+    ammo_target: Option<[f32; 2]>,
 }
 
 /// One chosen way out per stay on a strip. The wall check depends on where
@@ -272,7 +281,28 @@ impl MissionClient {
                 .and_then(|look| look.player_id)
                 .and_then(|target| snapshot.players.iter().find(|p| p.id == target))
                 .is_some_and(|target| feet[1] - (target.y - PLAYER_FLOOR_Y) > ROOF_LOWER_FLOOR);
-        let hop_first = self.m19_hop_ready(world, feet);
+        // The dry survey reaches the west-roof crate with an empty Flechette,
+        // sees it, and aims at it. A ready hop used to discard that aim and
+        // fly away. Walk to the crate first. The hop's cached launch route
+        // points the other way, so drop it once when the crate becomes the
+        // goal. A fight, a health pad and a hop already in the air keep the
+        // old priority.
+        let ammo_at = (self.on_roof_loop() && self.m19_hops.flying.is_none())
+            .then(|| roof_ammo_before_hop(&snapshot.pickups, &action, feet))
+            .flatten();
+        if let Some(at) = ammo_at {
+            let shifted = self
+                .m19_hops
+                .ammo_target
+                .is_none_or(|old| (old[0] - at[0]).hypot(old[1] - at[2]) > 1.0);
+            if shifted {
+                navigator.clear();
+                self.m19_hops.ammo_target = Some([at[0], at[2]]);
+            }
+        } else {
+            self.m19_hops.ammo_target = None;
+        }
+        let hop_first = ammo_at.is_none() && self.m19_hop_ready(world, feet);
         if action.look_at.is_some()
             && self.m19_hops.flying.is_none()
             && !distant_idle
@@ -304,9 +334,17 @@ impl MissionClient {
                 feet: destination,
             } => {
                 self.press_down = false;
-                if let Some(input) =
+                if let Some(mut input) =
                     self.m19_hop(navigator, world, snapshot, id, feet, (&region, destination))
                 {
+                    // Thrust is the whole hop action. A dry magazine's reload,
+                    // and the swap that selects that gun, have to ride along
+                    // or the rounds stay in the pool. A loaded kit does not
+                    // set reload, so its combat swaps stay off the hop.
+                    if action.reload {
+                        input.reload = true;
+                        input.weapon_swap = action.weapon_swap;
+                    }
                     return input;
                 }
                 // Arrived while the group that gates this objective still
@@ -383,6 +421,9 @@ impl MissionClient {
                 if aim.0.is_some() {
                     moved.look_at = aim.0;
                     moved.fire = aim.1;
+                }
+                if action.reload {
+                    moved.reload = true;
                 }
                 moved
             }
@@ -546,6 +587,34 @@ impl MissionClient {
             masked[index] = true;
         }
     }
+}
+
+/// True when the caller is aiming at an available ammunition pad on this
+/// floor, close enough that the hop should wait. Player looks, weapon pads
+/// and health pads stay on the combat and hop paths.
+fn roof_ammo_before_hop(
+    pickups: &[crate::protocol::PickupState],
+    action: &Action,
+    feet: [f32; 3],
+) -> Option<[f32; 3]> {
+    let look = action.look_at.as_ref()?;
+    if look.player_id.is_some() {
+        return None;
+    }
+    let (x, z) = (look.x?, look.z?);
+    if (x - feet[0]).hypot(z - feet[2]) > ROOF_AMMO_DETOUR {
+        return None;
+    }
+    pickups
+        .iter()
+        .any(|pad| {
+            pad.available
+                && pad.kind == "ammo"
+                && (pad.x - x).abs() <= 0.5
+                && (pad.z - z).abs() <= 0.5
+                && (pad.y - feet[1]).abs() <= ROOF_AMMO_FLOOR
+        })
+        .then_some([x, feet[1], z])
 }
 
 /// The nearest unfailed hop that gets closer to the objective without
@@ -840,6 +909,103 @@ mod tests {
                 [18.0, 0.0, 24.0],
                 false
             ),
+            None
+        );
+    }
+
+    #[test]
+    fn roof_ammo_wait_is_a_near_same_floor_crate_and_nothing_else() {
+        let pad = |kind: &str, x, y, z, available| crate::protocol::PickupState {
+            claim: crate::protocol::SupplyClaim::Contested,
+            pool: Some(crate::protocol::AmmoPool::Bullets),
+            id: "roof_bullets".into(),
+            kind: kind.into(),
+            weapon: String::new(),
+            amount: Some(40),
+            x,
+            y,
+            z,
+            available,
+            dropped: false,
+        };
+        let aim = |x, y, z| Action {
+            look_at: Some(LookAt {
+                x: Some(x),
+                y: Some(y),
+                z: Some(z),
+                player_id: None,
+            }),
+            ..Action::default()
+        };
+        let feet = [-7.0, 6.0, 43.4];
+        let bullets = pad("ammo", -8.0, 6.0, 48.0, true);
+        assert_eq!(
+            roof_ammo_before_hop(std::slice::from_ref(&bullets), &aim(-8.0, 6.0, 48.0), feet),
+            Some([-8.0, 6.0, 48.0])
+        );
+        // Seen from the tank roof, and still not a reason to leave that route.
+        assert_eq!(
+            roof_ammo_before_hop(
+                std::slice::from_ref(&bullets),
+                &aim(-8.0, 6.0, 48.0),
+                [-36.0, 6.0, 25.5]
+            ),
+            None
+        );
+        assert_eq!(
+            roof_ammo_before_hop(
+                &[pad("ammo", -8.0, 6.0, 48.0, false)],
+                &aim(-8.0, 6.0, 48.0),
+                feet
+            ),
+            None
+        );
+        assert_eq!(
+            roof_ammo_before_hop(
+                &[pad("health", -8.0, 6.0, 48.0, true)],
+                &aim(-8.0, 6.0, 48.0),
+                feet
+            ),
+            None
+        );
+        assert_eq!(
+            roof_ammo_before_hop(
+                &[pad("weapon", -8.0, 6.0, 48.0, true)],
+                &aim(-8.0, 6.0, 48.0),
+                feet
+            ),
+            None
+        );
+        assert_eq!(
+            roof_ammo_before_hop(
+                &[pad("ammo", -8.0, 0.0, 48.0, true)],
+                &aim(-8.0, 0.0, 48.0),
+                feet
+            ),
+            None
+        );
+        let mut fight = aim(-8.0, 6.0, 48.0);
+        fight.look_at.as_mut().unwrap().player_id = Some(Uuid::nil());
+        assert_eq!(roof_ammo_before_hop(&[bullets], &fight, feet), None);
+        assert_eq!(
+            roof_ammo_before_hop(
+                &[pad("ammo", -8.0, 6.0, 48.0, true)],
+                &Action::default(),
+                feet
+            ),
+            None
+        );
+        let edge = pad("ammo", 0.0, 6.0, 0.0, true);
+        assert_eq!(
+            roof_ammo_before_hop(
+                std::slice::from_ref(&edge),
+                &aim(0.0, 6.0, 0.0),
+                [0.0, 6.0, 10.0]
+            ),
+            Some([0.0, 6.0, 0.0])
+        );
+        assert_eq!(
+            roof_ammo_before_hop(&[edge], &aim(0.0, 6.0, 0.0), [0.0, 6.0, 10.1]),
             None
         );
     }

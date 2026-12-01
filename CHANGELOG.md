@@ -4,6 +4,13 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.29 - 2026-12-01
+
+- On the Planned Works roof loop, a dry fighter takes a same-floor ammunition
+  crate before the next jetpack hop. An empty magazine with rounds still in
+  its pool is reloaded in hand. Walking stays at fist range while that
+  reload runs, so a swap does not cancel it.
+
 ## v0.99.28 - 2026-12-01
 
 - Planned Works authors two jetpack hops, across the roof gap and onto the
