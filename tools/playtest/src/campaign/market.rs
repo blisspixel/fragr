@@ -29,6 +29,10 @@ pub struct Attempt {
     /// when the survey runs through the water tanks. Absent otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub continuation: Option<stage::Facts>,
+    /// Per-action facts after the water tanks, only when the survey runs
+    /// through the roof loop. Absent otherwise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub roof: Option<stage::Facts>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -59,6 +63,8 @@ pub enum Event {
     MarketComplete,
     /// The next authored objective, `water_tanks`, completed with the body alive.
     TanksComplete,
+    /// The next authored objective, `roof_loop`, completed with the body alive.
+    RoofComplete,
     Death,
     Exhausted,
     Timeout,
@@ -92,6 +98,8 @@ pub(super) struct Recorder {
     tracker: stage::Tracker,
     /// Continue past market completion to the water tanks arrival.
     through_tanks: bool,
+    /// Continue past the water tanks to the roof-loop arrival.
+    through_roof: bool,
 }
 
 impl Recorder {
@@ -100,6 +108,16 @@ impl Recorder {
     pub(super) fn through_tanks() -> Self {
         Self {
             through_tanks: true,
+            ..Self::default()
+        }
+    }
+
+    /// A recorder whose completion is the roof-loop arrival. The tanks
+    /// completion receipt stays as a non-terminal boundary.
+    pub(super) fn through_roof() -> Self {
+        Self {
+            through_tanks: true,
+            through_roof: true,
             ..Self::default()
         }
     }
@@ -127,6 +145,7 @@ impl Recorder {
                 strip_damage: Attribution::Unknown,
                 stage: None,
                 continuation: None,
+                roof: None,
             });
             self.previous_flags = flags;
             self.tracker.reset();
@@ -182,17 +201,44 @@ impl Recorder {
                         self.tracker.close(market, tick);
                     }
                 }
-                facts
-                    .completed
-                    .iter()
-                    .any(|id| id == "water_tanks")
-                    .then_some((Outcome::Complete, Event::TanksComplete))
+                let tanks_done = facts.completed.iter().any(|id| id == "water_tanks");
+                if self.through_roof && tanks_done {
+                    if row.roof.is_none() {
+                        row.receipts.push(receipt(
+                            Event::TanksComplete,
+                            tick,
+                            state,
+                            status.clone(),
+                        ));
+                        if let Some(tanks) = row.continuation.as_mut() {
+                            self.tracker.close(tanks, tick);
+                        }
+                        row.roof = Some(stage::Facts {
+                            entry_ranged_rounds: status
+                                .as_ref()
+                                .map_or(0, |status| stage::ranged_rounds(&status.loadout)),
+                            ..Default::default()
+                        });
+                    }
+                    facts
+                        .completed
+                        .iter()
+                        .any(|id| id == "roof_loop")
+                        .then_some((Outcome::Complete, Event::RoofComplete))
+                } else {
+                    tanks_done.then_some((Outcome::Complete, Event::TanksComplete))
+                }
             }
         } else {
             None
         };
         if let Some((outcome, event)) = terminal {
-            if let Some(open) = row.continuation.as_mut().or(row.stage.as_mut()) {
+            if let Some(open) = row
+                .roof
+                .as_mut()
+                .or(row.continuation.as_mut())
+                .or(row.stage.as_mut())
+            {
                 self.tracker.close(open, tick);
             }
             row.outcome = outcome;
@@ -215,7 +261,12 @@ impl Recorder {
             .attempts
             .last_mut()
             .filter(|row| row.outcome == Outcome::InProgress)
-            .and_then(|row| row.continuation.as_mut().or(row.stage.as_mut()))
+            .and_then(|row| {
+                row.roof
+                    .as_mut()
+                    .or(row.continuation.as_mut())
+                    .or(row.stage.as_mut())
+            })
         {
             self.tracker.step(facts, decision, outcome);
         }
@@ -233,7 +284,12 @@ impl Recorder {
             .last_mut()
             .filter(|row| row.attempt == state.attempt && row.outcome == Outcome::InProgress)
         {
-            if let Some(open) = row.continuation.as_mut().or(row.stage.as_mut()) {
+            if let Some(open) = row
+                .roof
+                .as_mut()
+                .or(row.continuation.as_mut())
+                .or(row.stage.as_mut())
+            {
                 self.tracker.close(open, tick);
             }
             row.outcome = Outcome::Timeout;

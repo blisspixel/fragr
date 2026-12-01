@@ -222,9 +222,12 @@ If the numbers move and the people do not, trust the people.
 
 ### After these waves
 
-- **Continue campaign acceptance.** Episode V remains open: broaden the earned
-  M19 market/tanks prefix into the roof loop and later route, investigate supply
-  discovery before tuning ammunition, and retain failure reports. Still Here
+- **Continue campaign acceptance.** Episode V remains open. The earned M19
+  survey now records the leg after the tanks and stops if `roof_loop`
+  completes, before the tram trench. Seed 44 hesitant Assisted reaches the
+  tanks, drops through the gap between the west and middle roofs, and the
+  riverbank sweeper exhausts the run. That failure is retained. The later
+  route remains. Investigate supply discovery before tuning ammunition. Still Here
   needs human timing, voice, ambience and the [planned page stills](campaign/epilogue-still-here.md#owed-to-the-next-asset-round).
   Technical ending/replay checks do not establish pacing or finished art.
 - **Network field evidence (#434).** Two-machine jitter/loss, the real Godot
