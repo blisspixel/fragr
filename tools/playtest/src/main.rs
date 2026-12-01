@@ -1519,6 +1519,21 @@ mod tests {
             tanks.survey_mission,
             localexception_playtest::campaign::Scenario::M19Tanks
         );
+        let roof = Cli::try_parse_from([
+            "localexception-playtest",
+            "--campaign-survey",
+            "--survey-mission",
+            "m19-roof",
+        ])
+        .unwrap();
+        assert_eq!(
+            roof.survey_mission,
+            localexception_playtest::campaign::Scenario::M19Roof
+        );
+        assert!(
+            Cli::try_parse_from(["localexception-playtest", "--survey-mission", "m19-roof"])
+                .is_err()
+        );
         for args in [
             ["--map", "2"],
             ["--mode", "tdm"],
