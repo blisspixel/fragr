@@ -362,7 +362,7 @@ impl GameState {
                     damage,
                     None,
                     false,
-                    Some(WeaponType::Rocket),
+                    super::HitCredit::Gun(Some(WeaponType::Rocket)),
                 )
             } else {
                 (0, 0, false)

@@ -35,7 +35,7 @@ impl GameState {
                     WORK_DAMAGE,
                     None,
                     false,
-                    Some(WeaponType::Fists),
+                    super::HitCredit::Gun(Some(WeaponType::Fists)),
                 );
                 if participant && hp + armor > 0 {
                     self.paver_strip_hits = self.paver_strip_hits.saturating_add(1);

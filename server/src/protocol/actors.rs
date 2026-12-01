@@ -427,6 +427,40 @@ impl CampaignActor {
     pub fn is_figure(self) -> bool {
         matches!(self, Self::Figure { .. })
     }
+
+    /// Active Continuance whose pellet or blast can hurt another unit.
+    /// A Turret or a Notary does not start that fight: one clip through a
+    /// formation would wake the room. A body at work is under ceasefire.
+    /// Absorbed bots and restoration machines are not the Continuance.
+    pub fn infight_shooter(self) -> bool {
+        matches!(
+            self,
+            Self::Hostile { kind, phase, control, .. }
+                if control == ControlDomain::Union
+                    && phase != EnemyPhase::Working
+                    && !matches!(kind, EnemyKind::Turret | EnemyKind::Notary)
+        )
+    }
+
+    /// Active Continuance a pellet or blast from another unit can hurt.
+    /// Figures, companions, bodies at work, absorbed bots and restoration
+    /// machines are not this.
+    pub fn infight_target(self) -> bool {
+        matches!(
+            self,
+            Self::Hostile { phase, control, .. }
+                if control == ControlDomain::Union && phase != EnemyPhase::Working
+        )
+    }
+}
+
+/// Both bodies are in the Continuance infight pair. The caller decides the
+/// shot: a pellet, a rocket, or an explosive blast.
+pub fn continuance_infight(shooter: Option<CampaignActor>, victim: Option<CampaignActor>) -> bool {
+    match (shooter, victim) {
+        (Some(shooter), Some(victim)) => shooter.infight_shooter() && victim.infight_target(),
+        _ => false,
+    }
 }
 
 /// Identity, not callsign or control role, decides hostility. Missing identity
@@ -549,6 +583,46 @@ mod tests {
             control: ControlDomain::Union,
         };
         assert!(!turned.at_work() && hostile(Some(turned), participant));
+    }
+
+    #[test]
+    fn continuance_infight_is_a_pellet_between_active_units() {
+        let unit =
+            |kind: EnemyKind, phase: EnemyPhase, control: ControlDomain| CampaignActor::Hostile {
+                kind,
+                phase,
+                phase_started: 0,
+                phase_ends: 0,
+                seated: false,
+                mast_broken: false,
+                control,
+            };
+        let clerk = unit(EnemyKind::Clerk, EnemyPhase::Firing, ControlDomain::Union);
+        let turret = unit(EnemyKind::Turret, EnemyPhase::Firing, ControlDomain::Union);
+        let notary = unit(EnemyKind::Notary, EnemyPhase::Firing, ControlDomain::Union);
+        let working = unit(EnemyKind::Clerk, EnemyPhase::Working, ControlDomain::Union);
+        let absorbed = unit(
+            EnemyKind::Sweeper,
+            EnemyPhase::Firing,
+            ControlDomain::Absorbed,
+        );
+        let figure = CampaignActor::Figure {
+            kind: FigureKind::Voss,
+        };
+        let player = CampaignActor::Participant {};
+        assert!(continuance_infight(Some(clerk), Some(clerk)));
+        assert!(continuance_infight(Some(clerk), Some(turret)));
+        assert!(!continuance_infight(Some(turret), Some(clerk)));
+        assert!(!continuance_infight(Some(notary), Some(clerk)));
+        assert!(!continuance_infight(Some(clerk), Some(working)));
+        assert!(!continuance_infight(Some(working), Some(clerk)));
+        assert!(!continuance_infight(Some(clerk), Some(figure)));
+        assert!(!continuance_infight(Some(clerk), Some(player)));
+        assert!(!continuance_infight(Some(player), Some(clerk)));
+        assert!(!continuance_infight(Some(absorbed), Some(clerk)));
+        assert!(!continuance_infight(Some(clerk), Some(absorbed)));
+        assert!(!continuance_infight(Some(absorbed), Some(absorbed)));
+        assert!(!hostile(Some(clerk), Some(clerk)));
     }
 
     #[test]

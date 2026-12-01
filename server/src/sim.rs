@@ -529,6 +529,15 @@ enum Standing {
     Side(Option<Team>),
 }
 
+/// What a committed hit is, apart from its ray.
+/// A blast stays off the frag. A gun names that gun. An absent gun is a
+/// jammer pulse or a ram, and those stay off Continuance infight.
+#[derive(Clone, Copy)]
+pub(crate) enum HitCredit {
+    Gun(Option<WeaponType>),
+    Blast,
+}
+
 /// What a mid-map pad grants on claim.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -3698,21 +3707,35 @@ impl GameState {
         damage: i32,
         trace: Option<ShotTrace>,
     ) -> (u64, u64, bool) {
-        self.resolve_fighter_hit_for(shooter_idx, victim_idx, damage, trace, false, None)
+        self.resolve_fighter_hit_for(
+            shooter_idx,
+            victim_idx,
+            damage,
+            trace,
+            false,
+            HitCredit::Gun(None),
+        )
     }
 
-    fn resolve_fighter_hit_for(
+    pub(crate) fn resolve_fighter_hit_for(
         &mut self,
         shooter_idx: usize,
         victim_idx: usize,
         damage: i32,
         trace: Option<ShotTrace>,
         assessor_wreck: bool,
-        source_weapon: Option<WeaponType>,
+        credit: HitCredit,
     ) -> (u64, u64, bool) {
         // Provenance does not manufacture ray semantics for a resolved blast.
-        let weapon = trace.as_ref().map(|trace| trace.weapon).or(source_weapon);
+        // A blast is a Continuance shot and stays off the frag. A rocket
+        // splash names Rocket. A jammer pulse and a ram name nothing.
+        let (weapon, blast) = match credit {
+            HitCredit::Gun(source) => (trace.as_ref().map(|trace| trace.weapon).or(source), false),
+            HitCredit::Blast => (None, true),
+        };
         let damage = self.shielded(victim_idx, damage, trace.as_ref());
+        let shooter_campaign = self.players[shooter_idx].campaign;
+        let victim_campaign = self.players[victim_idx].campaign;
         let shooter_name = self.players[shooter_idx].name.clone();
         let shooter_id = self.players[shooter_idx].id;
         let self_hit = shooter_idx == victim_idx && trace.is_none();
@@ -3729,14 +3752,25 @@ impl GameState {
         let figure = self.players[victim_idx]
             .campaign
             .is_some_and(crate::protocol::CampaignActor::is_figure);
+        // A pellet, a rocket or an untyped blast between active Continuance
+        // units lands. A Turret or a Notary is not a shooter here, so one clip
+        // does not wake the room. Melee, a jammer pulse and a ram stay on
+        // damage_lands.
+        let infight = !self_hit
+            && !assessor_wreck
+            && !figure
+            && !immune
+            && crate::protocol::continuance_infight(shooter_campaign, victim_campaign)
+            && (blast || weapon.is_some_and(crate::protocol::WeaponType::is_continuance_shot));
         let hostile = !figure
             && (self_hit
                 || (!immune
-                    && if assessor_wreck {
-                        self.players[victim_idx].is_campaign_enemy()
-                    } else {
-                        self.damage_lands(shooter_idx, victim_idx)
-                    }));
+                    && (infight
+                        || if assessor_wreck {
+                            self.players[victim_idx].is_campaign_enemy()
+                        } else {
+                            self.damage_lands(shooter_idx, victim_idx)
+                        })));
         let shooter_team = self.players[shooter_idx].team;
         let victim_team = self.players[victim_idx].team;
         let teammates = shooter_team.is_some() && shooter_team == victim_team;
@@ -3844,6 +3878,12 @@ impl GameState {
             if let Some(identity) = self.encounters.hit(target_id, feet, self.tick, died) {
                 self.players[victim_idx].campaign = Some(identity);
                 self.encounters.sync_identities(&mut self.players);
+            }
+            // The hurt unit, and only that unit, holds the shooter until the
+            // shooter dies or the short bound expires.
+            if infight && !died {
+                self.encounters
+                    .note_infight(target_id, shooter_id, self.tick);
             }
         }
         self.record_m15_damage(

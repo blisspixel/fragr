@@ -135,8 +135,9 @@ mod statistics;
 mod status;
 mod vehicle;
 pub use actors::{
-    hostile, AuditorState, CampaignActor, CompanionKind, CompanionPhase, ControlDomain, EnemyKind,
-    EnemyPhase, FigureKind, SurveyorMarkState, AUDITOR_REPAIRS, SURVEYOR_MARK_RADIUS,
+    continuance_infight, hostile, AuditorState, CampaignActor, CompanionKind, CompanionPhase,
+    ControlDomain, EnemyKind, EnemyPhase, FigureKind, SurveyorMarkState, AUDITOR_REPAIRS,
+    SURVEYOR_MARK_RADIUS,
 };
 pub use blade::{ArticleBladeInfo, ArticleBladePhase, ArticleBladeState};
 pub use body::{BodyKind, Dress, ACCENTS, HUMAN_LOOKS, SYNTHETIC_LOOKS};
@@ -611,6 +612,22 @@ impl WeaponType {
             WeaponType::Rocket => 65,
             WeaponType::ArticleBlade => 70,
         }
+    }
+
+    /// A traveling pellet or blast a Continuance unit can land on another.
+    /// Fists, the Shiv and the Article Blade stay melee and do not.
+    pub fn is_continuance_shot(self) -> bool {
+        matches!(
+            self,
+            Self::Flechette
+                | Self::Rail
+                | Self::Scatter
+                | Self::Tack
+                | Self::Sniper
+                | Self::Repeater
+                | Self::Arc
+                | Self::Rocket
+        )
     }
 
     /// Rays in one shot. Every pellet is tested against cover and fighters on

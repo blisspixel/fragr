@@ -31,7 +31,14 @@ fn room() -> (GameState, Uuid, Uuid, Uuid) {
 fn frag(state: &mut GameState, killer: usize, victim: usize) {
     state.players[victim].hp = 1;
     state.players[victim].armor = 0;
-    let _ = state.resolve_fighter_hit_for(killer, victim, 500, None, false, Some(WeaponType::Rail));
+    let _ = state.resolve_fighter_hit_for(
+        killer,
+        victim,
+        500,
+        None,
+        false,
+        super::super::HitCredit::Gun(Some(WeaponType::Rail)),
+    );
 }
 
 fn spoken(state: &mut GameState) -> Vec<(String, Option<Uuid>)> {

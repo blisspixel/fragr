@@ -340,8 +340,11 @@ Difficulty changes belong to the shared
 - Every role needs coherent facing, locomotion, attack, pain, disable/death and
   any reactivation frames, with registered scale and weapon origins.
 - Sight, hearing rules, friendly fire and target selection belong to the server.
-  Proposed infighting follows explicit faction/role rules; not every unit attacks
-  its ally after one stray hit.
+  A pellet or a blast from one active Continuance unit hurts another active
+  Continuance unit. The hurt unit targets that shooter until the shooter dies
+  or four seconds pass, then returns to the player when the player is still in
+  sight. A Turret or a Notary does not start that fight. Figures, companions,
+  units at work, absorbed bots and restoration machines stay immune.
 - Test each counter with guaranteed weapons, then combinations, multiple rooms,
   solo human/agent control and spectator views, plus explicitly supported co-op
   modes. A single empty test range is insufficient.

@@ -1183,6 +1183,18 @@ impl Encounters {
         Some(enemy.identity())
     }
 
+    /// The struck unit, and only that unit, targets the shooter for a short
+    /// bound. Peers keep the player.
+    pub(crate) fn note_infight(&mut self, victim: Uuid, shooter: Uuid, tick: u64) {
+        if let Some((_, enemy)) = self
+            .enemies
+            .iter_mut()
+            .find(|(_, enemy)| enemy.id == victim)
+        {
+            enemy.note_infight(shooter, tick);
+        }
+    }
+
     /// Break a Ranged Sweeper's mast. Returns its new identity when it broke.
     pub(crate) fn break_mast(&mut self, id: Uuid) -> Option<CampaignActor> {
         let (_, enemy) = self.enemies.iter_mut().find(|(_, enemy)| enemy.id == id)?;
