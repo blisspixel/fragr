@@ -72,11 +72,12 @@ and timeouts on the continuation separately.
 
 `--survey-mission m19-roof` carries that tanks run on to `roof_loop` and
 stops before `tram_trench`. Keep the tanks receipt byte-identical to the
-tanks survey. The ground arrival is the endpoint. A flight over the roofs
-is not required and is not claimed. Seed 44 hesitant Assisted reaches the
-tanks, drops through the gap between the west and middle roofs, and the
-riverbank sweeper exhausts the run. Retain that failure. Do not treat it
-as a clear and do not add ammunition to hide it.
+tanks survey. The ground arrival is the endpoint. The authored hops are a
+separate flight the carried-kit route uses. Seed 44 hesitant Assisted
+reaches the tanks, then dies on the workshop floor to a working strip with
+no ranged rounds left, and the continues repeat that until the run exhausts.
+Retain that failure. Do not treat it as a clear and do not add ammunition
+to hide it.
 
 The historical measurements below describe their dated builds, not today's game.
 

@@ -1954,10 +1954,10 @@ mod tests {
     }
 
     #[test]
-    fn m19_roof_keeps_the_tanks_prefix_and_records_the_gap_death() {
-        // Seed 44 hesitant/Assisted reaches the tanks, then drops through the
-        // gap between the west and middle roofs. The riverbank sweeper kills
-        // that attempt, and the same descent exhausts the three continues.
+    fn m19_roof_keeps_the_tanks_prefix_and_records_the_workshop_strip() {
+        // Seed 44 hesitant/Assisted reaches the tanks with the same receipt,
+        // then dies on the workshop floor to a working strip. Every attempt
+        // repeats that strip with no ranged rounds left, and the run exhausts.
         // No kit, position, save or objective edits, and no clear is invented.
         let play = |scenario, ticks, idle_after: Option<u64>| {
             let mut actions = 0_u64;
@@ -2013,13 +2013,27 @@ mod tests {
         assert_eq!(status.loadout.ammo(AmmoPool::Bullets), 0);
         let roof = attempt.roof.as_ref().unwrap();
         assert!(roof.decision_steps > 0);
-        assert_eq!(
-            roof.shot_loss
-                .keys()
-                .map(String::as_str)
-                .collect::<Vec<_>>(),
-            ["riverbank_sweeper"]
+        assert!(roof.shot_loss.is_empty());
+        assert_eq!(roof.unattributed_loss, 0);
+        let killed = roof.death.as_ref().unwrap();
+        assert_eq!(killed.cause, "strip");
+        assert_eq!(killed.ranged_rounds, 0);
+        assert_eq!((killed.hp_before, killed.armor_before), (11, 0));
+        assert!(
+            status.feet[1].abs() < 0.05
+                && (34.5..35.5).contains(&status.feet[0])
+                && (38.5..39.5).contains(&status.feet[2]),
+            "{:?}",
+            status.feet
         );
+        assert!(failed.market.as_ref().unwrap().attempts.iter().all(|row| {
+            row.roof.as_ref().is_some_and(|facts| {
+                facts.shot_loss.is_empty()
+                    && facts.death.as_ref().is_some_and(|death| {
+                        death.cause == "strip" && death.ranged_rounds == 0 && death.hp_before == 11
+                    })
+            })
+        }));
         assert!(attempt.continuation.as_ref().unwrap().decision_steps > 0);
         let tanks_tick = tanks_terminal.tick;
         let (idle, _) = play(Scenario::M19Roof, tanks_tick + 400, Some(tanks_tick));

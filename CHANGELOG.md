@@ -4,6 +4,13 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.28 - 2026-12-01
+
+- Planned Works authors two jetpack hops, across the roof gap and onto the
+  workshop roof. On the roof loop the shared controller flies that chain,
+  keeps a fight from walking off a launch it can still reach, and walks down
+  to a hostile that has left the roof.
+
 ## v0.99.27 - 2026-12-01
 
 - A pellet or a blast from one active Continuance unit hurts another. The hurt

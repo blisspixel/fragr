@@ -14,6 +14,9 @@ const MIN_MEASURED_DUCK_DB: float = 8.0
 ## The probe has to outlast the whole take. A one second tone can end, and
 ## the radio's finished handler then starts a station track under the sample.
 const PROBE_SECONDS: float = 12.0
+## A 0.25 sine on Master cannot reach this. A hotter take is a bad recording,
+## seen on a runner as a fight level above the calm one, and is taken again.
+const PROBE_CEILING_DB: float = -12.0
 
 var _failures: int = 0
 
@@ -129,6 +132,16 @@ func _level(recorder: AudioEffectRecord, seconds: float) -> float:
 	return 20.0 * log(sqrt(sum / float(count))) / log(10.0) if sum > 0.0 else -INF
 
 
+func _measured(recorder: AudioEffectRecord, seconds: float) -> float:
+	var level: float = -INF
+	for _attempt: int in range(3):
+		level = await _level(recorder, seconds)
+		if level <= PROBE_CEILING_DB:
+			return level
+		print("test_combat_duck: discarded a take hotter than the probe: %.1f dB" % level)
+	return level
+
+
 func _check_radio_through_the_mixer() -> void:
 	var master: int = AudioServer.get_bus_index(&"Master")
 	var recorder: AudioEffectRecord = AudioEffectRecord.new()
@@ -149,20 +162,20 @@ func _check_radio_through_the_mixer() -> void:
 	radio.player.play()
 	radio._apply_volume(0.0, true)
 	await create_timer(0.5).timeout
-	var calm: float = await _level(recorder, 0.4)
+	var calm: float = await _measured(recorder, 0.4)
 	# A burst of nearby fire, the way game_manager feeds it each tick.
 	for tick: int in range(10):
 		radio.combat(2, 0)
 		await create_timer(0.05).timeout
-	var fight: float = await _level(recorder, 0.4)
+	var fight: float = await _measured(recorder, 0.4)
 	# Keep firing for a second, then stop and let it cool.
 	for tick: int in range(20):
 		radio.combat(1, 0)
 		await create_timer(0.05).timeout
-	var held: float = await _level(recorder, 0.3)
+	var held: float = await _measured(recorder, 0.3)
 	await create_timer(CombatDuck.MAX_HEAT / CombatDuck.COOL_PER_SECOND + RadioScript.DUCK_RECOVER_SECONDS + 0.5).timeout
 	_check(radio.player.stream == probe and radio.player.playing and str(radio.current_title) == "", "the probe tone is still what the radio is playing")
-	var after: float = await _level(recorder, 0.4)
+	var after: float = await _measured(recorder, 0.4)
 	print("test_combat_duck: radio through Master: calm %.1f dB, in the fight %.1f dB (%.1f), held %.1f dB, recovered %.1f dB" % [calm, fight, fight - calm, held, after])
 	_check(calm > -60.0, "the radio is audible before the fight: %.1f" % calm)
 	_check(calm - fight >= MIN_MEASURED_DUCK_DB, "nearby fire ducks the radio %d dB or more: %.1f" % [int(MIN_MEASURED_DUCK_DB), calm - fight])

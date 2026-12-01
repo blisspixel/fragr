@@ -726,7 +726,13 @@ route and work marks; `gate_open` flips with the prepared open world.
 yaw, length, half width, phase window and whether it is being worked. The
 shared controller steps out of a strip before it is worked, prefers a Paver
 preparing its strip over a nearer target, and flies an authored hop only with
-enough fuel; the walking route always remains. Completing M19 promotes into
+enough fuel. Earlier objectives fly a hop only when its landing is inside
+the current region. On the roof loop the gap hop counts as well, because its
+landing is closer and not yet inside the workshop, and a hostile standing a
+floor below is walked to rather than held on the lip. A fight does not turn
+the body off a launch it can still walk. It waits at a launch while the pack
+refills. A later launch may be reachable only by the hop before it. The
+walking route always remains. Completing M19 promotes into
 `local_exception`. Passenger Manifest and Common Carrier also require gameplay
 55 for their carried M08 and M10 receipts.
 

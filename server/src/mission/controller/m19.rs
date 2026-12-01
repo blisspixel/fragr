@@ -1,17 +1,22 @@
 //! Planned Works wire control: ordered objectives, authored jetpack hops and
 //! stepping out of a marked strip before it is worked.
 use super::*;
-use crate::movement::jetpack::{hop_input, HOP_TICKS};
+use crate::movement::jetpack::{hop_input, hop_landed, HOP_TICKS};
 use crate::protocol::{M19MapGeometry, PaverStripState};
 
 /// A hop starts only with this much fuel; a part-empty pack walks instead.
 const HOP_FUEL: u16 = 40;
 /// Walk-to-launch tolerance before thrust begins.
 const LAUNCH_REACH: f32 = 0.45;
+/// A launch this far behind the body is a retreat, not the next hop.
+const LAUNCH_RETREAT: f32 = 2.0;
 /// Margin beyond a strip edge the escape aims for.
 const STRIP_CLEARANCE: f32 = 1.2;
 /// A dormant guard farther than this does not stop objective travel.
 const DISTANT_IDLE: f32 = 12.0;
+/// A hostile this far below the roof is another floor. Holding a sightline
+/// there leaves the body on the lip, and the shot never arrives.
+const ROOF_LOWER_FLOOR: f32 = 2.0;
 /// Inside an arrival whose group still stands, close on hostiles this near.
 const HUNT_RANGE: f32 = 60.0;
 
@@ -256,7 +261,24 @@ impl MissionClient {
                     })
                 ) && (target.x - me.x).hypot(target.z - me.z) > DISTANT_IDLE
             });
-        if action.look_at.is_some() && self.m19_hops.flying.is_none() && !distant_idle {
+        // A fight yields to a hop whose launch can still be walked. The combat
+        // route toward a roof guard steps off the west roof into the gap.
+        // The same hold at the workshop lip aims down at a body that has
+        // already left the roof. Walk to that floor instead of standing there.
+        let lower_floor = self.on_roof_loop()
+            && action
+                .look_at
+                .as_ref()
+                .and_then(|look| look.player_id)
+                .and_then(|target| snapshot.players.iter().find(|p| p.id == target))
+                .is_some_and(|target| feet[1] - (target.y - PLAYER_FLOOR_Y) > ROOF_LOWER_FLOOR);
+        let hop_first = self.m19_hop_ready(world, feet);
+        if action.look_at.is_some()
+            && self.m19_hops.flying.is_none()
+            && !distant_idle
+            && !hop_first
+            && !lower_floor
+        {
             self.press_down = false;
             return navigator.route_snapshot_with_visibility(
                 world,
@@ -282,7 +304,9 @@ impl MissionClient {
                 feet: destination,
             } => {
                 self.press_down = false;
-                if let Some(input) = self.m19_hop(navigator, world, snapshot, id, feet, &region) {
+                if let Some(input) =
+                    self.m19_hop(navigator, world, snapshot, id, feet, (&region, destination))
+                {
                     return input;
                 }
                 // Arrived while the group that gates this objective still
@@ -377,8 +401,10 @@ impl MissionClient {
         }
     }
 
-    /// Walk to an authored launch whose landing lies inside the objective,
-    /// then fly it. A hop that runs out of time is abandoned for walking.
+    /// Walk to the nearest authored launch that moves toward the objective,
+    /// then fly it. A landing inside the objective counts, and so does one
+    /// that is strictly closer to the approach than the body is. A hop that
+    /// runs out of time is abandoned for walking.
     fn m19_hop(
         &mut self,
         navigator: &mut Navigator,
@@ -386,74 +412,59 @@ impl MissionClient {
         snapshot: &Snapshot,
         id: Uuid,
         feet: [f32; 3],
-        region: &crate::protocol::Region3,
+        objective: (&crate::protocol::Region3, [f32; 3]),
     ) -> Option<Action> {
+        let (region, approach) = objective;
         let g = self.m19_map.as_ref()?;
         let fuel = snapshot
             .jetpacks
             .iter()
             .find(|pack| pack.player_id == id)
             .map(|pack| pack.fuel)?;
+        let fly = |landing: [f32; 3]| {
+            let input = hop_input(
+                crate::movement::MoveState {
+                    x: feet[0],
+                    z: feet[2],
+                    y: feet[1],
+                    vx: 0.0,
+                    vz: 0.0,
+                    vy: 0.0,
+                    yaw: 0.0,
+                },
+                landing,
+            );
+            Action {
+                forward: input.forward,
+                jump: input.jump,
+                yaw: Some(input.yaw),
+                ..Action::default()
+            }
+        };
         if let Some((index, started)) = self.m19_hops.flying {
             let hop = g.jet_hops.get(index)?;
-            if region.contains(feet) || snapshot.tick.saturating_sub(started) > u64::from(HOP_TICKS)
-            {
-                if !region.contains(feet) {
+            let arrived = region.contains(feet) || hop_landed(feet, hop.landing);
+            if arrived || snapshot.tick.saturating_sub(started) > u64::from(HOP_TICKS) {
+                if !arrived {
                     self.m19_hops.failed[index] = true;
                 }
                 self.m19_hops.flying = None;
                 navigator.clear();
                 return None;
             }
-            let input = hop_input(
-                crate::movement::MoveState {
-                    x: feet[0],
-                    z: feet[2],
-                    y: feet[1],
-                    vx: 0.0,
-                    vz: 0.0,
-                    vy: 0.0,
-                    yaw: 0.0,
-                },
-                hop.landing,
-            );
-            return Some(Action {
-                forward: input.forward,
-                jump: input.jump,
-                yaw: Some(input.yaw),
-                ..Action::default()
-            });
+            return Some(fly(hop.landing));
         }
-        let (index, hop) =
-            g.jet_hops.iter().enumerate().find(|(index, hop)| {
-                !self.m19_hops.failed[*index] && region.contains(hop.landing)
-            })?;
-        if fuel < HOP_FUEL {
-            return None;
-        }
-        let at_launch = (feet[0] - hop.launch[0]).hypot(feet[2] - hop.launch[2]) <= LAUNCH_REACH
-            && (feet[1] - hop.launch[1]).abs() <= 0.05;
+        let (index, at_launch) = self.m19_reachable_hop(world, feet, region, approach)?;
+        let hop = g.jet_hops.get(index)?;
         if at_launch {
+            if fuel < HOP_FUEL {
+                // Refill on the roof. Walking on toward the objective from
+                // here is the drop between the roofs.
+                return Some(Action::default());
+            }
             self.m19_hops.flying = Some((index, snapshot.tick));
             navigator.clear();
-            let input = hop_input(
-                crate::movement::MoveState {
-                    x: feet[0],
-                    z: feet[2],
-                    y: feet[1],
-                    vx: 0.0,
-                    vz: 0.0,
-                    vy: 0.0,
-                    yaw: 0.0,
-                },
-                hop.landing,
-            );
-            return Some(Action {
-                forward: input.forward,
-                jump: input.jump,
-                yaw: Some(input.yaw),
-                ..Action::default()
-            });
+            return Some(fly(hop.landing));
         }
         Some(navigator.steer(
             world,
@@ -467,6 +478,110 @@ impl MissionClient {
             true,
         ))
     }
+}
+
+impl MissionClient {
+    fn on_roof_loop(&self) -> bool {
+        self.state
+            .as_ref()
+            .and_then(|state| state.m19.as_ref())
+            .and_then(|facts| facts.current.as_ref())
+            .is_some_and(|current| current.id == "roof_loop")
+    }
+
+    /// A hop is ready when its launch can be walked from these feet. Combat
+    /// steering then stays off that path.
+    fn m19_hop_ready(&self, world: &Navigation, feet: [f32; 3]) -> bool {
+        let Some(current) = self
+            .state
+            .as_ref()
+            .and_then(|s| s.m19.as_ref())
+            .and_then(|f| f.current.as_ref())
+        else {
+            return false;
+        };
+        let MissionObjectiveAction::Arrival {
+            region,
+            feet: approach,
+        } = &current.action
+        else {
+            return false;
+        };
+        self.m19_reachable_hop(world, feet, region, *approach)
+            .is_some()
+    }
+
+    /// Nearest useful hop whose launch is where the body stands or can be
+    /// walked to. An unreachable launch is left for the ordinary route.
+    fn m19_reachable_hop(
+        &self,
+        world: &Navigation,
+        feet: [f32; 3],
+        region: &crate::protocol::Region3,
+        approach: [f32; 3],
+    ) -> Option<(usize, bool)> {
+        let g = self.m19_map.as_ref()?;
+        let mut masked = self.m19_hops.failed;
+        loop {
+            let index = choose_m19_hop(
+                &g.jet_hops,
+                &masked,
+                feet,
+                region,
+                approach,
+                self.on_roof_loop(),
+            )?;
+            let hop = g.jet_hops.get(index)?;
+            let at_launch = (feet[0] - hop.launch[0]).hypot(feet[2] - hop.launch[2])
+                <= LAUNCH_REACH
+                && (feet[1] - hop.launch[1]).abs() <= 0.05;
+            if at_launch
+                || world
+                    .route(feet, hop.launch, crate::navigation::SEARCH_LIMIT)
+                    .status
+                    == crate::navigation::RouteStatus::Complete
+            {
+                return Some((index, at_launch));
+            }
+            masked[index] = true;
+        }
+    }
+}
+
+/// The nearest unfailed hop that gets closer to the objective without
+/// sending the body back the way it came. Already standing in the region
+/// is arrival, not another flight. A landing outside the region counts only
+/// on the roof loop, where the gap hop is the way onto the next roof.
+fn choose_m19_hop(
+    hops: &[crate::protocol::M19JetHop],
+    failed: &[bool],
+    feet: [f32; 3],
+    region: &crate::protocol::Region3,
+    approach: [f32; 3],
+    allow_nearer_landing: bool,
+) -> Option<usize> {
+    if region.contains(feet) {
+        return None;
+    }
+    let along = |point: [f32; 3]| (point[0] - approach[0]).hypot(point[2] - approach[2]);
+    let here = along(feet);
+    let mut best: Option<(usize, f32)> = None;
+    for (index, hop) in hops.iter().enumerate() {
+        if failed.get(index).copied().unwrap_or(true) {
+            continue;
+        }
+        let progresses = region.contains(hop.landing)
+            || (allow_nearer_landing && along(hop.landing) + 0.05 < here);
+        let approaches = along(hop.launch) <= here + LAUNCH_RETREAT;
+        if !progresses || !approaches {
+            continue;
+        }
+        let distance = (hop.launch[0] - feet[0]).hypot(hop.launch[2] - feet[2]);
+        if best.is_none_or(|(_, nearest)| distance < nearest) {
+            best = Some((index, distance));
+        }
+    }
+    best.map(|(index, _)| index)
 }
 
 #[cfg(test)]
@@ -615,6 +730,117 @@ mod tests {
         assert_eq!(
             exit.yaw(&[moved], later, &arena.solids),
             strip_escape(&moved, later, &arena.solids)
+        );
+    }
+
+    #[test]
+    fn the_roof_hops_are_taken_nearest_launch_first_and_the_gallery_hop_stays_the_stair() {
+        use crate::protocol::{M19JetHop, Region3};
+        let hops = [
+            M19JetHop {
+                launch: [-49.0, 1.5, -14.5],
+                landing: [-49.0, 4.5, -6.0],
+            },
+            M19JetHop {
+                launch: [-3.0, 6.0, 45.0],
+                landing: [5.5, 6.5, 45.0],
+            },
+            M19JetHop {
+                launch: [23.0, 6.5, 44.0],
+                landing: [28.5, 6.0, 45.0],
+            },
+        ];
+        let failed = [false; 4];
+        let roof = Region3 {
+            min: [26.6, 0.0, 38.6],
+            max: [45.4, 7.0, 51.4],
+        };
+        let stair = Region3 {
+            min: [-58.0, 4.3, -7.6],
+            max: [-36.0, 6.5, 2.0],
+        };
+        let roof_approach = [36.0, 0.0, 45.0];
+        // On the tanks, and again at the west-roof launch, the gap hop is
+        // nearer than the workshop hop. The gallery hop points the wrong way.
+        assert_eq!(
+            choose_m19_hop(
+                &hops,
+                &failed,
+                [-36.0, 6.0, 26.0],
+                &roof,
+                roof_approach,
+                true
+            ),
+            Some(1)
+        );
+        assert_eq!(
+            choose_m19_hop(
+                &hops,
+                &failed,
+                [-3.0, 6.0, 45.0],
+                &roof,
+                roof_approach,
+                true
+            ),
+            Some(1)
+        );
+        // A step past that launch, still on the west roof, does not abandon
+        // the gap for the workshop launch across it.
+        assert_eq!(
+            choose_m19_hop(
+                &hops,
+                &failed,
+                [-2.4, 6.0, 45.0],
+                &roof,
+                roof_approach,
+                true
+            ),
+            Some(1)
+        );
+        // After the gap, the workshop hop is the one ahead. The gap launch
+        // is behind and is not flown again.
+        assert_eq!(
+            choose_m19_hop(&hops, &failed, [6.0, 6.5, 45.0], &roof, roof_approach, true),
+            Some(2)
+        );
+        assert_eq!(
+            choose_m19_hop(
+                &hops,
+                &failed,
+                [30.0, 6.0, 45.0],
+                &roof,
+                roof_approach,
+                true
+            ),
+            None
+        );
+        assert_eq!(
+            choose_m19_hop(
+                &hops,
+                &failed,
+                [-49.0, 1.5, -14.5],
+                &stair,
+                [-49.0, 4.5, -6.0],
+                false
+            ),
+            Some(0)
+        );
+        // The roof chain is not a shortcut through the market. A body still
+        // south of that objective keeps the ground route.
+        let market = Region3 {
+            min: [8.0, 0.0, 16.0],
+            max: [40.0, 4.0, 36.0],
+        };
+        assert_eq!(
+            choose_m19_hop(
+                &hops,
+                &failed,
+                [2.5, 0.0, -14.0],
+                &market,
+                [18.0, 0.0, 24.0],
+                false
+            ),
+            None
         );
     }
 }
