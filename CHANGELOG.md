@@ -4,6 +4,14 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.27 - 2026-12-01
+
+- A pellet or a blast from one active Continuance unit hurts another. The hurt
+  unit targets that shooter until the shooter dies or four seconds pass, then
+  returns to the player when the player is still in sight. A Turret or a Notary
+  does not start that fight. Figures, companions, units at work, absorbed bots
+  and restoration machines stay immune.
+
 ## v0.99.26 - 2026-11-30
 
 - An occupied jeep, motorcycle, boat and light aircraft, the jetpack, a Paver's

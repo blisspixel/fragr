@@ -284,8 +284,14 @@ impl GameState {
                 || (blast.source == BlastSource::AssessorWreck
                     && !player.campaign.is_some_and(|actor| actor.is_enemy()))
                 || (blast.source != BlastSource::AssessorWreck
-                    && owner
-                        .is_some_and(|owner| owner != target && !self.damage_lands(owner, target)))
+                    && owner.is_some_and(|owner| {
+                        owner != target
+                            && !self.damage_lands(owner, target)
+                            && !crate::protocol::continuance_infight(
+                                self.players[owner].campaign,
+                                self.players[target].campaign,
+                            )
+                    }))
             {
                 continue;
             }
@@ -303,7 +309,10 @@ impl GameState {
                 damage,
                 None,
                 blast.source == BlastSource::AssessorWreck,
-                None,
+                // Untyped. A rocket splash names its gun on the other path.
+                // Blast is only how resolve tells this from a jammer pulse or
+                // a ram, and this damage number stays the blast's own.
+                super::HitCredit::Blast,
             );
             if hp + armor == 0 {
                 continue;

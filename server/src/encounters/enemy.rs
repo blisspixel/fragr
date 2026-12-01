@@ -316,6 +316,9 @@ pub(super) struct EnemyController {
     started: u64,
     until: u64,
     target: Option<Uuid>,
+    /// Shooter of the pellet or blast that hurt this body, and the first tick
+    /// the grudge no longer holds.
+    infight: Option<(Uuid, u64)>,
     last_known: [f32; 3],
     search_until: u64,
     /// Authored post. A walking guard that lost its quarry returns here.
@@ -486,6 +489,12 @@ pub(crate) fn channel_ticks(difficulty: CampaignDifficulty) -> u64 {
     }
 }
 
+/// How long a hurt Continuance unit keeps the shooter that landed a pellet
+/// or a blast. Four seconds. Hit stun is at most 16 ticks and the slowest
+/// return tell is 20, so one return shot fits on every difficulty. A later
+/// pellet refreshes the bound. The shooter dying ends it sooner.
+pub(crate) const INFIGHT_TICKS: u64 = 80;
+
 /// Visual pursuit memory from the last seen feet. Alarm dispatch stays 600.
 /// Every kind uses the tier, including Crawler and Jammer.
 pub(crate) fn pursuit_memory(difficulty: CampaignDifficulty) -> u64 {
@@ -603,6 +612,7 @@ impl EnemyController {
             started: tick,
             until: tick,
             target: None,
+            infight: None,
             last_known: alarm_position,
             home: alarm_position,
             chased: false,
@@ -840,6 +850,11 @@ impl EnemyController {
         self.until = tick.saturating_add(duration);
     }
 
+    /// The hurt unit holds this shooter. A later landed pellet refreshes it.
+    pub(super) fn note_infight(&mut self, shooter: Uuid, tick: u64) {
+        self.infight = Some((shooter, tick.saturating_add(INFIGHT_TICKS)));
+    }
+
     pub fn hit(&mut self, tick: u64, died: bool) {
         self.wake();
         self.flank = None;
@@ -1013,32 +1028,54 @@ impl EnemyController {
                 true
             }
         };
-        let target = self
-            .target
-            .and_then(|id| snapshot.players.iter().find(|p| p.id == id).filter(visible))
-            .or_else(|| {
-                // A committed attack never snaps to a replacement target.
-                (!matches!(
-                    self.phase,
-                    EnemyPhase::Windup
-                        | EnemyPhase::Firing
-                        | EnemyPhase::Leaping
-                        | EnemyPhase::Charging
-                ))
-                .then(|| {
-                    snapshot
-                        .players
-                        .iter()
-                        .filter(visible)
-                        .filter(noticed)
-                        .min_by(|a, b| {
-                            (a.x - me.x)
-                                .hypot(a.z - me.z)
-                                .total_cmp(&(b.x - me.x).hypot(b.z - me.z))
-                        })
+        if self.infight.is_some_and(|(id, until)| {
+            tick >= until
+                || !snapshot.players.iter().any(|p| {
+                    p.id == id && p.hp > 0 && p.campaign.is_some_and(CampaignActor::infight_target)
                 })
-                .flatten()
-            });
+        }) {
+            self.infight = None;
+        }
+        let seen_shooter = self.infight.and_then(|(id, _)| {
+            snapshot.players.iter().find(|p| p.id == id).filter(|p| {
+                let solids = &state.current_arena().solids;
+                p.hp > 0
+                    && (p.x - me.x).hypot(p.z - me.z) <= sight_range
+                    && line_of_sight(eye, centre(p), solids)
+            })
+        });
+        // A committed attack never snaps to a replacement target. The
+        // infight bound is the exception: the hurt unit holds the shooter
+        // until that shooter dies or the bound ends, and does not trade
+        // the shot back to a player it can still see.
+        let target = if self.infight.is_some() {
+            seen_shooter
+        } else {
+            self.target
+                .and_then(|id| snapshot.players.iter().find(|p| p.id == id).filter(visible))
+                .or_else(|| {
+                    (!matches!(
+                        self.phase,
+                        EnemyPhase::Windup
+                            | EnemyPhase::Firing
+                            | EnemyPhase::Leaping
+                            | EnemyPhase::Charging
+                    ))
+                    .then(|| {
+                        snapshot
+                            .players
+                            .iter()
+                            .filter(visible)
+                            .filter(noticed)
+                            .min_by(|a, b| {
+                                (a.x - me.x)
+                                    .hypot(a.z - me.z)
+                                    .total_cmp(&(b.x - me.x).hypot(b.z - me.z))
+                            })
+                    })
+                    .flatten()
+                })
+        };
         if let Some(target) = target {
             self.end_spine_march();
             self.target = Some(target.id);

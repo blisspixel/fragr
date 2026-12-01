@@ -1,7 +1,9 @@
 use crate::maps::AuthoredMap;
-use crate::protocol::{Action, CampaignActor, EnemyKind, EnemyPhase, LookAt, Role, WeaponType};
+use crate::protocol::{
+    Action, CampaignActor, EnemyKind, EnemyPhase, FigureKind, LookAt, Role, WeaponType,
+};
 use crate::session::GameSession;
-use crate::sim::PLAYER_FLOOR_Y;
+use crate::sim::{HitCredit, PLAYER_FLOOR_Y};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -974,4 +976,406 @@ fn alarm_arrival_routes_around_cover_using_the_shared_movement_controller() {
             .hp,
         100
     );
+}
+
+fn infight_map(enemies: serde_json::Value, solids: serde_json::Value) -> (GameSession, Uuid) {
+    let doc = json!({
+        "version": 1,
+        "map_id": 1002,
+        "name": "Infight fixture",
+        "half_extent": 24,
+        "ground": "concrete",
+        "equipment": "discovery",
+        "solids": solids,
+        "spawns": [{"id": "entry", "feet": [0, 0, -6], "yaw": 1.5707964}],
+        "landmarks": [{"id": "exit", "feet": [0, 0, 10]}],
+        "encounters": [{
+            "id": "lane",
+            "regions": [{"min": [-6, 0, -6], "max": [6, 2, 2]}],
+            "enemies": enemies
+        }]
+    });
+    let map = AuthoredMap::read(serde_json::to_vec(&doc).unwrap().as_slice()).unwrap();
+    let mut session = GameSession::with_authored_map(map);
+    session.state.seed(42);
+    let id = Uuid::from_u128(100);
+    session.state.add_player(id, "Visitor".into(), Role::Human);
+    (session, id)
+}
+
+fn named(session: &GameSession, name: &str) -> Uuid {
+    session
+        .state
+        .players
+        .iter()
+        .find(|p| p.name == name)
+        .unwrap()
+        .id
+}
+
+fn body_hp(session: &GameSession, id: Uuid) -> i32 {
+    session
+        .state
+        .players
+        .iter()
+        .find(|p| p.id == id)
+        .unwrap()
+        .hp
+}
+
+fn place_body(session: &mut GameSession, id: Uuid, x: f32, z: f32) {
+    let player = session
+        .state
+        .players
+        .iter_mut()
+        .find(|p| p.id == id)
+        .unwrap();
+    player.x = x;
+    player.z = z;
+}
+
+/// A token wait steps a clerk off the line before its tell. Put living bodies
+/// back before the tick so the committed aim and the pellet stay on the lane.
+/// The tell itself is planted, so the shot leaves from this place.
+fn pin_lane(session: &mut GameSession, spots: &[(Uuid, f32, f32)]) {
+    for &(id, x, z) in spots {
+        let Some(body) = session.state.players.iter_mut().find(|p| p.id == id) else {
+            continue;
+        };
+        if body.hp <= 0 {
+            continue;
+        }
+        body.x = x;
+        body.z = z;
+        body.vx = 0.0;
+        body.vz = 0.0;
+    }
+}
+
+fn clerk_lane(front: [f32; 3], rear: [f32; 3], solids: serde_json::Value) -> (GameSession, Uuid) {
+    infight_map(
+        json!([
+            {"id": "front", "kind": "clerk", "feet": front, "yaw": 4.712389},
+            {"id": "rear", "kind": "clerk", "feet": rear, "yaw": 4.712389}
+        ]),
+        solids,
+    )
+}
+
+/// The rear Clerk's pellet, aimed through the front Clerk at the player,
+/// drops the front Clerk. That Clerk fires back, and a player who has
+/// stepped behind the screen takes no further hurt while they finish it.
+#[test]
+fn a_rear_clerk_pellet_hurts_the_front_clerk_and_the_player_is_left_alone() {
+    let screen = json!([{
+        "id": "screen",
+        "min": [-2.0, 0.0, -3.0],
+        "max": [2.0, 3.0, -2.0],
+        "surface": "enamel"
+    }]);
+    let (mut session, player) = clerk_lane([0.0, 0.0, 3.0], [0.0, 0.0, 6.0], screen);
+    enter(&mut session, player);
+    let front = named(&session, "front");
+    let rear = named(&session, "rear");
+    let mut hurt = false;
+    let mut held = 0;
+    let mut answered = false;
+    let mut player_z = 0.0;
+    for _ in 0..90 {
+        pin_lane(
+            &mut session,
+            &[(front, 0.0, 3.0), (rear, 0.0, 6.0), (player, 0.0, player_z)],
+        );
+        advance(&mut session, 1);
+        if !hurt {
+            let struck = session.state.shot_results.iter().any(|shot| {
+                shot.shooter_id == rear && shot.target_id == Some(front) && shot.damage > 0
+            });
+            if struck {
+                assert!(body_hp(&session, front) < 60);
+                player_z = -8.0;
+                place_body(&mut session, player, 0.0, player_z);
+                held = body_hp(&session, player);
+                hurt = true;
+            }
+            continue;
+        }
+        assert_eq!(body_hp(&session, player), held);
+        if let Some(shot) = session
+            .state
+            .shot_results
+            .iter()
+            .find(|shot| shot.shooter_id == front)
+        {
+            assert_eq!(shot.target_id, Some(rear));
+            assert!(shot.damage > 0);
+            answered = true;
+            break;
+        }
+    }
+    assert!(hurt, "the rear pellet must meet the front clerk");
+    assert!(answered, "the front clerk must fire on the rear clerk");
+}
+
+/// A grenade between two Clerks is an untyped blast, and it still starts the
+/// same short fight. The rear Clerk stays outside the radius, so the front
+/// Clerk has a living shooter to answer.
+#[test]
+fn a_clerk_blast_hurts_the_other_clerk_and_that_clerk_fires_back() {
+    let (mut session, player) = clerk_lane([0.0, 0.0, 3.0], [0.0, 0.0, 6.0], json!([]));
+    enter(&mut session, player);
+    let front = named(&session, "front");
+    let rear = named(&session, "rear");
+    let player_hp = body_hp(&session, player);
+    session.state.test_blast(rear, [0.0, 0.9, 3.2], 1.5, 40.0);
+    let front_after = body_hp(&session, front);
+    assert!(
+        (1..60).contains(&front_after),
+        "front hp after the blast is {front_after}"
+    );
+    assert_eq!(body_hp(&session, rear), 60);
+    assert_eq!(body_hp(&session, player), player_hp);
+    // The rear Clerk was aiming through the front Clerk at the player. Step
+    // the player aside so that lane does not finish the wounded Clerk before
+    // the grudge can answer.
+    place_body(&mut session, player, 8.0, 0.0);
+    let mut answered = false;
+    for _ in 0..90 {
+        pin_lane(
+            &mut session,
+            &[(front, 0.0, 3.0), (rear, 0.0, 6.0), (player, 8.0, 0.0)],
+        );
+        advance(&mut session, 1);
+        assert!(
+            body_hp(&session, front) > 0,
+            "the wounded clerk must live to answer"
+        );
+        if session
+            .state
+            .shot_results
+            .iter()
+            .any(|shot| shot.shooter_id == front && shot.target_id == Some(rear) && shot.damage > 0)
+        {
+            answered = true;
+            break;
+        }
+    }
+    assert!(
+        answered,
+        "the hurt clerk must fire on the clerk who blasted it"
+    );
+}
+
+#[test]
+fn the_front_clerk_returns_to_a_visible_player_when_the_shooter_dies() {
+    let (mut session, player) = clerk_lane([0.0, 0.0, 3.0], [0.0, 0.0, 6.0], json!([]));
+    enter(&mut session, player);
+    let front = named(&session, "front");
+    let rear = named(&session, "rear");
+    let mut hurt = false;
+    for _ in 0..60 {
+        pin_lane(
+            &mut session,
+            &[(front, 0.0, 3.0), (rear, 0.0, 6.0), (player, 0.0, 0.0)],
+        );
+        advance(&mut session, 1);
+        if session
+            .state
+            .shot_results
+            .iter()
+            .any(|shot| shot.shooter_id == rear && shot.target_id == Some(front) && shot.damage > 0)
+        {
+            hurt = true;
+            break;
+        }
+    }
+    assert!(hurt, "the rear pellet must meet the front clerk");
+    place_body(&mut session, rear, 30.0, 6.0);
+    let rear_body = session
+        .state
+        .players
+        .iter_mut()
+        .find(|p| p.id == rear)
+        .unwrap();
+    rear_body.hp = 0;
+    let mut returned = false;
+    for _ in 0..50 {
+        pin_lane(&mut session, &[(front, 0.0, 3.0), (player, 0.0, 0.0)]);
+        advance(&mut session, 1);
+        if session.state.shot_results.iter().any(|shot| {
+            shot.shooter_id == front && shot.target_id == Some(player) && shot.damage > 0
+        }) {
+            returned = true;
+            break;
+        }
+    }
+    assert!(
+        returned,
+        "a visible player is the target again once the shooter is down"
+    );
+}
+
+#[test]
+fn a_miss_and_a_turret_do_not_start_the_fight() {
+    let (mut session, player) = clerk_lane([4.0, 0.0, 3.0], [0.0, 0.0, 6.0], json!([]));
+    enter(&mut session, player);
+    let front = named(&session, "front");
+    let rear = named(&session, "rear");
+    let mut rear_fired = false;
+    for _ in 0..40 {
+        advance(&mut session, 1);
+        if session
+            .state
+            .shot_results
+            .iter()
+            .any(|shot| shot.shooter_id == rear && shot.damage > 0)
+        {
+            rear_fired = true;
+            break;
+        }
+    }
+    assert!(rear_fired, "the rear clerk must fire");
+    assert_eq!(body_hp(&session, front), 60);
+    for _ in 0..30 {
+        advance(&mut session, 1);
+        assert!(session
+            .state
+            .shot_results
+            .iter()
+            .all(|shot| { shot.target_id != Some(front) || shot.shooter_id == player }));
+        assert!(session
+            .state
+            .shot_results
+            .iter()
+            .filter(|shot| shot.shooter_id == front)
+            .all(|shot| shot.target_id == Some(player)));
+    }
+
+    let (mut session, player) = infight_map(
+        json!([
+            {"id": "front", "kind": "clerk", "feet": [0.0, 0.0, 3.0], "yaw": 4.712389},
+            {"id": "side", "kind": "clerk", "feet": [4.0, 0.0, 3.0], "yaw": 4.712389},
+            {"id": "gun", "kind": "turret", "feet": [0.0, 0.0, 6.0], "yaw": 4.712389}
+        ]),
+        json!([]),
+    );
+    enter(&mut session, player);
+    let front = named(&session, "front");
+    let side = named(&session, "side");
+    let gun = named(&session, "gun");
+    let mut turret_fired = false;
+    for _ in 0..50 {
+        pin_lane(
+            &mut session,
+            &[(front, 0.0, 3.0), (gun, 0.0, 6.0), (player, 0.0, 0.0)],
+        );
+        advance(&mut session, 1);
+        if let Some(shot) = session
+            .state
+            .shot_results
+            .iter()
+            .find(|shot| shot.shooter_id == gun)
+        {
+            assert_eq!(shot.target_id, Some(front));
+            assert_eq!(shot.damage, 0);
+            turret_fired = true;
+            break;
+        }
+    }
+    assert!(turret_fired, "the turret must fire through the front clerk");
+    assert_eq!(body_hp(&session, front), 60);
+    for _ in 0..20 {
+        pin_lane(
+            &mut session,
+            &[(front, 0.0, 3.0), (gun, 0.0, 6.0), (player, 0.0, 0.0)],
+        );
+        advance(&mut session, 1);
+        assert!(session.state.shot_results.iter().all(|shot| {
+            shot.target_id != Some(gun)
+                && (shot.shooter_id != side || shot.target_id == Some(player))
+        }));
+    }
+}
+
+#[test]
+fn a_figure_a_companion_and_a_body_at_work_stay_immune() {
+    let (mut session, player) = clerk_lane([0.0, 0.0, 3.0], [0.0, 0.0, 6.0], json!([]));
+    enter(&mut session, player);
+    let front = named(&session, "front");
+    let rear = named(&session, "rear");
+    let rear_at = session
+        .state
+        .players
+        .iter()
+        .position(|p| p.id == rear)
+        .unwrap();
+    let front_at = session
+        .state
+        .players
+        .iter()
+        .position(|p| p.id == front)
+        .unwrap();
+    let CampaignActor::Hostile {
+        kind,
+        seated,
+        mast_broken,
+        control,
+        ..
+    } = session.state.players[front_at].campaign.unwrap()
+    else {
+        panic!("front clerk");
+    };
+    session.state.players[front_at].campaign = Some(CampaignActor::Hostile {
+        kind,
+        phase: EnemyPhase::Working,
+        phase_started: 0,
+        phase_ends: 0,
+        seated,
+        mast_broken,
+        control,
+    });
+    let untouched = body_hp(&session, front);
+    session.state.resolve_fighter_hit_for(
+        rear_at,
+        front_at,
+        20,
+        None,
+        false,
+        HitCredit::Gun(Some(WeaponType::Tack)),
+    );
+    assert_eq!(body_hp(&session, front), untouched);
+
+    session.state.players[front_at].campaign = Some(CampaignActor::Figure {
+        kind: FigureKind::Voss,
+    });
+    session.state.resolve_fighter_hit_for(
+        rear_at,
+        front_at,
+        20,
+        None,
+        false,
+        HitCredit::Gun(Some(WeaponType::Tack)),
+    );
+    assert_eq!(body_hp(&session, front), untouched);
+
+    let companion = session
+        .state
+        .spawn_campaign_companion([0.0, 0.0, 1.5], false)
+        .unwrap();
+    let companion_at = session
+        .state
+        .players
+        .iter()
+        .position(|p| p.id == companion)
+        .unwrap();
+    let companion_hp = body_hp(&session, companion);
+    session.state.resolve_fighter_hit_for(
+        rear_at,
+        companion_at,
+        20,
+        None,
+        false,
+        HitCredit::Gun(Some(WeaponType::Tack)),
+    );
+    assert_eq!(body_hp(&session, companion), companion_hp);
 }
