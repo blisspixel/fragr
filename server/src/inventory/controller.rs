@@ -364,18 +364,18 @@ pub fn control_action_with_target_filter(
     // cancel the reload on the server. Keep the held gun selected, and ask
     // it to reload when its pool still has rounds. The other miss is fists
     // in hand while an owned gun is empty and its pool has rounds: equip
-    // that gun. A gun that can already fire stayed ahead of both.
+    // that gun, without taking this tick's movement off the melee fallback.
+    // A gun that can already fire stayed ahead of both.
     let keep_held_magazine = requested.is_none()
         && selected.ammo_pool().is_none()
         && (magazine_reloading(loadout, held) || magazine_needs_reserve(loadout, held));
-    if !keep_held_magazine && requested.is_none() && selected.ammo_pool().is_none() {
-        if let Some(gun) = RANGED_READY
+    let arm_dry = if !keep_held_magazine && requested.is_none() && selected.ammo_pool().is_none() {
+        RANGED_READY
             .into_iter()
             .find(|weapon| magazine_needs_reserve(loadout, *weapon))
-        {
-            selected = gun;
-        }
-    }
+    } else {
+        None
+    };
     action.weapon_swap = (selected != held).then_some(selected);
     if keep_held_magazine {
         action.weapon_swap = None;
@@ -383,6 +383,10 @@ pub fn control_action_with_target_filter(
         if magazine_needs_reserve(loadout, held) {
             action.reload = true;
         }
+    } else if let Some(gun) = arm_dry {
+        action.weapon_swap = Some(gun);
+        action.reload = true;
+        action.fire = false;
     }
     let dry = !usable(loadout, selected);
     if dry {
@@ -480,11 +484,13 @@ pub fn control_action_with_target_filter(
             });
         }
     }
-    // The melee block above arms a fist swing. The server weapon is still
-    // the held gun, and an empty magazine must not take that trigger.
+    // The melee block above arms a fist swing. An empty magazine must not
+    // take that trigger. A held dry gun also has to stay selected.
     if keep_held_magazine {
         action.fire = false;
         action.weapon_swap = None;
+    } else if arm_dry.is_some() {
+        action.fire = false;
     }
     action
 }

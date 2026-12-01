@@ -1130,8 +1130,7 @@ fn empty_magazine_with_reserve_is_equipped_when_nothing_else_can_fire() {
     assert!(action.reload);
     assert!(!action.fire);
 
-    // Holding the empty gun keeps it selected and still closes to fist range.
-    // A swap to fists would cancel the reload. A gun-range hold would stop short.
+    // Equipping that gun must not stop the close. Gun range would hold at 15 m.
     let enemy = Uuid::from_u128(20);
     game.add_player(enemy, "In the open".into(), crate::protocol::Role::Human);
     let mut snapshot = game.snapshot();
@@ -1148,6 +1147,22 @@ fn empty_magazine_with_reserve_is_equipped_when_nothing_else_can_fire() {
             player.z = 0.0;
         }
     }
+    let action = control_action(
+        id,
+        &snapshot,
+        Some(&dry),
+        Action {
+            fire: true,
+            ..Default::default()
+        },
+    );
+    assert_eq!(action.weapon_swap, Some(WeaponType::Flechette));
+    assert!(action.reload);
+    assert!(!action.fire);
+    assert!(action.forward);
+
+    // Holding the empty gun keeps it selected and still closes to fist range.
+    // A swap to fists would cancel the reload. A gun-range hold would stop short.
     let held_dry = view(&inventory, WeaponType::Flechette, 0);
     let action = control_action(
         id,
