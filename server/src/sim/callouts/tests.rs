@@ -247,7 +247,14 @@ fn a_call_that_stopped_being_true_is_never_said() {
     state.players[index].hp = 1;
     state.players[index].armor = 0;
     let killer = state.players.iter().position(|p| p.id != runner).unwrap();
-    let _ = state.resolve_fighter_hit_for(killer, index, 500, None, false, None);
+    let _ = state.resolve_fighter_hit_for(
+        killer,
+        index,
+        500,
+        None,
+        false,
+        super::super::HitCredit::Gun(None),
+    );
     let (said, _) = run(&mut state, 120);
     assert!(said.is_empty(), "{said:?}");
 }
