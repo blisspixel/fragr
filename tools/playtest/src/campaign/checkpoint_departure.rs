@@ -99,7 +99,7 @@ fn stage_hatch_checkpoint(session: &mut GameSession, evidence: &mut Evidence) {
         }
         place(session, id, feet);
         for _ in 0..8 {
-            for body in session.state.players {
+            for body in &mut session.state.players {
                 if body.is_campaign_enemy() {
                     body.hp = 0;
                 }
