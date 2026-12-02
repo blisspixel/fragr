@@ -41,10 +41,10 @@ func _run() -> void:
 
 func _test_settings() -> void:
 	var prefs: LocalExceptionSettings = LocalExceptionSettings.new(_settings_path)
-	_check(prefs.announcer() == LocalExceptionSettings.ANNOUNCER_ON, "the announcer defaults to On")
+	_check(prefs.announcer() == LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, "the announcer defaults to Big moments only")
 	for bad: Variant in [3, -1, "off", 1.5, null]:
 		prefs.set_value("audio", "announcer", bad)
-		_check(prefs.announcer() == LocalExceptionSettings.ANNOUNCER_ON, "an invalid announcer mode falls back to On: " + str(bad))
+		_check(prefs.announcer() == LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, "an invalid announcer mode falls back to Big moments only: " + str(bad))
 	prefs.set_value("audio", "announcer", LocalExceptionSettings.ANNOUNCER_OFF)
 	prefs.set_value("audio", "announcer_volume", 4.0)
 	_check(float(prefs.get_value("audio", "announcer_volume")) == 1.0, "announcer volume is bounded")
@@ -84,6 +84,7 @@ func _host_calls() -> Array[bool]:
 func _test_hud_gate() -> void:
 	var prefs: LocalExceptionSettings = LocalExceptionSettings.new(_settings_path)
 	prefs.reset_all()
+	prefs.set_value("audio", "announcer", LocalExceptionSettings.ANNOUNCER_ON)
 	hud.apply_preferences(prefs)
 	var calls: Array[bool] = _host_calls()
 	_check(calls == ([true, true, true, true, true] as Array[bool]), "On shows every Host call: " + str(calls))
@@ -139,25 +140,33 @@ func _test_match_menu() -> void:
 	if mode == null or volume == null:
 		menu.queue_free()
 		return
-	_check(mode.selected == 0 and mode.item_count == 3 and not mode.disabled, "it shows the saved mode")
-	mode.select(1)
-	mode.item_selected.emit(1)
-	_check(prefs.announcer() == LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, "choosing a mode saves it at once")
+	_check(mode.selected == 1 and mode.item_count == 3 and not mode.disabled, "it shows the saved mode")
+	mode.select(0)
+	mode.item_selected.emit(0)
+	_check(prefs.announcer() == LocalExceptionSettings.ANNOUNCER_ON, "choosing a mode saves it at once")
 	var saved: LocalExceptionSettings = LocalExceptionSettings.new(_settings_path)
 	saved.load_from_disk()
-	_check(saved.announcer() == LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, "the mode reached the settings file")
+	_check(saved.announcer() == LocalExceptionSettings.ANNOUNCER_ON, "the mode reached the settings file")
 	volume.value = 0.0
 	_check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Announcer")), "the volume is heard at once")
-	_check(is_equal_approx(float(prefs.get_value("audio", "announcer_volume")), 0.9), "the volume is a draft until the menu closes")
+	_check(is_equal_approx(float(prefs.get_value("audio", "announcer_volume")), 0.6), "the volume is a draft until the menu closes")
 	menu.close()
-	_check(is_equal_approx(float(prefs.get_value("audio", "announcer_volume")), 0.0) and prefs.announcer() == LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, "closing saves the volume and keeps the mode")
+	_check(is_equal_approx(float(prefs.get_value("audio", "announcer_volume")), 0.0) and prefs.announcer() == LocalExceptionSettings.ANNOUNCER_ON, "closing saves the volume and keeps the mode")
 	menu.open()
 	await process_frame
 	await process_frame
-	_check(mode.selected == 1 and is_equal_approx(volume.value, 0.0), "reopening shows the saved row")
+	_check(mode.selected == 0 and is_equal_approx(volume.value, 0.0), "reopening shows the saved row")
 	var panel: Rect2 = menu._panel.get_global_rect()
 	_check(panel.encloses(mode.get_global_rect()) and panel.encloses(volume.get_global_rect()), "the row fits the match menu")
 	_check(volume.size.x >= 160.0, "the announcer slider is wide enough to use: %d" % int(volume.size.x))
+	var shortcut: Button = menu.find_child("AudioSettings", true, false) as Button
+	shortcut.pressed.emit()
+	var audio: SettingsPanel = menu.find_child("SettingsPanel", true, false) as SettingsPanel
+	_check(audio != null and audio.current_page() == "AUDIO", "the match menu opens the mixer directly")
+	if audio != null:
+		for channel: String in ["master", "effects", "music", "announcer_volume", "voice"]:
+			_check(audio.find_child(channel, true, false) is HSlider, "the mixer offers " + channel)
+		audio.cancel()
 	menu.close()
 	menu.queue_free()
 	await process_frame

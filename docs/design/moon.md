@@ -7,9 +7,10 @@ Fresh-player acceptance remains open, and no later lunar mission is built.
 These are linked authoring targets, with implementation evidence and remaining
 acceptance recorded in the [M06 plan](../plans/m06-port-of-entry-prototype.md).
 
-An established settlement under pressure controls, not an empty landing pad.
-The port, habitation ring, custody archive and launch berth belong to the same
-constructed society. People work, store belongings and maintain equipment.
+The port, habitation ring, custody archive and launch berth serve one small
+lunar hub. A dock worker can walk home by the service route. Give the crew
+somewhere to store personal things and somewhere to leave a pressure suit
+for the next shift.
 
 | Level | Visual and emotional anchor |
 |---|---|

@@ -3,7 +3,9 @@
 //! are monotone over an attempt; only their first observed transition after
 //! this boundary has stage timing, and even that does not identify an owner.
 use super::teaching::Stage;
-use localexception_server::protocol::{CampaignRunStatus, LoadoutState, MissionState};
+use localexception_server::protocol::{
+    CampaignRunStatus, InteractionKind, LoadoutState, MissionPhase, MissionState,
+};
 use serde::{Deserialize, Serialize};
 
 pub(super) mod stage;
@@ -13,6 +15,46 @@ mod tests;
 #[derive(Debug, Default, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Metrics {
     pub attempts: Vec<Attempt>,
+}
+
+impl Metrics {
+    pub(super) fn earned_departure(
+        &self,
+        final_attempt: u32,
+        teaching: &super::teaching::Metrics,
+    ) -> bool {
+        let Some(last) = self.attempts.last() else {
+            return false;
+        };
+        if last.attempt != final_attempt
+            || last.outcome != Outcome::Complete
+            || !last.earned_departure()
+        {
+            return false;
+        }
+        // Each retry is an ordinary Continue. Carry a previously proven flight
+        // only across an entry which already reports the gallery as completed.
+        let mut earned_gallery = false;
+        for (index, attempt) in self.attempts.iter().enumerate() {
+            if attempt.attempt as usize != index + 1 {
+                return false;
+            }
+            let restored_gallery = attempt.receipts.first().is_some_and(|entry| {
+                entry.event == Event::Entry
+                    && teaching.objectives.iter().any(|r| {
+                        r.attempt == attempt.attempt
+                            && r.objective == "broken_stair"
+                            && r.tick == entry.tick
+                    })
+            });
+            earned_gallery = (earned_gallery && restored_gallery)
+                || teaching
+                    .flights
+                    .iter()
+                    .any(|flight| flight.attempt == attempt.attempt && flight.gallery_landing);
+        }
+        earned_gallery
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -37,6 +79,9 @@ pub struct Attempt {
     /// Per-action facts from the roof completion tick to the trench arrival.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trench: Option<stage::Facts>,
+    /// Actions after the waterworks gate opens.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub departure: Option<stage::Facts>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -71,6 +116,9 @@ pub enum Event {
     RoofComplete,
     /// Arrival at the trench mouth opens the waterworks gate.
     TrenchComplete,
+    WaterworksBoarded,
+    WaterworksUse,
+    PartyDeparted,
     Death,
     Exhausted,
     Timeout,
@@ -84,6 +132,7 @@ impl Event {
             Stage::Tanks => Self::TanksComplete,
             Stage::Roof => Self::RoofComplete,
             Stage::Trench => Self::TrenchComplete,
+            Stage::Departure => Self::PartyDeparted,
         }
     }
 }
@@ -98,6 +147,9 @@ pub struct Receipt {
     pub status: Option<Status>,
     pub attempt_paver_interrupted: bool,
     pub attempt_strip_struck: bool,
+    /// Unmodified public mission facts at boarding, the submitted Use and departure.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mission_state: Option<Box<MissionState>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -111,12 +163,50 @@ pub struct Status {
 
 impl Attempt {
     fn active_facts(&mut self) -> Option<&mut stage::Facts> {
-        self.trench
+        self.departure
             .as_mut()
+            .or(self.trench.as_mut())
             .or(self.roof.as_mut())
             .or(self.continuation.as_mut())
             .or(self.stage.as_mut())
     }
+
+    pub(super) fn earned_departure(&self) -> bool {
+        let [.., board, used, end] = self.receipts.as_slice() else {
+            return false;
+        };
+        board.event == Event::WaterworksBoarded
+            && used.event == Event::WaterworksUse
+            && end.event == Event::PartyDeparted
+            && board.tick <= used.tick
+            && used.tick.checked_add(1) == Some(end.tick)
+            && end.mission_state.as_deref().is_some_and(departed)
+    }
+}
+
+fn aboard(state: &MissionState) -> bool {
+    !state.party.is_empty()
+        && state
+            .party
+            .iter()
+            .all(|member| member.ready && member.alive && member.aboard)
+}
+
+fn departed(state: &MissionState) -> bool {
+    // A completed solo run freezes contact eligibility. The Use tick
+    // records the live aboard flags immediately before this transition.
+    state.phase == MissionPhase::Departed
+        && state
+            .run
+            .is_some_and(|run| run.status == CampaignRunStatus::Complete)
+        && state.m19.as_ref().is_some_and(|facts| {
+            facts.gate_open
+                && facts.current.is_none()
+                && facts
+                    .completed
+                    .last()
+                    .is_some_and(|objective| objective == Stage::Departure.objective())
+        })
 }
 
 pub(super) struct Recorder {
@@ -161,6 +251,7 @@ impl Recorder {
                 continuation: None,
                 roof: None,
                 trench: None,
+                departure: None,
             });
             self.previous_flags = flags;
             self.tracker.reset();
@@ -213,7 +304,8 @@ impl Recorder {
                     Stage::Market => (&mut row.stage, &mut row.continuation),
                     Stage::Tanks => (&mut row.continuation, &mut row.roof),
                     Stage::Roof => (&mut row.roof, &mut row.trench),
-                    Stage::Teaching | Stage::Trench => break,
+                    Stage::Trench => (&mut row.trench, &mut row.departure),
+                    Stage::Teaching | Stage::Departure => break,
                 };
                 if next.is_none() {
                     if let Some(open) = closing {
@@ -227,6 +319,23 @@ impl Recorder {
                     });
                 }
             }
+            if row.departure.is_some() {
+                if departed(state) {
+                    terminal = Some((Outcome::Complete, Event::PartyDeparted));
+                } else if aboard(state)
+                    && row
+                        .receipts
+                        .last()
+                        .is_some_and(|r| r.event == Event::TrenchComplete)
+                {
+                    row.receipts.push(receipt(
+                        Event::WaterworksBoarded,
+                        tick,
+                        state,
+                        status.clone(),
+                    ));
+                }
+            }
             terminal
         } else {
             None
@@ -238,6 +347,43 @@ impl Recorder {
             row.outcome = outcome;
             row.receipts.push(receipt(event, tick, state, status));
         }
+    }
+
+    /// Called only for a submitted ordinary interact action, after input filtering.
+    pub(super) fn observe_use(
+        &mut self,
+        tick: u64,
+        state: &MissionState,
+        status: Option<Status>,
+    ) -> bool {
+        let Some(living) = status.as_ref().filter(|player| player.hp > 0) else {
+            return false;
+        };
+        let Some(row) = self.metrics.attempts.last_mut().filter(|row| {
+            row.outcome == Outcome::InProgress
+                && row.attempt == state.attempt
+                && row.departure.is_some()
+        }) else {
+            return false;
+        };
+        if state.prompts.iter().any(|prompt| {
+            prompt.player_id == living.loadout.player_id
+                && prompt.kind == InteractionKind::ObjectiveUse
+        }) && aboard(state)
+        {
+            // Keep the last eligible edge if a previous submission was refused.
+            if row
+                .receipts
+                .last()
+                .is_some_and(|r| r.event == Event::WaterworksUse)
+            {
+                row.receipts.pop();
+            }
+            row.receipts
+                .push(receipt(Event::WaterworksUse, tick, state, status));
+            return true;
+        }
+        false
     }
 
     /// True while an attempt that entered the market is still unresolved.
@@ -299,5 +445,10 @@ fn receipt(event: Event, tick: u64, state: &MissionState, status: Option<Status>
         status,
         attempt_paver_interrupted: facts.is_some_and(|facts| facts.challenges.paver_interrupted),
         attempt_strip_struck: facts.is_some_and(|facts| facts.challenges.strip_struck),
+        mission_state: matches!(
+            event,
+            Event::WaterworksBoarded | Event::WaterworksUse | Event::PartyDeparted
+        )
+        .then(|| Box::new(state.clone())),
     }
 }

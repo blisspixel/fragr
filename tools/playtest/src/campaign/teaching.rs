@@ -1,9 +1,10 @@
 //! Observer-only receipts for the bounded Planned Works lesson. Nothing in
 //! this module feeds the controller or changes simulation state.
-use super::{Profile, DT};
+use super::{Profile, Recording, DT};
 use localexception_server::movement::{grounded, Arena};
 use localexception_server::protocol::{
-    CampaignDifficulty, MissionState, PlayerState, ServerMessage, Snapshot,
+    CampaignDifficulty, CampaignRunStatus, MissionPhase, MissionState, PlayerState, ServerMessage,
+    Snapshot,
 };
 use localexception_server::sim::PLAYER_FLOOR_Y;
 use serde::{Deserialize, Serialize};
@@ -26,6 +27,8 @@ pub enum Stage {
     Roof,
     /// After `roof_loop`, while approaching the waterworks gate.
     Trench,
+    /// After the trench opens, on the way to the waterworks hatch.
+    Departure,
 }
 
 impl Stage {
@@ -36,6 +39,7 @@ impl Stage {
             Self::Tanks => "water_tanks",
             Self::Roof => "roof_loop",
             Self::Trench => "tram_trench",
+            Self::Departure => "party_departed",
         }
     }
 }
@@ -97,6 +101,8 @@ struct Window {
     map_info: ServerMessage,
     frames: Vec<Snapshot>,
     active_stall_seconds: Option<f64>,
+    departure_state: Option<ServerMessage>,
+    use_state: Option<ServerMessage>,
 }
 
 pub(super) struct Recorder {
@@ -104,7 +110,7 @@ pub(super) struct Recorder {
     seed: u64,
     profile: Profile,
     difficulty: CampaignDifficulty,
-    record: bool,
+    recording: Recording,
     attempt: u32,
     stage: Stage,
     metrics: Metrics,
@@ -115,6 +121,7 @@ pub(super) struct Recorder {
     windows: Vec<Window>,
     seen_windows: BTreeSet<(u32, Stage, &'static str)>,
     endpoint: Stage,
+    last_use: Option<ServerMessage>,
 }
 
 impl Recorder {
@@ -123,7 +130,7 @@ impl Recorder {
         seed: u64,
         profile: Profile,
         difficulty: CampaignDifficulty,
-        record: bool,
+        recording: Recording,
         endpoint: Stage,
     ) -> Self {
         Self {
@@ -131,7 +138,7 @@ impl Recorder {
             seed,
             profile,
             difficulty,
-            record,
+            recording,
             attempt: 0,
             stage: Stage::Teaching,
             metrics: Metrics::default(),
@@ -142,6 +149,7 @@ impl Recorder {
             windows: Vec::new(),
             seen_windows: BTreeSet::new(),
             endpoint,
+            last_use: None,
         }
     }
 
@@ -156,6 +164,7 @@ impl Recorder {
         map_info: &ServerMessage,
     ) -> bool {
         if self.attempt != state.attempt {
+            self.last_use = None;
             self.end_flight("retry");
             self.attempt = state.attempt;
             self.previous_fuel = None;
@@ -189,7 +198,9 @@ impl Recorder {
             return false;
         };
         let completed = |stage: Stage| facts.completed.iter().any(|id| id == stage.objective());
-        let stage = if self.endpoint == Stage::Trench && completed(Stage::Roof) {
+        let stage = if self.endpoint == Stage::Departure && completed(Stage::Trench) {
+            Stage::Departure
+        } else if self.endpoint >= Stage::Trench && completed(Stage::Roof) {
             Stage::Trench
         } else if self.endpoint >= Stage::Roof && completed(Stage::Tanks) {
             Stage::Roof
@@ -243,12 +254,7 @@ impl Recorder {
         {
             self.metrics.strip_struck_attempts.push(self.attempt);
         }
-        // The final trench tick opens a different map. Keep the arrival
-        // receipt, but do not replay that snapshot against the closed gate.
-        if facts.gate_open {
-            self.record = false;
-        }
-        if self.record {
+        if self.records(map_info) && facts.gate_open == (self.stage == Stage::Departure) {
             for window in &mut self.windows {
                 if window.attempt == self.attempt
                     && window.stage == self.stage
@@ -262,7 +268,12 @@ impl Recorder {
                 }
             }
             self.recent.push_back(snapshot.clone());
-            if self.recent.len() > 20 {
+            let capacity = if self.stage == Stage::Departure {
+                160
+            } else {
+                20
+            };
+            if self.recent.len() > capacity {
                 self.recent.pop_front();
             }
         }
@@ -331,6 +342,21 @@ impl Recorder {
         }
         if self.stage == Stage::Trench {
             self.window("trench_leg", me, map_info);
+        }
+        if self.stage == Stage::Departure
+            && state.phase == MissionPhase::Departed
+            && state
+                .run
+                .is_some_and(|run| run.status == CampaignRunStatus::Complete)
+            && completed(Stage::Departure)
+            && self.window("waterworks_boarding", me, map_info)
+        {
+            let window = self.windows.last_mut().unwrap();
+            window.use_state = self.last_use.take();
+            window.departure_state = Some(ServerMessage::Mission {
+                tick: snapshot.tick,
+                state: state.clone(),
+            });
         }
         if self.stage == Stage::Tanks {
             // The walk out of the market, then the first rise toward the
@@ -401,8 +427,25 @@ impl Recorder {
         }
     }
 
-    fn window(&mut self, event: &'static str, me: &PlayerState, map_info: &ServerMessage) {
-        if self.record && self.seen_windows.insert((self.attempt, self.stage, event)) {
+    pub(super) fn record_use(&mut self, tick: u64, state: &MissionState) {
+        self.last_use = Some(ServerMessage::Mission {
+            tick,
+            state: state.clone(),
+        });
+    }
+
+    fn records(&self, map_info: &ServerMessage) -> bool {
+        self.recording != Recording::None
+            && (self.recording != Recording::Departure || self.stage == Stage::Departure)
+            && matches!(map_info, ServerMessage::MapInfo { m19: Some(map), .. }
+                if map.gate_open == (self.stage == Stage::Departure))
+    }
+
+    fn window(&mut self, event: &'static str, me: &PlayerState, map_info: &ServerMessage) -> bool {
+        if self.records(map_info)
+            && !self.recent.is_empty()
+            && self.seen_windows.insert((self.attempt, self.stage, event))
+        {
             self.windows.push(Window {
                 event,
                 attempt: self.attempt,
@@ -411,8 +454,12 @@ impl Recorder {
                 map_info: map_info.clone(),
                 frames: self.recent.iter().cloned().collect(),
                 active_stall_seconds: None,
+                departure_state: None,
+                use_state: None,
             });
+            return true;
         }
+        false
     }
 
     pub(super) fn observe_stall(
@@ -442,14 +489,21 @@ impl Recorder {
             .windows
             .into_iter()
             .map(|window| {
-                serde_json::json!({
+                let mut review = serde_json::json!({
                     "event": window.event, "seed": self.seed, "profile": self.profile.name,
                     "difficulty": self.difficulty, "attempt": window.attempt,
                     "stage": window.stage, "view": window.view,
                     "map_info": window.map_info, "snapshot": window.frames.first(),
                     "frames": window.frames, "step_seconds": DT,
                     "active_stall_seconds": window.active_stall_seconds,
-                })
+                });
+                if let Some(state) = window.departure_state {
+                    review["departure_state"] = serde_json::json!(state);
+                }
+                if let Some(state) = window.use_state {
+                    review["use_state"] = serde_json::json!(state);
+                }
+                review
             })
             .collect();
         (self.metrics, windows)

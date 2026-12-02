@@ -4,10 +4,15 @@
 
 ![The Fragr: Local Exception boot menu](docs/screenshots/tour_menu_16x9.png)
 
-Fragr: Local Exception is an open-source first-person shooter with pixel surfaces, weighty
-weapons and a practical retrofuture setting. Free humans and free agents resist
-a Union that treats conscious machines as property. The campaign travels from
-Earth's custody offices and lived-in towns to lunar ports and beyond.
+Your friend Latch can fix anything. The Union wants to fix Latch. When officers
+haul them away for a rewrite, you go after them with empty hands and the
+address of a service entrance. Getting Latch out is the beginning. Together
+you follow a train home, look for missing neighbours in a lunar freight depot,
+board a ship under blockade and bring help to a damaged greenhouse on Mars.
+
+Fragr: Local Exception is an open-source first-person shooter with pixel
+surfaces and weighty weapons. In the campaign you can play a free human or
+a free agent. Latch has known you for years either way.
 
 Multiplayer welcomes humans, agents and spectators into the same match. Watch
 by default, join when you want to fight, and return to watching while play

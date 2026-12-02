@@ -82,8 +82,12 @@ still times out after earning the same tanks receipt.
 records decisions in the tram trench until arrival opens the waterworks
 gate. On seed 44 Assisted the reference fighter arrives at 187.2 seconds
 and the hesitant fighter at 245.8 seconds. Both retain all three continues.
-Next, follow the same earned equipment through boarding and the departure
-interaction. Measure failed profiles and retries alongside the gate arrivals.
+`--survey-mission m19-departure` continues from there. It records the boarded
+party, the eligible Use input and the following server tick's departed phase.
+All 98 earlier attempt prefixes match the trench survey. One of 27 trials
+departed, 24 exhausted their continues and two timed out. A separate seed 49
+run departed after three checkpoint restores. The [level brief](../campaign/l19-planned-works.md)
+describes the outstanding market playtest.
 
 The historical measurements below describe their dated builds, not today's game.
 

@@ -6,7 +6,7 @@ extends ScenePlayer
 ## authority; GameManager owns the readiness handoff.
 
 const SCENE_ID: String = "opening"
-const BEATS: Array[String] = ["HOME", "CHOICE", "ADDRESS", "RECALL", "PURSUIT"]
+const BEATS: Array[String] = ["HOME", "ADDRESS", "RECALL", "PURSUIT"]
 
 func _init() -> void:
 	var manifest: Dictionary = StoryScene.load_scene(SCENE_ID)

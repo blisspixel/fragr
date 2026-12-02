@@ -234,7 +234,7 @@ use BotBehavior::{Aggressive, Balanced, Defensive, Flanker};
 /// eleven league regulars.
 /// `docs/lore/cast.md` groups them the same way.
 pub static ROSTER: &[Fighter] = &[
-    // Free humans: Gen Z and Gen Alpha, aged into grandparents by 2070.
+    // Free humans share family and league slang across generations in the mid-2050s.
     fighter(
         "Grandma Rizz",
         Free,

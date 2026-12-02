@@ -123,18 +123,16 @@ func _run() -> void:
 	for shot: Dictionary in mars_departure.get("shots", []):
 		_expect(shot.get("timing") == "reader" and not shot.has("narration"),"M14 departure remains playable without new media")
 
-	# The migrated opening keeps its five keyed beats in order.
+	# Normal play and offline fallback tell the same four beats.
 	var opening: Dictionary = StoryScene.load_scene(CampaignOpening.SCENE_ID)
 	var beats: Array[String] = []
 	for shot: Dictionary in opening.get("shots", []):
 		beats.append(shot["id"])
 		_expect(shot["caption_key"] == "STORY_M01_" + shot["id"] + "_BODY", "opening body key is unchanged for " + shot["id"])
 		_expect(shot.get("title_key") == "STORY_M01_" + shot["id"] + "_TITLE", "opening title key is unchanged for " + shot["id"])
-	_expect(beats == CampaignOpening.BEATS, "opening manifest matches the five beats")
-	# The committed opening stills load; ADDRESS and RECALL stay text until theirs exist.
+	_expect(beats == ["HOME", "ADDRESS", "RECALL", "PURSUIT"] and beats == CampaignOpening.BEATS, "opening manifest and fallback agree on the four illustrated beats")
 	for shot: Dictionary in opening.get("shots", []):
-		if shot["id"] in ["HOME", "CHOICE", "PURSUIT"]:
-			_expect(ResourceLoader.exists(shot.get("image", "")), "opening still loads for " + shot["id"])
+		_expect(ResourceLoader.exists(shot.get("image", "")), "opening still loads for " + shot["id"])
 	_expect(StoryScene.validation_error(CampaignOpening.fallback()).is_empty(), "the opening fallback is itself a valid scene")
 
 	# File loading refuses names that are not identifiers and ids that disagree.

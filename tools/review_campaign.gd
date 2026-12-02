@@ -1,6 +1,6 @@
 extends "audit_world_signs.gd"
 
-## Reconstruct recorded combat and M19 teaching windows at their 20 Hz clock.
+## Reconstruct recorded combat and M19 route windows at their 20 Hz clock.
 ## This uses the world, fighter, shot and work presenters, including recorded
 ## local fuel. It omits normal HUD, audio and input-to-display timing and is
 ## not an ordinary client session.
@@ -8,10 +8,10 @@ extends "audit_world_signs.gd"
 ## /absolute/report.json /absolute/output-directory
 const PAWN: PackedScene = preload("res://scenes/player.tscn")
 const STEP: float = 0.05
-const TEACHING_EVENTS: Array[String] = ["jetpack_flight", "paver_tell", "paver_work", "paver_overlap", "active_stall", "tanks_leg", "tanks_climb", "roof_leg", "trench_leg"]
-const TEACHING_STAGES: Array[String] = ["teaching", "market", "tanks", "roof", "trench"]
+const TEACHING_EVENTS: Array[String] = ["jetpack_flight", "paver_tell", "paver_work", "paver_overlap", "active_stall", "tanks_leg", "tanks_climb", "roof_leg", "trench_leg", "waterworks_boarding"]
+const TEACHING_STAGES: Array[String] = ["teaching", "market", "tanks", "roof", "trench", "departure"]
 ## A route window belongs to the stage that recorded it.
-const ROUTE_STAGES: Dictionary[String, String] = {"tanks_leg": "tanks", "tanks_climb": "tanks", "roof_leg": "roof", "trench_leg": "trench"}
+const ROUTE_STAGES: Dictionary[String, String] = {"tanks_leg": "tanks", "tanks_climb": "tanks", "roof_leg": "roof", "trench_leg": "trench", "waterworks_boarding": "departure"}
 
 func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -125,7 +125,42 @@ static func _valid_review(value: Variant) -> bool:
 			return false
 	if value["event"] == "tanks_climb":
 		mechanic_seen = float(viewer_heights.max()) - viewer_heights[0] > 1.0
+	if value["event"] == "waterworks_boarding":
+		return _valid_departure(value, frames.back())
 	return mechanic_seen
+
+## The camera crossing the threshold is visible. Departure itself comes from
+## the matching mission broadcast on the last recorded tick.
+static func _valid_departure(review: Dictionary, last_frame: Dictionary) -> bool:
+	var info: Dictionary = review["map_info"]
+	var use: Variant = review.get("use_state")
+	var mission: Variant = review.get("departure_state")
+	if not info["m19"]["gate_open"] or review["frames"].size() < 2 \
+			or not use is Dictionary or use.get("type") != "mission" or use.get("tick") != review["frames"][-2]["tick"] \
+			or not mission is Dictionary or mission.get("type") != "mission" or mission.get("tick") != last_frame["tick"]:
+		return false
+	var geometry: Dictionary = M19MissionState.geometry_for(info)
+	if not M19MissionState.validation_error(use, geometry).is_empty() or not M19MissionState.validation_error(mission, geometry, use).is_empty():
+		return false
+	var viewer: String = review["view"]["id"]
+	var before: Dictionary = use["state"]
+	var state: Dictionary = mission["state"]
+	if state["phase"] != "departed" or state["changed_at"] != mission["tick"] or state.get("run", {}).get("status") != "complete" \
+			or state["attempt"] != review.get("attempt") or state["rules"]["difficulty"] != review.get("difficulty"):
+		return false
+	# The completed run freezes contact. Boarding and the eligible Use belong
+	# to the preceding live tick; the terminal party carries readiness and life.
+	if before["attempt"] != state["attempt"] or before["phase"] != "in_progress" \
+			or before["party"].size() != 1 or before["party"][0]["id"] != viewer or not before["party"][0]["aboard"] \
+			or not before["prompts"].has({"kind":"objective_use", "player_id":viewer}):
+		return false
+	if state["party"].size() != 1 or state["party"][0]["id"] != viewer or not state["party"][0]["alive"] or not state["party"][0]["ready"]:
+		return false
+	for player: Dictionary in last_frame["players"]:
+		if player["id"] == viewer:
+			var feet: Array[float] = [float(player["x"]), float(player["y"]) - M19Works.CAMERA.FP_SERVER_REFERENCE_Y, float(player["z"])]
+			return player["hp"] > 0 and M03MissionState._inside(feet, info["m19"]["boarding"])
+	return false
 
 static func _review_directory(review: Dictionary, index: int) -> String:
 	# Only validated event names reach this path. Indexing teaching windows
@@ -185,6 +220,10 @@ func _render_review(review: Dictionary, out: String, record_index: int = 0) -> b
 				pawns.erase(id)
 		if works != null:
 			_step_recorded_work(works, pawns, frame, review["view"]["id"])
+			if review["event"] == "waterworks_boarding":
+				for key: String in ["use_state", "departure_state"]:
+					if frame["tick"] == review[key]["tick"]:
+						works.apply_state(review[key]["state"])
 		shots.call("_process", STEP)
 		shots.decals.call("_process", STEP)
 		shots.ingest(int(frame["tick"]), frame.get("shot_results", []))

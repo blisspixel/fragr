@@ -53,6 +53,8 @@ pub enum Scenario {
     M19Roof,
     /// Earn the roof completion and stop at the tram trench arrival.
     M19Trench,
+    /// Board and use the waterworks hatch after earning the full M19 route.
+    M19Departure,
 }
 
 impl Scenario {
@@ -64,7 +66,8 @@ impl Scenario {
             | Self::M19Market
             | Self::M19Tanks
             | Self::M19Roof
-            | Self::M19Trench => MissionId::PlannedWorks,
+            | Self::M19Trench
+            | Self::M19Departure => MissionId::PlannedWorks,
         }
     }
 
@@ -81,6 +84,7 @@ impl Scenario {
             Self::M19Tanks => Some(Stage::Tanks),
             Self::M19Roof => Some(Stage::Roof),
             Self::M19Trench => Some(Stage::Trench),
+            Self::M19Departure => Some(Stage::Departure),
         }
     }
 
@@ -95,7 +99,8 @@ impl Scenario {
         state: &localexception_server::protocol::MissionState,
         alive: bool,
     ) -> bool {
-        if !alive
+        if self == Self::M19Departure
+            || !alive
             || state.run.is_some_and(|run| {
                 matches!(
                     run.status,
@@ -120,6 +125,17 @@ impl Scenario {
         match self {
             Self::RecallNotice => trial.outcome == "departed",
             Self::M02Carry => carry::accepts(trial),
+            Self::M19Departure => {
+                trial.outcome == "departed"
+                    && trial.last_phase == MissionPhase::Departed
+                    && trial
+                        .market
+                        .as_ref()
+                        .zip(trial.teaching.as_ref())
+                        .is_some_and(|(market, teaching)| {
+                            market.earned_departure(trial.final_attempt, teaching)
+                        })
+            }
             Self::M19Teaching
             | Self::M19Market
             | Self::M19Tanks
@@ -255,6 +271,7 @@ enum Recording {
     Fatal,
     FirstKill,
     Teaching,
+    Departure,
 }
 
 fn angle(value: f32) -> f32 {
@@ -686,22 +703,14 @@ fn drive(
     let mut review = None;
     let mut frames = VecDeque::new();
     let endpoint = scenario.m19_endpoint();
-    let mut teaching = endpoint.map(|stage| {
-        teaching::Recorder::new(
-            id,
-            seed,
-            profile,
-            difficulty,
-            recording != Recording::None,
-            stage,
-        )
-    });
+    let mut teaching = endpoint
+        .map(|stage| teaching::Recorder::new(id, seed, profile, difficulty, recording, stage));
     let mut market = endpoint
         .filter(|stage| *stage >= teaching::Stage::Market)
         .map(market::Recorder::new);
     while session.state.tick < max_ticks {
         let snapshot = session.state.snapshot();
-        if recording != Recording::None {
+        if matches!(recording, Recording::Fatal | Recording::FirstKill) {
             frames.push_back(snapshot.clone());
             if frames.len() > 80 {
                 frames.pop_front();
@@ -1035,6 +1044,13 @@ fn drive(
             guard = Some(branch);
         }
         action = actions(action);
+        if action.interact && scenario == Scenario::M19Departure {
+            if let (Some(market), Some(teaching)) = (&mut market, &mut teaching) {
+                if market.observe_use(snapshot.tick, &state, market_status(session, id)) {
+                    teaching.record_use(snapshot.tick, &state);
+                }
+            }
+        }
         reload_down = action.reload;
         report.reloads += u32::from(action.reload);
         let feet = report.last_feet;
@@ -1329,6 +1345,8 @@ pub fn run_scenario(
                     Recording::FirstKill
                 } else if scenario.is_m19() && seed == first_seed {
                     Recording::Teaching
+                } else if scenario == Scenario::M19Departure {
+                    Recording::Departure
                 } else {
                     Recording::None
                 };
@@ -1357,9 +1375,10 @@ pub fn run_scenario(
         Scenario::RecallNotice => recall_notice_observation!(),
         Scenario::M19Teaching => "Standalone M19 discovery entry with Fists, ordinary earned supplies and a fresh three-continue budget, not inherited M18 progress. Guided public objectives and exact wire-authored jetpack launch/landing hints; constrained enemy, supply and sampled floor-strip perception, reaction and turning; ordinary finite-magazine human actions. Crossing/street search remembers at most 64 delayed visible enemy positions for less than 30 seconds; it investigates the last observed point without firing at hidden actors and retires reached, expired or confirmed-dead memories. An unfinished arrival gets another bounded sweep after three seconds without progress. Ends after tram_street, before the market. Supported powered ascent from below the gallery and optional Paver interruption/strip damage are reported separately. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
         Scenario::M19Market => "Standalone M19 discovery entry with Fists and a fresh three-continue budget, not inherited M18 progress. Same constrained profile, ordinary finite magazines, public objectives, authored jetpack hints, sampled floor-strip perception and last-observed enemy memory as the teaching survey. Search also applies during market_strips; no equipment, health or progress grants. Market-only evaluator revision: shared escape from a currently recognized strip takes priority over generic dodge, hearing and scanning. Outside strips, a grounded ordinary-key step predicted through existing movement and solids is withheld if it crosses a currently recognized strip; aim, fire and reload remain ordinary. No unseen-hazard memory or airborne-velocity inference. This repairs evaluator arbitration, not game balance. Ends immediately after market_strips, before acting on water_tanks. Full earned equipment, HP, armor and continues are recorded at entry, public market-objective entry, completion and each terminal attempt. Market actors may already have been encountered before tram_street completes. Challenge flags are attempt-monotone; a newly observed flag after market entry establishes timing only, not a particular Paver or hit count. Prior-true or absent attributable evidence is unknown. Per-action stage facts after public market entry record authoritative strip contacts, unshot loss inside a working strip, shot loss by shooter, the guard branch and the fatal step cause; they are read after each action and never feed a decision. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
-        Scenario::M19Tanks => "The M19 market survey unchanged through market_strips, continued with the same profile, finite equipment, lives and continues to the next authored objective, water_tanks, and ended immediately after it completes, before acting on roof_loop. No kit, health, save or objective is granted or invented. The market completion receipt is kept as a non-terminal boundary; continuation facts after it are recorded separately from market facts, and later challenge flags carry no market timing. A death on the continuation retries from the ordinary attempt start, so the market must be earned again. A standalone endpoint, not an inherited M19 clear or fresh-player acceptance. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
-        Scenario::M19Roof => "The M19 tanks survey unchanged through water_tanks, continued with the same profile, finite equipment, lives and continues to the next authored objective, roof_loop, and ended immediately after it completes, before acting on tram_trench. No kit, health, save or objective is granted or invented. The roof search may investigate a recent observed enemy position under the same memory limits as the market. The tanks completion receipt is kept as a non-terminal boundary; roof facts after it are recorded separately from the tanks continuation, and later challenge flags carry no market timing. A death on the continuation retries from the ordinary attempt start, so the market and the tanks must be earned again. A standalone endpoint, not an inherited M19 clear or fresh-player acceptance. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
-        Scenario::M19Trench => "Standalone Planned Works discovery with Fists and three continues. Follows the roof survey through the workshop, then uses ordinary inputs and earned equipment through tram_trench. The roof boundary records health, armor, full loadout and continues. Trench action and damage facts start at that boundary. An arrival opens the waterworks gate and stops the trial before any departure action. Death retries from the ordinary attempt start. Human pacing and inherited M18 progress remain unmeasured.",
+        Scenario::M19Tanks => "The M19 market survey unchanged through market_strips, continued with the same profile, finite equipment, lives and continues to the next authored objective, water_tanks, and ended immediately after it completes, before acting on roof_loop. No kit, health, save or objective is granted or invented. The market completion receipt is kept as a non-terminal boundary; continuation facts after it are recorded separately from market facts, and later challenge flags carry no market timing. A Continue restores the latest earned checkpoint, or the level entry without a checkpoint. A standalone endpoint, not an inherited M19 clear or fresh-player acceptance. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
+        Scenario::M19Roof => "The M19 tanks survey unchanged through water_tanks, continued with the same profile, finite equipment, lives and continues to the next authored objective, roof_loop, and ended immediately after it completes, before acting on tram_trench. No kit, health, save or objective is granted or invented. The roof search may investigate a recent observed enemy position under the same memory limits as the market. The tanks completion receipt is kept as a non-terminal boundary; roof facts after it are recorded separately from the tanks continuation, and later challenge flags carry no market timing. A Continue restores the latest earned checkpoint, or the level entry without a checkpoint. A standalone endpoint, not an inherited M19 clear or fresh-player acceptance. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
+        Scenario::M19Trench => "Standalone Planned Works discovery with Fists and three continues. Follows the roof survey through the workshop, then uses ordinary inputs and earned equipment through tram_trench. The roof boundary records health, armor, full loadout and continues. Trench action and damage facts start at that boundary. An arrival opens the waterworks gate and stops the trial before any departure action. A Continue uses the ordinary checkpoint or level entry. Human pacing and inherited M18 progress remain unmeasured.",
+        Scenario::M19Departure => "Standalone Planned Works discovery entry with Fists and three continues. After the earned trench arrival opens the waterworks gate, the same participant boards and submits ordinary Use at the hatch. The survey records the boarded party, eligible Use and authoritative departed phase with completed solo run. The server restores the earned checkpoint when available. Human pacing and inherited M18 progress remain unmeasured.",
     };
     Ok(Report {
         schema: 3,
@@ -2093,6 +2112,147 @@ mod tests {
         let end = idle_attempt.receipts.last().unwrap();
         assert_eq!(end.event, market::Event::Timeout);
         assert_eq!(end.current_objective.as_deref(), Some("tram_trench"));
+    }
+
+    #[test]
+    fn m19_waterworks_requires_boarding_an_eligible_use_and_server_departure() {
+        use market::Event;
+        let (trench, _, _) = scenario_trial_with_actions(
+            Scenario::M19Trench,
+            44,
+            PROFILES[0],
+            CampaignDifficulty::Assisted,
+            8_000,
+            Recording::None,
+            |action| action,
+        )
+        .unwrap();
+        assert!(!Scenario::M19Departure.accepts(&trench));
+        let prefix = &trench.market.as_ref().unwrap().attempts[0];
+        let trench_tick = prefix.receipts.last().unwrap().tick;
+        let play = |allow_use: bool| {
+            let mut actions = 0;
+            scenario_trial_with_actions(
+                Scenario::M19Departure,
+                44,
+                PROFILES[0],
+                CampaignDifficulty::Assisted,
+                trench_tick + 1200,
+                Recording::Departure,
+                |mut action| {
+                    actions += 1;
+                    if actions > trench_tick && !allow_use {
+                        action.interact = false;
+                    }
+                    action
+                },
+            )
+            .unwrap()
+        };
+        let (clear, _, windows) = play(true);
+        let attempt = &clear.market.as_ref().unwrap().attempts[0];
+        assert!(
+            Scenario::M19Departure.accepts(&clear),
+            "{:?} {:?}",
+            clear.outcome,
+            attempt.receipts.last()
+        );
+        assert!(attempt.receipts.starts_with(&prefix.receipts));
+        assert_eq!(attempt.trench, prefix.trench);
+        let [board, used, exit] = &attempt.receipts[prefix.receipts.len()..] else {
+            panic!("missing boarding, Use or exit")
+        };
+        assert_eq!(
+            (board.event, used.event, exit.event),
+            (
+                Event::WaterworksBoarded,
+                Event::WaterworksUse,
+                Event::PartyDeparted
+            )
+        );
+        assert_eq!(board.current_objective.as_deref(), Some("party_departed"));
+        assert_eq!(used.tick + 1, exit.tick);
+        let submitted = used.mission_state.as_deref().unwrap();
+        let player_id = used.status.as_ref().unwrap().loadout.player_id;
+        assert!(submitted.prompts.iter().any(|p| p.player_id == player_id
+            && p.kind == localexception_server::protocol::InteractionKind::ObjectiveUse));
+        assert_eq!(submitted.phase, MissionPhase::InProgress);
+        assert!(submitted
+            .party
+            .iter()
+            .any(|p| p.id == player_id && p.ready && p.alive && p.aboard));
+        assert_eq!(exit.continues, Some(3));
+        assert_eq!(
+            attempt.departure.as_ref().unwrap().decision_steps as u64,
+            exit.tick - trench_tick
+        );
+        let window = windows
+            .iter()
+            .find(|w| w["event"] == "waterworks_boarding")
+            .unwrap();
+        assert_eq!(window["map_info"]["m19"]["gate_open"], true);
+        let frames = window["frames"].as_array().unwrap();
+        assert!(frames.len() > 1 && frames[0]["tick"].as_u64().unwrap() >= trench_tick);
+        assert_eq!(frames.last().unwrap()["tick"], exit.tick);
+        assert_eq!(window["use_state"]["tick"], used.tick);
+        assert_eq!(
+            window["use_state"]["state"],
+            serde_json::json!(used.mission_state)
+        );
+        assert_eq!(window["departure_state"]["tick"], exit.tick);
+        assert_eq!(
+            window["departure_state"]["state"],
+            serde_json::json!(exit.mission_state)
+        );
+
+        let (waiting, _, windows) = play(false);
+        assert!(!Scenario::M19Departure.accepts(&waiting));
+        assert_eq!(waiting.outcome, "timeout");
+        assert_eq!(waiting.last_phase, MissionPhase::InProgress);
+        let waiting = &waiting.market.as_ref().unwrap().attempts[0];
+        assert!(waiting
+            .receipts
+            .starts_with(&attempt.receipts[..=prefix.receipts.len()]));
+        assert_eq!(waiting.receipts.last().unwrap().event, Event::Timeout);
+        assert!(waiting
+            .receipts
+            .iter()
+            .all(|r| r.event != Event::WaterworksUse && r.event != Event::PartyDeparted));
+        assert!(windows.iter().all(|w| w["event"] != "waterworks_boarding"));
+    }
+
+    #[test]
+    fn waterworks_accepts_the_earned_gallery_across_real_checkpoint_restores() {
+        let (mut row, _, _) = scenario_trial_with_actions(
+            Scenario::M19Departure,
+            49,
+            PROFILES[1],
+            CampaignDifficulty::Assisted,
+            8_000,
+            Recording::None,
+            |action| action,
+        )
+        .unwrap();
+        assert_eq!((row.final_attempt, row.continues_spent), (4, 3));
+        assert!(Scenario::M19Departure.accepts(&row));
+        assert_eq!(
+            row.teaching
+                .as_ref()
+                .unwrap()
+                .flights
+                .iter()
+                .filter(|flight| flight.gallery_landing)
+                .map(|flight| flight.attempt)
+                .collect::<Vec<_>>(),
+            [1]
+        );
+        // A missing intermediate restoration breaks custody of the gallery flight.
+        row.teaching
+            .as_mut()
+            .unwrap()
+            .objectives
+            .retain(|receipt| receipt.attempt != 3 || receipt.objective != "broken_stair");
+        assert!(!Scenario::M19Departure.accepts(&row));
     }
 
     #[test]

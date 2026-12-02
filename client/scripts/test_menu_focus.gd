@@ -226,7 +226,7 @@ func _run() -> void:
 	await _settle()
 	var items: Array[Button] = []
 	for child: Node in pause._column.get_children():
-		if child is Button:
+		if child is Button and (child as Button).is_visible_in_tree():
 			items.append(child as Button)
 	_check(_focus() == items[0], "the match menu opens on Resume")
 	await _point(items[2])

@@ -105,9 +105,9 @@ Free people vary in body, clothing and gear; the Union repeats issued forms,
 black plates, restrained red optics and compliance markings. Personhood is
 clear even when characters' choices are morally complicated. The larger
 intelligence is suggested through infrastructure and radio before its scale
-is understood. Nick's follow-up fixes a loose campaign reference around 2070,
-with Moon and Mars bases and restrained retro-futuristic charm. Use recognizable
-mechanical forms, repaired electronics and selected advanced equipment.
+is understood. For new work, the [art bible](../ART_STORY_BIBLE.md) sets the
+campaign in the mid-2050s. In the lunar and Martian hubs, show machinery the
+crew can service and a way to get its replacement parts through the port.
 
 For the Shotgun sample, specify a coherent receiver, barrel, stock, grip,
 pump travel and sling hardware, with plausible wear and personal maintenance.

@@ -34,11 +34,11 @@ func _run() -> void:
 
 func _check_setting(path: String) -> void:
 	var preferences: LocalExceptionSettings = LocalExceptionSettings.new(path)
-	_check(preferences.announcer() == LocalExceptionSettings.ANNOUNCER_ON, "the announcer starts On")
+	_check(preferences.announcer() == LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, "the announcer starts on Big moments only")
 	preferences.set_value("audio", "announcer", 7)
-	_check(preferences.announcer() == LocalExceptionSettings.ANNOUNCER_ON, "an unknown announcer mode falls back to On")
+	_check(preferences.announcer() == LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, "an unknown mode uses the sparse default")
 	preferences.set_value("audio", "announcer", "2")
-	_check(preferences.announcer() == LocalExceptionSettings.ANNOUNCER_ON, "a string is not a mode")
+	_check(preferences.announcer() == LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, "a string is not a mode")
 	preferences.set_value("audio", "announcer", LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS)
 	preferences.set_value("audio", "announcer_volume", 4.0)
 	_check(is_equal_approx(float(preferences.get_value("audio", "announcer_volume")), 1.0), "announcer volume clamps to the bus range")
@@ -164,6 +164,7 @@ func _check_recordings() -> void:
 		_check(MatchRules.REACTIONS.has(kind), "a known reaction kind: " + kind)
 	var voice: HostVoice = HostVoice.new()
 	root.add_child(voice)
+	var now_ms: int = 0
 	for kind: String in VOICED:
 		for variant: int in range(MatchRules.REACTION_VARIANTS):
 			var path: String = HostVoice.slot_path(kind, variant)
@@ -175,7 +176,9 @@ func _check_recordings() -> void:
 				var looped: bool = (clip as AudioStreamMP3).loop if clip is AudioStreamMP3 else false
 				_check(not looped, "a call plays once: " + path)
 			var data: Dictionary = {"kind": kind, "variant": variant, "player": "Nightfall", "team": "union", "big": true}
-			_check(voice.speak(data, LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS), "the real loader voices " + path)
+			_check(voice.speak(data, LocalExceptionSettings.ANNOUNCER_ON, now_ms), "the real loader voices " + path)
+			voice.stop()
+			now_ms += HostVoice.FULL_GAP_MS
 	for kind: String in CAPTIONS:
 		for variant: int in range(MatchRules.REACTION_VARIANTS):
 			_check(not ResourceLoader.exists(HostVoice.slot_path(kind, variant)), "a caption has no recording: " + kind)
@@ -185,6 +188,7 @@ func _check_recordings() -> void:
 
 
 func _check_voice() -> void:
+	LocalExceptionSettings.new().apply_audio()
 	# Every slot is a kind and a variant only: no names reach a recording.
 	var slot: RegEx = RegEx.create_from_string("^res://assets/audio/host/[a-z_]+_[0-2]\\.mp3$")
 	for kind: String in MatchRules.REACTIONS:
@@ -207,11 +211,22 @@ func _check_voice() -> void:
 		return clip if path.ends_with("_1.mp3") else null
 	var ducked: Array[float] = []
 	voice.spoke.connect(func(seconds: float) -> void: ducked.append(seconds))
-	_check(voice.speak(big, LocalExceptionSettings.ANNOUNCER_ON), "a recorded big moment plays")
+	_check(voice.speak(big, LocalExceptionSettings.ANNOUNCER_ON, 0), "a recorded big moment plays")
 	_check(voice.playing and voice.stream == clip, "the slot's clip is what plays")
 	_check(asked == (["res://assets/audio/host/triple_frag_1.mp3"] as Array[String]), "the slot asked for is the kind and variant: " + str(asked))
 	_check(ducked.size() == 1 and ducked[0] > clip.get_length(), "the radio ducks for the clip and its tail")
-	_check(voice.speak(big, LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS), "Big moments only still voices a big moment")
+	_check(not voice.speak(big, LocalExceptionSettings.ANNOUNCER_ON, 8000), "an active voice never gets interrupted")
+	voice.stop()
+	_check(not voice.speak(big, LocalExceptionSettings.ANNOUNCER_ON, 7999), "late full-mode events still respect playback spacing")
+	_check(not voice.speak(big, LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, 23999), "sparse highlights leave 24 seconds between starts")
+	var spree: Dictionary = {"kind": "rampage", "variant": 1, "big": true}
+	_check(not voice.speak(spree, LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, 24000), "routine sprees stay captions in the sparse mix")
+	_check(voice.speak(big, LocalExceptionSettings.ANNOUNCER_BIG_MOMENTS, 24000), "a recorded rare highlight plays on the boundary")
+	voice.stop()
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(HostVoice.BUS_NAME), true)
+	_check(not voice.speak(spree, LocalExceptionSettings.ANNOUNCER_ON, 32000) and ducked.size() == 2, "muting speech leaves music at its combat level")
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(HostVoice.BUS_NAME), false)
+	_check(voice.speak(spree, LocalExceptionSettings.ANNOUNCER_ON, 32000), "full commentary keeps recorded sprees and its eight-second gap")
 	_check(not voice.speak(big, LocalExceptionSettings.ANNOUNCER_OFF), "Off never speaks")
 	var caption: Dictionary = big.duplicate()
 	caption.erase("big")

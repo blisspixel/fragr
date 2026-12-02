@@ -3,7 +3,7 @@ extends SceneTree
 ## Renders one story scene shot for visual review: a still, a speaker caption and
 ## the progress row. Needs a rendering display, not --headless.
 ##   godot --path client --resolution 1280x720 --script res://scripts/qa_story_scene.gd -- --out PATH.png
-##   ... -- --scene opening --shot 5 --out PATH.png
+##   ... -- --scene opening --shot 4 --out PATH.png
 ## Without --scene, the committed coalition banner stands in for unmade scene art.
 ## With --scene, the committed manifest plays from its first shot to the
 ## numbered one (1-based), so the capture shows exactly what a player sees.
@@ -56,5 +56,4 @@ func _run() -> void:
 	var image: Image = root.get_texture().get_image()
 	var result: Error = image.save_png(out)
 	print("qa_story_scene: saved %s (%dx%d, %s)" % [out, image.get_width(), image.get_height(), error_string(result)])
-	player.free()
-	quit(0 if result == OK else 1)
+	ClientRetirement.for_tree(self).request_quit(0 if result == OK else 1)

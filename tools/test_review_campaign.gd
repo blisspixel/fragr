@@ -174,6 +174,52 @@ func _tanks_validation() -> void:
 			leg["stage"] = candidate
 			_check(_valid_report({"schema": 3, "teaching_reviews": [leg]}) == (candidate == stage), "route window requires its own " + stage + " stage")
 
+func _departure_validation() -> void:
+	var native: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://golden/m19_native.json"))
+	var mission: Dictionary = native["missions"].back()["message"]
+	var use: Dictionary = native["missions"][-2]["message"]
+	var state: Dictionary = mission["state"]
+	var viewer: String = state["party"][0]["id"]
+	var info: Dictionary = native["maps"].back()
+	# Fixture only: put the recorded fighter on the public approach and add
+	# a complete single-player run to the native departed mission.
+	var frame: Dictionary = _review()["frames"][0]
+	var actor: Dictionary = frame["players"][0]
+	var approach: Array = info["m19"]["departure"]["approach"]
+	actor.merge({"id": viewer, "x": approach[0], "y": float(approach[1]) + M19Works.CAMERA.FP_SERVER_REFERENCE_Y, "z": approach[2]}, true)
+	frame["tick"] = mission["tick"]
+	state["run"] = {"id": viewer, "status": "complete", "continues": 3, "level_start_continues": 3}
+	state["party"][0]["aboard"] = false
+	use["state"]["run"] = state["run"].duplicate()
+	use["state"]["run"]["status"] = "playing"
+	var previous: Dictionary = frame.duplicate(true)
+	previous["tick"] = use["tick"]
+	var valid: Dictionary = {"event":"waterworks_boarding", "stage":"departure", "view":actor,
+		"map_info":info, "attempt":state["attempt"], "difficulty":state["rules"]["difficulty"], "frames":[previous, frame], "use_state":use, "departure_state":mission}
+	_check(_valid_report({"schema":3, "teaching_reviews":[valid]}), "waterworks binds open geometry, the viewer and the complete run at the last tick")
+	for field: String in ["use_state", "departure_state", "attempt", "difficulty"]:
+		var missing: Dictionary = valid.duplicate(true)
+		missing.erase(field)
+		_check(not _valid_review(missing), "waterworks cannot claim departure without " + field)
+	var invalid: Dictionary = valid.duplicate(true)
+	invalid["map_info"] = native["maps"].front()
+	_check(not _valid_review(invalid), "closed gate geometry cannot show departure")
+	invalid = valid.duplicate(true)
+	invalid["departure_state"]["tick"] += 1
+	_check(not _valid_review(invalid), "the final mission tick must match the last recorded frame")
+	invalid = valid.duplicate(true)
+	invalid["use_state"]["state"]["party"][0]["aboard"] = false
+	_check(not _valid_review(invalid), "a viewer without a public aboard fact cannot depart")
+	invalid = valid.duplicate(true)
+	invalid["use_state"]["state"]["prompts"] = []
+	_check(not _valid_review(invalid), "an unprompted body cannot claim the use that ended the run")
+	invalid = valid.duplicate(true)
+	invalid["frames"][-1]["players"][0]["x"] = float(info["m19"]["boarding"]["min"][0]) - 1.0
+	_check(not _valid_review(invalid), "the last camera pose must belong to the viewer in the boarding area")
+	invalid = valid.duplicate(true)
+	invalid["stage"] = "trench"
+	_check(not _valid_review(invalid), "an earlier trench window cannot claim waterworks boarding")
+
 static func _overlap() -> Dictionary:
 	# Two distinct owners in one isolated snapshot. This claims simultaneous
 	# strips, not intersection of their floor rectangles or earned progress.
@@ -294,6 +340,7 @@ func _run() -> void:
 	_teaching_validation()
 	_stall_validation()
 	_tanks_validation()
+	_departure_validation()
 	_stage_and_overlap_validation()
 	var arena: Node3D = Node3D.new()
 	root.add_child(arena)

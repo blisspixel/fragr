@@ -43,6 +43,7 @@ func _check(value: bool, message: String) -> void:
 func _tests() -> void:
 	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://qa/still-here-review.json"))
 	_check(manifest is Dictionary and valid_states(manifest.get("states")), "the current review manifest remains valid")
+	_check(not valid_states([{"name":"unknown_caption", "caption":"UNKNOWN"}]), "a capture cannot request a line outside the refuge")
 	for value: Variant in [null, {}, [], [null], [{"name": ""}], [{"name": "../escape"}], [{"name": "same"}, {"name": "same"}], [{"name": "bad", "walk_to": [[0, NAN, 0]]}], [{"name": "bad", "await_seconds": -1}], [{"name": "bad", "walk_seconds": "0"}], [{"name": "bad", "camera": "overview"}], [{"name": "bad", "dismiss": "typo"}], [{"name": "bad", "await": "refuge"}], [{"name": "bad", "camera": "overveiw"}], [{"name": "bad", "walk_too": [[0, 0, 0]]}]]:
 		_check(not valid_states(value), "invalid manifest cannot enter the review loop: " + str(value))
 	probe = Probe.new()

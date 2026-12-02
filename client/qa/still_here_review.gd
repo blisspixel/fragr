@@ -119,8 +119,21 @@ func _review_states(states: Array) -> String:
 	return ""
 
 func _capture(manager: Node, state: Dictionary) -> Error:
+	var speaker: SpeakerCaption
+	var expected: String = ""
+	if state.has("caption"):
+		var refuge: StillHereRefuge = manager.get("still_here") as StillHereRefuge
+		if refuge == null or not is_instance_valid(refuge.caption):
+			return ERR_DOES_NOT_EXIST
+		speaker = refuge.caption
+		expected = TranslationServer.translate(state["caption"])
+		var deadline: int = Time.get_ticks_msec() + 12000
+		while is_instance_valid(speaker) and speaker.showing() != expected and Time.get_ticks_msec() < deadline:
+			await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
+	if not expected.is_empty() and (not is_instance_valid(speaker) or speaker.showing() != expected):
+		return ERR_DOES_NOT_EXIST
 	var image: Image = _viewport.get_texture().get_image()
 	if image == null or image.is_empty():
 		return ERR_CANT_CREATE
@@ -147,8 +160,10 @@ static func valid_states(value: Variant) -> bool:
 		if not state is Dictionary or not state.get("name") is String:
 			return false
 		for key: Variant in state:
-			if key not in ["name", "comment", "join", "camera", "camera_position", "camera_look_at", "look_at", "settle_seconds", "dismiss", "await", "await_seconds", "walk_to", "walk_seconds", "interact"]:
+			if key not in ["name", "comment", "join", "camera", "camera_position", "camera_look_at", "look_at", "settle_seconds", "dismiss", "await", "await_seconds", "walk_to", "walk_seconds", "interact", "caption"]:
 				return false
+		if state.has("caption") and (not state["caption"] is String or state["caption"] not in StillHereRefuge.LINES.values()):
+			return false
 		var label: String = state["name"]
 		if label.is_empty() or "/" in label or "\\" in label or names.has(label):
 			return false

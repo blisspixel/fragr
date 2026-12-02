@@ -136,7 +136,7 @@ change. Three families stay readable apart:
 - **The free coalition** is the most individual: personal colours, repaired
   and mismatched practical clothing, every fighter a person who chose their
   own gear. Humans: workwear (the default rust jacket), a mechanic in a
-  mustard work jacket, a silver-haired grandmother in plum (Gen Alpha, aged),
+  mustard work jacket, a silver-haired grandmother in plum,
   copper hair in a forest field jacket, grey temples in faded indigo over an
   ember shirt, dyed berry hair in a safety-orange salvage jacket, a blond in
   waxed canvas over brick, and a violet bomber over mustard, across a range
@@ -238,7 +238,7 @@ roster makes them sound like it. These are aesthetics, not allegiances.
 - **Night Watch:** Nightfall and Graveyard Shift. Callsign only, letters and
   spaces. Every line is capitals with no punctuation, and a frag is a two-letter
   grid mark rather than a taunt. They hold position with the rail.
-- **Static Kids:** Static Kid and two aged Gen Alpha tags with the vowels gone,
+- **Static Kids:** Static Kid and two Gen Alpha regulars with the vowels gone,
   Pckt Lss and Dd Pxl. The newer two push; Static Kid keeps his canon flank and
   his shipped spelling.
 - **Hangar Candy:** Eyes Only and Need To Know. Flechette, smooth, a "denied"
@@ -248,10 +248,10 @@ roster makes them sound like it. These are aesthetics, not allegiances.
   coordinates and mention Floating 67 the way you would mention a light in the
   sky.
 
-**Free humans (25).** Gen Z and Gen Alpha, aged into parents and grandparents by
-the loose 2070 reference, still talking the
-[street register](./voice.md#the-street-register-circa-2070): pensions, knees,
-grandkids and rizz. Grandma Rizz, Nana Six-Seven, The 68 Guy, Retired Sigma,
+**Free humans (25).** By the mid-2050s, the kids who grew up with this slang
+have jobs and families of their own. Older league regulars speak the same
+[street register](./voice.md#the-street-register) with grandkids and teammates.
+Grandma Rizz, Nana Six-Seven, The 68 Guy, Retired Sigma,
 Auntie Delulu, Mewing Marco, Chat My Hip, Cooked Since 31, So Back Sharon,
 Crashout Carol, Lil Bro 63, Pickleball Pam, Rent Free Ron, Queue Jumper, Brenda
 Ate, Tablet Kid 48, Ant War Vet, Unc Brayden, Demure Dorothy, Ick Collector,

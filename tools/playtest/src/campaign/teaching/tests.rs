@@ -49,7 +49,11 @@ impl Fixture {
             42,
             PROFILES[1],
             CampaignDifficulty::Standard,
-            record,
+            if record {
+                Recording::Teaching
+            } else {
+                Recording::None
+            },
             Stage::Teaching,
         )
     }

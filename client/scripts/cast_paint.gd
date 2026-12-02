@@ -102,7 +102,7 @@ const BAKED: String = "res://assets/characters/cast/"
 const HUMAN_LOOK_PAINT: Dictionary[String, Array] = {
 	# A mechanic in a mustard work jacket over an olive shirt.
 	"look_human_1": [Color("6b4430"), Color("1c1a1a"), Color("b08a2a"), Color("4f5a3a"), Color("3a3f4a")],
-	# A grandmother with silver hair in a plum jacket: Gen Alpha, aged.
+	# A grandmother with silver hair in a plum jacket.
 	"look_human_2": [Color("c08a64"), Color("a9a8a4"), Color("6a3a6e"), Color("b4904a"), Color("3e3530")],
 	# Copper hair, a forest-green field jacket and khaki trousers.
 	"look_human_3": [Color("e8b598"), Color("a4532a"), Color("3e6a3a"), Color("a87a50"), Color("6e6248")],

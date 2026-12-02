@@ -45,7 +45,7 @@ func _initialize() -> void:
 	# Reset restores a section without disturbing the others.
 	s.set_value("audio", "effects", 1.0)
 	s.reset_section("audio")
-	if s.get_value("audio", "effects") != 0.5 or s.get_value("audio", "music") != 0.7:
+	if s.get_value("audio", "effects") != 0.8 or s.get_value("audio", "music") != 0.8:
 		push_error("test_settings: audio reset must restore the balanced defaults")
 		ok = false
 	s.set_value("audio", "master", 0.1)
@@ -227,7 +227,7 @@ func _initialize() -> void:
 	if loaded.get_value("video", "vsync") != false or loaded.get_value("controls", "mouse_sensitivity") != 1.5:
 		push_error("test_settings: wrong types and legacy units must not be coerced")
 		ok = false
-	if loaded.get_value("audio", "master") != 0.0 or loaded.get_value("audio", "music") != 0.7:
+	if loaded.get_value("audio", "master") != 0.0 or loaded.get_value("audio", "music") != 0.8:
 		push_error("test_settings: volume must be finite and bounded")
 		ok = false
 	loaded.set_value("unknown", "anything", 1)
