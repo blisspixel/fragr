@@ -60,8 +60,10 @@ func _run() -> void:
 	await _measured_geometry()
 	_mission_attempts()
 	_continue_refresh()
+	var retirement: ClientRetirement = ClientRetirement.for_tree(self)
+	retirement.track_audio(game)
 	game.free()
-	await _settle()
+	_check(await retirement.drain(), "the match radio decoder retires before exit")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(str(get_meta("localexception_settings_path"))))
 	if failures == 0:
 		print("test_event_covers: PASS actual covers, draw ownership, identity and Conquest changes")
