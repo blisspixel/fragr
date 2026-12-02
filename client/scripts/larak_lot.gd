@@ -137,6 +137,8 @@ var _solids: Array = []
 var _views: Array[MeshInstance3D] = []
 var _materials: Dictionary[String, Material] = {}
 var _batches: Dictionary[String, SurfaceTool] = {}
+## Repeated stripes, steps and seats use the same source mesh until the batches are committed.
+var _box_shapes: Dictionary[Vector3, BoxMesh] = {}
 var _atlas_tool: SurfaceTool
 var _bodies: Array[Dictionary] = []
 ## Pad ids already staged, so a pickup recreated on the same pad reuses its kit.
@@ -324,11 +326,13 @@ func _box(key: String, material: Material, center: Vector3, size: Vector3, rotat
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_batches[key] = tool
 		_batch_materials[key] = material
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = size
-	var basis: Basis = Basis.from_euler(rotation)
-	_batches[key].append_from(mesh, 0, Transform3D(basis, center))
-	_record(key, Transform3D(basis, center) * AABB(-size * 0.5, size))
+	if not _box_shapes.has(size):
+		var box: BoxMesh = BoxMesh.new()
+		box.size = size
+		_box_shapes[size] = box
+	var placement: Transform3D = Transform3D(Basis.from_euler(rotation), center)
+	_batches[key].append_from(_box_shapes[size], 0, placement)
+	_record(key, placement * AABB(-size * 0.5, size))
 
 func _cylinder(key: String, material: Material, center: Vector3, radius: float, height: float, rotation: Vector3 = Vector3.ZERO, sides: int = 10) -> void:
 	if not _batches.has(key):
@@ -435,6 +439,7 @@ func _floor_mark(key: String, material: Material, x: float, z: float, y: float, 
 	_box(key, material, Vector3(x, y + 0.012, z), Vector3(size_x, 0.01, size_z), Vector3(0.0, yaw, 0.0))
 
 func _flush_batches() -> void:
+	_box_shapes.clear()
 	for key: String in _batches:
 		var tool: SurfaceTool = _batches[key]
 		tool.generate_normals()
