@@ -1,0 +1,88 @@
+{
+	"excluded_classes": [
+		"cyan"
+	],
+	"faction": "free",
+	"faction_colour": {
+		"area_shares": {
+			"bone": 0.0,
+			"cyan": 0.0,
+			"dark": 0.752,
+			"green": 0.012,
+			"magenta": 0.003,
+			"pale": 0.0,
+			"red": 0.0,
+			"steel": 0.224,
+			"warm": 0.009
+		},
+		"problems": [],
+		"verdict": "faction colour ok"
+	},
+	"fit": {
+		"basis": "intended 1.15 on longest m",
+		"fill_ratio_xyz": [],
+		"fitted_m": [
+			1.14999997615814,
+			0.784342646598816,
+			0.875423014163971
+		],
+		"scale": 0.604639457627662,
+		"slot_or_intended_m": [],
+		"worst_log_mismatch": 0.0,
+		"yaw_degrees": 0.0
+	},
+	"id": "tram-motor",
+	"metres_per_source_unit": 0.604639457627662,
+	"normal_map_px": 256,
+	"orm_maps": false,
+	"paint_locked_px": 128,
+	"paint_presented_px": 1024,
+	"paint_source_px": [
+		2048,
+		2048
+	],
+	"palette": "docs/palette.json x shades [0.7, 1.0, 1.2] + shipped M05 rust/green/ochre",
+	"prepared_bounds_m": [
+		1.15000009536743,
+		0.784342646598816,
+		0.875422954559326
+	],
+	"prepared_sha256": "490405b4fefff4e53a4832b422b37374ddc2583893382411a42c467237042473",
+	"provenance": {
+		"format": "glb",
+		"job": "tram-motor-20261023-v1",
+		"model": "meshy-7.1",
+		"reference": "tools/spritegen/specs/h5-canon-fix-refs-20261023.json",
+		"spec": "tools/spritegen/specs/m7-canon-fixed-standard-meshy-20261023.json"
+	},
+	"raw_bounds_units": [
+		1.90195989608765,
+		1.29720711708069,
+		1.44784295558929
+	],
+	"raw_file": "tram-motor-20261023-v1-0.glb",
+	"raw_sha256": "daaa3ee63d5d8805ae1b9817413b7cbf0fbb795d6d828f4aaf41b88b7c04c7fd",
+	"runtime_selected": true,
+	"schema": 1,
+	"surface_area_m2": 4.60988485633288,
+	"texels_per_metre": 43.0663157082295,
+	"texture_filter": "nearest",
+	"topology": {
+		"boundary_edges": 51,
+		"boundary_loops": 26,
+		"degenerate_triangles": 0,
+		"largest_loops_edges": [
+			4,
+			3,
+			3,
+			2,
+			2
+		],
+		"nonmanifold_edges": 45,
+		"watertight": false,
+		"welded_vertices": 4015
+	},
+	"triangles": 8129,
+	"uv_coverage": 0.521849868261128,
+	"vertices": 16962
+}

@@ -165,10 +165,11 @@ non-terminal boundary. Roof facts after it are recorded separately from the
 tanks continuation. A death after the tanks retries from the attempt start,
 so the market and the tanks are earned again. No kit, save or objective is
 added. The ground arrival is enough. The authored hops are a separate
-flight. Seed 44 hesitant Assisted reaches the tanks, takes the west-roof crate,
-reloads, and lives through the workshop strip with rounds left. The run
-times out on `roof_loop`. That is a retained timeout, not a clear. This is a standalone
-endpoint, not an inherited M19 clear or fresh-player acceptance.
+flight. On the roof the evaluator can investigate a recently seen enemy
+position using the same bounded memory as the market. Seed 44 hesitant
+Assisted reaches the workshop after clearing the roof watch in 238.6
+seconds with all three continues. Idling after the tanks still times out.
+Inherited M19 progress and fresh-player acceptance remain open.
 
 ```bash
 cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-roof --survey-seeds 2 --seed 42 --max-seconds 600 --report .agents/playtest/m19-roof.json
