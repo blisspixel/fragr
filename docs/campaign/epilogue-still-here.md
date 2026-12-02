@@ -121,6 +121,10 @@ every beat, for a run that carried every rescue and for the development walk
 that carries none. Nick's play, a fresh-player timing, and the voice, ambience
 and art [owed below](#owed-to-the-next-asset-round) are still to come.
 
+The first-light workshop holds Splice's repaired tram motor on its tagged stand.
+The years-later court plays a thirty-second harbour recording on the Effects
+bus. The recording stops when Latch answers at the bench.
+
 - **Unlock.** Only a saved run whose last step is the Level 20 survival opens
   the walk: Single Player offers Walk Still Here in place of Continue Run, and a
   completed Level 20 hands straight on to it after its tally. The server reads
@@ -197,7 +201,7 @@ round entries are in the [October 23 asset round](../plans/asset-round-20261023.
 | Crowd variety: women, elders and children among free humans, so the Ascender, the Kneeler and Mara do not share the default human's face | H-8, [`c-civilian-ensembles`](../plans/meshy-assets/c-civilian-ensembles.md) | body kinds in `StillHereRefuge._person` |
 | Mara, Orrin and Sorrel in their own bodies | [`c-mara`](../plans/meshy-assets/c-mara.md), [`c-orrin`](../plans/meshy-assets/c-orrin.md), [`c-sorrel`](../plans/meshy-assets/c-sorrel.md), H-11 | `StillHereRefuge._person` |
 | A bicycle in place of the local box build | [`e-bicycle`](../plans/meshy-assets/e-bicycle.md) | `StillHereRefuge._bicycle` |
-| First-light hush and a years-later morning loop | E-14 post-reprieve hush, plus the morning loop below | scene `ambience` beds and a refuge bed |
+| First-light hush | E-14 post-reprieve hush | scene `ambience` bed |
 | Still Here theme, credits and the wipe-failure cue | E-15 | coda credits |
 | Harbour display chime when the fragment shows | E-13 | `StillHereRefuge.show_fragment` |
 

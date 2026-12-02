@@ -24,7 +24,7 @@ func _run() -> void:
 	root.size = Vector2i(1600, 900)
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "audiogen-manifest.json"))
 	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/campaign-transitions-20260930.json"))
-	_check(manifest["entries"].size() == 16 and spec["items"].size() == 7, "exact bounded twelve narrations, two ambiences and two grenade effects are committed")
+	_check(manifest["entries"].size() == 17 and spec["items"].size() == 7, "twelve narrations, three ambiences and two grenade effects are committed")
 	var requests: Dictionary[String, Dictionary] = {}
 	var m05_spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/m05-transitions-20260930.json"))
 	spec["items"].append_array(m05_spec["items"])
@@ -69,6 +69,13 @@ func _run() -> void:
 	_check(lunar_receipt["looping"] and lunar_receipt["prompt"] == requests["ambience/lunar_port_utility"]["prompt"] \
 		and FileAccess.get_file_as_bytes(lunar_path).size() == int(lunar_receipt["bytes"]), "lunar utility source matches exact committed batch")
 	_measure(lunar_bed, "ambience/lunar_port_utility")
+	var morning: Dictionary = manifest["entries"]["ambience/refuge_morning"]
+	var morning_path: String = DIRECTORY + "ambience/refuge_morning.wav"
+	var harbour: AudioStreamWAV = load(morning_path) as AudioStreamWAV
+	_check(morning["file"] == "ambience/refuge_morning.wav" and morning["looping"]
+		and FileAccess.get_file_as_bytes(morning_path).size() == int(morning["bytes"]), "the harbour loop matches its generation receipt")
+	_check(harbour != null and harbour.stereo and harbour.mix_rate == 44100
+		and harbour.loop_mode == AudioStreamWAV.LOOP_FORWARD and absf(harbour.get_length() - 30.0) < 0.01, "the complete thirty-second harbour recording loops")
 	for name: String in ["effects/grenade_bounce", "effects/grenade_blast"]:
 		var receipt: Dictionary = manifest["entries"][name]
 		var effect: AudioStreamWAV = load(DIRECTORY + receipt["file"]) as AudioStreamWAV
