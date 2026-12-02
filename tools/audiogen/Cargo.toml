@@ -4,7 +4,7 @@ version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Developer-only sound effect and music generation for Local Exception through the ElevenLabs API"
+description = "Developer-only sound effect and music generation for Fragr: Local Exception through the ElevenLabs API"
 publish = false
 
 [lib]

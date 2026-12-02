@@ -9,7 +9,7 @@ use std::path::PathBuf;
 // Eq is out because a threshold is a float; PartialEq still serves the tests.
 #[derive(Parser, Debug, PartialEq)]
 #[command(name = "localexception-server")]
-#[command(about = "Local Exception authoritative game server")]
+#[command(about = "Fragr: Local Exception authoritative game server")]
 #[command(version = env!("LOCALEXCEPTION_CLI_VERSION"))]
 struct Args {
     /// Bind address for the WebSocket game server.

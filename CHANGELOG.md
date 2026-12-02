@@ -4,10 +4,16 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
-## v0.99.30 - 2026-12-01
+## v0.99.30 - 2026-12-02
 
+- The game is now **Fragr: Local Exception**. The subtitle is also the name of
+  the final campaign mission. Existing installs keep their saves and settings.
+- Larak Lot reuses identical geometry while building the arena. On a busy
+  machine, the client services its connection between batches of updates
+  while catching up after map entry.
 - In Still Here, Splice's repaired tram motor sits on its workshop stand.
-  Years later the refuge court has a quiet harbour sound under the walk.
+  At first light Tern keeps watch on Pier 4 and the court has its own quiet
+  recording. Years later the sound changes to the harbour.
 
 ## v0.99.29 - 2026-12-01
 

@@ -79,7 +79,15 @@ var _movement_ack_previous: Dictionary = {}
 ## snapshot delta. Cleared with every new connection, map and mission.
 var _world: Dictionary = {}
 
-var socket = WebSocketPeer.new()
+## Leave room for world updates received while the main thread builds a map.
+## The peer keeps this queue bounded even if presentation cannot catch up.
+const RECEIVE_BUFFER_BYTES: int = 1024 * 1024
+## Share frame time between queued gameplay messages, input and drawing.
+const DRAIN_BUDGET_USEC: int = 8000
+## A burst after a map load needs to retire faster than the new ticks arrive.
+const CATCHUP_PACKETS: int = 16
+const CATCHUP_BUDGET_USEC: int = 75000
+var socket = _new_socket()
 var connection_state = WebSocketPeer.STATE_CLOSED
 var track_text_bytes: bool = false
 ## Opt-in stutter diagnosis. While it records, each poll that delivered
@@ -153,6 +161,11 @@ const SEAT_PASSED: String = "duel_seat_passed"
 func _ready():
 	set_process(false)
 
+static func _new_socket() -> WebSocketPeer:
+	var peer: WebSocketPeer = WebSocketPeer.new()
+	peer.inbound_buffer_size = RECEIVE_BUFFER_BYTES
+	return peer
+
 func set_server_host(host: String) -> void:
 	var endpoint: Dictionary = ServerEndpoint.parse(host)
 	server_url = endpoint.get("game_url", "")
@@ -189,7 +202,7 @@ func connect_to_server(p_role: String = "spectator", p_name: String = "Player"):
 	# so J/L join-leave-reconnect cannot soft-prison on a dead peer.
 	if connection_state != WebSocketPeer.STATE_CLOSED:
 		socket.close()
-	socket = WebSocketPeer.new()
+	socket = _new_socket()
 	connection_state = WebSocketPeer.STATE_CLOSED
 
 	var err = socket.connect_to_url(server_url)
@@ -394,7 +407,7 @@ func _try_resume() -> bool:
 	if _leaving or _resume_used or _resume_token == "" or (role != "human" and role != "agent"):
 		return false
 	_resume_used = true
-	socket = WebSocketPeer.new()
+	socket = _new_socket()
 	var err := socket.connect_to_url(server_url)
 	if err != OK:
 		return false
@@ -562,13 +575,16 @@ func send_speak(text: String) -> void:
 	send_json({"type": "speak", "text": line})
 
 func send_json(data: Dictionary):
+	if socket.get_ready_state() != WebSocketPeer.STATE_OPEN:
+		last_send_ok = false
+		return
 	var json = JSON.stringify(data)
 	var result: Error = socket.send_text(json)
 	last_send_ok = result == OK
 	if track_text_bytes and result == OK:
 		tx_text_bytes += json.to_utf8_buffer().size()
 
-func _process(_delta):
+func _process(delta: float) -> void:
 	socket.poll()
 	var state = socket.get_ready_state()
 	
@@ -588,6 +604,13 @@ func _process(_delta):
 	var drain_started: int = Time.get_ticks_usec() if traced else 0
 	var drained_packets: int = 0
 	var drained_bytes: int = 0
+	# A slow display receives several server ticks between frames. Let them
+	# share the longer frame before a queue builds, retaining the hard ceiling.
+	var budget: int = clampi(int(delta * 500000.0), DRAIN_BUDGET_USEC, CATCHUP_BUDGET_USEC)
+	if socket.get_available_packet_count() >= CATCHUP_PACKETS:
+		budget = CATCHUP_BUDGET_USEC
+	var deadline: int = Time.get_ticks_usec() + budget
+	var draining_peer: Object = socket
 	while socket.get_available_packet_count() > 0:
 		var packet = socket.get_packet()
 		if track_text_bytes:
@@ -596,8 +619,13 @@ func _process(_delta):
 		drained_bytes += packet.size()
 		var text = packet.get_string_from_utf8()
 		_handle_message(text)
-		if not is_processing():
+		if not is_processing() or socket != draining_peer:
 			return
+		if state != WebSocketPeer.STATE_CLOSED and Time.get_ticks_usec() >= deadline:
+			# Poll answers control frames. Later gameplay packets remain in
+			# wire order for the next frame, after this handler has returned.
+			socket.poll()
+			break
 	if traced:
 		# Parsing, validation and every handler the messages reached.
 		stutter_trace.record_poll(drain_started, Time.get_ticks_usec() - drain_started, drained_packets, drained_bytes)

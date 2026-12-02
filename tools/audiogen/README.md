@@ -1,6 +1,6 @@
-# Local Exception-audiogen
+# Fragr: Local Exception audio generation
 
-Developer-only tool that produces sound effects and music beds for Local Exception through the ElevenLabs HTTP API and writes them as ordinary assets under `client/assets/audio/`. Players never run it. CI never runs it. The game never calls the API.
+Developer-only tool that produces sound effects and music beds for the game through the ElevenLabs HTTP API and writes them as ordinary assets under `client/assets/audio/`. Players never run it. CI never runs it. The game never calls the API.
 
 Crate: `tools/audiogen` (`localexception-audiogen`). Rust only, one HTTP dependency, tested without the network.
 
@@ -48,10 +48,14 @@ and current overage when the API supplies them. Missing or null fields print
 funded batch; the command does not change billing settings. The generator's
 credit cap bounds estimates, not the provider's billing system.
 
-One sound effect (24 kHz mono WAV by default, which Godot imports as a sample):
+New sound effects explicitly request `eleven_text_to_sound_v3`. A batch item can set `model` and the single-effect command accepts `--model`. An explicit v2 comparison is accepted through February 28, 2027 UTC. Historical manifests retain the model that made each file. [Sound effects guide](https://elevenlabs.io/docs/overview/capabilities/sound-effects)
+
+New music jobs accept `music_v2` or `music_v2_5`. ElevenLabs removes `music_v1` on January 31, 2027. [Music guide](https://elevenlabs.io/docs/overview/capabilities/music)
+
+One sound effect (24 kHz WAV by default, with the source channel count):
 
 ```bash
-cargo run -p localexception-audiogen -- sfx --name fire_rail \
+cargo run -p localexception-audiogen -- --max-credits 40 sfx --name fire_rail \
   --prompt "heavy railgun shot, electric charge crack then cold metallic ring, retro arcade, dry" \
   --seconds 0.9 --influence 0.6
 ```

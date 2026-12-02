@@ -166,8 +166,13 @@ func _tanks_validation() -> void:
 	climb["frames"].append(later)
 	_check(_valid_review(climb), "a recorded rise qualifies the climb window")
 	var other: Dictionary = _teaching("paver_tell").duplicate(true)
-	other["stage"] = "tanks"
-	_check(_valid_review(other), "a later Paver window may carry the tanks stage")
+	for stage: String in ["tanks", "roof", "trench"]:
+		other["stage"] = stage
+		_check(_valid_review(other), "a Paver window may carry the " + stage + " stage")
+		leg["event"] = stage + "_leg"
+		for candidate: String in TEACHING_STAGES:
+			leg["stage"] = candidate
+			_check(_valid_report({"schema": 3, "teaching_reviews": [leg]}) == (candidate == stage), "route window requires its own " + stage + " stage")
 
 static func _overlap() -> Dictionary:
 	# Two distinct owners in one isolated snapshot. This claims simultaneous

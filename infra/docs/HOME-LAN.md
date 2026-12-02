@@ -17,7 +17,7 @@ docker compose ps
 ```
 
 The image compiles the locked Rust server, embeds the shipped maps and carries
-Local Exception's license and the linked crates' notices under `/usr/share/doc/localexception`.
+the license for Fragr: Local Exception and the linked crates' notices under `/usr/share/doc/localexception`.
 Compose
 starts four rule bots on Arena Duel, restarts the process if it exits, and
 checks that `GET /status` reports `health.status: ok` from inside the

@@ -23,8 +23,11 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 pub const DEFAULT_BASE_URL: &str = "https://api.elevenlabs.io";
 /// Environment variable both official SDKs read for the key.
 pub const API_KEY_ENV: &str = "ELEVENLABS_API_KEY";
-/// The only sound effects model the API accepts at the time of writing.
-pub const SFX_MODEL: &str = "eleven_text_to_sound_v2";
+/// Explicit default for new SFX requests. The provider's implicit default is v2.
+pub const SFX_MODEL: &str = "eleven_text_to_sound_v3";
+const LEGACY_SFX_MODEL: &str = "eleven_text_to_sound_v2";
+/// Provider removal date, 2027-03-01 00:00 UTC.
+const SFX_V2_REMOVAL: u64 = 1_803_859_200;
 /// Newest music model accepted everywhere on the music endpoints.
 pub const DEFAULT_MUSIC_MODEL: &str = "music_v2_5";
 /// 24 kHz PCM is available on every paid tier; 44.1 kHz PCM needs a higher tier.
@@ -36,7 +39,7 @@ pub const DEFAULT_OUT_DIR: &str = "client/assets/audio";
 /// Provenance manifest written next to generated files.
 pub const MANIFEST_FILE: &str = "audiogen-manifest.json";
 
-const MUSIC_MODELS: [&str; 3] = ["music_v1", "music_v2", "music_v2_5"];
+const MUSIC_MODELS: [&str; 2] = ["music_v2", "music_v2_5"];
 const SFX_SECONDS_MIN: f64 = 0.5;
 const SFX_SECONDS_MAX: f64 = 30.0;
 const MUSIC_LENGTH_MIN_MS: u32 = 3_000;
@@ -162,6 +165,7 @@ pub fn parse_format(format: &str) -> Result<Encoding, Error> {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SfxParams {
     pub prompt: String,
+    pub model: String,
     pub seconds: Option<f64>,
     pub influence: Option<f64>,
     pub looping: bool,
@@ -173,6 +177,18 @@ pub struct SfxParams {
 
 impl SfxParams {
     pub fn validate(&self) -> Result<(), Error> {
+        self.validate_at(now_unix())
+    }
+
+    fn validate_at(&self, unix_time: u64) -> Result<(), Error> {
+        if self.model != SFX_MODEL
+            && !(self.model == LEGACY_SFX_MODEL && unix_time < SFX_V2_REMOVAL)
+        {
+            return Err(Error::InvalidArgument(format!(
+                "unsupported sound effects model '{}'; use {SFX_MODEL}",
+                self.model
+            )));
+        }
         if self.prompt.trim().is_empty() {
             return Err(Error::InvalidArgument("sfx prompt is empty".to_string()));
         }
@@ -206,7 +222,7 @@ pub fn sfx_request(params: &SfxParams) -> Result<Request, Error> {
         body.insert("prompt_influence".into(), influence.into());
     }
     body.insert("loop".into(), params.looping.into());
-    body.insert("model_id".into(), SFX_MODEL.into());
+    body.insert("model_id".into(), params.model.clone().into());
     Ok(Request {
         method: Method::Post,
         path: "/v1/sound-generation".to_string(),
@@ -948,7 +964,7 @@ impl Job {
 
     pub fn model(&self) -> &str {
         match self {
-            Job::Sfx(_) => SFX_MODEL,
+            Job::Sfx(params) => &params.model,
             Job::Music(params) => &params.model,
             Job::Tts(params) => &params.model,
         }
@@ -1057,6 +1073,7 @@ pub enum SpecItem {
     Sfx {
         name: String,
         prompt: String,
+        model: Option<String>,
         seconds: Option<f64>,
         influence: Option<f64>,
         #[serde(default, rename = "loop")]
@@ -1106,6 +1123,7 @@ impl SpecItem {
         match self {
             SpecItem::Sfx {
                 prompt,
+                model,
                 seconds,
                 influence,
                 looping,
@@ -1114,6 +1132,7 @@ impl SpecItem {
                 ..
             } => Job::Sfx(SfxParams {
                 prompt,
+                model: model.unwrap_or_else(|| SFX_MODEL.to_string()),
                 seconds,
                 influence,
                 looping,
@@ -1970,6 +1989,7 @@ mod tests {
     fn sfx(prompt: &str) -> SfxParams {
         SfxParams {
             prompt: prompt.to_string(),
+            model: SFX_MODEL.to_string(),
             seconds: Some(1.0),
             influence: Some(0.4),
             looping: false,
@@ -2021,7 +2041,34 @@ mod tests {
         assert_eq!(body["duration_seconds"], 1.0);
         assert_eq!(body["prompt_influence"], 0.4);
         assert_eq!(body["loop"], true);
-        assert_eq!(body["model_id"], SFX_MODEL);
+        assert_eq!(body["model_id"], "eleven_text_to_sound_v3");
+    }
+
+    #[test]
+    fn explicit_sfx_model_survives_spec_and_v2_expires_on_removal_date() {
+        let item: SpecItem = serde_json::from_str(
+            r#"{"kind":"sfx","name":"trial","prompt":"Rain","model":"eleven_text_to_sound_v2"}"#,
+        )
+        .unwrap();
+        let job = item.into_job();
+        assert_eq!(job.model(), LEGACY_SFX_MODEL);
+        if now_unix() < SFX_V2_REMOVAL {
+            assert_eq!(
+                job.request().unwrap().body.unwrap()["model_id"],
+                LEGACY_SFX_MODEL
+            );
+        } else {
+            assert!(job.request().is_err());
+        }
+        let Job::Sfx(mut params) = job else {
+            panic!("expected sound effect")
+        };
+        assert!(params.validate_at(SFX_V2_REMOVAL - 1).is_ok());
+        assert!(params.validate_at(SFX_V2_REMOVAL).is_err());
+        params.model = "unlisted".into();
+        assert!(params.validate_at(SFX_V2_REMOVAL - 1).is_err());
+        params.model = SFX_MODEL.into();
+        assert!(params.validate_at(SFX_V2_REMOVAL).is_ok());
     }
 
     #[test]
@@ -2094,12 +2141,14 @@ mod tests {
         }
         .validate()
         .is_err());
-        assert!(MusicParams {
-            model: "music_v9".to_string(),
-            ..music("x")
+        for unsupported in ["music_v1", "music_v9"] {
+            assert!(MusicParams {
+                model: unsupported.to_string(),
+                ..music("x")
+            }
+            .validate()
+            .is_err());
         }
-        .validate()
-        .is_err());
         assert!(MusicParams {
             length_ms: None,
             ..music("x")
@@ -2464,6 +2513,7 @@ mod tests {
         match spec.items[0].clone().into_job() {
             Job::Sfx(params) => {
                 assert_eq!(params.format, DEFAULT_SFX_FORMAT);
+                assert_eq!(params.model, SFX_MODEL);
                 assert_eq!(params.seconds, Some(0.9));
                 assert_eq!(params.influence, None);
             }

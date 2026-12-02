@@ -2,12 +2,12 @@
 
 **Status:** fun metrics are implemented and off by default ([#529](https://github.com/blisspixel/fragr/issues/529)). The project receives nothing from anyone, and the only records are on your own machine and in a server's console.
 
-The Union keeps a file on everyone, forever, in triplicate. Local Exception keeps a tally
+The Union keeps a file on everyone, forever, in triplicate. Fragr: Local Exception keeps a tally
 of how often the Rifle wins, only if the host asks it to, and shreds even that
 after 67 days.
 
 This is the whole policy. It applies to the game, the server, the agent adapter,
-the example brain and any server the Local Exception project itself ever hosts.
+the example brain and any server the project itself ever hosts.
 
 ## The game never phones home
 
@@ -23,7 +23,7 @@ the example brain and any server the Local Exception project itself ever hosts.
 
 A running server prints an operational log to its own console so its host can
 run it: who joined by callsign, rounds and frags, and the address of a
-connection it refused (for flood and abuse defence). Local Exception does not write that
+connection it refused (for flood and abuse defence). The server does not write that
 log to disk or send it anywhere; a host who saves their console output owns it.
 Join tickets and resume tokens are never logged, and `/status` never shows an
 address, callsign, id or token. Fun metrics never read the console log.
@@ -115,7 +115,7 @@ from a checkout. Both print from the same code, read only and send nothing
 
 ## If the project hosts a server
 
-Any server the Local Exception project runs follows the same rules, with fun metrics
+Any server the project runs follows the same rules, with fun metrics
 announced in the welcome and shredded on the same 67-day clock. The aggregated
 numbers may be published to explain a balance change; they contain nothing
 about any person by construction.

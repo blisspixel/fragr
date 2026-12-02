@@ -24,6 +24,8 @@ func _run() -> void:
 	await process_frame
 	await menu._show("profile")
 	var column: VBoxContainer = menu.get("_root")
+	var profile_scroll: ScrollContainer = menu.get("_page_scroll")
+	_check(column.get_parent() == profile_scroll and profile_scroll.follow_focus, "profile actions can scroll into view as focus moves")
 	var callsign: LineEdit = column.get_node("Callsign")
 	callsign.text = "Patch 67"
 	var colour: OptionButton = column.get_node("ReticleColour")

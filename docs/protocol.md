@@ -1,4 +1,4 @@
-# Local Exception Network Protocol
+# Fragr: Local Exception network protocol
 
 WebSocket JSON protocol between clients and the authoritative server.
 

@@ -201,6 +201,21 @@ func _pawns() -> void:
 		state["dress"] = {"look": 99.0}
 		pawn.update_state(state, 2)
 		_expect(pawn.look == case["look"], label + " ignores a malformed dress")
+		if case["team"] == "":
+			state["team"] = "union"
+			state["golden"] = true
+			pawn.update_state(state, 3)
+			_expect(view.livery == "union", label + " changes uniform on the existing rig")
+			for material: StandardMaterial3D in view._materials:
+				_expect(is_equal_approx(material.emission_energy_multiplier, pawn.GOLDEN_GLOW.a), label + " glows after redressing")
+			state.erase("team")
+			state.erase("golden")
+			state["dress"] = {"look": 1.0, "accent": 2.0}
+			pawn.update_state(state, 4)
+			_expect(view.livery == "free" and view.accent.is_equal_approx(FighterLooks.accent_color(2))
+					and FighterLooks.worn(view) == FighterLooks.texture(case["body"], 1), label + " wears the new free look and accent")
+			for material: StandardMaterial3D in view._materials:
+				_expect(is_zero_approx(material.emission_energy_multiplier), label + " retires the golden glow")
 		pawn.free()
 
 

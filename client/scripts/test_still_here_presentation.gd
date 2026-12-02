@@ -49,7 +49,8 @@ func _run() -> void:
 	await process_frame
 	var motor: Node3D = refuge_view.find_child("TramMotor", true, false) as Node3D
 	_check(motor != null and motor.scene_file_path.ends_with("/tram_motor.glb"), "the workshop stand holds Splice's repaired motor")
-	_check(refuge_view._morning == null, "morning harbour sounds wait for the later court")
+	var hush: AudioStreamPlayer = refuge_view._ambience
+	_check(hush.playing and hush.bus == &"Effects" and hush.stream.resource_path.ends_with("/refuge_first_light.wav"), "the first light plays the quiet quay on Effects")
 	for index: int in first["epilogue"]["later_only"]:
 		_check(index in hidden, "a later-only solid is not drawn in the first light: %d" % index)
 	var spoken: Array[String] = []
@@ -137,8 +138,9 @@ func _run() -> void:
 			break
 	refuge_view.apply_state(later_message["state"])
 	await process_frame
-	var bed: AudioStreamPlayer = refuge_view._morning
-	_check(bed != null and bed.playing and bed.bus == &"Effects" and (bed.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "the later court loops the harbour bed on Effects")
+	var bed: AudioStreamPlayer = refuge_view._ambience
+	_check(not is_instance_valid(hush) or not hush.is_inside_tree(), "the first-light player leaves with its court")
+	_check(bed != null and bed.playing and bed.bus == &"Effects" and bed.stream.resource_path.ends_with("/refuge_morning.wav") and (bed.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "the later court loops the harbour bed on Effects")
 	for index: int in later_info["epilogue"]["aftermath_only"]:
 		_check(index in hidden, "an aftermath-only solid is not drawn years later: %d" % index)
 	_check(refuge_view.people.size() == _ids(later_info["epilogue"], everyone).size(), "the later court is its own people")

@@ -220,6 +220,19 @@
       "channels": 2,
       "bytes": 5292044,
       "generated_unix": 1796173622
+    },
+    "ambience/refuge_first_light": {
+      "kind": "sfx",
+      "file": "ambience/refuge_first_light.wav",
+      "prompt": "An open stone courtyard at a working harbour before dawn, immediately after rain. Muffled irregular water against the pier below, a little loose canvas shifting above a clinic cot, a few widely spaced drips from a gutter onto the flagstones. The air is still. Quiet, intimate location sound that can repeat under conversation. No voices, music, horns, engines, bells or birds.",
+      "model": "eleven_text_to_sound_v3",
+      "format": "pcm_24000",
+      "title": "First light at Pier 4",
+      "seconds": 24.0,
+      "looping": true,
+      "channels": 2,
+      "bytes": 2304044,
+      "generated_unix": 1796208834
     }
   }
 }

@@ -50,6 +50,7 @@ impl Fixture {
             PROFILES[1],
             CampaignDifficulty::Standard,
             record,
+            Stage::Teaching,
         )
     }
 
@@ -112,6 +113,41 @@ fn add_strip(frame: &mut Snapshot, started: u64, working: bool) {
         phase_started: started,
         phase_ends: started + if working { 12 } else { 34 },
     });
+}
+
+#[test]
+fn trench_replay_stops_at_the_last_closed_gate_frame() {
+    let mut fixture = Fixture::new();
+    let mut recorder = fixture.recorder(true);
+    recorder.endpoint = Stage::Trench;
+    fixture
+        .state
+        .m19
+        .as_mut()
+        .unwrap()
+        .completed
+        .push("roof_loop".into());
+    fixture.observe(&mut recorder, &fixture.frame(100, GROUND, None), 0.0);
+    let facts = fixture.state.m19.as_mut().unwrap();
+    facts.completed.push("tram_trench".into());
+    facts.gate_open = true;
+    if let ServerMessage::MapInfo { m19: Some(map), .. } = &mut fixture.map_info {
+        map.gate_open = true;
+    }
+    fixture.observe(&mut recorder, &fixture.frame(101, GROUND, None), 0.0);
+    let (metrics, windows) = recorder.finish();
+    let arrival = metrics.objectives.last().unwrap();
+    assert_eq!(
+        (arrival.objective.as_str(), arrival.tick),
+        ("tram_trench", 101)
+    );
+    let leg = windows
+        .iter()
+        .find(|window| window["event"] == "trench_leg")
+        .unwrap();
+    assert_eq!(leg["map_info"]["m19"]["gate_open"], false);
+    assert_eq!(leg["frames"].as_array().unwrap().len(), 1);
+    assert_eq!(leg["frames"][0]["tick"], 100);
 }
 
 fn add_second_strip(frame: &mut Snapshot) {

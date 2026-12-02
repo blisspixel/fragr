@@ -174,7 +174,7 @@ var geometry: Dictionary = {}
 var later: bool = false
 var refuge: Dictionary = {}
 var _static: Node3D
-var _morning: AudioStreamPlayer
+var _ambience: AudioStreamPlayer
 var _people_root: Node3D
 var _absence_root: Node3D
 var people: Dictionary[String, Node3D] = {}
@@ -216,7 +216,7 @@ func clear_map() -> void:
 	_calm.clear()
 	hidden_solids.clear()
 	caption = null
-	_morning = null
+	_ambience = null
 	_static = null
 	_people_root = null
 	_absence_root = null
@@ -258,18 +258,19 @@ func configure_map(info: Dictionary) -> void:
 		"lamps": [], "awnings": [], "wells": [], "roofs": [], "aerials": []}
 	town.build(_static, info)
 	_build_shared()
+	_ambience = AudioStreamPlayer.new()
+	_ambience.name = "RefugeAmbience"
+	_ambience.bus = &"Effects"
 	if later:
 		_build_later()
-		_morning = AudioStreamPlayer.new()
-		_morning.name = "RefugeMorning"
-		_morning.bus = &"Effects"
-		_morning.stream = preload("res://assets/story/ambience/refuge_morning.wav")
-		# The quiet recording measures -43 LUFS before the Effects bus.
-		_morning.volume_db = 9.0
-		add_child(_morning)
-		_morning.play()
+		_ambience.stream = preload("res://assets/story/ambience/refuge_morning.wav")
+		# Bring the -43 LUFS harbour a little above the first light's -37 LUFS.
+		_ambience.volume_db = 9.0
 	else:
 		_build_aftermath()
+		_ambience.stream = preload("res://assets/story/ambience/refuge_first_light.wav")
+	add_child(_ambience)
+	_ambience.play()
 	hidden_solids = _hidden()
 	solids_hidden.emit(hidden_solids)
 	ArenaSky.mark_world(_static)
@@ -1017,8 +1018,8 @@ func apply_state(state: Dictionary) -> void:
 		_build_people()
 	var was: bool = departed
 	departed = state.get("phase") == "departed"
-	if departed and _morning != null:
-		_morning.stop()
+	if departed and _ambience != null:
+		_ambience.stop()
 	# Latch, asked the score.
 	if departed and not was and caption != null:
 		caption.clear()

@@ -1,4 +1,4 @@
-# Agent Adapter
+# Fragr: Local Exception agent adapter
 
 ## Connect your agent
 
@@ -6,7 +6,7 @@ Desktop packages built from current source include the adapter next to the serve
 `Local Exception.app/Contents/MacOS`). Use the absolute extracted adapter path, with
 `.exe` on Windows. Older packages require the source build below.
 
-From a source checkout, one release build, then one config line. The adapter spawns a loopback bot match when `127.0.0.1:6767` is not already a Local Exception server, and stops that server when the client closes stdin.
+From a source checkout, one release build, then one config line. The adapter spawns a loopback bot match when `127.0.0.1:6767` is not already a game server, and stops that server when the client closes stdin.
 
 ```bash
 cargo build -p localexception-server -p localexception-agent-adapter --release --locked
@@ -129,7 +129,7 @@ It answers server WebSocket pings, pongs, and other non-text frames, and stays c
 
 ## Wire contract
 
-MCP-compatible control plane for external agents to observe and act in the Local Exception arena. Runs separate from the hot-path combat tick.
+MCP-compatible control plane for external agents to observe and act in the arena. Runs separate from the hot-path combat tick.
 
 Every WebSocket role receives `map_info` on join, including spectators. The same
 authoritative geometry is broadcast on rotation. `observe` retains the latest
