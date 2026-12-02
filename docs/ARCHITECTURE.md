@@ -1,6 +1,6 @@
-# Local Exception - Architecture & Vertical Slice Plan
+# Architecture and vertical slice plan
 
-**Product:** Local Exception
+**Product:** Fragr: Local Exception
 **Owner GitHub:** blisspixel (Nick Seal) - personal only; stay out of work accounts 
 **Spend:** $0 assumed for this draft and for Slice 1. Hard cap $50 total with Nick's approval before spending.
 **Status:** Living decision record. Sections 1 to 6 describe Slice 1 as it was designed (September 2026) and are kept as history; the decision log at the end is current and `ROADMAP.md` carries sequencing.
@@ -79,7 +79,7 @@ All game truth lives in **localexception-server**. Godot never simulates combat/
 - **Later (post-slice):** Optional UDP/`renet`-style channel for low-latency FPS once WS proves the loop. Do **not** block Slice 1 on custom UDP in GDScript.
 
 ### Server - Rust, **not** Bevy-as-client
-| Option | Verdict for Local Exception |
+| Option | Verdict for this game |
 |--------|-------------------|
 | **Custom tokio + WS + tick ECS-lite** | **Choose for Slice 1.** Thin, Godot-friendly, easy for MCP adapter. |
 | `renet` / `bevy_renet` | Strong UDP/netcode later; Godot client support is DIY. Defer. |
@@ -109,7 +109,7 @@ All game truth lives in **localexception-server**. Godot never simulates combat/
 - **Spectators:** same snapshot stream; server ignores input from `spectator` role.
 
 ### How agents issue actions (agent-play path)
-**Best current approach for 2026 Local Exception:** dedicated **MCP server adapter** in front of the game session (pattern proven by game MCP adapter stacks (minecraft-mcp / nethack-mcp style; not a Doom product path)).
+**Adapter design:** dedicated **MCP server adapter** in front of the game session (pattern proven by game MCP adapter stacks (minecraft-mcp / nethack-mcp style; not a Doom product path)).
 
 - Process: `localexception-agent-adapter` (Rust or TypeScript; prefer **Rust** to share protocol types with server, or TS if Buildy wants FastMCP speed - **recommend Rust** for one language on server side).
 - Transport to agents: **MCP over stdio** (local clawbots / any MCP client) - zero cloud.

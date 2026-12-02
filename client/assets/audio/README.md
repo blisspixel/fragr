@@ -150,6 +150,8 @@ the sound pass plan ranks them.
 
 ## Footsteps
 
+The recordings below retain their v2 provenance. New sound-effect jobs use v3. A comparison run can select v2 until its March 1, 2027 removal. [Sound effects guide](https://elevenlabs.io/docs/overview/capabilities/sound-effects)
+
 Running steps, landings and jump push-offs for every walking fighter, generated with `localexception-audiogen` from `tools/audiogen/specs/footsteps-20261031.json` (ElevenLabs `eleven_text_to_sound_v2`, 154 credits). Three floor sets follow the map's registered surface kits (`footstep_surface.gd`): `concrete`, `metal` (service steel, lift panel) and `tile` (enamel, records tile, inspection glass); a map without kits is concrete. Each set has three step variants and a landing; one jump serves every floor.
 
 Both takes ship, `footsteps/a/` and `footsteps/b/`, until Nick picks one by ear: the match menu's Footsteps button switches every fighter's feet at once and saves `[footsteps] take` (`a` by default). Prune the unpicked folder and its manifest entries by hand afterwards; the score's prune command does not cover footsteps.

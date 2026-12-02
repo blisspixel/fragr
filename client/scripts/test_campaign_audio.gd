@@ -24,7 +24,7 @@ func _run() -> void:
 	root.size = Vector2i(1600, 900)
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "audiogen-manifest.json"))
 	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/campaign-transitions-20260930.json"))
-	_check(manifest["entries"].size() == 17 and spec["items"].size() == 7, "twelve narrations, three ambiences and two grenade effects are committed")
+	_check(manifest["entries"].size() == 18 and spec["items"].size() == 7, "twelve narrations, four ambiences and two grenade effects are committed")
 	var requests: Dictionary[String, Dictionary] = {}
 	var m05_spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/m05-transitions-20260930.json"))
 	spec["items"].append_array(m05_spec["items"])
@@ -76,6 +76,16 @@ func _run() -> void:
 		and FileAccess.get_file_as_bytes(morning_path).size() == int(morning["bytes"]), "the harbour loop matches its generation receipt")
 	_check(harbour != null and harbour.stereo and harbour.mix_rate == 44100
 		and harbour.loop_mode == AudioStreamWAV.LOOP_FORWARD and absf(harbour.get_length() - 30.0) < 0.01, "the complete thirty-second harbour recording loops")
+	var first_light_spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/still-here-first-light.json"))
+	var hush_request: Dictionary = first_light_spec["items"][0]
+	var first_light: Dictionary = manifest["entries"][hush_request["name"]]
+	var hush_path: String = DIRECTORY + first_light["file"]
+	var hush: AudioStreamWAV = load(hush_path) as AudioStreamWAV
+	_check(first_light["model"] == hush_request["model"] and first_light["prompt"] == hush_request["prompt"] and first_light["looping"]
+		and FileAccess.get_file_as_bytes(hush_path).size() == int(first_light["bytes"]), "the first-light loop matches the submitted request and receipt")
+	_check(hush != null and hush.stereo and hush.mix_rate == 24000 and hush.loop_mode == AudioStreamWAV.LOOP_FORWARD
+		and absf(hush.get_length() - float(hush_request["seconds"])) < 0.01, "the full first-light recording loops in stereo")
+	_measure(hush, hush_request["name"])
 	for name: String in ["effects/grenade_bounce", "effects/grenade_blast"]:
 		var receipt: Dictionary = manifest["entries"][name]
 		var effect: AudioStreamWAV = load(DIRECTORY + receipt["file"]) as AudioStreamWAV

@@ -4,7 +4,7 @@ version = "0.1.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Scripted agents play Local Exception rounds in-process and file a metrics report"
+description = "Scripted agents play Fragr: Local Exception rounds in-process and file a metrics report"
 publish = false
 default-run = "localexception-playtest"
 

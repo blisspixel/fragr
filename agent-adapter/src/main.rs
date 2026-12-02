@@ -20,7 +20,7 @@ fn socket_config() -> WebSocketConfig {
 }
 #[derive(Parser, Debug, PartialEq, Eq)]
 #[command(name = "localexception-agent-adapter")]
-#[command(about = "Local Exception agent adapter - MCP server and bot client")]
+#[command(about = "Fragr: Local Exception agent adapter - MCP server and bot client")]
 #[command(version = env!("LOCALEXCEPTION_CLI_VERSION"))]
 struct Args {
     /// Color mode for log output: auto, always, or never.

@@ -26,6 +26,10 @@ const DIFF_EPSILON: float = 0.02
 const RADIO_COMPARE_TRACK: String = "radio/lockin/01-push"
 
 var _out_dir: String = ""
+## Immutable CPU readbacks for this state. Encoding runs after its facts and
+## motion samples are recorded, while the live client processes later ticks.
+var _capture_images: Dictionary[String, Image] = {}
+var _capture_writer: Thread = Thread.new()
 var _results: Array = []
 var _clock_ms: int = 0
 var _joined: bool = false
@@ -104,12 +108,25 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _finalize() -> void:
+	if _capture_writer.is_started():
+		_capture_writer.wait_to_finish()
+	if not _capture_images.is_empty():
+		# Keep frames already acquired when a later assertion ends the tour.
+		var problem: String = _encode_images(_capture_images)
+		if not problem.is_empty():
+			push_error(problem)
 	_disconnect_pad_network()
 	_discard_audio()
 	_combat_probe.finish()
 	MouseCapture.release()
 
 func _process(delta: float) -> bool:
+	if paused:
+		# The HUD comparison holds gameplay still for five draws. Control
+		# frames still need a response; the live client drains facts on resume.
+		var manager: Node = _game_manager()
+		if manager != null and manager.net_client != null and manager.net_client.is_processing():
+			manager.net_client.socket.poll()
 	if _audio_recorder != null and Time.get_ticks_msec() - _audio_started_ms > MAX_LIVE_AUDIO_MS:
 		push_error("qa_tour: live audio capture exceeded 90 seconds")
 		_discard_audio()
@@ -955,7 +972,6 @@ func _run() -> void:
 			if absf(camera_pitch - expected_pitch) > 0.001 or absf(server_pitch - expected_pitch) > 0.001:
 				push_error("qa_tour: captured pitch disagrees with the server for %s (expected %.3f, camera %.3f, server %.3f)" % [state_name, expected_pitch, camera_pitch, server_pitch])
 				_failed = true
-		var path: String = _out_dir.path_join(file_name)
 		if state.has("expect_m05_review") and observed.get("m05_review") != state["expect_m05_review"]:
 			push_error("qa_tour: physical M05 passenger review disagrees with " + state_name)
 			_failed = true
@@ -1046,11 +1062,7 @@ func _run() -> void:
 				if actual != state["expect_m03_cars"]:
 					push_error("qa_tour: M03 car outcomes disagree with " + state_name)
 					_failed = true
-		var err: Error = shot.save_png(path)
-		if err != OK:
-			push_error("qa_tour: could not write %s (%s)" % [path, str(err)])
-			quit(1)
-			return
+		_capture_images[_out_dir.path_join(file_name)] = shot
 
 		# The same frame with the HUD hidden, so art and chrome can be judged
 		# apart from each other instead of arguing over one picture.
@@ -1058,7 +1070,7 @@ func _run() -> void:
 		var world: Image = measured.get("world_image")
 		if world != null:
 			world_name = "%02d_%s_world.png" % [_results.size() + 1, state_name]
-			world.save_png(_out_dir.path_join(world_name))
+			_capture_images[_out_dir.path_join(world_name)] = world
 
 		_results.append({
 			"state": state_name,
@@ -1098,10 +1110,6 @@ func _run() -> void:
 			"note": state.get("note", ""),
 			"input": {"kind": ["keyboard", "mouse", "gamepad"][InputDevice.kind], "look": InputDevice.look_source, "pad_layout": InputDevice.pad_layout, "prompt": _game_manager().mission_hud.prompt_text if _game_manager() != null and _game_manager().get("mission_hud") != null else "", "recovery": _game_manager().mission_hud.recovery_text if _game_manager() != null and _game_manager().get("mission_hud") != null and _game_manager().mission_hud._recovery.visible else ""},
 		})
-		print("qa_tour: %s -> %s hud %.1f%% world_blank=%s" % [
-			state_name, file_name, measured.get("hud_coverage", 0.0) * 100.0,
-			str(measured.get("world_blank", false)),
-		])
 		for label: Node3D in hidden_copy:
 			if is_instance_valid(label):
 				label.visible = true
@@ -1109,13 +1117,20 @@ func _run() -> void:
 			_game_manager().get_node("PauseMenu").call("close")
 		if state.get("overlay", "") == "scoreboard":
 			Input.action_release("scoreboard")
+		if not await _flush_capture_images():
+			quit(1)
+			return
+		print("qa_tour: %s -> %s hud %.1f%% world_blank=%s" % [
+			state_name, file_name, measured.get("hud_coverage", 0.0) * 100.0,
+			str(measured.get("world_blank", false)),
+		])
 		if _failed and _combat_travel:
 			break
 
 	_write_manifest(tour)
+	await _retire_scene()
 	_write_contact_sheet()
 	print("qa_tour: ", _results.size(), " states under ", _out_dir)
-	await _retire_scene()
 	quit(1 if _failed else 0)
 
 func _director_record() -> Dictionary:
@@ -1691,6 +1706,27 @@ func _load_manifest() -> Dictionary:
 func _grab() -> Image:
 	return get_root().get_viewport().get_texture().get_image()
 
+static func _encode_images(images: Dictionary[String, Image]) -> String:
+	for path: String in images:
+		var err: Error = images[path].save_png(path)
+		if err != OK:
+			return "qa_tour: could not write %s (%s)" % [path, error_string(err)]
+	return ""
+
+func _flush_capture_images() -> bool:
+	var err: Error = _capture_writer.start(_encode_images.bind(_capture_images))
+	if err != OK:
+		push_error("qa_tour: could not start the capture writer: " + error_string(err))
+		return false
+	_capture_images = {}
+	while _capture_writer.is_alive():
+		await process_frame
+	var problem: String = _capture_writer.wait_to_finish()
+	if not problem.is_empty():
+		push_error(problem)
+		return false
+	return true
+
 ## Hide the HUD for one frame and compare. Gives two numbers at once: the share
 ## of the screen the HUD paints over, measured rather than argued about, and
 ## whether there is a game behind it at all.
@@ -1834,13 +1870,11 @@ func _capture_strip(state: Dictionary, frames: int, file_name: String) -> void:
 					file_name, i, _capture_size, img.get_size()])
 				_failed = true
 			img.convert(Image.FORMAT_RGBA8)
-			if i == 0 and img.save_png(_out_dir.path_join(file_name.trim_suffix("_strip.png") + "_shot.png")) != OK:
-				push_error("qa_tour: could not save full-size acknowledged shot")
-				_failed = true
+			if i == 0:
+				_capture_images[_out_dir.path_join(file_name.trim_suffix("_strip.png") + "_shot.png")] = img
 			# Every frame at full size, for a mark too small to read in the strip.
-			if state.get("full_frames", false) and img.save_png(_out_dir.path_join(file_name.trim_suffix("_strip.png") + "_frame_%d.png" % i)) != OK:
-				push_error("qa_tour: could not save a full-size strip frame")
-				_failed = true
+			if state.get("full_frames", false):
+				_capture_images[_out_dir.path_join(file_name.trim_suffix("_strip.png") + "_frame_%d.png" % i)] = img
 			if state.get("bottom_crop", false):
 				img = img.get_region(Rect2i((img.get_width() - 384) / 2, img.get_height() - 256, 384, 256))
 			shots.append(img)
@@ -1902,10 +1936,8 @@ func _capture_strip(state: Dictionary, frames: int, file_name: String) -> void:
 			_failed = true
 		if transition_index > 0 and transition_index < shots.size():
 			var handoff_base: String = _out_dir.path_join(file_name.trim_suffix("_strip.png"))
-			if shots[transition_index - 1].save_png(handoff_base + "_before.png") != OK \
-				or shots[transition_index].save_png(handoff_base + "_after.png") != OK:
-				push_error("qa_tour: could not save consecutive full-size companion handoff frames")
-				_failed = true
+			_capture_images[handoff_base + "_before.png"] = shots[transition_index - 1]
+			_capture_images[handoff_base + "_after.png"] = shots[transition_index]
 	var tile_width: int = STRIP_TILE_WIDTH
 	var tile_height: int = int(round(
 		float(tile_width) * float(shots[0].get_height()) / float(shots[0].get_width())
@@ -1915,13 +1947,10 @@ func _capture_strip(state: Dictionary, frames: int, file_name: String) -> void:
 	)
 	sheet.fill(Color(0.06, 0.06, 0.07, 1.0))
 	for i in range(shots.size()):
-		var tile: Image = shots[i]
+		var tile: Image = shots[i].duplicate()
 		tile.resize(tile_width, tile_height, Image.INTERPOLATE_BILINEAR)
 		sheet.blit_rect(tile, Rect2i(Vector2i.ZERO, tile.get_size()), Vector2i(i * tile_width, 0))
-	var err: Error = sheet.save_png(_out_dir.path_join(file_name))
-	if err != OK:
-		push_error("qa_tour: strip failed (%s)" % str(err))
-		return
+	_capture_images[_out_dir.path_join(file_name)] = sheet
 	if probe_name != "":
 		print("qa_tour: %s -> %s (%d frames, %s up for %d)" % [
 			state.get("name", ""), file_name, shots.size(), probe_name, _probe_frames,
@@ -3043,17 +3072,14 @@ func _save_companion_route_strip(state_name: String) -> String:
 	var sheet: Image = Image.create(tile_width * _companion_route_images.size(), tile_height,
 		false, Image.FORMAT_RGBA8)
 	for i: int in range(_companion_route_images.size()):
-		var tile: Image = _companion_route_images[i]
+		var tile: Image = _companion_route_images[i].duplicate()
 		if i == 0 or i == _companion_route_images.size() - 1:
 			var full_name: String = "%s_companion_route_%02d.png" % [state_name, i]
-			if tile.save_png(_out_dir.path_join(full_name)) != OK:
-				_failed = true
+			_capture_images[_out_dir.path_join(full_name)] = _companion_route_images[i]
 		tile.resize(tile_width, tile_height, Image.INTERPOLATE_BILINEAR)
 		sheet.blit_rect(tile, Rect2i(Vector2i.ZERO, tile.get_size()), Vector2i(i * tile_width, 0))
 	var file_name: String = "%s_companion_route_strip.png" % state_name
-	if sheet.save_png(_out_dir.path_join(file_name)) != OK:
-		push_error("qa_tour: could not save companion route strip")
-		_failed = true
+	_capture_images[_out_dir.path_join(file_name)] = sheet
 	return file_name
 
 func _record_movement() -> void:
@@ -3089,8 +3115,7 @@ func _jump_probe() -> void:
 		camera_peak = maxf(camera_peak, (_spectator_camera() as Node3D).global_position.y)
 		if sample == 6:
 			await RenderingServer.frame_post_draw
-			if _grab().save_png(_out_dir.path_join("jump_peak.png")) != OK:
-				_failed = true
+			_capture_images[_out_dir.path_join("jump_peak.png")] = _grab()
 	if peak - start.y < 0.8 or absf(_local_feet().y - start.y) > 0.03 or camera_peak - camera_start < 0.5:
 		push_error("qa_tour: short jump did not rise, move the eye camera, and land")
 		_failed = true

@@ -24,6 +24,20 @@ pub enum Stage {
     Tanks,
     /// After `water_tanks`, only when the survey continues to the roof loop.
     Roof,
+    /// After `roof_loop`, while approaching the waterworks gate.
+    Trench,
+}
+
+impl Stage {
+    pub(super) fn objective(self) -> &'static str {
+        match self {
+            Self::Teaching => "tram_street",
+            Self::Market => "market_strips",
+            Self::Tanks => "water_tanks",
+            Self::Roof => "roof_loop",
+            Self::Trench => "tram_trench",
+        }
+    }
 }
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize, PartialEq)]
@@ -100,32 +114,17 @@ pub(super) struct Recorder {
     recent: VecDeque<Snapshot>,
     windows: Vec<Window>,
     seen_windows: BTreeSet<(u32, Stage, &'static str)>,
-    /// Label steps after `market_strips` as their own stage.
-    through_tanks: bool,
-    /// Label steps after `water_tanks` as their own stage.
-    through_roof: bool,
+    endpoint: Stage,
 }
 
 impl Recorder {
-    /// Keep recording past the market under a separate tanks stage.
-    pub(super) fn through_tanks(mut self) -> Self {
-        self.through_tanks = true;
-        self
-    }
-
-    /// Keep recording past the tanks under a separate roof stage.
-    pub(super) fn through_roof(mut self) -> Self {
-        self.through_tanks = true;
-        self.through_roof = true;
-        self
-    }
-
     pub(super) fn new(
         id: Uuid,
         seed: u64,
         profile: Profile,
         difficulty: CampaignDifficulty,
         record: bool,
+        endpoint: Stage,
     ) -> Self {
         Self {
             id,
@@ -142,8 +141,7 @@ impl Recorder {
             recent: VecDeque::new(),
             windows: Vec::new(),
             seen_windows: BTreeSet::new(),
-            through_tanks: false,
-            through_roof: false,
+            endpoint,
         }
     }
 
@@ -190,25 +188,14 @@ impl Recorder {
         let Some(facts) = &state.m19 else {
             return false;
         };
-        let stage = if self.through_roof
-            && facts
-                .completed
-                .iter()
-                .any(|objective| objective == "water_tanks")
-        {
+        let completed = |stage: Stage| facts.completed.iter().any(|id| id == stage.objective());
+        let stage = if self.endpoint == Stage::Trench && completed(Stage::Roof) {
+            Stage::Trench
+        } else if self.endpoint >= Stage::Roof && completed(Stage::Tanks) {
             Stage::Roof
-        } else if self.through_tanks
-            && facts
-                .completed
-                .iter()
-                .any(|objective| objective == "market_strips")
-        {
+        } else if self.endpoint >= Stage::Tanks && completed(Stage::Market) {
             Stage::Tanks
-        } else if facts
-            .completed
-            .iter()
-            .any(|objective| objective == "tram_street")
-        {
+        } else if completed(Stage::Teaching) {
             Stage::Market
         } else {
             Stage::Teaching
@@ -255,6 +242,11 @@ impl Recorder {
             && !self.metrics.strip_struck_attempts.contains(&self.attempt)
         {
             self.metrics.strip_struck_attempts.push(self.attempt);
+        }
+        // The final trench tick opens a different map. Keep the arrival
+        // receipt, but do not replay that snapshot against the closed gate.
+        if facts.gate_open {
+            self.record = false;
         }
         if self.record {
             for window in &mut self.windows {
@@ -336,6 +328,9 @@ impl Recorder {
             // The walk after the tanks, at whatever height the route uses.
             // The ground arrival is enough; this window does not claim a flight.
             self.window("roof_leg", me, map_info);
+        }
+        if self.stage == Stage::Trench {
+            self.window("trench_leg", me, map_info);
         }
         if self.stage == Stage::Tanks {
             // The walk out of the market, then the first rise toward the

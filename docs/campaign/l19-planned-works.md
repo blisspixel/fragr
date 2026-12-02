@@ -57,7 +57,12 @@ fresh-player acceptance. The `m19-roof` endpoint continues that prefix and
 stops at `roof_loop`. Two authored hops cross the gap and the workshop.
 Seed 44 hesitant Assisted clears the roof watch when its evaluator can
 revisit recently seen enemy positions. It reaches the workshop arrival with
-all three continues. The next untested segment starts at the tram trench.
+all three continues. The `m19-trench` survey carries that same fighter to
+the trench mouth in another 7.2 seconds. It opens the gate with 100 HP,
+13 armor and 32 Flechette rounds. The reference Assisted fighter on that
+seed takes 15.35 seconds from roof to gate and spends 38 of its 46 bullets.
+Both stop before boarding and using the waterworks exit. The departure
+with the earned kit and fresh-player pacing remain open.
 The middle third of
 [the wipe (levels 18 to 20)](l18-all-systems-normal.md) in the
 [twenty-level expansion](../plans/campaign-expansion.md): survival minutes 10

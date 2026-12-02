@@ -1,6 +1,6 @@
 # infra
 
-Run the same Local Exception Rust authoritative server at home or, later, from a template. A spare machine is a complete host. Cloud templates are optional and plan-only.
+Run the authoritative Rust server for Fragr: Local Exception at home or, later, from a template. A spare machine is a complete host. Cloud templates are optional and plan-only.
 
 ## Product intent
 

@@ -27,7 +27,7 @@ use tracing_subscriber::EnvFilter;
 #[command(
     name = "localexception-brain",
     version = env!("LOCALEXCEPTION_CLI_VERSION"),
-    about = "A Local Exception agent whose intent comes from a decision model (TypeSafe Jev, natively or through OpenRouter) under a hard spend cap, or from a free open-weights decision model on this machine; local rules play for free."
+    about = "A Fragr: Local Exception agent whose intent comes from a decision model (TypeSafe Jev, natively or through OpenRouter) under a hard spend cap, or from a free open-weights decision model on this machine; local rules play for free."
 )]
 struct Cli {
     #[command(flatten)]

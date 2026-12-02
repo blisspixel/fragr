@@ -1163,6 +1163,7 @@ fn larak_tour_pad_routes_survive_combat_shoves() {
         Err(state)
     };
     let mut legs: Vec<(String, [f32; 3], [f32; 3])> = Vec::new();
+    let pads = MapKind::ArenaDuel.pickups();
     for (weapon, alternatives) in routes {
         let alternatives = alternatives.as_array().unwrap();
         for spawn in SPAWNS {
@@ -1180,6 +1181,21 @@ fn larak_tour_pad_routes_survive_combat_shoves() {
                 legs.push((format!("{weapon} from spawn {spawn:?}"), from, goal));
                 from = goal;
             }
+            // The tour walks from its final waypoint (or spawn) to the nearest
+            // matching pad. Empty waypoint lists still have this last leg.
+            let distance = |pad: &crate::sim::ArenaPickup| {
+                (pad.x - from[0]).powi(2) + (pad.y - from[1]).powi(2) + (pad.z - from[2]).powi(2)
+            };
+            let target = pads
+                .iter()
+                .filter(|pad| matches!(pad.kind, PickupKind::Weapon(gun) if gun.name() == weapon))
+                .min_by(|a, b| distance(a).total_cmp(&distance(b)))
+                .unwrap();
+            legs.push((
+                format!("{} from spawn {spawn:?}", target.id),
+                from,
+                feet(target),
+            ));
         }
     }
     for (label, from, goal) in legs {

@@ -925,6 +925,8 @@ func set_status(text: String):
 		status_label.text = "Status: " + LocalExceptionSettings.one_line(text, 400)
 
 func set_league_identity(mode_name: String, playlist: String):
+	if (mode_name.is_empty() or mode_name == league_mode_name) and (playlist.is_empty() or playlist == league_playlist):
+		return
 	if mode_name != "":
 		league_mode_name = mode_name
 	if playlist != "":
@@ -934,12 +936,15 @@ func set_league_identity(mode_name: String, playlist: String):
 
 func set_map_name(name: String):
 	var shown: String = LocalExceptionSettings.one_line(name, 80)
-	if shown != "":
-		map_label = shown
+	if shown.is_empty() or shown == map_label:
+		return
+	map_label = shown
 	_refresh_map_chip_badge()
 	_refresh_mode_label()
 
 func set_pressure(pressure: String):
+	if pressure == pressure_id:
+		return
 	pressure_id = pressure
 	_refresh_mode_label()
 

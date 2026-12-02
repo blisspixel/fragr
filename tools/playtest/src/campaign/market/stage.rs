@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Facts {
-    /// Rounds in the pools of owned ranged weapons at public market entry.
+    /// Rounds in the pools of owned ranged weapons when this leg began.
     /// Pools already include loaded magazines.
     pub entry_ranged_rounds: u32,
     pub decision_steps: u32,

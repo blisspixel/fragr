@@ -1,4 +1,4 @@
-# Desktop packages
+# Fragr: Local Exception desktop packages
 
 [Back to the README](../README.md) | [Release history](../CHANGELOG.md)
 
@@ -10,7 +10,7 @@ Tagged releases attach three archives and `SHA256SUMS.txt` on the
 matching `localexception-agent-adapter` for MCP clients, beside the server (macOS:
 `Local Exception.app/Contents/MacOS`). Older releases such as v0.82.0 lack the adapter
 and require a source build. Use an absolute executable path in saved MCP
-configurations; see the [adapter setup](../agent-adapter/README.md). Each package includes licenses for Local Exception, Godot,
+configurations; see the [adapter setup](../agent-adapter/README.md). Each package includes licenses for the game, Godot,
 fonts and linked Rust crates. The radio library makes the packages large.
 
 A client that speaks an older gameplay or geometry version than the server
@@ -27,6 +27,10 @@ it speaks the server's version.
 | Windows | `localexception.exe` | The executable is unsigned; Windows may ask you to choose **More info > Run anyway**. |
 | Linux x86_64 | `./localexception.x86_64` | Requires glibc 2.35 or newer. |
 | macOS, Apple Silicon or Intel | Open `Local Exception.app` | The app is ad-hoc signed but not notarized. Use **Open Anyway** in System Settings, Privacy and Security after the first blocked open. |
+
+The game window and desktop package metadata use **Fragr: Local Exception**.
+The filenames above keep existing install commands and updates working. Saves
+and settings continue to use the `localexception` user data directory.
 
 On macOS you can also remove the downloaded-file quarantine flag from an
 archive you trust with `xattr -dr com.apple.quarantine 'Local Exception.app'`.
@@ -69,7 +73,9 @@ godot --headless --path client --export-release "Linux/X11" ../builds/linux/loca
 
 These presets export the client only. Put the matching `localexception-server` and `localexception-agent-adapter`
 executables beside the Windows or Linux game. A macOS app looks for the server
-inside `Contents/MacOS` and needs signing again after it is changed. A source
+inside `Contents/MacOS` and needs signing again after it is changed. Godot
+exports `Fragr- Local Exception.app` inside the source-build ZIP. Release
+packaging restores the installed path `Local Exception.app` before signing. A source
 checkout also searches `target/release` and `target/debug`. The tag packaging
 workflow assembles and smokes these parts together.
 

@@ -40,7 +40,7 @@ fn completed(state: &mut MissionState, count: usize) {
 fn receipts_preserve_complete_own_equipment_and_stage_boundaries() {
     let (mut state, status) = fixture();
     let original = state.clone();
-    let mut recorder = Recorder::default();
+    let mut recorder = Recorder::new(Stage::Market);
     recorder.observe(0, &state, Some(status.clone()));
     assert_eq!(state, original, "observation cannot change mission facts");
     completed(&mut state, 4);
@@ -138,7 +138,7 @@ fn endpoint_requires_the_market_boundary_and_a_living_nonfailed_attempt() {
         state.run.as_mut().unwrap().status = failed;
         assert!(!Scenario::M19Market.segment_complete(&state, true));
         status.hp = 0;
-        let mut recorder = Recorder::default();
+        let mut recorder = Recorder::new(Stage::Market);
         recorder.observe(50, &state, Some(status.clone()));
         recorder.finish_attempt(50, &state, Some(status.clone()));
         let row = recorder.finish().attempts.pop().unwrap();
@@ -155,7 +155,7 @@ fn endpoint_requires_the_market_boundary_and_a_living_nonfailed_attempt() {
 #[test]
 fn death_before_market_and_exhaustion_inside_market_remain_separate_attempts() {
     let (mut state, status) = fixture();
-    let mut recorder = Recorder::default();
+    let mut recorder = Recorder::new(Stage::Market);
     for attempt in 1..=4 {
         state.attempt = attempt;
         let run = state.run.as_mut().unwrap();
@@ -194,7 +194,7 @@ fn death_before_market_and_exhaustion_inside_market_remain_separate_attempts() {
 #[test]
 fn attempt_flags_never_become_unearned_market_attribution() {
     let (mut state, status) = fixture();
-    let mut recorder = Recorder::default();
+    let mut recorder = Recorder::new(Stage::Market);
     recorder.observe(0, &state, Some(status.clone()));
     state.m19.as_mut().unwrap().challenges.paver_interrupted = true;
     completed(&mut state, 4);
@@ -219,7 +219,7 @@ fn attempt_flags_never_become_unearned_market_attribution() {
 fn timeout_and_missing_participant_facts_do_not_invent_completion_or_equipment() {
     let (mut state, status) = fixture();
     for entered in [false, true] {
-        let mut recorder = Recorder::default();
+        let mut recorder = Recorder::new(Stage::Market);
         completed(&mut state, if entered { 4 } else { 0 });
         recorder.observe(10, &state, Some(status.clone()));
         recorder.finish_attempt(20, &state, None);
@@ -230,12 +230,12 @@ fn timeout_and_missing_participant_facts_do_not_invent_completion_or_equipment()
         assert!(row.receipts.last().unwrap().status.is_none());
     }
     completed(&mut state, 5);
-    let mut recorder = Recorder::default();
+    let mut recorder = Recorder::new(Stage::Market);
     recorder.observe(50, &state, None);
     recorder.finish_attempt(50, &state, None);
     assert_eq!(recorder.finish().attempts[0].outcome, Outcome::Timeout);
     state.m19 = None;
-    let mut recorder = Recorder::default();
+    let mut recorder = Recorder::new(Stage::Market);
     recorder.observe(0, &state, Some(status));
     recorder.finish_attempt(1, &state, None);
     assert!(recorder.finish().attempts.is_empty());
@@ -244,7 +244,7 @@ fn timeout_and_missing_participant_facts_do_not_invent_completion_or_equipment()
 #[test]
 fn tanks_continuation_keeps_market_completion_and_separates_its_own_failures() {
     let (mut state, status) = fixture();
-    let mut recorder = Recorder::through_tanks();
+    let mut recorder = Recorder::new(Stage::Tanks);
     recorder.observe(0, &state, Some(status.clone()));
     completed(&mut state, 4);
     recorder.observe(10, &state, Some(status.clone()));
@@ -297,7 +297,7 @@ fn tanks_continuation_keeps_market_completion_and_separates_its_own_failures() {
     assert_eq!(rows[1].outcome, Outcome::InProgress);
     assert!(!rows[1].entered_market, "no market without tram_street");
     let (mut state, status) = fixture();
-    let mut recorder = Recorder::through_tanks();
+    let mut recorder = Recorder::new(Stage::Tanks);
     completed(&mut state, 6);
     recorder.observe(5, &state, Some(status.clone()));
     let row = recorder.finish().attempts.pop().unwrap();
@@ -316,7 +316,7 @@ fn tanks_continuation_keeps_market_completion_and_separates_its_own_failures() {
         Some("roof_loop")
     );
     let (mut state, status) = fixture();
-    let mut recorder = Recorder::through_roof();
+    let mut recorder = Recorder::new(Stage::Roof);
     completed(&mut state, 7);
     recorder.observe(5, &state, Some(status.clone()));
     let row = recorder.finish().attempts.pop().unwrap();
@@ -342,7 +342,7 @@ fn tanks_continuation_keeps_market_completion_and_separates_its_own_failures() {
 #[test]
 fn per_action_market_facts_start_at_public_entry_and_stop_at_the_terminal_receipt() {
     let (mut state, mut status) = fixture();
-    let mut recorder = Recorder::default();
+    let mut recorder = Recorder::new(Stage::Market);
     recorder.observe(0, &state, Some(status.clone()));
     assert!(
         !recorder.in_market(),
@@ -432,9 +432,9 @@ fn terminal_and_continuation_boundaries_close_open_market_contacts() {
     };
     for through_tanks in [false, true] {
         let mut recorder = if through_tanks {
-            Recorder::through_tanks()
+            Recorder::new(Stage::Tanks)
         } else {
-            Recorder::default()
+            Recorder::new(Stage::Market)
         };
         completed(&mut state, 4);
         recorder.observe(1, &state, Some(status.clone()));

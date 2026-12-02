@@ -11,7 +11,7 @@ use localexception_audiogen::{
     loudness, parse_spec, read_capped, read_dotenv_key, resolve_api_key, review, run_command,
     score, Command, Error, Job, Method, MusicParams, Request, Response, RunOptions, SfxParams,
     Transport, TtsParams, API_KEY_ENV, DEFAULT_BASE_URL, DEFAULT_MUSIC_FORMAT, DEFAULT_MUSIC_MODEL,
-    DEFAULT_SFX_FORMAT, DEFAULT_TTS_FORMAT, DEFAULT_TTS_MODEL,
+    DEFAULT_SFX_FORMAT, DEFAULT_TTS_FORMAT, DEFAULT_TTS_MODEL, SFX_MODEL,
 };
 use std::io::Read;
 use std::path::PathBuf;
@@ -60,6 +60,9 @@ enum Cmd {
         /// What the sound should be. Concrete and physical beats poetic.
         #[arg(long)]
         prompt: String,
+        /// Sound effects model ID. Set explicitly for a comparison take.
+        #[arg(long, default_value = SFX_MODEL)]
+        model: String,
         /// Duration in seconds (0.5 to 30). Omit to let the model choose.
         #[arg(long)]
         seconds: Option<f64>,
@@ -390,6 +393,7 @@ fn to_command(cmd: Cmd) -> Result<Command, Error> {
         Cmd::Sfx {
             name,
             prompt,
+            model,
             seconds,
             influence,
             looping,
@@ -398,6 +402,7 @@ fn to_command(cmd: Cmd) -> Result<Command, Error> {
             name,
             job: Job::Sfx(SfxParams {
                 prompt,
+                model,
                 seconds,
                 influence,
                 looping,
@@ -585,6 +590,16 @@ impl Transport for HttpTransport {
             .send()
             .map_err(|err| Error::Transport(err.to_string()))?;
         let status = response.status().as_u16();
+        if request.path == "/v1/sound-generation" && response.status().is_success() {
+            if let Some(cost) = response
+                .headers()
+                .get("character-cost")
+                .and_then(|value| value.to_str().ok())
+                .and_then(|value| value.parse::<u64>().ok())
+            {
+                eprintln!("provider billed {cost} credits for the sound effect");
+            }
+        }
         let media = response
             .headers()
             .get(reqwest::header::CONTENT_TYPE)
@@ -987,6 +1002,8 @@ mod tests {
             "0.8",
             "--influence",
             "0.6",
+            "--model",
+            "eleven_text_to_sound_v2",
             "--loop",
         ])
         .unwrap();
@@ -1000,6 +1017,7 @@ mod tests {
             } => {
                 assert_eq!(name, "fire_rail");
                 assert_eq!(params.prompt, "rail shot");
+                assert_eq!(params.model, "eleven_text_to_sound_v2");
                 assert_eq!(params.seconds, Some(0.8));
                 assert_eq!(params.influence, Some(0.6));
                 assert!(params.looping);

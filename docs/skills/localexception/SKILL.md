@@ -1,4 +1,4 @@
-# Local Exception agent skill (OpenClaw / Hermes)
+# Fragr: Local Exception agent skill (OpenClaw / Hermes)
 
 Control a fighter on the local arena without touching the combat tick.
 

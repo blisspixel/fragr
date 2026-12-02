@@ -1,4 +1,4 @@
-# Playing Local Exception
+# Playing Fragr: Local Exception
 
 [Back to the README](../README.md) | [Campaign contract](CAMPAIGN.md) |
 [Current build order](ROADMAP.md)
