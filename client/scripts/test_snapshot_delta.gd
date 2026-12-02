@@ -172,6 +172,9 @@ func _slow_drain(fought: Dictionary) -> void:
 	var next_tick: String = str(int(fought["world"]["tick"]))
 	_check(order == ["map", base_tick] and peer.polls == 4, "a second slow frame keeps the event and delta queued")
 	peer.state = WebSocketPeer.STATE_CLOSED
+	client.last_send_ok = true
+	client.send_action({"forward": true})
+	_check(not client.last_send_ok, "an action between socket closure and the final drain is refused")
 	client._process(0.0)
 	_check(order == ["map", base_tick, "queue", next_tick, "queue", "closed"] and peer.packets.is_empty(), "a closed peer drains through a slow dependent world to the last event")
 	client.free()

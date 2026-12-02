@@ -575,13 +575,16 @@ func send_speak(text: String) -> void:
 	send_json({"type": "speak", "text": line})
 
 func send_json(data: Dictionary):
+	if socket.get_ready_state() != WebSocketPeer.STATE_OPEN:
+		last_send_ok = false
+		return
 	var json = JSON.stringify(data)
 	var result: Error = socket.send_text(json)
 	last_send_ok = result == OK
 	if track_text_bytes and result == OK:
 		tx_text_bytes += json.to_utf8_buffer().size()
 
-func _process(_delta):
+func _process(delta: float) -> void:
 	socket.poll()
 	var state = socket.get_ready_state()
 	
@@ -601,7 +604,11 @@ func _process(_delta):
 	var drain_started: int = Time.get_ticks_usec() if traced else 0
 	var drained_packets: int = 0
 	var drained_bytes: int = 0
-	var budget: int = CATCHUP_BUDGET_USEC if socket.get_available_packet_count() >= CATCHUP_PACKETS else DRAIN_BUDGET_USEC
+	# A slow display receives several server ticks between frames. Let them
+	# share the longer frame before a queue builds, retaining the hard ceiling.
+	var budget: int = clampi(int(delta * 500000.0), DRAIN_BUDGET_USEC, CATCHUP_BUDGET_USEC)
+	if socket.get_available_packet_count() >= CATCHUP_PACKETS:
+		budget = CATCHUP_BUDGET_USEC
 	var deadline: int = Time.get_ticks_usec() + budget
 	var draining_peer: Object = socket
 	while socket.get_available_packet_count() > 0:

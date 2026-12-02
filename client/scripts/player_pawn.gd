@@ -34,6 +34,8 @@ var body_scheme_note: String = ""
 ## snapshot's `dress`. AUTO until a server names them.
 var look: int = FighterLooks.AUTO
 var personal_accent: int = FighterLooks.AUTO
+var _worn_appearance: Array = []
+var _body_light: Color = Color.TRANSPARENT
 ## Light, not paint: a hot flash on a hit and the golden Railgun's glow. The
 ## alpha is the emission energy.
 const HIT_GLOW: Color = Color(1.0, 0.72, 0.5, 0.9)
@@ -737,8 +739,16 @@ func _update_body_color(hit: bool):
 		# Near-white multiply so the pixel art reads; brand on label.
 		body.modulate = Color(1.0, 1.0, 1.0).lerp(player_color, 0.18)
 	if character_view != null:
-		_dress_live_body()
-		character_view.glow(light)
+		# Paint and rim are properties of the rig and uniform. Position,
+		# health and aim updates do not require rewriting its mesh surfaces.
+		var appearance: Array = [character_view.get_instance_id(), body_kind, team, look, personal_accent, player_color]
+		var redressed: bool = appearance != _worn_appearance
+		if redressed:
+			_dress_live_body()
+			_worn_appearance = appearance
+		if redressed or light != _body_light:
+			character_view.glow(light)
+			_body_light = light
 	if enemy_view != null and enemy_view.assessor_rig != null:
 		enemy_view.assessor_rig.set_hit(hit)
 	if enemy_view != null and enemy_view.paver_rig != null:

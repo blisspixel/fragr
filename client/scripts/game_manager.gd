@@ -3178,9 +3178,6 @@ func _on_snapshot_received(data):
 	var host_line = str(data.get("host_line", ""))
 	
 	hud.set_league_identity(mode_name, playlist)
-	var snap_map = str(data.get("map_name", "")).strip_edges()
-	if snap_map != "" and hud.has_method("set_map_name"):
-		hud.set_map_name(snap_map)
 	if pressure == null:
 		hud.set_pressure("")
 	else:
