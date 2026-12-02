@@ -4,6 +4,11 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.30 - 2026-12-01
+
+- In Still Here, Splice's repaired tram motor sits on its workshop stand.
+  Years later the refuge court has a quiet harbour sound under the walk.
+
 ## v0.99.29 - 2026-12-01
 
 - On the Planned Works roof loop, a dry fighter takes a same-floor ammunition

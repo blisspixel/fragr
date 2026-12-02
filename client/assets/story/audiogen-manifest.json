@@ -207,6 +207,19 @@
       "channels": 0,
       "bytes": 52288,
       "generated_unix": 1790863825
+    },
+    "ambience/refuge_morning": {
+      "kind": "sfx",
+      "file": "ambience/refuge_morning.wav",
+      "prompt": "Quiet morning at a lived-in harbour courtyard. Soft irregular water laps against a stone quay and a little repaired fountain runs nearby. A distant gull, a very distant single tram bell, faint crockery on a breakfast table. Airy, spacious and calm. Seamless steady background bed, no voices, no score, no dramatic foreground events.",
+      "model": "eleven_text_to_sound_v2",
+      "format": "pcm_44100",
+      "title": "Morning at the refuge quay",
+      "seconds": 30.0,
+      "looping": true,
+      "channels": 2,
+      "bytes": 5292044,
+      "generated_unix": 1796173622
     }
   }
 }

@@ -47,6 +47,9 @@ func _run() -> void:
 		hidden.append_array(indices))
 	refuge_view.configure_map(first)
 	await process_frame
+	var motor: Node3D = refuge_view.find_child("TramMotor", true, false) as Node3D
+	_check(motor != null and motor.scene_file_path.ends_with("/tram_motor.glb"), "the workshop stand holds Splice's repaired motor")
+	_check(refuge_view._morning == null, "morning harbour sounds wait for the later court")
 	for index: int in first["epilogue"]["later_only"]:
 		_check(index in hidden, "a later-only solid is not drawn in the first light: %d" % index)
 	var spoken: Array[String] = []
@@ -134,6 +137,8 @@ func _run() -> void:
 			break
 	refuge_view.apply_state(later_message["state"])
 	await process_frame
+	var bed: AudioStreamPlayer = refuge_view._morning
+	_check(bed != null and bed.playing and bed.bus == &"Effects" and (bed.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "the later court loops the harbour bed on Effects")
 	for index: int in later_info["epilogue"]["aftermath_only"]:
 		_check(index in hidden, "an aftermath-only solid is not drawn years later: %d" % index)
 	_check(refuge_view.people.size() == _ids(later_info["epilogue"], everyone).size(), "the later court is its own people")
@@ -194,6 +199,7 @@ func _run() -> void:
 	for _frame: int in range(3):
 		await process_frame
 	_check(refuge_view.caption.showing() == TranslationServer.translate("STILL_HERE_LINE_LATCH_SCORE"), "Latch stopped counting")
+	_check(bed != null and not bed.playing, "the harbour bed stops for the coda")
 
 	# The turn's cover waits for the server's world before it lifts.
 	var turn: StillHereTurn = StillHereTurn.new()

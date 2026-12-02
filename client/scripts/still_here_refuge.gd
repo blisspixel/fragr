@@ -174,6 +174,7 @@ var geometry: Dictionary = {}
 var later: bool = false
 var refuge: Dictionary = {}
 var _static: Node3D
+var _morning: AudioStreamPlayer
 var _people_root: Node3D
 var _absence_root: Node3D
 var people: Dictionary[String, Node3D] = {}
@@ -215,6 +216,7 @@ func clear_map() -> void:
 	_calm.clear()
 	hidden_solids.clear()
 	caption = null
+	_morning = null
 	_static = null
 	_people_root = null
 	_absence_root = null
@@ -258,6 +260,14 @@ func configure_map(info: Dictionary) -> void:
 	_build_shared()
 	if later:
 		_build_later()
+		_morning = AudioStreamPlayer.new()
+		_morning.name = "RefugeMorning"
+		_morning.bus = &"Effects"
+		_morning.stream = preload("res://assets/story/ambience/refuge_morning.wav")
+		# The quiet recording measures -43 LUFS before the Effects bus.
+		_morning.volume_db = 9.0
+		add_child(_morning)
+		_morning.play()
 	else:
 		_build_aftermath()
 	hidden_solids = _hidden()
@@ -754,8 +764,10 @@ func _build_aftermath() -> void:
 	if _has("motor_stand"):
 		var at: Vector3 = _center("motor_stand")
 		_box("MotorStand", at + Vector3(0, -0.1, 0), Vector3(1.3, 0.8, 1.3), _material(Color("3a4240")))
-		var motor: MeshInstance3D = _shape.cylinder(_static, "TramMotor", 0.42, 0.9, _shape.material("refuge_motor", Color("5a6058"), 0.6, 0.4), at + Vector3(0, 0.62, 0))
-		motor.rotation.y = PI * 0.5
+		var motor: Node3D = preload("res://assets/models/campaign/tram_motor.glb").instantiate()
+		motor.name = "TramMotor"
+		motor.position = at + Vector3.UP * 0.3
+		_static.add_child(motor)
 		_box("MotorTag", at + Vector3(0.0, 0.9, 0.62), Vector3(0.3, 0.18, 0.02), _material(Color("d8cfb4")))
 		var tag: WorldSign = WorldSign.new()
 		tag.name = "CursedTag"
@@ -1005,6 +1017,8 @@ func apply_state(state: Dictionary) -> void:
 		_build_people()
 	var was: bool = departed
 	departed = state.get("phase") == "departed"
+	if departed and _morning != null:
+		_morning.stop()
 	# Latch, asked the score.
 	if departed and not was and caption != null:
 		caption.clear()
