@@ -55,9 +55,9 @@ earned market clears also reach the water tanks with no further loss; that
 `m19-tanks` endpoint is standalone evaluation, not an inherited clear or
 fresh-player acceptance. The `m19-roof` endpoint continues that prefix and
 stops at `roof_loop`. Two authored hops cross the gap and the workshop.
-Seed 44 hesitant Assisted still reaches the tanks, takes the west-roof
-crate, reloads, and lives through the workshop strip. The run times out
-on `roof_loop` with rounds left. That timeout is retained, not a clear.
+Seed 44 hesitant Assisted clears the roof watch when its evaluator can
+revisit recently seen enemy positions. It reaches the workshop arrival with
+all three continues. The next untested segment starts at the tram trench.
 The middle third of
 [the wipe (levels 18 to 20)](l18-all-systems-normal.md) in the
 [twenty-level expansion](../plans/campaign-expansion.md): survival minutes 10

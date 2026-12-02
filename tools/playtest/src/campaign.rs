@@ -885,6 +885,7 @@ fn drive(
                 .is_some_and(|objective| {
                     matches!(objective.id.as_str(), "concourse_crossing" | "tram_street")
                         || (scenario.plays_market() && objective.id == "market_strips")
+                        || (scenario == Scenario::M19Roof && objective.id == "roof_loop")
                 })
         {
             if let Some(point) = search.destination(me, &observed) {
@@ -1346,7 +1347,7 @@ pub fn run_scenario(
         Scenario::M19Teaching => "Standalone M19 discovery entry with Fists, ordinary earned supplies and a fresh three-continue budget, not inherited M18 progress. Guided public objectives and exact wire-authored jetpack launch/landing hints; constrained enemy, supply and sampled floor-strip perception, reaction and turning; ordinary finite-magazine human actions. Crossing/street search remembers at most 64 delayed visible enemy positions for less than 30 seconds; it investigates the last observed point without firing at hidden actors and retires reached, expired or confirmed-dead memories. An unfinished arrival gets another bounded sweep after three seconds without progress. Ends after tram_street, before the market. Supported powered ascent from below the gallery and optional Paver interruption/strip damage are reported separately. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
         Scenario::M19Market => "Standalone M19 discovery entry with Fists and a fresh three-continue budget, not inherited M18 progress. Same constrained profile, ordinary finite magazines, public objectives, authored jetpack hints, sampled floor-strip perception and last-observed enemy memory as the teaching survey. Search also applies during market_strips; no equipment, health or progress grants. Market-only evaluator revision: shared escape from a currently recognized strip takes priority over generic dodge, hearing and scanning. Outside strips, a grounded ordinary-key step predicted through existing movement and solids is withheld if it crosses a currently recognized strip; aim, fire and reload remain ordinary. No unseen-hazard memory or airborne-velocity inference. This repairs evaluator arbitration, not game balance. Ends immediately after market_strips, before acting on water_tanks. Full earned equipment, HP, armor and continues are recorded at entry, public market-objective entry, completion and each terminal attempt. Market actors may already have been encountered before tram_street completes. Challenge flags are attempt-monotone; a newly observed flag after market entry establishes timing only, not a particular Paver or hit count. Prior-true or absent attributable evidence is unknown. Per-action stage facts after public market entry record authoritative strip contacts, unshot loss inside a working strip, shot loss by shooter, the guard branch and the fatal step cause; they are read after each action and never feed a decision. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
         Scenario::M19Tanks => "The M19 market survey unchanged through market_strips, continued with the same profile, finite equipment, lives and continues to the next authored objective, water_tanks, and ended immediately after it completes, before acting on roof_loop. No kit, health, save or objective is granted or invented. The market completion receipt is kept as a non-terminal boundary; continuation facts after it are recorded separately from market facts, and later challenge flags carry no market timing. A death on the continuation retries from the ordinary attempt start, so the market must be earned again. A standalone endpoint, not an inherited M19 clear or fresh-player acceptance. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
-        Scenario::M19Roof => "The M19 tanks survey unchanged through water_tanks, continued with the same profile, finite equipment, lives and continues to the next authored objective, roof_loop, and ended immediately after it completes, before acting on tram_trench. No kit, health, save or objective is granted or invented. The tanks completion receipt is kept as a non-terminal boundary; roof facts after it are recorded separately from the tanks continuation, and later challenge flags carry no market timing. A death on the continuation retries from the ordinary attempt start, so the market and the tanks must be earned again. A standalone endpoint, not an inherited M19 clear or fresh-player acceptance. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
+        Scenario::M19Roof => "The M19 tanks survey unchanged through water_tanks, continued with the same profile, finite equipment, lives and continues to the next authored objective, roof_loop, and ended immediately after it completes, before acting on tram_trench. No kit, health, save or objective is granted or invented. The roof search may investigate a recent observed enemy position under the same memory limits as the market. The tanks completion receipt is kept as a non-terminal boundary; roof facts after it are recorded separately from the tanks continuation, and later challenge flags carry no market timing. A death on the continuation retries from the ordinary attempt start, so the market and the tanks must be earned again. A standalone endpoint, not an inherited M19 clear or fresh-player acceptance. Immediate Continue with no menu delay; no human-population or rendered-readability claim.",
     };
     Ok(Report {
         schema: 3,
@@ -1967,13 +1968,9 @@ mod tests {
     }
 
     #[test]
-    fn m19_roof_keeps_the_tanks_prefix_and_records_the_workshop_strip() {
-        // Seed 44 hesitant/Assisted reaches the tanks with the same receipt.
-        // On the roof it takes the west-roof crate, reloads the empty
-        // Flechette, and lives through the workshop strip. The budget ends
-        // on roof_loop with rounds left and the body on the workshop floor.
-        // That is not a clear and not a fresh-player acceptance. No kit,
-        // position, save or objective edits.
+    fn m19_roof_search_completes_from_the_earned_tanks_prefix() {
+        // The roof watch can leave the constrained view. The search revisits
+        // a last observed position, then ordinary sight must reacquire it.
         let play = |scenario, ticks, idle_after: Option<u64>| {
             let mut actions = 0_u64;
             let (row, _, _) = scenario_trial_with_actions(
@@ -2003,13 +2000,13 @@ mod tests {
             .clone();
         assert_eq!(tanks_terminal.event, market::Event::TanksComplete);
         let (open, _) = play(Scenario::M19Roof, 8_000, None);
-        assert!(!Scenario::M19Roof.accepts(&open), "{open:?}");
-        assert_eq!(open.outcome, "timeout");
+        assert!(Scenario::M19Roof.accepts(&open), "{open:?}");
+        assert_eq!(open.outcome, "segment_complete");
         assert_eq!(open.final_attempt, 1);
         assert_eq!((open.deaths, open.continues_spent), (0, 0));
         assert_eq!(open.reloads, 6);
         let attempt = &open.market.as_ref().unwrap().attempts[0];
-        assert_eq!(attempt.outcome, market::Outcome::Timeout);
+        assert_eq!(attempt.outcome, market::Outcome::Complete);
         assert_eq!(
             attempt.receipts.iter().map(|r| r.event).collect::<Vec<_>>(),
             [
@@ -2017,25 +2014,25 @@ mod tests {
                 market::Event::MarketEntry,
                 market::Event::MarketComplete,
                 market::Event::TanksComplete,
-                market::Event::Timeout
+                market::Event::RoofComplete
             ]
         );
         assert_eq!(attempt.receipts[3], tanks_terminal);
-        let timeout = &attempt.receipts[4];
-        assert_eq!(timeout.current_objective.as_deref(), Some("roof_loop"));
-        assert_eq!(timeout.continues, tanks_terminal.continues);
-        let status = timeout.status.as_ref().unwrap();
-        assert_eq!((status.hp, status.armor), (29, 0));
+        let completion = &attempt.receipts[4];
+        assert_eq!(completion.current_objective.as_deref(), Some("tram_trench"));
+        assert_eq!(completion.continues, tanks_terminal.continues);
+        let status = completion.status.as_ref().unwrap();
+        assert_eq!((status.hp, status.armor), (100, 13));
         assert_eq!(
             status.loadout.selected,
             localexception_server::protocol::WeaponType::Flechette
         );
-        assert_eq!(status.loadout.ammo(AmmoPool::Bullets), 40);
+        assert_eq!(status.loadout.ammo(AmmoPool::Bullets), 32);
         assert_eq!(
             status
                 .loadout
                 .shots(localexception_server::protocol::WeaponType::Flechette),
-            Some(20)
+            Some(12)
         );
         assert!(
             status.feet[1].abs() < 0.05
@@ -2048,7 +2045,7 @@ mod tests {
         assert!(roof.decision_steps > 0);
         assert!(roof.death.is_none());
         assert!(roof.shot_loss.is_empty());
-        assert_eq!(roof.strip_loss, 54);
+        assert_eq!(roof.strip_loss, 0);
         assert_eq!(roof.unattributed_loss, 0);
         assert!(attempt.continuation.as_ref().unwrap().decision_steps > 0);
         let tanks_tick = tanks_terminal.tick;

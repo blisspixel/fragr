@@ -227,11 +227,11 @@ If the numbers move and the people do not, trust the people.
   completes, before the tram trench. Two authored jetpack hops cross the
   roof gap and the workshop. The carried-kit route flies them and departs
   on Assisted, Standard and Severe. Seed 44 hesitant Assisted still reaches
-  the tanks with the same receipt. It then takes the west-roof crate, reloads
-  the empty Flechette, and lives through the workshop strip. The budget ends
-  on `roof_loop` with rounds left, on the workshop floor. That timeout is
-  retained. It is not a clear and not a fresh-player acceptance. The later
-  route remains. Do not add ammunition to hide the timeout. Still Here
+  the tanks with the same receipt. Its evaluator can revisit recently seen
+  enemy positions on the roof. It clears the roof watch at 238.6 seconds
+  with all three continues. Idling after the tanks still times out. Next,
+  follow the earned kit through the tram trench. Fresh-player pacing remains open.
+  Still Here
   now shows the repaired tram motor on its stand and plays a harbour bed in the years-later court. It still needs human timing, voice, first-light ambience and the [planned page stills](campaign/epilogue-still-here.md#owed-to-the-next-asset-round).
   Technical ending/replay checks do not establish pacing or finished art.
 - **Network field evidence (#434).** Two-machine jitter/loss, the real Godot
