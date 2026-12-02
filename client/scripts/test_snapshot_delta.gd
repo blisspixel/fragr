@@ -6,6 +6,26 @@ extends SceneTree
 const NET = preload("res://scripts/net_client.gd")
 var _failures: int = 0
 
+class BufferedPeer extends RefCounted:
+	var packets: Array[PackedByteArray] = []
+	var state: WebSocketPeer.State = WebSocketPeer.STATE_OPEN
+	var polls: int = 0
+
+	func poll() -> void:
+		polls += 1
+
+	func get_available_packet_count() -> int:
+		return packets.size()
+
+	func get_packet() -> PackedByteArray:
+		return packets.pop_front()
+
+	func get_ready_state() -> WebSocketPeer.State:
+		return state
+
+	func get_close_reason() -> String:
+		return ""
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -37,6 +57,8 @@ func _run() -> void:
 			_check(ActorState.validation_error(rebuilt).is_empty(), "case %d rebuilds a valid fought world" % index)
 	_refusals(cases[0]["base"] if not cases.is_empty() else {})
 	_net_client()
+	if cases.size() > 2:
+		_slow_drain(cases[2])
 	if _failures == 0:
 		print("test_snapshot_delta: PASS")
 	quit(1 if _failures > 0 else 0)
@@ -115,3 +137,41 @@ func _net_client() -> void:
 	client._handle_message(JSON.stringify(fought.get("delta", {}), "", true, true))
 	_check(errors.size() == 1 and errors[0] == SnapshotDelta.INVALID, "no delta reaches across a new map")
 	client.queue_free()
+
+## A slow map and first world fill two separate frames. The event and delta
+## behind them still arrive in order, including when the next poll sees close.
+func _slow_drain(fought: Dictionary) -> void:
+	var client: Node = NET.new()
+	root.add_child(client)
+	var peer: BufferedPeer = BufferedPeer.new()
+	var map_text: String = FileAccess.get_file_as_string("res://golden/larak_lot_map_info.json")
+	var queue_refusal: Dictionary = {"type": "error", "code": "queue_full", "message": "Full"}
+	peer.packets = [
+		map_text.to_utf8_buffer(),
+		JSON.stringify(fought["base"], "", true, true).to_utf8_buffer(),
+		JSON.stringify(queue_refusal).to_utf8_buffer(),
+		JSON.stringify(fought["delta"], "", true, true).to_utf8_buffer(),
+		JSON.stringify(queue_refusal).to_utf8_buffer(),
+	]
+	client.socket = peer
+	client.connection_state = WebSocketPeer.STATE_OPEN
+	client.set_process(true)
+	var order: Array[String] = []
+	client.map_info_received.connect(func(_info: Dictionary) -> void:
+		order.append("map")
+		OS.delay_usec(NET.DRAIN_BUDGET_USEC + 1000))
+	client.snapshot_received.connect(func(data: Dictionary) -> void:
+		order.append(str(int(data["tick"])))
+		OS.delay_usec(NET.DRAIN_BUDGET_USEC + 1000))
+	client.queue_refused.connect(func(_message: String) -> void: order.append("queue"))
+	client.disconnected_from_server.connect(func() -> void: order.append("closed"))
+	client._process(0.0)
+	_check(order == ["map"] and peer.polls == 2, "a long map handler services transport and yields before the world")
+	client._process(0.0)
+	var base_tick: String = str(int(fought["base"]["tick"]))
+	var next_tick: String = str(int(fought["world"]["tick"]))
+	_check(order == ["map", base_tick] and peer.polls == 4, "a second slow frame keeps the event and delta queued")
+	peer.state = WebSocketPeer.STATE_CLOSED
+	client._process(0.0)
+	_check(order == ["map", base_tick, "queue", next_tick, "queue", "closed"] and peer.packets.is_empty(), "a closed peer drains through a slow dependent world to the last event")
+	client.free()

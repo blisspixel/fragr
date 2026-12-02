@@ -2,7 +2,9 @@
 
 Fragr: Local Exception is an original retro-styled 3D FPS with authored single-player,
 multiple multiplayer modes, human and agent players, and first-class spectating.
-The current arena slice is a foundation, not the definition of the full game.
+Fragr leads the public title. Local Exception is the name players encounter
+at the end of the campaign. Multiplayer opens with a live fight to watch and
+a seat to take whenever the player wants to join.
 
 The [art and story bible](ART_STORY_BIBLE.md) and
 [design continuity guides](design/README.md) connect that identity to every world,

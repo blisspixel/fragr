@@ -325,12 +325,12 @@ jobs:
             exit 1
           fi
           grep -q 'localexception install check: PASS' <<<"$out"
-      - name: Record the Windows executable icon
+      - name: Check Windows version metadata and record the executable icon
         if: matrix.platform == 'windows-x86_64'
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Drawing
-          $exe = Get-ChildItem -Recurse -Path dist -Filter localexception.exe | Select-Object -First 1
+          $exe = Get-Item -LiteralPath "$env:RUNNER_TEMP/unpacked/$env:PACKAGE_NAME/localexception.exe"
           if ($exe.VersionInfo.ProductName -cne 'Fragr: Local Exception') { throw "Unexpected Windows product name" }
           if ($exe.VersionInfo.FileDescription -cne 'Fragr: Local Exception client') { throw "Unexpected Windows file description" }
           [System.Drawing.Icon]::ExtractAssociatedIcon($exe.FullName).ToBitmap().Save("$env:RUNNER_TEMP/localexception-exe-icon.png")
