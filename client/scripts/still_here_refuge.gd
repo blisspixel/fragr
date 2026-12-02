@@ -30,7 +30,7 @@ const MARA_COAT: Color = Color("8a4a2e")
 const HEAR_DISTANCE: float = 3.4
 ## Some people are heard from further: Latch looks up from the ledger as you
 ## come into the workshop, not only once you are at the table.
-const HEARING: Dictionary[String, float] = {"aftermath/latch": 5.5}
+const HEARING: Dictionary[String, float] = {"aftermath/latch": 5.5, "later/door_a": 2.5}
 ## Seated eye height on the quay bench, metres above the paving.
 const SEATED_EYE: float = 1.22
 ## Exact authored bodies this presenter dresses or draws itself. The water's
@@ -160,6 +160,7 @@ const LINES: Dictionary[String, String] = {
 	"later/kitchen": "STILL_HERE_LINE_KITCHEN",
 	"later/entrant": "STILL_HERE_LINE_ENTRANT",
 	"later/bus_gardener": "STILL_HERE_LINE_GARDENER",
+	"later/door_a": "STILL_HERE_LINE_MORNING_NEWS",
 }
 ## Two people answer each other; the second line follows the first.
 const REPLIES: Dictionary[String, String] = {

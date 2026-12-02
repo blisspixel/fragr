@@ -817,11 +817,13 @@ func _setup_frontend() -> void:
 	pause_menu = PauseMenu.new()
 	pause_menu.preferences = settings
 	pause_menu.name = "PauseMenu"
+	pause_menu.watch_requested.connect(change_role.bind(false))
 	pause_menu.leave_requested.connect(_on_leave_requested)
 	var host: LocalHost = get_tree().root.get_node_or_null("LocalHost") as LocalHost
 	pause_menu.hosting_server = host != null and host.state == LocalHost.State.RUNNING and host.url == net_client.server_url
 	pause_menu.stop_server_requested.connect(_on_stop_server_requested)
 	add_child(pause_menu)
+	pause_menu.set_watch_available(is_human_player and local_match == null and not _benchmark)
 	pause_menu.bind_radio(radio)
 	pause_menu.bind_score(campaign_score)
 
@@ -838,6 +840,8 @@ func _apply_preferences() -> void:
 	settings.apply()
 	camera.apply_preferences(settings)
 	hud.apply_preferences(settings)
+	if host_voice != null and (settings.announcer() == LocalExceptionSettings.ANNOUNCER_OFF or float(settings.get_value("audio", "announcer_volume")) == 0.0):
+		host_voice.stop()
 	if shot_effects != null:
 		shot_effects.blood = settings.blood()
 	for pickup: Node in pickups.values():
@@ -1257,7 +1261,9 @@ func _setup_radio() -> void:
 		radio.now_playing_changed.connect(func(info: Dictionary) -> void:
 			if not _venue_quiets_radio():
 				hud.show_now_playing(info))
-	if hud and hud.has_signal("host_spoke"):
+	# Campaign text has its own score timing. In multiplayer only a playing
+	# clip asks the station for space; captions and result cards are silent.
+	if local_match != null and hud and hud.has_signal("host_spoke"):
 		hud.host_spoke.connect(func(seconds): radio.duck(seconds))
 	_setup_campaign_score()
 
@@ -1834,6 +1840,8 @@ func change_role(play: bool) -> void:
 	interact_held = false
 	net_client.leave_match()
 	is_human_player = play
+	if pause_menu != null:
+		pause_menu.set_watch_available(play and not _benchmark)
 	_clear_fp_state()
 	_reset_local_life()
 	pending_weapon_swap = null

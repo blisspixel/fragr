@@ -124,7 +124,7 @@ msgstr "Trash talk is free, unmetered, and the only thing in the Perimeter the O
 msgid "TIP_LAN_LOADING"
 msgstr "If you are reading this because the loading is slow, it is not loading. It is four seconds of us showing off a tip."
 
-# The street register, circa 2070.
+# The street register in the mid-2050s.
 
 msgid "TIP_STREET_SKILL_ISSUE"
 msgstr "Skill issue is not a diagnosis. It is, however, usually correct."

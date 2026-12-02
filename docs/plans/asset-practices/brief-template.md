@@ -24,7 +24,7 @@ PLACE:              <world + location: Earth Low Water | Earth Union institution
                     Moon port/town/archive/berth | Common Carrier | custody tender | Mars habitat/foundry/
                     launch | Larak Lot / league venue | wipe (18-20) | years-later>
 LEVEL / MODE:       <L## and room/beat, or MP map + mode; pre-wipe | wipe | after>
-PERIOD CHECK:       <what makes it ~2070 practical: controls, displays, repairs, remnants>
+PERIOD CHECK:       <mid-2050s evidence in controls, displays, repairs and the work done here>
 
 CANON LINES:        <at least 2 quotes with file#section; one for faction, one for place or person>
                     - "..." (docs/lore/....md#...)

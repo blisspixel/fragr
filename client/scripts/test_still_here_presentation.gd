@@ -145,6 +145,17 @@ func _run() -> void:
 		_check(index in hidden, "an aftermath-only solid is not drawn years later: %d" % index)
 	_check(refuge_view.people.size() == _ids(later_info["epilogue"], everyone).size(), "the later court is its own people")
 	_check(refuge_view.people.has("sorrel"), "Sorrel drives the tram years later")
+	var reader: Node3D = refuge_view.people["door_a"]
+	var news: String = TranslationServer.translate("STILL_HERE_LINE_MORNING_NEWS")
+	var heard_news: Array[String] = []
+	refuge_view.caption.line_said.connect(func(line: String) -> void: heard_news.append(line))
+	eye.global_position = reader.global_position + Vector3(0, 1.6, -4.0)
+	refuge_view._hear()
+	_check(not heard_news.has(news), "the street can pass the reader without hearing the news")
+	eye.global_position = reader.global_position + Vector3(0, 1.6, -1.8)
+	refuge_view._hear()
+	refuge_view._hear()
+	_check(news != "STILL_HERE_LINE_MORNING_NEWS" and heard_news.count(news) == 1, "the doorstep reader shares one translated bulletin")
 	var resting: LatchView = refuge_view.people["latch"] as LatchView
 	_check(resting != null and resting.face.state == "relaxed", "years later Latch's easy face is back on the bench")
 	_check(_tram_numbers(refuge_view) == 2, "the running tram carries its number on both ends")

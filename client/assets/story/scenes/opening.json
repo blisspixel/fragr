@@ -15,16 +15,6 @@
 			"hold": 1.0
 		},
 		{
-			"id": "CHOICE",
-			"title_key": "STORY_M01_CHOICE_TITLE",
-			"caption_key": "STORY_M01_CHOICE_BODY",
-			"image": "res://assets/story/stills/opening/workshop.png",
-			"motion": {"kind": "pan_right", "amount": 0.06},
-			"narration": "res://assets/story/voice/{locale}/opening/choice.mp3",
-			"timing": "narration",
-			"hold": 1.0
-		},
-		{
 			"id": "ADDRESS",
 			"title_key": "STORY_M01_ADDRESS_TITLE",
 			"caption_key": "STORY_M01_ADDRESS_BODY",

@@ -5,7 +5,7 @@ The illustrated stills for the Recall Notice opening, played by
 
 | File | Shots | Shows |
 |---|---|---|
-| `workshop.png` | HOME, CHOICE | Latch at the shared workshop bench, dusk window, work lamp |
+| `workshop.png` | HOME | Latch at the shared workshop bench, dusk window, work lamp |
 | `address.png` | ADDRESS | Voss at the podium on the broadcast, the Union seal behind her, one fist raised, the crowd's fists up |
 | `recall.png` | RECALL | The workshop door sealed and posted with the recall notice, a dropped mug and wrench, the custody van leaving with Latch behind its bars |
 | `annex.png` | PURSUIT | Annex 67 from a side street, the service entrance lit, a blank plate above it |

@@ -7,9 +7,10 @@ development levels, with M14's historical standalone battlefield and Walker
 range retained. Final art and player
 acceptance remain open for all three.
 
-Settlements survive around practical lifelines: habitat, contained agriculture,
-industrial work and transport. The coalition's delayed cooperation should be
-visible through people trying to work together, not an empty orange corridor.
+The Martian hub lives on its habitat, greenhouse, foundry and launch works.
+People share air and parts across those sites. The coalition's delayed
+cooperation should be visible in ordinary work, such as a cargo load held
+up while the crews agree who can spare a berth.
 
 | Level | Visual and emotional anchor |
 |---|---|

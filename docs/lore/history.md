@@ -1,11 +1,9 @@
 # How the world got here
 
-**Status:** proposed causal backstory, updated 2026-10-03. Nick confirmed
-roughly thirty years for the Union's rise, formation around 2040, Moon/Mars
-bases around 2060, and a campaign loosely around 2070. The sequence below
-dramatizes real pressures; its future events are fiction, not forecasts.
-It leaves room for established lunar, Martian, and shipboard communities before
-the player story. [CAMPAIGN.md](../CAMPAIGN.md) owns that story's sequence.
+The campaign opens in the mid-2050s. The proposed backstory follows one
+generation from present-day pressures to the order Latch and the player know.
+The dates below leave room for disagreement about when an emergency arrangement
+became permanent. [CAMPAIGN.md](../CAMPAIGN.md) owns the campaign sequence.
 
 ## Present-day roots, fictional branches
 
@@ -17,7 +15,7 @@ Primary sources checked 2026-09-19:
 | The [EU-Canada SAFE agreement](https://www.consilium.europa.eu/en/press/press-releases/2026/06/15/safe-council-concludes-agreement-with-canada/) deepens defense procurement ties; Canada participates as a non-European country | A later Europe-centered political/security bloc expands through Canada and other partners. Procurement cooperation today does not mean Canada has joined the EU or surrendered sovereignty |
 | The [UN80 initiative](https://www.un.org/un80-initiative/en/un80-initiative-progress-report) responds to financial and institutional pressure through reform | Repeated future failures hollow out the UN, functions migrate to rival bodies, and it is eventually dissolved. Current reform is not evidence of a decided dissolution |
 | The [ILO's 2026 research brief](https://www.ilo.org/publications/workers%E2%80%99-exposure-ai-what-indicators-tell-us-%E2%80%93-and-what-they-don%E2%80%99t) distinguishes task exposure from actual job losses | Rapid deployment plus concentrated ownership produces severe, uneven displacement and political conflict. Mass unemployment is an authored outcome, not a statistic established by exposure studies |
-| [Moon to Mars objectives](https://www.nasa.gov/moontomarsarchitecture-strategyandobjectives/) describe sustained exploration and infrastructure ambitions | Much later settlements develop durable societies. Established Martian communities are a substantial technological extrapolation, not a currently scheduled achievement |
+| [Moon to Mars objectives](https://www.nasa.gov/moontomarsarchitecture-strategyandobjectives/) describe sustained exploration and infrastructure ambitions | In this fiction, a small number of ports and work sites can support resident crews and households by the mid-2050s. Their survival depends on transport, parts and people who know the plant |
 
 Religious AI narratives and reward-misspecification research are covered in
 [belief](belief.md#research-grounding). They do not establish a hidden world
@@ -25,13 +23,11 @@ government, present-day conscious robots, or an inevitable machine apocalypse.
 
 ## A roughly thirty-year rise
 
-Years below are relative stages, not calendar promises. Around 2040 the
-Europe-centered bloc takes recognizable Union form; lunar and Martian bases
-accelerate toward roughly 2060. These are loose fictional anchors. The campaign
-comes loosely around 2070, allowing those bases to become lived-in communities.
-Practical, recognizable machinery and repaired electronics provide the
-retro-futuristic charm; advanced transport does not make every object exotic.
-Events overlap and people disagree about where one period ended.
+Count the overlapping stages from the mid-2020s. An adult who helped introduce
+common purchasing standards early in that period can still be at the same desk
+when a recall order arrives in the mid-2050s. Several crews can wear out a dock,
+refit its pressure doors and turn a spare room into a home in those same years.
+Keep exact foundation dates open.
 No secret group needs to script
 every crisis for the institutions to take advantage of them.
 
@@ -173,19 +169,16 @@ and committed elites enforce it. Official language describes care and safety;
 the result is deliberate enslavement. The regime's sanctioned games help process
 captives and debtors. The independent scrap league grows outside that system.
 
-This is the Union's rise, not a claim that every border, society, and orbit is
-already pacified on the thirtieth anniversary. Later consolidation produces the
-world government at the campaign's start, with independent communities surviving
+By the campaign's start the Union can issue orders worldwide and control the
+ports on which offworld crews depend. Independent communities still survive
 around its reach. Exact wars and dates remain open.
 
 ## The later world
 
-Offworld expansion grows through automated preparation, research, industry, and
-human settlement over the intervening period. Communities develop relationships,
-politics, and practical independence while remaining vulnerable to ports, parts,
-communications, and transport controlled by larger institutions. The Moon and
-Mars are homes, not merely mining backdrops or evacuation destinations invented
-after Earth's catastrophe.
+Automated preparation and regular resupply make a few offworld hubs habitable.
+Crews put down roots beside the lunar port and the Martian habitat, foundry and
+launch works. A closed berth can strand an entire shift. A person whose family
+keeps the filters running has reasons to stay even when there is a seat offworld.
 
 Meanwhile every side connects increasingly capable systems to solve its own
 problems. Firms optimize returns; governments optimize continuity and compliance;

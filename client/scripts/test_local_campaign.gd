@@ -192,6 +192,7 @@ func _run() -> void:
 	partner.free()
 	await _capture("recall-notice-entry")
 	var original_run_id: String = str(current_scene.mission_hud.state["run"]["id"])
+	_expect(not current_scene.pause_menu._watch_button.visible, "the owned campaign never offers a spectator seat")
 	current_scene.change_role(false)
 	await process_frame
 	_expect(current_scene.is_human_player and current_scene.net_client.role == "human", "solo owner cannot switch role inside the same run")

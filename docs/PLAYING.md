@@ -201,7 +201,9 @@ to first blood, streaks and close finishes. See the
 The client starts as a spectator when joining a multiplayer match. Press **J**
 to join, **L** to return to watching, **F** to change the watched fighter, and
 **V** to cycle eyes, chase and free camera. The match continues when you leave
-the fighter seat.
+the fighter seat. On a controller, A / Cross joins from the spectator view.
+To give up your seat and keep watching, open the match menu and choose
+**Return to watching**. **Leave match** takes you back to the title screen.
 
 While you watch, a panel down the left shows the power pads (the Custody
 Plate, Railgun, Rocket, Shotgun and armour) as UP or with the time until they
@@ -242,7 +244,7 @@ the pad in hand (Xbox name first, PlayStation second below).
 | Remote mine, detonate | V, H | V, H | Left stick click, right stick click (LS, RS / L3, R3) |
 | Campaign continue | Enter | Enter | A / Cross after releasing held inputs |
 | Speak | T | T | not bound (rebindable) |
-| Join or leave | J or L | J or L | A / Cross while watching, or match menu |
+| Join or leave | J or L | J or L | A / Cross to join, match menu > Return to watching to leave the seat |
 | Spectator fighter and view | F and V | F and V | X and Y / Square and Triangle |
 | Radio previous and next station | X and C | X and C | D-pad left and right |
 | Radio skip track | N | N | Hold D-pad right |
@@ -259,12 +261,12 @@ nothing else of the radio stays on screen during play. The match menu has a
 radio control with their current bindings, and the music volume. Switching the
 radio back on starts a fresh track; it does not resume inside a song.
 
-The **Announcer** setting, in the match menu and in Settings > Audio, chooses
-which Host calls reach the voice row: **On** (all of them), **Big moments only**
-(the calls the server marks big, listed under Settings below) or **Off**. Off
-also stops the radio dipping for the Host. Frags, objectives and result cards always show.
-Announcer volume sets the Host's own audio bus; the Host's calls are text
-today, so the slider has nothing to play until the voice is recorded.
+Open **Audio** directly from the match menu to set Master, Effects,
+Music / Radio, Announcer volume and Story voice. **Big moments only** is the
+default. The Host can voice a highlight once every 24 seconds. **On** adds
+more commentary, with at least eight seconds between spoken calls. **Off**
+silences the Host. Frag, objective and result displays stay available in all
+three modes. The quick music and announcer controls also work from the match menu.
 
 The campaign has an optional ambient **score**: a quiet bed for each level and
 the epilogue, and a few short cues on story pages and at Latch's choice in
@@ -455,16 +457,14 @@ station and a random track. Station and track controls remain available during
 play and in the match menu. Save applies a draft; Cancel discards it. The
 [display plan](plans/display-quality.md) records renderer behavior.
 
-The Host calls rarely: first blood, a triple frag or more inside three
-seconds, a spree, an ended spree, a comeback, the last one standing, a flag
-capture, a planted charge, match point and sudden death are the big moments.
-A double frag, a lead change, a lifted flag and the golden Railgun are text
-captions only. Voiced calls land at least eight seconds apart, and a caption
-waits eight seconds after any call. Settings > Audio >
-Announcer (also in the match menu) chooses On, Big moments only or
-Off, and Announcer volume sets the Host's own bus. Frags, objectives, results
-and the sudden death chip always show. Host calls are text until the voice is
-recorded; the volume has nothing to play until then.
+The default Host mix reserves recordings for first blood, triple frags and
+higher, the highest spree, the last fighter standing, captures, plants,
+low tickets, match point and sudden death. **On** also voices regular sprees,
+ended sprees, comebacks and the Larak Lot special. Double frags, lead changes,
+lifted flags and the golden Railgun have captions only. In multiplayer the
+radio makes room for nearby fighting and audible Host clips. Silent captions
+leave the station playing at its current level. Your saved levels and announcer
+mode carry across restarts.
 
 A clock that runs out level, after somebody has scored, goes to sudden death:
 the clock stops and the next score wins. A room where nobody scores for two

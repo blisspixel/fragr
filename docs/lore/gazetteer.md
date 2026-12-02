@@ -19,8 +19,9 @@ and visual details remain working concepts unless a level has authored geometry.
 | Sanctioned games stadium, ceremonial avenue and Forever Office | Earth venues where the coalition's real victory breaks visible Union command; levels 15-17 |
 | Recovery district, changed Low Water and waterfront refuge | Earth during the sudden wipe and its aftermath; levels 18-20 and conditional epilogue |
 
-Earth-Moon-Mars travel takes time. The cast visits lived-in societies, not new
-colonies or empty skyboxes. The coda and aftermath multiplayer revisit familiar
+Earth-Moon-Mars travel takes time. The offworld stops are small, worked-in hubs
+where people know the crew schedules and come home between shifts. The coda
+and aftermath multiplayer revisit familiar
 places years later; those variants need new routes and evidence of change.
 
 All twenty levels and the conditional epilogue have authored connected

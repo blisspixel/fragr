@@ -287,7 +287,7 @@ Verdicts are PASS, FIX PROMPT, REDO, or HOLD FOR NICK (a stop, not a failure). A
   - "Black alone, red alone, cyan or bone as small painted accents remain allowed."
 - **H3:** no generated lettering. Ask for blank plates and seal bosses; text goes on as in-engine decals with i18n keys, level, never tilted.
 - **H4:** nothing real: no real insignia, salutes, uniforms, flags, national kit, brands, copied weapon or vehicle models, broadcasters, people, imitated voices or protected emblems.
-- **H5:** practical retro-futurism, campaign around 2070.
+- **H5:** practical mid-2050s equipment, from patched Earth workshops to small offworld hubs.
 - **H6:** fun outside, serious underneath. Captive suffering and deaths are never punchlines; Union cruelty is bureaucratic, never gory; menace from order, never spikes or skulls.
 - **H7:** combat against Inheritance machines only in levels 18 to 20 and Wipe. Levels 16 and 17 may carry signs, never a fight.
 - **H8:** stylized pixel craft, not photographs.

@@ -4,6 +4,11 @@ Status: in flight, 2026-10-04. This is the asset catalog beneath the roadmap's e
 
 ## Scope and counting
 
+Use the current [art bible](../ART_STORY_BIBLE.md) when preparing a brief for
+production. The original brief sheets reflect the period proposed when the
+catalog was assembled. New work belongs to the mid-2050s, with small offworld
+hubs and familiar equipment maintained over a working lifetime.
+
 The catalog has **192 individual asset and construction-kit briefs**: 35 cast/role briefs, 33 weapon/equipment briefs, 81 world/vehicle/multiplayer source choices and 43 local construction/detail briefs. Count source families once; faction paint, wear, poses, opened/damaged states, icons and repeated placements reuse them. A kit can produce many runtime pieces. These are not 192 completed models. The stretcher and supply-crate briefs were added on 2026-10-23 for the L19 and L20 asset round; the route table below is the original 190-brief baseline.
 
 | Route | Briefs | Meaning |

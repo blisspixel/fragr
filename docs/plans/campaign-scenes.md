@@ -36,7 +36,7 @@ text whenever an asset is missing. Video is much later and has its own plan,
 |---|---|---|
 | Manifest format and validation | `client/scripts/story_scene.gd` | Strict JSON under `client/assets/story/scenes/<id>.json`; unknown fields, unsafe paths and out-of-range values are refused |
 | Scene player | `client/scripts/scene_player.gd` | Stills with nearest filtering and a subtle pan or zoom, keyed captions with speaker labels, narration on the `Voice` bus, optional music and ambience beds, a progress row |
-| M01 opening | `client/scripts/campaign_opening.gd`, `scenes/opening.json` | The five keyed beats on the shared player, reader paced until narration exists; HOME and CHOICE share the painted workshop still, ADDRESS and RECALL show authored pixel stills, PURSUIT the painted annex; unchanged readiness handoff through GameManager |
+| M01 opening | `client/scripts/campaign_opening.gd`, `scenes/opening.json` | The four keyed beats on the shared player, reader paced until narration exists; HOME shows the painted workshop, ADDRESS and RECALL show authored pixel stills, PURSUIT the painted annex; unchanged readiness handoff through GameManager |
 | Departure hook | `GameManager.play_departure_scene` | Once the server reports a mission `departed`, the local campaign plays the scene named in `StoryScene.AFTER_MISSION`, once per mission per session. It sends nothing to the server |
 | First interlude draft | `scenes/l01_l02.json`, keys in `story.en.po` | Recall Notice to Persons Unknown, three shots, text only |
 | M03/M04 transitions | `scenes/l03_l04.json`, `m04_arrival.json`, `l04_l05.json` | Six exact-caption neutral narration clips on Voice; M04 arrival has restrained runoff on Effects. Missing audio falls back to readable text; the final page waits for input |
@@ -69,7 +69,7 @@ both caption preferences, mid-clip mute and the pending-hold transition.
 Fallback. A missing still gives the plain text page the opening has today. A
 missing clip gives a reader-paced shot. An invalid manifest reports a warning
 and completes at once, so a broken file never holds a player or a party. The
-opening additionally rebuilds its five keyed pages if its manifest cannot load.
+opening additionally rebuilds its four keyed pages if its manifest cannot load.
 
 Evidence: `test_story_scene`, `test_scene_player` and the unchanged
 `test_campaign_opening` harnesses, the full `tools/godot_check.sh` run and
@@ -218,7 +218,7 @@ step 1 above.
 
 | # | Scene | Key image | Narration and lines | Extra images | Length | Voices |
 |---|---|---|---|---|---|---|
-| 0 | **Opening** (before 1, built as text) | The shared workshop bench: two mugs, one charging cable, Latch's repaired forearm in the lamp light | The five existing pages: home; Latch refuses the contract, then carries the pump to the clinic; the address; the recall; the intake address. Voss: "Every restriction is a promise." Then German, then the cheer | Voss at the podium; the recall at the workshop door; the notice held up against the annex | 60 s | Narrator, Voss, Latch, Mara |
+| 0 | **Opening** (before 1, built as text) | The shared workshop bench: two mugs, one charging cable, Latch's repaired forearm in the lamp light | Four pages: Latch's unsigned contract at the workbench; the address; the recall; the service entrance. Voss: "Every restriction is a promise." Then German, then the cheer | Voss at the podium; the recall at the workshop door; the notice held up against the annex | 60 s | Narrator, Voss, Latch, Mara |
 | 1 | **One Shift** (1 to 2, drafted as text) | The ledger open on a knee in a dark van, last line in Latch's hand | "Last line, in Latch's hand: You 3. Me 3." Mara: "Correction starts at shift change. We have one shift." "Correction ward, second shift. The frame is already warm." | None | 30 s | Narrator, Mara |
 | 2 | **The Spur** (2 to 3) | Latch at a gallery window, freight yard below, the red mast on the skyline | A list on a clipboard, a tick beside Low Water. Mara's handset says no signal. Latch, at the sealed cars: "Those aren't empty." | None | 35 s | Narrator, Latch |
 | 3 | **Home, Briefly** (3 to 4) | Low Water's market board at dawn: a tram paint vote, and a fresh notice pasted over it | The freed train comes in at dawn. Three paint colors, all crossed out. Edda switches on the clinic sign. The same signature at the bottom of the notice | None | 40 s | Narrator, Edda |
@@ -336,7 +336,7 @@ and a README.
 
 | Still | Shot | Verdict |
 |---|---|---|
-| Workshop (Latch at the bench) | HOME, CHOICE | Fits: Latch on model, the player offscreen, no lettering, lower quarter quiet for captions. Dusk-dark but readable; a brighter take is optional |
+| Workshop (Latch at the bench) | HOME | Fits: Latch on model, the player offscreen, no lettering, lower quarter quiet for captions. Dusk-dark but readable; a brighter take is optional |
 | Annex 67 service entrance | PURSUIT | Fits: bone and institutional green with restrained red seals, blank plate, clear destination |
 | Recall at the workshop door | RECALL (held) | Regenerate: officers in grey-green and white helmets, not the black and red Union. Composition and Latch continuity are right; use it as the layout reference |
 | Registration hall | none (held) | Regenerate if used: same off-model officers. ADDRESS needs Voss at the podium instead |
@@ -378,7 +378,7 @@ reuses these scenes' scripts and images and changes nothing here.
 ## Verification
 
 - `test_story_scene`: every committed manifest validates and every key resolves;
-  a catalog of malformed manifests is refused; the opening keeps its five keys.
+  a catalog of malformed manifests is refused; the opening and fallback share four beats.
 - `test_scene_player`: text fallback without stills or clips; stills, nearest
   filtering and the caption band; narration on the Voice bus and timed
   advance; the last shot waits; captions by setting, key and controller; skip

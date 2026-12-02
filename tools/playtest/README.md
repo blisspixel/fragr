@@ -6,8 +6,10 @@ authoritative server on a free loopback port, connects agents over WebSocket,
 and observes frags, gaps, spawn deaths, idle/stuck time, weapon use, and payload
 sizes. These measurements support playtesting; they do not establish fun alone.
 
-The guided campaign survey runs Recall Notice, its earned carry into a bounded M02 window, or M19's bounded teaching, market, tanks, roof and trench segments, through the authoritative
-session at 20 simulated ticks per second. It uses the shared mission navigator
+The guided campaign survey runs Recall Notice, its earned carry into a bounded
+M02 window, or Planned Works from its stores through a selected objective or
+the waterworks departure. It runs the authoritative session at 20 simulated
+ticks per second and uses the shared mission navigator
 and inventory controller with ordinary human actions, finite magazines, earned
 pickups, real deaths and the three episode continues. No equipment or health is
 granted during play. It needs no sockets, model, credentials or paid service.
@@ -150,8 +152,8 @@ changes no strip, damage or movement rule.
 Select `--survey-mission m19-tanks` to continue the same earned market run to
 the next authored objective, `water_tanks`, and stop as it completes, before
 acting on the roof loop. The market completion receipt stays as a
-non-terminal boundary; a death after it retries from the attempt start, so
-the market is earned again. No kit, save or objective is added. This is a
+non-terminal boundary. A Continue restores the latest earned checkpoint
+or returns to level entry when none exists. This is a
 standalone endpoint, not an inherited M19 clear or fresh-player acceptance.
 
 ```bash
@@ -162,9 +164,8 @@ Select `--survey-mission m19-roof` to continue the same earned tanks run to
 the next authored objective, `roof_loop`, and stop as it completes, before
 acting on the tram trench. The tanks completion receipt stays as a
 non-terminal boundary. Roof facts after it are recorded separately from the
-tanks continuation. A death after the tanks retries from the attempt start,
-so the market and the tanks are earned again. No kit, save or objective is
-added. The ground arrival is enough. The authored hops are a separate
+tanks continuation. Each retry records the actual restored objective and
+inventory at entry. The ground arrival is enough. The authored hops are a separate
 flight. On the roof the evaluator can investigate a recently seen enemy
 position using the same bounded memory as the market. Seed 44 hesitant
 Assisted reaches the workshop after clearing the roof watch in 238.6
@@ -187,6 +188,26 @@ closed-gate frames before the map changes.
 
 ```bash
 cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-trench --survey-seeds 3 --seed 42 --max-seconds 400 --report .agents/playtest/m19-trench.json
+```
+
+Select `--survey-mission m19-departure` for the full standalone level.
+The same participant earns the trench gate, enters the waterworks boarding
+area and uses the hatch. After `trench_complete`, the `departure` field
+counts decisions and damage. With three continues at entry, a retry uses
+the server's earned checkpoint. Gallery flight evidence carries across a
+retry only when the entry already records the completed gallery objective.
+
+A clear requires all three receipts on the same successful attempt.
+`waterworks_boarded` records the living, ready party aboard.
+`waterworks_use` records the final submitted interact input with the
+participant's objective prompt. On the following tick `party_departed`
+records the server's departed phase, completed solo run and final
+objective. Each receipt includes the public mission state, inventory,
+health, armor and remaining continues. The `waterworks_boarding` replay
+ends on that departure tick and uses the open-gate map for every frame.
+
+```bash
+cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-departure --survey-seeds 3 --seed 42 --max-seconds 400 --report .agents/playtest/m19-departure.json
 ```
 
 Decisions and actions run at 20 Hz for every profile. Reaction delay limits

@@ -127,14 +127,13 @@ She never delivers a villain speech and never explains the Union. At capture
 she says one quiet, believable thing, proposed: "You will need someone to run
 it." Then an official asks somebody to sign for the confiscated command keys.
 
-**The Chancellor's voice.** English is reassurance, German is the mask slipping.
-Captioned German podium addresses on Union screens are routine (level 1's
-screens carry them under the official caption track); Voss *shouting* in
-German, live, happens exactly once in the campaign, at the opening. By level 17 the
-mask has nothing left to hide behind: she stays in English and simply gets
-colder, which lands harder for being quieter than the crowd scene that opened
-the game. Captions are always accurate for the player; only in-world official
-tracks lie ([two subtitle tracks](../lore/the-chancellery.md#the-two-subtitle-tracks)).
+**The Chancellor's voice.** Voss promises safety in English, then demands the
+crowd's weapons, words and will in German. The workshop hears the cheer. The
+recall follows the address. German is also an ordinary language spoken on
+either side. At the capture Voss asks, quietly in English, who will run things
+now. The player gets an accurate translation throughout. An official caption
+scrolling on a wall can tell a different story.
+[The two subtitle tracks](../lore/the-chancellery.md#the-two-subtitle-tracks)
 
 **The signature (proposal).** Every recall in the campaign is countersigned by
 the same hand: Registrar Dietmar Kessel. The name is on Latch's recall notice
@@ -291,7 +290,7 @@ build agree. Lines are in `client/i18n/`, pages in `client/assets/story/scenes/`
 | Sorrel | L5 trench: TRAM 4: DOORS OPEN, DRIVER NOT FOUND, and Latch: "That's Sorrel's cap. They took Sorrel."; L11 receipt: SORREL FOUND IN THE TRANSFER HOLD |
 | Orrin | L8 cabinet and receipt name Orrin's backup |
 | Kessel | Countersigned on the L1 recall notice and the L4 notice to vacate; the L17 page names him |
-| Mara and Tern | Opening: Mara runs the neighbourhood's trucks; L5 departure check: "Tern's ship can leave now" (the narrated L5 to L6 pages keep their recorded words); L12 Mara's apology; L16 Mara: "That wasn't us." |
+| Mara and Tern | Opening: Mara supplies the service entrance and the lead on Latch's transfer record; L5 departure check: "Tern's ship can leave now" (the narrated L5 to L6 pages keep their recorded words); L12 Mara's apology; L16 Mara: "That wasn't us." |
 | Latch present | Follows the party in L2 to L7, L15, L17 and L18 (server companion); stands with them in L8 to L11; the L11 to L12, L13 and L16 pages place Latch |
 | Recognition | L8 depot lamp, L13 relay lamp and L18's absorbed optics share one rhythm (`M08Archive.noise_lit`); the car nobody sent; the L10 message; the L16 green wave |
 | Victory's breath | In play at the rostrum: Voss, "Then take the keys. You will need someone to run it," and the coalition walks her out; `l17_l18`: Latch takes the keys, "They're everyone's"; `m18_arrival`: six weeks later |
@@ -425,6 +424,23 @@ Where an existing level brief explains a beat in words that the room, the
 fight, or the prop already carries, trim the words. This does not apply to
 Latch's or an ally's short, personal barks, which speak from a character, not
 from the narrator.
+
+For a first-player story pass, let people skip pages, mute the radio and
+miss every secret. Ask these questions after the relevant section. Avoid
+putting the answer in the question.
+
+| After | Ask | What the player has seen or done |
+|---|---|---|
+| Recall Notice and Persons Unknown | Who did you come for? What did they do once you got there? | Follow a transfer record to a friend who opens the next restraint. |
+| The lunar depot | Why come all the way to the Moon? | The neighbourhood's missing people have become entries in a freight system. |
+| The Martian foundry | What did the people on the shop floor get to decide? | Help arrives late. Workers choose whether to leave. |
+| All Systems Normal | When did you first know something else was in charge? | The Union machines turn together. Latch turns toward the player. |
+| Local Exception and Still Here | What did holding the pier buy? Who might tell that story differently? | A ferry runs and people eat together. Beyond the line another district is gone. |
+
+If players miss the Inheritance's ecological motive, stage an earlier piece of
+repair work with two visible consequences. A water intake runs clear again.
+The work order marks the homes beside it for removal. Keep the author of that
+order unknown until the turn. This is a proposed scene detail for playtesting.
 
 ## How the story is told without stopping play
 

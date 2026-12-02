@@ -86,8 +86,8 @@ func _check_tables() -> void:
 			var calm: float = RadioScript.target_db(human, false, station_ducks)
 			var fight: float = RadioScript.target_db(human, false, station_ducks, 1.0)
 			_check(is_equal_approx(fight, calm + CombatDuck.FULL_DB), "combat ducks the radio (human %s, station ducks %s): %.1f to %.1f" % [human, station_ducks, calm, fight])
-	# The Host's duck and the fight's stack: a call over a firefight is clear.
-	_check(is_equal_approx(RadioScript.target_db(false, true, true, 1.0), RadioScript.SPECTATE_DB + RadioScript.DUCK_DB + CombatDuck.FULL_DB), "Host plus combat stack")
+	# A playing Host uses headroom already reserved for fighting.
+	_check(is_equal_approx(RadioScript.target_db(false, true, true, 1.0), RadioScript.SPECTATE_DB + CombatDuck.FULL_DB), "a call never doubles the dip in a fight")
 	# The campaign score reads the same rule.
 	var bed: float = CampaignScore.target_db(true, true, false, false, false, false, 0.0)
 	var fight: float = CampaignScore.target_db(true, true, false, false, false, false, 1.0)

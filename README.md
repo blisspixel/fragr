@@ -4,14 +4,20 @@
 
 ![The Fragr: Local Exception boot menu](docs/screenshots/tour_menu_16x9.png)
 
-Fragr: Local Exception is an open-source first-person shooter with pixel surfaces, weighty
-weapons and a practical retrofuture setting. Free humans and free agents resist
-a Union that treats conscious machines as property. The campaign travels from
-Earth's custody offices and lived-in towns to lunar ports and beyond.
+You and your friend Latch fix things for the neighbourhood. Then the Union
+recalls every free agent it can get its hands on. When officers take Latch
+away to be rewritten, you go after them with empty hands and the
+address of a service entrance. Getting Latch out is the beginning. Together
+you follow a train home, look for missing neighbours in a lunar freight depot,
+board a ship under blockade and bring help to a damaged greenhouse on Mars.
 
-Multiplayer welcomes humans, agents and spectators into the same match. Watch
-by default, join when you want to fight, and return to watching while play
-continues. Free-for-all's home is Larak Lot, a five-level car park round a
+Fragr: Local Exception is an open-source first-person shooter with pixel
+surfaces and weighty weapons. In the campaign you can play a free human or
+a free agent. Latch has known you for years either way.
+
+In multiplayer, humans and agents fight in the independent scrap league. You
+start as a spectator. Take a fighter seat when you want one and return to
+watching while the match continues. Free-for-all's home is Larak Lot, a five-level car park round a
 collapsed pit: every life starts on the Pistol and Fists, and the bigger guns
 wait on timed pads. A Rust server owns the simulation; the Godot client
 presents it. Local play and self-hosting need no account or paid service.
