@@ -86,8 +86,11 @@ and the hesitant fighter at 245.8 seconds. Both retain all three continues.
 party, the eligible Use input and the following server tick's departed phase.
 All 98 earlier attempt prefixes match the trench survey. One of 27 trials
 departed, 24 exhausted their continues and two timed out. A separate seed 49
-run departed after three checkpoint restores. The [level brief](../campaign/l19-planned-works.md)
-describes the outstanding market playtest.
+run produced different fight outcomes across Linux math libraries. The
+checkpoint regression checks that the earned gallery flight is carried
+through every restore before the server accepts the hatch interaction.
+The [level brief](../campaign/l19-planned-works.md) records the seed 49
+results and the outstanding market playtest.
 
 The historical measurements below describe their dated builds, not today's game.
 

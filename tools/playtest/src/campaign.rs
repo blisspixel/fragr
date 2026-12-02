@@ -29,6 +29,8 @@ macro_rules! recall_notice_observation {
 }
 
 mod carry;
+#[cfg(test)]
+mod checkpoint_departure;
 mod market;
 mod market_guard;
 mod paver;
@@ -2219,40 +2221,6 @@ mod tests {
             .iter()
             .all(|r| r.event != Event::WaterworksUse && r.event != Event::PartyDeparted));
         assert!(windows.iter().all(|w| w["event"] != "waterworks_boarding"));
-    }
-
-    #[test]
-    fn waterworks_accepts_the_earned_gallery_across_real_checkpoint_restores() {
-        let (mut row, _, _) = scenario_trial_with_actions(
-            Scenario::M19Departure,
-            49,
-            PROFILES[1],
-            CampaignDifficulty::Assisted,
-            8_000,
-            Recording::None,
-            |action| action,
-        )
-        .unwrap();
-        assert_eq!((row.final_attempt, row.continues_spent), (4, 3));
-        assert!(Scenario::M19Departure.accepts(&row));
-        assert_eq!(
-            row.teaching
-                .as_ref()
-                .unwrap()
-                .flights
-                .iter()
-                .filter(|flight| flight.gallery_landing)
-                .map(|flight| flight.attempt)
-                .collect::<Vec<_>>(),
-            [1]
-        );
-        // A missing intermediate restoration breaks custody of the gallery flight.
-        row.teaching
-            .as_mut()
-            .unwrap()
-            .objectives
-            .retain(|receipt| receipt.attempt != 3 || receipt.objective != "broken_stair");
-        assert!(!Scenario::M19Departure.accepts(&row));
     }
 
     #[test]

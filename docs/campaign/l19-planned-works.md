@@ -65,8 +65,11 @@ The matched `m19-departure` trials follow those fighters further. Reference
 boards at tick 3791, uses the hatch at 3808 and departs at 3809 with all
 three continues. Withholding Use leaves the fighter aboard. Hesitant dies
 four times under Heavy fire and working strips, returning to the roof
-checkpoint between attempts. A separate seed 49 deliberate Assisted trial
-departs on its fourth attempt, using the same checkpoint.
+checkpoint between attempts. In a separate seed 49 deliberate Assisted trial,
+the fighter departs on its fourth attempt at 391.6 seconds on the development
+machine. Running the same binary with Ubuntu 24.04's math library reaches the
+400-second limit on that attempt. The checkpoint regression isolates the
+gallery flight, real restores and hatch interaction from the intervening fight.
 
 The market remains the first place to take a fresh player. Across the 27
 matched trials, all 13 that ended in the market had no usable ranged rounds
