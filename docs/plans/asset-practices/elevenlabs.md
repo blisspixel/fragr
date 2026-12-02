@@ -40,9 +40,9 @@ Live /v1/models: eleven_v4 (10,000 chars, cost multiplier 1.0), eleven_v4_turbo 
 
 ## 2. What changed that audiogen does not know about
 
-1. **SFX v3 model exists** (`eleven_text_to_sound_v3` in the API enum). audiogen hardcodes
-   `SFX_MODEL = eleven_text_to_sound_v2` with the comment "the only sound effects model".
-   v3 is not yet on the models page or changelog; treat as undocumented-new, pilot before switching.
+1. **Sound effects.** audiogen explicitly requests `eleven_text_to_sound_v3` by default.
+   V2 comparison requests expire on March 1, 2027 UTC. The provider documents both models
+   and v3 looping. [Sound effects guide](https://elevenlabs.io/docs/overview/capabilities/sound-effects)
 2. **Eleven v4 is the recommended TTS/dialogue model** ("net upgrade over v3 in almost every case").
    audiogen default is still `eleven_v3`. v4 settings are Stability + Similarity (no style/speed,
    no SSML). audiogen sends only `stability` with the comment "v3 ignores the others".
@@ -83,9 +83,9 @@ Live /v1/models: eleven_v4 (10,000 chars, cost multiplier 1.0), eleven_v4_turbo 
 
 | Gap | Evidence | Fix | Effort |
 |---|---|---|---|
-| SFX model fixed at v2 | lib.rs:25 | `model` field on sfx items, allow v2/v3; A/B pilot of 6 cues x 2 models on the worst E-4/E-7 cues (clipping, dark rocket, near-silent single shots) | S |
+| Combat SFX comparison | First-light ambience uses v3. The six-cue combat comparison is open. | Compare two takes per model for the E-4/E-7 clipping, dark rocket and near-silent single shots. | S |
 | TTS default v3, no similarity_boost | lib.rs:43, tts_request | default `eleven_v4` after a 10-line A/B; add `similarity_boost`, `seed`, `language_code: en`, `apply_text_normalization`, `previous_text/next_text` | S |
-| No request-id / song-id capture | lib.rs send path reads only content-type | record `request-id`, `song-id`, `character-cost`, `x-character-count` headers into manifest | S |
+| Billing provenance | SFX logs report the provider's numeric `character-cost` when supplied. | Store itemized costs and identifiers in the manifest. | S |
 | Music is prompt-only | music_request | add `composition_plan` items (v2.5 chunks), `seed`, `store_for_inpainting`, `/v1/music/detailed` to keep plan + song_id; plan-first workflow via free? (`/v1/music/plan` — check billing) | M |
 | No stems | none | `stems` command: POST stem-separation, unzip to candidate dir, record in manifest | S |
 | Music format 44.1k MP3 128 | lib.rs DEFAULT_MUSIC_FORMAT | request `pcm_48000` masters (Pro), encode to Ogg Vorbis for Godot | S |
@@ -161,7 +161,7 @@ Live /v1/models: eleven_v4 (10,000 chars, cost multiplier 1.0), eleven_v4_turbo 
   Keep `audio_effects` filters off character voices.
 
 ## 6. Cheap pilots before the next batch (all paid, need Nick's go)
-1. SFX v2 vs v3: 6 worst cues x 2 takes x 2 models, pcm_48000 (~1,000 credits).
+1. The v3 first-light courtyard loop measures -36.6 LUFS integrated and -21.1 dBTP before the Effects bus. Its 24 seconds cost 291 included credits on a 960-credit reservation. The game places it below the later harbour by 2.5 LU. Human listening and the separate six-cue combat comparison (two takes per model, pcm_48000) are open.
 2. TTS v3 vs v4 on the chosen replacement Host voice and Elowen: 10 lines x 2 (~300 credits).
 3. Music plan pilot: one 60 s menu loop via v2.5 plan + store_for_inpainting + glue loop + stems
    (~1,000-2,000 credits + stem separation cost, unknown; check before).

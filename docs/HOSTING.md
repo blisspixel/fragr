@@ -1,4 +1,4 @@
-# Hosting Local Exception
+# Hosting Fragr: Local Exception
 
 [Back to the README](../README.md) | [Home LAN](../infra/docs/HOME-LAN.md) |
 [Cheap VPS](../infra/docs/CHEAP-VPS.md) | [Transport](TRANSPORT.md)
@@ -411,7 +411,7 @@ modes still need fresh human matches to establish clarity and fun.
 
 ## Privacy and fun metrics
 
-A Local Exception server sends nothing to the project. Its console shows who joined by
+A dedicated server sends nothing to the project. Its console shows who joined by
 callsign and the address of any connection it refused; it does not write that
 to disk. The [privacy policy](PRIVACY.md) is the whole promise.
 

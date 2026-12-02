@@ -236,8 +236,19 @@ jobs:
               ;;
             macos-universal)
               ditto -x -k stage/client/localexception.zip "$root/"
+              # Godot replaces the title's colon with a hyphen. Installed clients
+              # require the original bundle and executable paths to accept an update.
+              exported="Fragr- Local Exception"
               app="$root/Local Exception.app"
-              test -f "$app/Contents/MacOS/Local Exception" || { echo "expected Local Exception.app from the export"; ls "$root"; exit 1; }
+              mv "$root/$exported.app" "$app"
+              mv "$app/Contents/MacOS/$exported" "$app/Contents/MacOS/Local Exception"
+              mv "$app/Contents/Resources/$exported.pck" "$app/Contents/Resources/Local Exception.pck"
+              plist="$app/Contents/Info.plist"
+              plutil -replace CFBundleExecutable -string 'Local Exception' "$plist"
+              # Finder displays the localized name when the base display name matches the bundle path.
+              plutil -replace CFBundleDisplayName -string 'Local Exception' "$plist"
+              plutil -replace CFBundleName -string 'Fragr' "$plist"
+              echo 'CFBundleName = "Fragr";' >> "$app/Contents/Resources/en.lproj/InfoPlist.strings"
               cp stage/server/localexception-server stage/server/localexception-agent-adapter "$app/Contents/MacOS/"
               chmod +x "$app/Contents/MacOS/"*
               # Ad-hoc signature only: Apple Silicon refuses unsigned code. Not notarized.
@@ -279,6 +290,14 @@ jobs:
               app="$root/Local Exception.app"
               game="$app/Contents/MacOS/Local Exception"
               server="$app/Contents/MacOS/localexception-server"
+              plist="$app/Contents/Info.plist"
+              test "$(plutil -extract CFBundleExecutable raw -o - "$plist")" = 'Local Exception'
+              test "$(plutil -extract CFBundleIdentifier raw -o - "$plist")" = 'com.blisspixel.localexception'
+              test "$(plutil -extract CFBundleDisplayName raw -o - "$plist")" = 'Local Exception'
+              test "$(plutil -extract CFBundleName raw -o - "$plist")" = 'Fragr'
+              strings="$app/Contents/Resources/en.lproj/InfoPlist.strings"
+              test "$(plutil -extract CFBundleDisplayName raw -o - "$strings")" = 'Fragr: Local Exception'
+              test "$(plutil -extract CFBundleName raw -o - "$strings")" = 'Fragr'
               codesign --verify --deep --strict "$app"
               ;;
           esac
@@ -312,6 +331,8 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Drawing
           $exe = Get-ChildItem -Recurse -Path dist -Filter localexception.exe | Select-Object -First 1
+          if ($exe.VersionInfo.ProductName -cne 'Fragr: Local Exception') { throw "Unexpected Windows product name" }
+          if ($exe.VersionInfo.FileDescription -cne 'Fragr: Local Exception client') { throw "Unexpected Windows file description" }
           [System.Drawing.Icon]::ExtractAssociatedIcon($exe.FullName).ToBitmap().Save("$env:RUNNER_TEMP/localexception-exe-icon.png")
       - name: Keep the Windows icon evidence
         if: matrix.platform == 'windows-x86_64'

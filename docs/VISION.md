@@ -1,6 +1,6 @@
-# Local Exception vision
+# Fragr: Local Exception
 
-Local Exception is an original retro-styled 3D FPS: authored single-player,
+Fragr: Local Exception is an original retro-styled 3D FPS with authored single-player,
 multiple multiplayer modes, human and agent players, and first-class spectating.
 The current arena slice is a foundation, not the definition of the full game.
 

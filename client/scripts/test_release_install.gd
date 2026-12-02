@@ -25,6 +25,9 @@ func _run() -> void:
 	quit(0 if failures == 0 else 1)
 
 func _check_contract() -> void:
+	_check(ProjectSettings.get_setting("application/config/name") == "Fragr: Local Exception", "the desktop uses the public game title")
+	_check(ProjectSettings.get_setting("application/config/use_custom_user_dir") and ProjectSettings.get_setting("application/config/custom_user_dir_name") == "localexception", "the desktop title keeps existing settings and saves in localexception")
+	_check(ReleaseInstall.game_relative("macos-universal") == "Local Exception.app/Contents/MacOS/Local Exception", "previous installers require the same executable entry in macOS archives")
 	_check(ReleaseInstall.PAGE_URL == NetworkScript.RELEASES_URL, "the offer and the refusal sentence name the same page")
 	_check(ReleaseInstall.platform_id() != "", "this computer has a published desktop package")
 	_check(ReleaseInstall.archive_name("v0.78.0", "windows-x86_64") == "localexception-v0.78.0-windows-x86_64.zip", "windows archive name")

@@ -76,7 +76,14 @@ tanks survey. The ground arrival is the endpoint. The authored hops are a
 separate flight the carried-kit route uses. Seed 44 hesitant Assisted
 reaches the tanks and follows recently observed enemy positions during the
 roof watch. It clears the segment with all three continues. The idle control
-still times out after earning the same tanks receipt. The tram trench is next.
+still times out after earning the same tanks receipt.
+
+`--survey-mission m19-trench` preserves the complete roof receipt and
+records decisions in the tram trench until arrival opens the waterworks
+gate. On seed 44 Assisted the reference fighter arrives at 187.2 seconds
+and the hesitant fighter at 245.8 seconds. Both retain all three continues.
+Next, follow the same earned equipment through boarding and the departure
+interaction. Measure failed profiles and retries alongside the gate arrivals.
 
 The historical measurements below describe their dated builds, not today's game.
 

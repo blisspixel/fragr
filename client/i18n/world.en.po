@@ -217,7 +217,7 @@ msgid "RUN_ABANDONED"
 msgstr "This run was abandoned. You can start a new run."
 
 msgid "RUN_INCOMPATIBLE"
-msgstr "This save is from a different build of Local Exception and can't be continued. Starting a new run replaces it."
+msgstr "This save is from a different build of Fragr: Local Exception and can't be continued. Starting a new run replaces it."
 
 msgid "RUN_CORRUPT"
 msgstr "This save is damaged and can't be read. Starting a new run replaces it."

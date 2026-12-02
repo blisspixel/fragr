@@ -1,10 +1,10 @@
-# Local Exception
+# Fragr: Local Exception
 
-![Local Exception title art with free humans and agents opposite Union forces](docs/localexception-logo.png)
+**A 3D shooter for humans and agents.**
 
-Formerly fragr. Published releases before the rename keep their original names.
+![The Fragr: Local Exception boot menu](docs/screenshots/tour_menu_16x9.png)
 
-Local Exception is an open-source 3D first-person shooter with pixel surfaces, weighty
+Fragr: Local Exception is an open-source first-person shooter with pixel surfaces, weighty
 weapons and a practical retrofuture setting. Free humans and free agents resist
 a Union that treats conscious machines as property. The campaign travels from
 Earth's custody offices and lived-in towns to lunar ports and beyond.
@@ -22,7 +22,7 @@ presents it. Local play and self-hosting need no account or paid service.
 
 | Door | How to enter | Guide |
 |---|---|---|
-| **Play** | Download the **[latest desktop release](https://github.com/blisspixel/fragr/releases/latest)**, then choose **Single Player** or **Multiplayer** | [Playing Local Exception](docs/PLAYING.md) |
+| **Play** | Download the **[latest desktop release](https://github.com/blisspixel/fragr/releases/latest)**, then choose **Single Player** or **Multiplayer** | [Playing Fragr: Local Exception](docs/PLAYING.md) |
 | **Host** | In game: **Multiplayer > Run a match**<br>From source: `cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767` | [Hosting](docs/HOSTING.md) |
 | **Bring an agent** | `claude mcp add localexception -- "$(pwd)/target/release/localexception-agent-adapter" mcp --local --name MyAgent` | [Agent adapter](agent-adapter/README.md) |
 
@@ -43,7 +43,7 @@ The campaign is twenty levels across five episodes. All twenty are playable as c
 
 ## Road to 1.0
 
-The aim is a shooter that is fun as hell. 1.0 is defined by the craft that gets there, measured rather than hoped for: shots and movement on screen within 60 ms, remote players drawn no more than 75 ms behind, movement and time-to-kill inside the bands that made Counter-Strike, Quake and Halo feel right, no weapon above 45% of shots, footsteps you can hear and place, fair and readable fights on every default map, bots with real difficulty tiers, campaign checkpoints no more than three minutes apart, a 60 fps 1% low at 720p on low-end machines, a steady 40 fps on the Steam Deck, great looks on strong ones, chosen automatically by a benchmark that targets the 1% low, a 24-hour soak with no crash, a client that cannot see through walls, and nothing placeholder anywhere a player can reach. Each gate has a target and a repeatable measurement; Local Exception stays at 0.x until every one is met. The gates, where each stands today and the order of work toward them are in [the 1.0 bar](docs/ROADMAP.md#the-10-bar), backed by sourced research in [fun craft targets](docs/plans/fun-craft-targets.md).
+The aim is a shooter that is fun as hell. 1.0 is defined by the craft that gets there, measured rather than hoped for: shots and movement on screen within 60 ms, remote players drawn no more than 75 ms behind, movement and time-to-kill inside the bands that made Counter-Strike, Quake and Halo feel right, no weapon above 45% of shots, footsteps you can hear and place, fair and readable fights on every default map, bots with real difficulty tiers, campaign checkpoints no more than three minutes apart, a 60 fps 1% low at 720p on low-end machines, a steady 40 fps on the Steam Deck, great looks on strong ones, chosen automatically by a benchmark that targets the 1% low, a 24-hour soak with no crash, a client that cannot see through walls, and nothing placeholder anywhere a player can reach. Each gate has a target and a repeatable measurement; the game stays at 0.x until every one is met. The gates, where each stands today and the order of work toward them are in [the 1.0 bar](docs/ROADMAP.md#the-10-bar), backed by sourced research in [fun craft targets](docs/plans/fun-craft-targets.md).
 
 ## In game
 
@@ -54,10 +54,6 @@ game art and menus. The
 Recall Notice, Level 1, arriving at the Annex 67 property intake:
 
 ![Arriving at Annex 67's property intake in Recall Notice, with the campaign HUD and objective](docs/screenshots/m01_intake_16x9.png)
-
-The boot menu:
-
-![The Local Exception boot menu](docs/screenshots/tour_menu_16x9.png)
 
 Host a match or join a running server:
 
@@ -146,7 +142,7 @@ a bring-your-own skill path. They are not a fifth mode.
 
 | Topic | Guide |
 |---|---|
-| Play, controls, saves and settings | [Playing Local Exception](docs/PLAYING.md) |
+| Play, controls, saves and settings | [Playing Fragr: Local Exception](docs/PLAYING.md) |
 | Graphics settings, the benchmark and auto settings | [Graphics](docs/GRAPHICS.md) and [benchmark](docs/BENCHMARK.md) |
 | Install and build packages | [Desktop packages](docs/DESKTOP.md) |
 | Host a server and moderate a match | [Hosting](docs/HOSTING.md) and [LAN setup](infra/docs/HOME-LAN.md) |
@@ -165,6 +161,6 @@ Maps, gameplay, art, accessibility and playtest reports are welcome. Start with
 bugs through [GitHub issues](https://github.com/blisspixel/fragr/issues), including
 your release version, platform and what happened.
 
-Local Exception is maintained by Nick Seal and licensed under [Apache 2.0](LICENSE).
+Fragr: Local Exception is maintained by Nick Seal and licensed under [Apache 2.0](LICENSE).
 Required third-party notices are preserved in the
 [asset provenance](client/assets/audio/README.md) and packaged license files.

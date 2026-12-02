@@ -1,6 +1,6 @@
-# Local Exception-brain
+# Fragr: Local Exception example agent
 
-A reference agent whose intent comes from a decision model and whose reflexes stay local. An agent in Local Exception is one participant on the wire, however it thinks: server-run rule bots, any MCP client through the adapter, a scripted client, or this one, which asks a decision model what to do a few times a second while a local controller keeps playing every tick. One agent can combine a language model, other ML, and a decision model; the server sees one fighter either way.
+A reference agent whose intent comes from a decision model and whose reflexes stay local. An agent is one participant on the wire, however it thinks: server-run rule bots, any MCP client through the adapter, a scripted client, or this one, which asks a decision model what to do a few times a second while a local controller keeps playing every tick. One agent can combine a language model, other ML, and a decision model; the server sees one fighter either way.
 
 The paid brain is Jev, TypeSafe AI's decision model, reached either at TypeSafe's own endpoint or through OpenRouter. A free brain is an open-weights decision model on your own machine; see [Run it with a free local model](#run-it-with-a-free-local-model). Jev does not generate text. It answers typed questions (a choice between named options, a yes-or-no probability, a score on an ordered scale) with calibrated confidence, in a few hundred milliseconds, for about four cents per million input tokens. That shape fits a shooter far better than a chat model: no prose to parse, no invalid actions to guard against, no warm-up.
 
@@ -75,7 +75,7 @@ The watch also saves `timeline.json` beside the verified receipt.
 
 ## Run it with a free local model
 
-APUS-OpenJev-v1-4B is an Apache 2.0 decision model fine-tuned from Qwen3.5-4B. It scores the options Local Exception supplies and runs in [Ollama](https://ollama.com) on your own machine. No key, no cap, no ledger entry. Pull it once, then play:
+APUS-OpenJev-v1-4B is an Apache 2.0 decision model fine-tuned from Qwen3.5-4B. It scores the options the controller supplies and runs in [Ollama](https://ollama.com) on your own machine. No key, no cap, no ledger entry. Pull it once, then play:
 
 ```bash
 ollama pull hf.co/apus-ailab/APUS-OpenJev-v1-4B-GGUF:Q8_0
@@ -88,7 +88,7 @@ The brain renders the model's own prompt contract and reads its answer from the 
 
 The original three-question play path took about twelve seconds on a Ryzen 7 7840U laptop with integrated graphics, and timed out at the default two second budget. That historical measurement is in [`docs/plans/brain-local-model.md`](../../docs/plans/brain-local-model.md). The single-question path has fake-transport validation in [`brain-responsive-local.md`](../../docs/plans/brain-responsive-local.md); no new hardware latency or match-quality result is claimed.
 
-`--provider openjev` sends the same `systemone` body as the TypeSafe provider to an [openjev](https://huggingface.co/openjev/openjev) server you run yourself (default `http://127.0.0.1:3000`, no key). **The openjev weights are CC BY-NC 4.0: non-commercial use only.** Local Exception never bundles, downloads or defaults to them, and this path is tested with fake transports only.
+`--provider openjev` sends the same `systemone` body as the TypeSafe provider to an [openjev](https://huggingface.co/openjev/openjev) server you run yourself (default `http://127.0.0.1:3000`, no key). **The openjev weights are CC BY-NC 4.0: non-commercial use only.** The game never bundles, downloads or defaults to them, and this path is tested with fake transports only.
 
 Both local providers reach loopback only (`localhost`, 127.0.0.0/8, `::1`); `--model-url` changes the address and `--allow-remote-model` is required for any other host. Replies are untrusted: bounded, parsed strictly and checked against the questions asked. A slow, failed or unreadable answer falls back to local rules exactly as a paid one does, including backoff and switching the model off after repeated bad answers. `ask` works too, with `--dry-run` to print the requests:
 

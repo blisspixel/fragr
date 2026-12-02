@@ -99,6 +99,9 @@ func _run() -> void:
 				_expect(shot.get("timing") == "reader" and not shot.has("narration"), "reader-paced arrival keeps its keyed scene: " + mission)
 			else:
 				_expect(shot.get("timing") == "narration" and not StoryScene.narration_path(shot).is_empty(), "voiced arrival has its committed narration with text fallback: " + mission)
+			if mission == MissionState.STILL_HERE_ID:
+				var pier_picture: String = "res://assets/story/stills/epilogue/first_light.png"
+				_expect(shot.get("image") == pier_picture and ResourceLoader.exists(pier_picture, "Texture2D"), "Still Here opens on Tern watching Pier 4")
 	var departure: Dictionary = StoryScene.load_scene(StoryScene.AFTER_MISSION[MissionState.M03_ID])
 	for shot: Dictionary in departure.get("shots", []):
 		_expect(shot.get("timing") == "narration" and not StoryScene.narration_path(shot).is_empty(), "M03 departure has its committed narration with text fallback")

@@ -1,4 +1,4 @@
-# client/assets - Local Exception Godot pack (sprites-as-code v2)
+# Fragr: Local Exception Godot assets (sprites-as-code v2)
 
 RGBA pixel sprites. Import: **Nearest**, mipmaps **off**. Use base sizes (32/64/16).
 

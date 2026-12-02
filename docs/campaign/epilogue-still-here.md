@@ -122,8 +122,10 @@ that carries none. Nick's play, a fresh-player timing, and the voice, ambience
 and art [owed below](#owed-to-the-next-asset-round) are still to come.
 
 The first-light workshop holds Splice's repaired tram motor on its tagged stand.
-The years-later court plays a thirty-second harbour recording on the Effects
-bus. The recording stops when Latch answers at the bench.
+A twenty-four-second recording plays on the Effects bus as you walk through
+the first-light court. The turn to years later replaces it with the
+thirty-second harbour recording. The harbour falls silent when Latch answers
+at the bench.
 
 - **Unlock.** Only a saved run whose last step is the Level 20 survival opens
   the walk: Single Player offers Walk Still Here in place of Continue Run, and a
@@ -131,10 +133,10 @@ bus. The recording stops when Latch answers at the bench.
   the run file and never writes it; the walk spends no continue, keeps no run
   of its own and records no result, and statistical history is not read.
   Practice and development lists a development walk with nobody carried.
-- **Pages.** An arrival page sets the first light at the end of Pier 4. The
+- **Pages.** The arrival page shows Tern watching the lamps along Pier 4 at first light. The
   turn between the two worlds is a page that says years have passed, over a
   cover that waits for the server's later world before it lifts. Both are
-  keyed, reader-paced text until their stills and narration exist.
+  reader-paced, with captions drawn from the story translations.
 - **The first light.** The refuge court on map 1021: the pier landing and the
   gate from the pier, the clinic awning with cots and Edda's lamp, the level 4
   meal table and its empty chair, a "HAVE YOU SEEN" board, rubble, the stalled
@@ -196,19 +198,18 @@ round entries are in the [October 23 asset round](../plans/asset-round-20261023.
 
 | Need | Round entry | Integration slot |
 |---|---|---|
-| Stills for the arrival, years-later and three Last Page pages | H-5b scenes 21 and 22 (brief below) | `image` on each shot of `still_here_arrival`, `still_here_later`, `wipe_failure` |
-| Narration for the same five pages | New (brief below) | `narration` plus `"timing": "narration"` on each shot |
+| Stills for the years-later page and three Last Page pages | H-5b scenes 21 and 22 (brief below) | `image` on each shot of `still_here_later` and `wipe_failure` |
+| Narration for the arrival, years-later and three Last Page pages | New (brief below) | `narration` plus `"timing": "narration"` on each shot |
 | Crowd variety: women, elders and children among free humans, so the Ascender, the Kneeler and Mara do not share the default human's face | H-8, [`c-civilian-ensembles`](../plans/meshy-assets/c-civilian-ensembles.md) | body kinds in `StillHereRefuge._person` |
 | Mara, Orrin and Sorrel in their own bodies | [`c-mara`](../plans/meshy-assets/c-mara.md), [`c-orrin`](../plans/meshy-assets/c-orrin.md), [`c-sorrel`](../plans/meshy-assets/c-sorrel.md), H-11 | `StillHereRefuge._person` |
 | A bicycle in place of the local box build | [`e-bicycle`](../plans/meshy-assets/e-bicycle.md) | `StillHereRefuge._bicycle` |
-| First-light hush | E-14 post-reprieve hush | scene `ambience` bed |
 | Still Here theme, credits and the wipe-failure cue | E-15 | coda credits |
 | Harbour display chime when the fragment shows | E-13 | `StillHereRefuge.show_fragment` |
 
 ```text
 id:                 still-still-here (five stills: arrival, later, refuge, worlds, ledger)
 tool and stage:     spritegen gen, medium 16:9 with references, after low explorations
-status:             proposal; Nick's taste review (story stills)
+status:             arrival illustrated and ready for Nick's taste review; four stills owed
 FACTION:            free humans and free agents; Inheritance machines only at a distance (refuge)
 PLACE:              Earth, the refuge at the end of Pier 4 by Low Water; years later for one still
 LEVEL / MODE:       epilogue pages and the exhaustion ending; after the wipe

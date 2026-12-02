@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "scene": "still_here_arrival",
+      "shot": "FIRST_LIGHT",
+      "file": "first_light.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "first_light_watch_0.png",
+      "model": "alibaba/qwen-image-3/edit",
+      "request_id": "01a23674-6d3c-7725-9f90-5364f30acc9d",
+      "estimated_usd": 0.075,
+      "source_sha256": "a88ed15ca4de5d69a93fcc657ac337a1ded050ebe4654c72edb0383893c5fb84",
+      "sha256": "de09d7df648f0fb91e3c456650e8b7438a15cadd58a433ed8f97ceeb5aed9feb",
+      "prompt": "A quiet, composed establishing shot painted for a dark science-fiction pixel-art game, broad shapes of oil paint reduced into clean pixel clusters, worn earth plaster, damp steel and amber lamps. Wide landscape, pictorial illustration, controlled contrast., Pier 4 at the refuge, the first dawn after the crossing. Tern, a repaired free worker machine, keeps watch over the harbour. A public ferry pier, plain railing and repair lights, an inhabited industrial shoreline. Render the exact same place without redesigning the robot or inventing events., Keep the camera, perspective, buildings, atmosphere, pier rails, tired machine's silhouette, head and costume from the supplied frame. Arrange the subject in the upper side of the picture: the lower central third sits under a caption outside the illustration., Single 16:9 opaque landscape illustration. Strong silhouettes, large value groups, low dawn light, muted indigo-grey harbour sky slowly brightening at the horizon. Warm light confined to the refuge. No title, frame or lettering.. Avoid: emblems, text, interface, characters added, extra face, humanoid ranks, space ships, alien technology, glowing eyes, cheering crowd, neon lights, grave, photographic look, black and red uniforms.",
+      "parameters": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 59
+      },
+      "reference_files": [
+        {
+          "file": "watch_down_pier.png",
+          "sha256": "03001ad35d05a98a99e31897b0ca85bc35da29e072c7d256a03d409330333c3f",
+          "role": "In-game Pier 4 at first light, Tern on watch",
+          "map": "server/maps/epilogue-still-here.json",
+          "seed": 1,
+          "width": 960,
+          "height": 540,
+          "camera_position": [
+            -20.6,
+            1.8,
+            6.4
+          ],
+          "camera_target": [
+            -32,
+            1.5,
+            1.6
+          ],
+          "vertical_fov_degrees": 45
+        }
+      ],
+      "preparation": {
+        "source_crop_xywh": [
+          110,
+          40,
+          1648,
+          927
+        ],
+        "brightness": 1.13,
+        "contrast": 1.08,
+        "saturation": 0.96,
+        "reduce_height": 360,
+        "trim": false
+      }
+    }
+  ]
+}

@@ -1,12 +1,12 @@
-# Local Exception-playtest
+# Fragr: Local Exception playtest harness
 
-Scripted agents play Local Exception rounds and file a metrics report to catch stalled
+Scripted agents play rounds and file a metrics report to catch stalled
 rounds and combat regressions before rendered playtesting. The harness boots the
 authoritative server on a free loopback port, connects agents over WebSocket,
 and observes frags, gaps, spawn deaths, idle/stuck time, weapon use, and payload
 sizes. These measurements support playtesting; they do not establish fun alone.
 
-The guided campaign survey runs Recall Notice, its earned carry into a bounded M02 window, or M19's bounded teaching, market, tanks and roof segments, through the authoritative
+The guided campaign survey runs Recall Notice, its earned carry into a bounded M02 window, or M19's bounded teaching, market, tanks, roof and trench segments, through the authoritative
 session at 20 simulated ticks per second. It uses the shared mission navigator
 and inventory controller with ordinary human actions, finite magazines, earned
 pickups, real deaths and the three episode continues. No equipment or health is
@@ -173,6 +173,20 @@ Inherited M19 progress and fresh-player acceptance remain open.
 
 ```bash
 cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-roof --survey-seeds 2 --seed 42 --max-seconds 600 --report .agents/playtest/m19-roof.json
+```
+
+Select `--survey-mission m19-trench` to continue from that workshop arrival
+to the trench mouth. Each trial starts at the stores and earns its roof
+equipment, health and continues. The `roof_complete` receipt marks the
+first trench decision. Its loadout includes the loaded magazine within the
+ammo pool. The `trench` field counts decisions and records damage on the
+way to the gate. A living arrival emits `trench_complete` with
+`party_departed` as the next objective. The survey stops before using the
+waterworks exit. The replay labels this stretch `trench_leg` and ends its
+closed-gate frames before the map changes.
+
+```bash
+cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-trench --survey-seeds 3 --seed 42 --max-seconds 400 --report .agents/playtest/m19-trench.json
 ```
 
 Decisions and actions run at 20 Hz for every profile. Reaction delay limits

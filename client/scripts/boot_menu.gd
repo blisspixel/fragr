@@ -113,6 +113,7 @@ var _campaign_play_arrival: bool = false
 var _profile_return: String = "main"
 var _opening: CampaignOpening
 var _title: Label
+var _wordmark: VBoxContainer
 var _device_revision: int = -1
 ## The selected server's status and actions. It sits under the exact row or
 ## address it describes, so a check never reads as another server's result.
@@ -226,7 +227,7 @@ func _build_chrome() -> void:
 
 	var title: Label = Label.new()
 	_title = title
-	title.text = "LOCAL EXCEPTION"
+	title.text = "FRAGR"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_override("font", MENU_FONT)
 	title.add_theme_font_size_override("font_size", MenuTheme.DISPLAY_MEDIUM)
@@ -236,7 +237,17 @@ func _build_chrome() -> void:
 	title.add_theme_constant_override("shadow_offset_y", 9)
 	title.add_theme_constant_override("outline_size", 8)
 	title.add_theme_color_override("font_outline_color", _palette.ink)
-	column.add_child(title)
+	_wordmark = VBoxContainer.new()
+	_wordmark.add_theme_constant_override("separation", -5)
+	column.add_child(_wordmark)
+	_wordmark.add_child(title)
+	var subtitle: Label = Label.new()
+	subtitle.text = "LOCAL EXCEPTION"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_override("font", MENU_FONT)
+	subtitle.add_theme_font_size_override("font_size", 30)
+	subtitle.add_theme_color_override("font_color", _palette.text)
+	_wordmark.add_child(subtitle)
 
 	_page_scroll = ScrollContainer.new()
 	_page_scroll.name = "MultiplayerScroll"
@@ -261,23 +272,25 @@ func _build_chrome() -> void:
 	_status.text = _nav_hint()
 	column.add_child(_status)
 
-## The saved and nearby host lists can grow. Keep the logo, Back and navigation
-## hint inside the card while ordinary focus and wheel input scroll the page.
+## Keep the title and navigation hint on screen while focus or the wheel
+## scrolls longer pages. Only the host list has a separate Back button.
 func _size_page_scroll() -> void:
 	if _page_scroll == null or not _page_scroll.visible or _status == null:
 		return
-	var fixed_height: float = _title.get_combined_minimum_size().y \
-		+ _scroll_back.get_combined_minimum_size().y + _status.get_combined_minimum_size().y + 42.0
+	var fixed_height: float = _wordmark.get_combined_minimum_size().y + _status.get_combined_minimum_size().y + 28.0
+	if _scroll_back.visible:
+		fixed_height += _scroll_back.get_combined_minimum_size().y + 14.0
 	_page_scroll.custom_minimum_size.y = maxf(180.0, get_viewport_rect().size.y - 144.0 - fixed_height)
 
-func _scroll_multiplayer(enabled: bool) -> void:
+func _scroll_page(page: String) -> void:
+	var enabled: bool = page in ["join", "profile"]
 	var destination: Node = _page_scroll if enabled else _column
 	if _root.get_parent() != destination:
 		_root.reparent(destination, false)
 	if not enabled:
 		_column.move_child(_root, _page_scroll.get_index() + 1)
 	_page_scroll.visible = enabled
-	_scroll_back.visible = enabled
+	_scroll_back.visible = page == "join"
 	_page_scroll.scroll_vertical = 0
 	_size_page_scroll()
 
@@ -341,7 +354,7 @@ func _show(page: String) -> void:
 		_release_fetch.cancel()
 	_remember_focus()
 	_page = page
-	_title.add_theme_font_size_override("font_size", MenuTheme.DISPLAY_SMALL if page in ["records", "settings", "profile", "rewards", "multi", "join", "host", "benchmark"] else MenuTheme.DISPLAY_MEDIUM)
+	_title.add_theme_font_size_override("font_size", MenuTheme.DISPLAY_SMALL if page in ["records", "settings", "profile", "rewards", "multi", "join", "host", "benchmark"] else MenuTheme.DISPLAY_LARGE)
 	_column.custom_minimum_size.x = 1200.0 if page == "settings" else 1100.0 if page == "benchmark" else 960.0 if page in ["host", "records"] else 780.0
 	(get_node("MenuBackdrop") as MenuBackdrop).content_width = _column.custom_minimum_size.x
 	_clear()
@@ -385,7 +398,7 @@ func _show(page: String) -> void:
 			_button(tr("RECORD_BACK"), func() -> void: _show("main"))
 		"launch":
 			_page_launch()
-	_scroll_multiplayer(page == "join")
+	_scroll_page(page)
 	await get_tree().process_frame
 	if not is_inside_tree() or _page != page:
 		return
