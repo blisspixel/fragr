@@ -244,8 +244,7 @@ func _build_chrome() -> void:
 	var subtitle: Label = Label.new()
 	subtitle.text = "LOCAL EXCEPTION"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_override("font", MENU_FONT)
-	subtitle.add_theme_font_size_override("font_size", 30)
+	subtitle.add_theme_font_size_override("font_size", MenuTheme.BODY)
 	subtitle.add_theme_color_override("font_color", _palette.text)
 	_wordmark.add_child(subtitle)
 

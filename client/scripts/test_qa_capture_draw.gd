@@ -1,5 +1,21 @@
 extends "res://scripts/qa_tour.gd"
 
+class ProbeSocket extends RefCounted:
+	var polls: int = 0
+
+	func poll() -> void:
+		polls += 1
+
+class ProbeClient extends Node:
+	var socket: ProbeSocket = ProbeSocket.new()
+	var dispatched: int = 0
+
+	func _process(_delta: float) -> void:
+		dispatched += 1
+
+class ProbeManager extends Node:
+	var net_client: ProbeClient = ProbeClient.new()
+
 func _run() -> void:
 	# Headless validation must never synthesize renderer work. The minimized
 	# image and paused HUD controls require the separate rendered evidence.
@@ -14,5 +30,48 @@ func _run() -> void:
 		push_error("test_qa_capture_draw: headless capture requested a draw")
 		quit(1)
 		return
-	print("test_qa_capture_draw: PASS (actual headless capture callback requests zero draws)")
+	if not await _frozen_transport() or not await _saved_pixels():
+		quit(1)
+		return
+	print("test_qa_capture_draw: PASS headless draw, frozen transport and exported pixels")
 	quit(0)
+
+func _frozen_transport() -> bool:
+	var manager: ProbeManager = ProbeManager.new()
+	manager.name = "GameManager"
+	manager.add_child(manager.net_client)
+	root.add_child(manager)
+	paused = true
+	for _frame: int in 3:
+		await process_frame
+	var frozen: bool = manager.net_client.socket.polls > 0 and manager.net_client.dispatched == 0
+	paused = false
+	await process_frame
+	await process_frame
+	var resumed: bool = manager.net_client.dispatched > 0
+	manager.free()
+	if not frozen or not resumed:
+		push_error("test_qa_capture_draw: the frozen comparison must poll transport and resume gameplay afterwards")
+	return frozen and resumed
+
+func _saved_pixels() -> bool:
+	var world: Image = Image.create(12, 8, false, Image.FORMAT_RGBA8)
+	world.fill(Color.SLATE_BLUE)
+	var hud: Image = world.duplicate()
+	hud.set_pixel(2, 3, Color.WHITE)
+	var base: String = "user://qa_capture_%d_" % OS.get_process_id()
+	_capture_images[base + "world.png"] = world
+	_capture_images[base + "hud.png"] = hud
+	if not await _flush_capture_images():
+		return false
+	var expected: Array[Image] = [world, hud]
+	var paths: Array[String] = [base + "world.png", base + "hud.png"]
+	var preserved: bool = true
+	for i: int in paths.size():
+		var saved: Image = Image.load_from_file(paths[i])
+		if saved == null or saved.get_size() != expected[i].get_size() or saved.get_data() != expected[i].get_data():
+			preserved = false
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(paths[i]))
+	if not preserved:
+		push_error("test_qa_capture_draw: the writer changed the HUD or world pixels")
+	return preserved
