@@ -71,15 +71,12 @@ with forward momentum, not a failed rescue or an arbitrary second key hunt.
 
 ## Opening storyboard
 
-**Confirmed format:** skippable localized text with optional narration; later
-matching video may replace or animate the same compositions. Initial proposal:
-five short beats, roughly 45-60 seconds when narrated, with unlimited reading
-time and a visible skip control. Duration is an authoring target, not measured.
+The opening uses four illustrated, reader-paced pages with a visible skip
+control. Latch makes their choice on the first page at the shared workbench.
 
 | Beat | Image and action | Essential meaning |
 |---|---|---|
-| Home | A cramped workshop shared by a human and a free agent; signs of an ordinary life | People here choose their company and make a life together |
-| Companion | Latch declines an instruction, then helps someone in their own way | This is a person with choices and a relationship to the player |
+| Home | Latch uses a repair contract to steady the shared workbench, then fixes the clinic pump with the player | Latch chooses the work and whom to help |
 | Public address | Voss starts in reassuring English, turns to angry German, and a crowd cheers; brief images show weapons confiscation and a silenced independent feed | Safety and the Union's greater good are used to demand control of weapons, speech and agency |
 | Recall | Human officers and uniform bots seal the workshop and take Latch | The Union calls people property and uses correction to make them compliant |
 | Pursuit | An intake destination on the recall notice matches the building ahead | Reach the transfer record before Latch disappears into correction |
@@ -91,7 +88,7 @@ no graphic torture montage or long political lecture. The
 subtitles, original insignia and deliberate fascist parallels. A minor bureaucratic
 absurdity may precede the seizure; do not play the violation itself as a joke.
 
-`CampaignOpening` implements the five keyed text beats in
+`CampaignOpening` implements the four keyed text beats in
 `client/i18n/story.en.po`, each over a still; optional voice and movie
 resources remain unbuilt.
 Use those same beats for future scene edits and keep essential words out of
@@ -291,7 +288,7 @@ taking damage.
 **Par and the runner's line.** 3:30. Maintenance flank to the balcony ledge,
 the service bypass past the stacks, straight through sorting into dispatch.
 
-**Story in play.** The opening's five text beats are the page in (built).
+**Story in play.** The opening's four illustrated beats lead into the annex.
 Barks are Clerk orders ("Hands visible.") and Sweeper fragments ("Article
 Seven. Remain."). The screens carry Voss. The ledger's last line reads *You 3.
 Me 3.* in Latch's hand; nobody explains it until level 2. The building has no

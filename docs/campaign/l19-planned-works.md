@@ -61,8 +61,23 @@ all three continues. The `m19-trench` survey carries that same fighter to
 the trench mouth in another 7.2 seconds. It opens the gate with 100 HP,
 13 armor and 32 Flechette rounds. The reference Assisted fighter on that
 seed takes 15.35 seconds from roof to gate and spends 38 of its 46 bullets.
-Both stop before boarding and using the waterworks exit. The departure
-with the earned kit and fresh-player pacing remain open.
+The matched `m19-departure` trials follow those fighters further. Reference
+boards at tick 3791, uses the hatch at 3808 and departs at 3809 with all
+three continues. Withholding Use leaves the fighter aboard. Hesitant dies
+four times under Heavy fire and working strips, returning to the roof
+checkpoint between attempts. In a separate seed 49 deliberate Assisted trial,
+the fighter departs on its fourth attempt at 391.6 seconds on the development
+machine. Running the same binary with Ubuntu 24.04's math library reaches the
+400-second limit on that attempt. The checkpoint regression isolates the
+gallery flight, real restores and hatch interaction from the intervening fight.
+
+The market remains the first place to take a fresh player. Across the 27
+matched trials, all 13 that ended in the market had no usable ranged rounds
+at death. Eight had entered it dry. Twelve of 20 successful market attempts
+also entered dry. On Standard, observe the approach from the optional
+Repeater pocket through the second row of stalls. Ask what caught the
+player's attention and what made them move. Keep the ammunition and damage
+values until a playthrough shows which choice the player could see.
 The middle third of
 [the wipe (levels 18 to 20)](l18-all-systems-normal.md) in the
 [twenty-level expansion](../plans/campaign-expansion.md): survival minutes 10

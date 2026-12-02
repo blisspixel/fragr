@@ -142,12 +142,12 @@ not the organizing belief of every free community. See [belief](./belief.md).
 Earlier recordings and logos are migration constraints, not vetoes on current
 story or art direction.
 
-## The street register, circa 2070
+## The street register
 
-Around the campaign's loose 2070 reference ([lore](README.md#the-world-and-its-three-powers)),
-Gen Z (about 58 to 73) and Gen Alpha (about 46 to 60) are the parents and
-grandparents. Their slang aged into the culture the way "groovy" did: said
-sincerely by old people, ironically by the young, and borrowed by free agents.
+In the mid-2050s, someone who was sixteen in 2025 is about forty-six. People
+who grew up with these expressions now use them at work or with their own
+children. A grandparent can pick one up from the kids, then keep saying it
+long after they stop. Free agents borrow them from the people around them.
 It is a free-side and league register. Union speakers keep the Office's own
 procedural vocabulary above; NODS keep Articles only. Rule-bot callsigns and
 taunts in `server/src/roster.rs` use this register alongside the league tribes'

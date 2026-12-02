@@ -27,13 +27,13 @@ and the conditional playable epilogue.
 
 ## The world and its three powers
 
-The backstory places Union formation around 2040 and lunar/Martian bases around
-2060, with roughly thirty years of political ascent and a campaign around 2070.
-Nick confirmed this loose campaign reference on 2026-10-03, with practical
-retro-futuristic charm rather than an emphasis on far-future technology.
-These are fictional anchors, not forecasts. The campaign world has established communities on Earth, the Moon, Mars,
-and ships, with recognizable present-day remnants. The Union controls Earth and
-major offworld infrastructure. Independent communities survive around its reach.
+The campaign takes place in the mid-2050s. Over the previous generation,
+shared procurement, automation and emergency relief gave the Union the means
+to decide who could work, move or keep custody of their own mind. Some of the
+people who installed those systems still maintain them. Small lunar and Martian
+hubs are homes as well as workplaces. People repair the ships and pressure
+equipment that keep them connected to Earth. The Union controls Earth and major
+offworld infrastructure. Independent communities survive around its reach.
 The Perimeter is one region, not the whole geography.
 Historical national names and cultural inheritances remain in the backstory.
 The later campaign's sides are free humans and free agents versus the Union;

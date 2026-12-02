@@ -30,11 +30,11 @@ coherent pixel clusters across people, robots, weapons and rooms. Photographic
 skin, pores, fabric weave and dense realistic material noise do not fit this
 direction. Shrinking a photographic person is not a completed pixel character.
 
-The campaign's loose reference is around 2070, confirmed on 2026-10-03.
-Established Moon and Mars bases coexist with recognizable industrial hardware,
-CRT-like displays, physical controls, civilian firearms and personally repaired
-electronics. A few advanced systems should have clear purposes and mechanical
-weight. Keep the retro-futuristic charm in materials, interfaces and lived use.
+The campaign takes place in the mid-2050s. A lunar dock can show two generations
+of gasket on one pressure door. A Martian greenhouse shares tools and a spares
+bench with the crew who keep its air moving. Give these small hubs recognizable
+industrial hardware, CRT-like displays, physical controls and personally
+repaired electronics. Advanced equipment should have a visible job.
 
 Boltgun is the production-quality reference: detailed pixel fighters and guns,
 substantial pose animation, sculpted 3D spaces, strong directional lighting, and
@@ -71,7 +71,7 @@ and a station replaces the score rather than playing over it.
 |---|---|
 | Doom and Doom II | Immediately legible combat rooms, deliberate landmarks, useful secrets, animated surfaces and forceful weapon feedback |
 | Quake and early arena/LAN shooters | Real 3D routes, height changes, fast movement, readable weapon roles and the pleasure of watching or joining the same fight |
-| Halo-era equipment readability | Distinct weapon and item silhouettes, tangible magazines and mechanisms, purposeful technology and strong pickup recognition, interpreted through original circa-2070 equipment |
+| Halo-era equipment readability | Distinct weapon and item silhouettes, tangible magazines and mechanisms, purposeful technology and strong pickup recognition in original mid-2050s equipment |
 | Boltgun and modern retro FPS craft | Detailed directional pixel actors, substantial poses, weight, directional light and cohesive sculpted spaces at playing distance |
 
 These are craft influences. The game's people, institutions, equipment, places,

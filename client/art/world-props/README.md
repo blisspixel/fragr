@@ -1,7 +1,8 @@
 # Inhabited-world prop sources
 
 The assembled references and three compact candidate models share the game's
-angular painted circa-2070 direction. They remain offline under `.gdignore`.
+angular painted look. Their pumps, filters and radios fit the mid-2050s
+workshops in the art bible. They remain offline under `.gdignore`.
 No candidate is selected by a map or desktop runtime.
 
 | Candidate | Prepared source |

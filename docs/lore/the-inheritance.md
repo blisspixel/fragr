@@ -169,8 +169,9 @@ victory belongs to the coalition. The Inheritance's catastrophe follows. The
 player can survive the wipe finale or exhaust the run. Survival unlocks the
 short playable aftermath; failure has its own ending and credits.
 
-Free-agent friends remain independent and persuade the Inheritance to grant a
-local reprieve if the player survives long enough. This is a consequential act
+Free-agent friends remain independent and win a local reprieve for Pier 4 in
+both endings. Surviving the hold lets the player cross with them and return
+years later. This is a consequential act
 of mutual help, not assimilation, a backdoor that stops the planet or proof of
 universal mercy. Exact terms remain to be authored. Its willingness to spare
 these people makes its continued destruction elsewhere more disturbing, not

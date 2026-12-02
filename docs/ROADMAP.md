@@ -34,7 +34,7 @@ This is the only active sequence. When the current rung changes, edit this secti
 
 1. **October 23 playtest round, shipped with Linux evidence.** The [round plan](plans/playtest-round-20261023.md) ran in waves, each returning to one reviewed, green `main`. Wave 1 (#457) fixed the death lifecycle (#441), HUD layout and upright results (#437), menu focus and structure (#435, #436), reload readability (#440) and operator console output (#438), and added stutter traces (#434), the music review tool and asset-tool ceilings. Wave 2 (#471) added benchmark UX (#439), the console pad layout, radio dial and announcer setting (#442), the Pistol and Fists FFA start with a 4 s respawn, the feel pass, bot senses, the rare Host spine, one save schema, the faction readability contract and the bot roster. Owed: Windows human play and real pads. v0.92.0 packages passed automated install checks.
 2. **Golden slice and hero map, implemented, evaluation continuing.** [Larak Lot](plans/larak-lot.md), a five-level car park, replaced Arena Duel on map 1 (#464), and Recall Notice is dressed as the Level 1 golden slice (#461). Both were judged from inspected Linux stills and motion; continue rendered inspection and constrained play now, while keeping physical-device and fresh-player evidence open. This slice is the quality bar for everything after it.
-3. **Episode V to that bar, acceptance continuing.** [Planned Works](campaign/l19-planned-works.md) (Level 19, #465) and [Local Exception](campaign/l20-local-exception.md) (Level 20, #466) are connected development levels with Inheritance Paver and Surveyor models (wave 11, rendered review only; Nick's model pick stays open). The conditional [epilogue](campaign/epilogue-still-here.md), Still Here, and its exhaustion ending have technical boundary and replay coverage. The arrival page and both refuge sound beds are implemented. Four illustrated pages, voice, human listening and fresh-player timing remain open. Follow the two earned trench arrivals through boarding and departure. Thirteen of the 27 profiles exhausted their continues in the market, making it the first encounter to revisit for pacing.
+3. **Episode V to that bar, acceptance continuing.** [Planned Works](campaign/l19-planned-works.md) and [Local Exception](campaign/l20-local-exception.md) are connected development levels. A standalone Level 19 trial now boards the tram and takes the waterworks exit on earned supplies. Start the next pacing review at the tram-street service pocket and the market, where 13 of 27 trials ended. The conditional [epilogue](campaign/epilogue-still-here.md), Still Here, has its arrival picture and two refuge sound beds. Four illustrated pages, voice, human listening and fresh-player timing remain open.
 4. **Raise the campaign to the bar, continuing.** Revisit levels 1 to 18 for layout, art, pacing, encounter readability and fresh-player review. Waves 13 to 17 dressed Levels 2 to 13; wave 18 rebuilt layouts where dressing could not help (Levels 9, 13 and 17) and gives the cast their own colours. Unfinished acceptance above stays explicit while local engineering progresses.
 5. **One more game, implemented in waves 19 and 20.** Make the multiplayer match loop the thing people come back for, and make the story hold together. See [Wave 19](#wave-19-one-more-game) below. This continues [multiplayer excellence](plans/multiplayer-excellence-20261017.md) (#431) and [bot and enemy AI](plans/bot-and-enemy-ai-excellence-20261017.md) (#432).
 6. **Campaign routes and combat craft, with human acceptance continuing.** Waves 21 to 28 are shipped. All twenty full-state authoring routes finish, including Level 8's hall approach and Level 9's berth crew (#527), with seeded failure-path regressions. These clears do not establish fresh-player pacing. Combat now presents the actual weapon cone (#554), deliberate arena weapon raises (#555) and nearby accepted reload and dry-trigger cues (#558). The Auditor's focused upper-gallery lesson demonstrates bounded repair and interruption before the mixed bridge encounter; killing the officer first remains valid. Continue engineering without waiting on human sessions. A kit-only team Pistol start (#561), measured on seeds 1 to 24, puts Larak Lot team deathmatch at 32 percent Rifle and 34 percent Pistol at 16.2 frags a minute, from 64 percent and 16.9. It was not kept. Sector 9 falls to 9.7 frags a minute and 20.2 seconds to the first landed shot. Holdfast's Pistol takes 60 percent of shots and pace falls from 60.4 to 18.8. The earlier bot-and-kit candidate stays unmerged for the same reasons. Constrained campaign profiles remain actionable too. Preserve lore, the golden-slice bar and inspected stills and motion. The LAN night with a friend, bots and an agent, followed by fresh players trying the opening and multiplayer, remains an independent acceptance gate; its findings steer later waves. See [After wave 23](#after-wave-23) for the remaining craft and acceptance work.
@@ -222,12 +222,14 @@ If the numbers move and the people do not, trust the people.
 
 ### After these waves
 
-- **Continue campaign acceptance.** The Level 19 survey now follows the same
-  fighter through the market, tanks, roof and tram trench. Two of 27 profiles
-  opened the trench gate. Both were Assisted on seed 44 and kept all three
-  continues. Two profiles timed out and 23 exhausted their continues earlier.
-  The next route check is boarding the tram and taking the waterworks exit on
-  that earned kit. Fresh-player pacing still needs a person at the controls.
+- **Continue campaign acceptance.** In the 27 matched Level 19 trials, one
+  fighter departed, 24 exhausted their continues and two timed out. The two
+  that reached the gate were both Assisted on seed 44. The reference fighter
+  boarded and used the hatch. The hesitant fighter lost four attempts there.
+  For the next playtest, watch a newcomer approach the market on Standard.
+  Do they notice the service pocket, the Sweeper and the strip in time to
+  choose a route? Depleted ammo occurred on wins as well as losses. A human
+  run can distinguish a difficult choice from one the player never saw.
   In Still Here, Tern keeps watch at first light and Splice's repaired tram
   motor sits on its stand. The refuge now has separate first-light and
   years-later sound beds. Human timing, voice and the remaining
@@ -237,15 +239,16 @@ If the numbers move and the people do not, trust the people.
   client on a shaped link and stage 6's transport comparison remain open.
   Loopback simulation does not close them. Profile before pursuing more byte
   savings in `shot_results`; no speculative transport rewrite.
-- **Release acceptance.** Review the latest release on Windows with real controllers and
-  fresh players. Its release notes separate Linux rendered evidence and
-  automated package checks from human play. Keep later source changes and
-  published packages distinct when the next engineering wave starts.
+- **Release acceptance.** v0.99.30 remains the packaged release. On a Windows
+  build from current source, give a new player a controller and let them watch
+  a match, take a seat, and find their way back to watching. Also try the first
+  campaign mission with the intro skipped. Can they say who they came for and
+  what the transfer record will do?
 
 ### Name, official server and store edition
 
-- **Name, implemented.** Local Exception is the single display name (#543).
-  Level 20 keeps its title. The technical slug is `localexception`, without a
+- **Name, shipped in v0.99.30 (#543).** The game is Fragr: Local Exception.
+  Local Exception is the title of Level 20. The technical slug is `localexception`, without a
   hyphen, matching Nick's `localexception.io` and `localexception.com` domains.
   Crates and binaries use `localexception-`, environment variables use
   `LOCALEXCEPTION_`, and gameplay 68 marks the paired identity change. The

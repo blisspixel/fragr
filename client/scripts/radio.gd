@@ -19,8 +19,8 @@ const AUDIO_ROOT := "res://assets/audio/"
 const RADIO_PREFIX := "radio/"
 const NO_REPEAT_WINDOW := 12
 const SPECTATE_DB := -6.0
-const PLAYING_DB := -8.0
-const DUCK_DB := -9.0
+const PLAYING_DB := -7.0
+const DUCK_DB := -4.0
 const MUTE_DB := -80.0
 const DUCK_SECONDS := 3.0
 const DUCK_RECOVER_SECONDS := 1.5
@@ -331,9 +331,9 @@ func combat(shots: int, blasts: int = 0) -> void:
 ## station up under the Host; the fight itself ducks every station, always.
 static func target_db(is_human: bool, is_ducked: bool, ducks_in_combat: bool, heat: float = 0.0) -> float:
 	var db := PLAYING_DB if is_human else SPECTATE_DB
-	if is_ducked and (ducks_in_combat or not is_human):
-		db += DUCK_DB
-	return db + CombatDuck.db_for(heat)
+	var host_dip := DUCK_DB if is_ducked and (ducks_in_combat or not is_human) else 0.0
+	# A Host line in a firefight shares the existing headroom.
+	return db + minf(host_dip, CombatDuck.db_for(heat))
 
 
 func _process(delta: float) -> void:

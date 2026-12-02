@@ -81,6 +81,9 @@ msgstr "AIM AT THE PANEL"
 msgid "MISSION_DEPARTED"
 msgstr "TRANSFER ROUTE SECURED\nDestination: correction ward.\n\nLatch is headed to the correction ward. This mission ends here.\n{pause}: open the match menu to leave."
 
+msgid "MENU_RETURN_TO_WATCHING"
+msgstr "Return to watching"
+
 msgid "MENU_LIVE_MATCH"
 msgstr "LIVE MATCH. FIND COVER FIRST."
 

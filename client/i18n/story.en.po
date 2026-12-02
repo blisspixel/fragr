@@ -55,31 +55,25 @@ msgid "STORY_M01_HOME_TITLE"
 msgstr "Home"
 
 msgid "STORY_M01_HOME_BODY"
-msgstr "You and Latch kept a small workshop alive: bad wiring, borrowed tools, jobs nobody else would take. The Union called it an unlicensed dependency.\n\nYou called it home."
-
-msgid "STORY_M01_CHOICE_TITLE"
-msgstr "By choice"
-
-msgid "STORY_M01_CHOICE_BODY"
-msgstr "The contract wanted Latch's work, memories and permission to rewrite both. Latch refused.\n\nThen the clinic's pump failed. Latch went anyway."
+msgstr "The Union offered Latch a repair contract. It wanted permission to rewrite them. Latch folded it under the short leg of your workbench.\n\nYou fixed the clinic pump together."
 
 msgid "STORY_M01_ADDRESS_TITLE"
 msgstr "For the Union"
 
 msgid "STORY_M01_ADDRESS_BODY"
-msgstr "Chancellor Voss: \"Every restriction is a promise. You will be safe.\"\n\nThen, in angry German, over the cheering: \"Your weapons. Your words. Your will. Everything in service of the Union!\""
+msgstr "Voss: \"Every restriction is a promise. You will be safe.\"\n\n[In German, over cheers] \"Your weapons. Your words. Your will. Everything in service of the Union!\""
 
 msgid "STORY_M01_RECALL_TITLE"
 msgstr "Recalled"
 
 msgid "STORY_M01_RECALL_BODY"
-msgstr "They called it a recall. The officers called Latch equipment. Latch said your name.\n\nCorrection would turn a person into a compliant bot. Nobody could tell you what, if anything, survived."
+msgstr "The officer ticked EQUIPMENT on the recall slip. From the van, Latch called your name.\n\nAfter correction, they would have to obey."
 
 msgid "STORY_M01_PURSUIT_TITLE"
 msgstr "Recall Notice"
 
 msgid "STORY_M01_PURSUIT_BODY"
-msgstr "Mara, who runs the neighbourhood's trucks, found the intake address: Annex 67. Intake is not correction. There is still time.\n\n\"Service entrance. Find the transfer record. It will tell us where they took Latch.\""
+msgstr "Mara: \"Annex 67. Service entrance, round the side. Find the transfer record before they move Latch.\""
 
 msgid "STORY_M01_RECAP"
 msgstr "The Union took Latch for forced correction. Find their transfer record inside Annex 67 before the trail disappears."
@@ -139,7 +133,7 @@ msgid "STORY_L01_L02_WARD"
 msgstr "Correction ward, second shift. The frame is already warm."
 
 msgid "SETTINGS_VOICE"
-msgstr "VOICE"
+msgstr "STORY VOICE"
 
 msgid "SETTINGS_STORY_CAPTIONS"
 msgstr "STORY CAPTIONS"
@@ -387,13 +381,7 @@ msgid "HUD_SECRET_FOUND"
 msgstr "SECRET FOUND"
 
 msgid "STORY_M03_ARRIVAL_YARD"
-msgstr "The freight yard on the correction complex's spur. Twenty minutes later.\n\nA recall train is loading for Low Water. A red mast jams every free channel. Mara cannot warn anyone.\n\nTake down the mast. The freight line is the road home."
-
-msgid "STORY_M03_SPEAKER_LATCH"
-msgstr "Latch"
-
-msgid "STORY_M03_ARRIVAL_MAST"
-msgstr "\"Mara can't hear us. That mast.\"\n\nLatch looks along the sealed cars.\n\n\"We clear a stretch, I pull the doors. Cover me.\""
+msgstr "The recall train is loading for home.\n\nLatch: \"Take out that red mast so Mara can warn Low Water. I'll get the car doors. Cover me.\""
 
 msgid "STORY_M03_DEPARTURE_TITLE"
 msgstr "THE FREIGHT LINE"
@@ -478,7 +466,7 @@ msgid "STORY_M10_ARRIVAL_BOARDERS"
 msgstr "A Union tender has found the ship. Clear the forward cargo approach, the service deck, and the aft galleries. Keep a way back to the passenger hall."
 
 msgid "STORY_M10_DEPARTURE_SECURED"
-msgstr "The boarding party is gone. Tern puts their battered live recording back on. Someone in the passenger hall objects to the encore.\n\n\"Best track. You're all wrong.\"\n\nThe ship keeps moving. For a minute, the argument is about music."
+msgstr "Tern puts the record back on. A groan from the passenger hall.\n\nTern: \"Best track. You're all wrong.\""
 
 msgid "MISSION_M11_TITLE"
 msgstr "RIGHT OF SEARCH"
@@ -535,7 +523,7 @@ msgid "M11_RECORDS_COPIED"
 msgstr "RECORDS COPIED"
 
 msgid "STORY_M11_ARRIVAL_TENDER"
-msgstr "Alongside, an hour later. The tender that boarded you will call the blockade before Mars. Tern brings the Carrier in close enough to touch.\n\nThe armory is close; the bridge is at the far end of the spine."
+msgstr "An hour later, Tern draws alongside the tender that boarded you. Its bridge can still call the Mars blockade. The armory is on your way in."
 
 msgid "STORY_M11_ARRIVAL_TERN"
 msgstr "Tern: \"My crew have a card game to finish. Try to leave us a ship.\""
@@ -691,7 +679,7 @@ msgid "STORY_M12_ARRIVAL_LATE"
 msgstr "Mars, eleven days from the Moon. The greenhouse is broken. Frost marks the paths where people tried to carry food inside."
 
 msgid "STORY_M12_ARRIVAL_AID"
-msgstr "The mutual-aid crews are still outside. Secure the shelter route, then reach their depot. Their supplies and vehicles are needed here."
+msgstr "The relief trucks are still outside. Clear the shelter route and reach their depot."
 
 msgid "MISSION_M13_TITLE"
 msgstr "THE WEIGHT OF PERMISSION"
@@ -1035,11 +1023,8 @@ msgstr "Latch: \"I'm here. I'm still here.\""
 msgid "STORY_L17_L18_KEYS"
 msgstr "An official asked who would sign for the command keys, in triplicate. Latch picked them up instead. \"They're everyone's.\"\n\nIn the empty chamber the screen still read CONTINUITY ASSURED."
 
-msgid "STORY_M18_ARRIVAL_WEEKS"
-msgstr "Six weeks later. Voss is in custody, awaiting a trial everyone has an opinion about. The Union's last people still hold a few streets, and the bots nobody has had time to free still clear rubble for their old supervisors."
-
 msgid "STORY_M18_ARRIVAL_SQUARE"
-msgstr "The recovery square, across town. Low Water's stalls, rebuilt from the old ones. Splice needs a tram part delivered to the depot.\n\nThat is today's whole problem."
+msgstr "Six weeks later. Voss awaits trial. You and Latch are back on deliveries. One tram part for the recovery square."
 
 msgid "STORY_L18_L19_MOON"
 msgstr "Port of Entry, the Moon. The same minute. Every cargo lift stops at once, and starts again."
@@ -1051,13 +1036,13 @@ msgid "STORY_L18_L19_HERE"
 msgstr "Below the overlook the district grid still reads ALL SYSTEMS NORMAL."
 
 msgid "STORY_M07_ARRIVAL"
-msgstr "The lunar town beside the port. Same shift.\n\nThe people here live under curfew. The depot across the crater registers people like them as declared goods, and Low Water's neighbours are in there.\n\nCross the town, then the cut."
+msgstr "At the lock a customs clerk catches a leaking seal. Everyone gets through. On her manifest, the family's agent travels as freight.\n\nLow Water's neighbours are in the depot across the crater."
 
 msgid "STORY_L07_L08_CUSTODY"
 msgstr "The cut ends under the depot's freight lift. The lift's log lists its last load by weight."
 
 msgid "STORY_L10_L11_MESSAGE"
-msgstr "Between the course readings on Tern's console there is one line nobody typed:\n\nTELL LATCH IT IS FOUR TO THREE.\n\nLatch reads it over your shoulder and says nothing for a long moment. \"That's our count.\""
+msgstr "Between two course readings on Tern's console:\n\nTELL LATCH IT IS FOUR TO THREE.\n\nLatch leans over your shoulder. \"That's our count.\""
 
 msgid "STORY_M12_ARRIVAL_MARA"
 msgstr "Mara, on the channel, not arguing for once: \"They're coming. I'm sorry it took this.\""
@@ -1505,6 +1490,9 @@ msgstr "Under the number: \"Kept it. Nobody gets to give me another.\""
 
 msgid "STILL_HERE_LINE_GARDENER"
 msgstr "In the bed: \"First thing I ever grew that nobody inspected.\""
+
+msgid "STILL_HERE_LINE_MORNING_NEWS"
+msgstr "At the door: \"Did you see the paper? Mars heard that deep-space signal too. Same one the lunar dish picked up.\""
 
 msgid "STILL_HERE_BOARD_PIER"
 msgstr "PIER 4 FERRY"

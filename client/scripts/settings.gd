@@ -59,12 +59,12 @@ const DEFAULTS: Dictionary = {
 	},
 	"audio": {
 		"master": 0.9,
-		"music": 0.7,
-		"effects": 0.5,
+		"music": 0.8,
+		"effects": 0.8,
 		"voice": 0.9,       # Story narration; its own bus so speech stays level.
 		# The Host's match calls: 0 On, 1 Big moments only, 2 Off.
-		"announcer": 0,
-		"announcer_volume": 0.9, # The Announcer bus, for the Host's voiced calls.
+		"announcer": 1,
+		"announcer_volume": 0.6, # The Announcer bus, for the Host's voiced calls.
 		# Which take of Crackpot's benchmark certificate plays (BenchmarkJingle),
 		# picked on the benchmark results screen while all six ship.
 		"benchmark_jingle": "1a",

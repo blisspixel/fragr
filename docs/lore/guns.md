@@ -13,9 +13,9 @@ firearms and personally maintained self-defense equipment with original
 near-future accelerators and other advanced weapons. American civilian gun
 culture informs practical handling, individual choice and recognizable
 mechanical forms. Use original designs without manufacturer logos or copied
-weapon models. The campaign is set in the 2060s, with retro-futuristic
-charm rather than uniformly exotic technology. Familiar mechanical forms
-remain useful alongside a few advanced designs.
+weapon models. In the mid-2050s a family can still use a long gun bought
+before the Interruption. Familiar mechanical forms remain useful alongside a
+few advanced designs.
 
 The free side is varied: an old long gun, a repaired handgun or pump shotgun,
 a workshop-built upgrade, and a reclaimed issued weapon can belong in the same

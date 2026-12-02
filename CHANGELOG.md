@@ -4,6 +4,21 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## Unreleased
+
+- Recall Notice opens with four illustrated pages. Latch's decision at the
+  workbench leads straight to the recall and Mara's lead. The freight yard
+  and recovery square now each open on a single page.
+- In the years-later refuge, an optional neighbour has heard news from the
+  lunar and Martian observatories.
+- Multiplayer fighters can choose **Return to watching** in the match menu.
+  On a controller, press Start or Options, move down once from Resume and
+  confirm. The match continues for everyone else.
+- **Audio** opens directly from the match menu. New players start with
+  **Big moments only** for the Host, with at least 24 seconds between voiced
+  calls. Effects and music are easier to hear during play. The announcer,
+  effects, music and story narration have separate volume controls.
+
 ## v0.99.30 - 2026-12-02
 
 - The game is now **Fragr: Local Exception**. The subtitle is also the name of

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const TOUR = preload("res://scripts/qa_tour.gd")
+const PAD = preload("res://scripts/qa_pad_controls.gd")
 
 ## Actual menu/native/socket ownership, separate from renderer or human fun.
 var failures: int = 0
@@ -47,6 +48,12 @@ func _until(condition: Callable, description: String) -> bool:
 	if not passed:
 		quit(1)
 	return passed
+
+func _tap(button: JoyButton) -> void:
+	PAD.button(button, true)
+	await process_frame
+	PAD.button(button, false)
+	await process_frame
 
 func _menu() -> bool:
 	return current_scene != null and current_scene.has_method("_start_host")
@@ -138,7 +145,10 @@ func _preset(mode: String) -> bool:
 		snapshots.append(data))
 	if not await _until(func() -> bool: return partner.player_id != null and not snapshots.is_empty(), "second actual human receives welcome and snapshots"):
 		return false
-	current_scene.change_role(true)
+	_expect(not current_scene.pause_menu._watch_button.visible, "spectators already watching are not offered the fighter action")
+	if not await _until(func() -> bool: return not current_scene.controls_blocked(), "watch view accepts controller input"):
+		return false
+	await _tap(JOY_BUTTON_A)
 	if not await _until(func() -> bool: return current_scene.net_client.player_id != null and current_scene.is_human_player, "watcher joins through normal human path"):
 		return false
 	var own_id: String = current_scene.net_client.player_id
@@ -156,7 +166,7 @@ func _preset(mode: String) -> bool:
 	_expect(current_scene.current_map_info.get("rules", {}).get("mode") == mode, "authoritative map confirms selected mode")
 	_expect(current_scene.pause_menu.hosting_server, "gameplay recognizes its persistent root owner")
 	if mode == "tdm":
-		if not await preload("res://scripts/qa_pad_controls.gd").run(self, current_scene, _until, _expect, "multiplayer-pad"):
+		if not await PAD.run(self, current_scene, _until, _expect, "multiplayer-pad"):
 			return false
 	if mode == "sabotage":
 		_expect(partner.equipment.get("selected") == "tack", "5v5 human starts with actual pistol loadout")
@@ -166,8 +176,25 @@ func _preset(mode: String) -> bool:
 	partner.socket.close()
 	if not await _until(func() -> bool: return not resumed.is_empty() and partner.connection_state == WebSocketPeer.STATE_OPEN and partner.player_id == partner_id and not partner._resume_used, "ordinary dropped socket resumes the same pawn"):
 		return false
-	current_scene.change_role(false)
-	if not await _until(func() -> bool: return not current_scene.is_human_player and current_scene.net_client.role == "spectator", "Leave returns the host to watching"):
+	await _tap(JOY_BUTTON_START)
+	if not await _until(func() -> bool: return current_scene.pause_menu.is_open() and root.gui_get_focus_owner() != null, "pad opens the live match menu"):
+		return false
+	await _tap(JOY_BUTTON_DPAD_DOWN)
+	_expect(root.gui_get_focus_owner() == current_scene.pause_menu._watch_button, "one pad step from Resume offers Return to watching")
+	await _tap(JOY_BUTTON_A)
+	if not await _until(func() -> bool:
+		if current_scene == null or not current_scene.has_method("change_role") or current_scene.is_human_player:
+			return false
+		var network: Node = current_scene.net_client
+		return network.connection_state == WebSocketPeer.STATE_OPEN and network.role == "spectator" and network.player_id == null \
+			and not current_scene.latest_snapshot.is_empty() and not current_scene.pause_menu.is_open(),
+		"controller returns to a live spectator connection on the same map"):
+		return false
+	if not await _until(func() -> bool:
+		var ids: Array[String] = []
+		for pawn: Dictionary in snapshots.back().get("players", []):
+			ids.append(pawn["id"])
+		return partner_id in ids and own_id not in ids, "other fighter keeps playing after the host gives up the seat"):
 		return false
 	_expect(owner.state == LocalHost.State.RUNNING and OS.is_process_running(pid), "watch/leave preserves owned server")
 	if not _remember_radio():

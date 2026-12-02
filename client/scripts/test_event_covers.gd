@@ -60,8 +60,10 @@ func _run() -> void:
 	await _measured_geometry()
 	_mission_attempts()
 	_continue_refresh()
+	var retirement: ClientRetirement = ClientRetirement.for_tree(self)
+	retirement.track_audio(game)
 	game.free()
-	await _settle()
+	_check(await retirement.drain(), "the match radio decoder retires before exit")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(str(get_meta("localexception_settings_path"))))
 	if failures == 0:
 		print("test_event_covers: PASS actual covers, draw ownership, identity and Conquest changes")
@@ -178,6 +180,8 @@ func _region_covers() -> void:
 
 func _host_and_identity() -> void:
 	_seed()
+	game._setup_radio()
+	hud.announcer = LocalExceptionSettings.ANNOUNCER_ON
 	var ducks: Array[float] = []
 	hud.host_spoke.connect(func(seconds: float) -> void: ducks.append(seconds))
 	hud.show_host_join("HOST: SAME WORDS")
@@ -192,6 +196,7 @@ func _host_and_identity() -> void:
 	_tick(0)
 	await _settle()
 	_check(ducks == [2.0], "uncovered Host first draw owns one duck")
+	_check(is_zero_approx(game.radio.duck_timer), "a silent multiplayer join caption leaves the radio alone")
 	_check(hud.sniper_scope.visible and hud.combat_feed.get_index() > hud.sniper_scope.get_index(), "scoped Host remains above the opaque scope surround")
 	hud.show_host_join("HOST: SAME WORDS")
 	await _settle()

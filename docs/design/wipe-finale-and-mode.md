@@ -659,7 +659,8 @@ Absorbed Union bots keep their chassis with dead red optics and cyan working
 glow ([contract](../ART_STORY_BIBLE.md#faction-readability-contract)).
 Restoration machinery is matte off-white, with unfamiliar construction and no
 readable serials. Existing Earth utility materials remain recognizable under
-interruption, rather than generic neon science fiction. Approximately 2070 retro-futurist charm persists. Do not turn
+interruption. Keep the mid-2050s waterworks recognizable in its pumps, access
+hatches and repairs. Do not turn
 the shared tactical overlay into an omnipotent AI-character portrait.
 
 ## Acceptance that answers whether this is fun

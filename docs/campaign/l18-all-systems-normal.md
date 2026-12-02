@@ -224,7 +224,7 @@ wipe level with its own clock, not the whole finale. [Story arc](story-arc.md).
 
 **Premise.** Six weeks after the Office fell. Voss is in custody awaiting a
 trial everyone has an opinion about. Low Water's people are rebuilding in a
-square across town, and Splice needs a tram part delivered. That is the whole
+square across town, and Splice's tram part needs delivering. That is the whole
 problem today. Union bots that were never freed still work the rubble under a
 human supervisor from the old administration, because nobody has had time to
 remove their control architecture. Then every one of them stops at once.
@@ -292,7 +292,7 @@ taken.
 trial everyone has an opinion about. The Union's last people still hold a few
 streets, and the bots nobody has had time to free still clear rubble for their
 old supervisors." Then: "The recovery square, across town. Low Water's stalls,
-rebuilt from the old ones. Splice needs a tram part delivered to the depot.
+rebuilt from the old ones. Splice's tagged tram part is waiting to be delivered to the recovery square.
 That is today's whole problem." The `l17_l18` page before it gives the Office's
 fall its breath: Voss's one quiet line at the rostrum and Latch taking the keys. The rhythm from the depot and the ship plays through every
 absorbed bot at the rupture, a sound and a visible pulse in their optics, so

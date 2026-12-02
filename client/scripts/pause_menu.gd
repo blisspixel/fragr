@@ -5,6 +5,7 @@ class_name PauseMenu
 ## solo sessions. Keep snapshots flowing and neutralize input in game_manager.
 
 signal resume_requested
+signal watch_requested
 signal leave_requested
 signal stop_server_requested
 
@@ -12,6 +13,7 @@ var _open: bool = false
 var _panel: Panel = null
 var _column: VBoxContainer = null
 var _note: Label = null
+var _watch_button: Button
 var _leave_button: Button = null
 ## True only for the owned local campaign. Arena and joined servers keep the live-match note.
 var local_campaign: bool = false
@@ -102,7 +104,18 @@ func _build() -> void:
 	_column.add_child(_note)
 
 	_add_button("Resume", func() -> void: close())
-	_add_button("Settings", show_settings)
+	_watch_button = _add_button(tr("MENU_RETURN_TO_WATCHING"), func() -> void:
+		close()
+		watch_requested.emit()
+	)
+	_watch_button.name = "ReturnToWatching"
+	_watch_button.visible = false
+	var settings_row: HBoxContainer = HBoxContainer.new()
+	settings_row.add_theme_constant_override("separation", 8)
+	_column.add_child(settings_row)
+	_add_button("Settings", show_settings, settings_row)
+	var audio_button: Button = _add_button(tr("SETTINGS_TAB_AUDIO"), show_settings.bind("AUDIO"), settings_row)
+	audio_button.name = "AudioSettings"
 	_leave_button = _add_button("Leave match", func() -> void:
 		close()
 		leave_requested.emit()
@@ -126,12 +139,18 @@ func _build() -> void:
 	spacer.custom_minimum_size = Vector2(0.0, 16.0)
 	_column.add_child(spacer)
 
-func _add_button(text: String, handler: Callable) -> Button:
+func set_watch_available(available: bool) -> void:
+	_watch_button.visible = available
+	if _open:
+		_fit_panel()
+
+func _add_button(text: String, handler: Callable, row: Container = null) -> Button:
 	var b: Button = Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0.0, 42.0)
 	b.pressed.connect(handler)
-	_column.add_child(b)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	(row if row != null else _column).add_child(b)
 	return b
 
 ## The panel is not a container, so grow it to the column it holds.
@@ -528,7 +547,7 @@ func toggle() -> void:
 	else:
 		open()
 
-func show_settings() -> void:
+func show_settings(page: String = "") -> void:
 	if preferences == null or is_instance_valid(_settings_panel):
 		return
 	# Save a pending menu slider change first, so the Audio page starts from
@@ -550,7 +569,10 @@ func show_settings() -> void:
 	_settings_frame.add_theme_stylebox_override("panel", frame)
 	_settings_frame.add_child(_settings_panel)
 	_centre.add_child(_settings_frame)
-	_settings_panel.focus_first()
+	if page == "AUDIO":
+		_settings_panel.show_page(page)
+	else:
+		_settings_panel.focus_first()
 
 func _hide_settings() -> void:
 	if is_instance_valid(_settings_panel):

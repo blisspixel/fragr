@@ -1308,6 +1308,6 @@
 	],
 	"format": "RGBA8 PNG, nearest sampling, no mipmaps",
 	"method": "Offline recolour of each person's own source atlas by CastPaint rules; no generated or external art.",
-	"painter_sha256": "e6548d3cb7e71e01d42fd8a2df29f1dd951b4c9721f6fcc775e1aa29db74f401",
+	"painter_sha256": "2e8b9b3759160025eacfa9c94ecf99c9031ccea538104c1ed0807d9edd0a4e46",
 	"schema": 1
 }

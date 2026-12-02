@@ -104,7 +104,7 @@ Nobody is a class. There are no loadouts and no roles: if you are sniping it is 
 ## Handling and discovery
 
 The Rifle is the familiar modular mid-range workhorse, with an original
-2060s design and repair history rather than a manufacturer replica. The
+mid-2050s design and a history of repairs. The
 Rocket Launcher fills the unguided RPG role: visible flight, a single loaded
 round, covered splash and dangerous close shots. The Sniper Rifle is a slow,
 precise alternative to the Railgun, not a stronger replacement for every gun.

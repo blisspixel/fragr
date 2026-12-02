@@ -5,7 +5,6 @@
   "skip_key": "STORY_SKIP_SCENE",
   "music": {"path": "res://assets/audio/score/cue-l02/a.mp3", "volume_db": -12.0},
   "shots": [
-    {"id": "YARD", "caption_key": "STORY_M03_ARRIVAL_YARD", "timing": "reader"},
-    {"id": "MAST", "caption_key": "STORY_M03_ARRIVAL_MAST", "speaker_key": "STORY_M03_SPEAKER_LATCH", "timing": "reader"}
+    {"id": "YARD", "caption_key": "STORY_M03_ARRIVAL_YARD", "timing": "reader"}
   ]
 }

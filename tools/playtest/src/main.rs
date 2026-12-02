@@ -1549,6 +1549,23 @@ mod tests {
             Cli::try_parse_from(["localexception-playtest", "--survey-mission", "m19-trench"])
                 .is_err()
         );
+        let departure = Cli::try_parse_from([
+            "localexception-playtest",
+            "--campaign-survey",
+            "--survey-mission",
+            "m19-departure",
+        ])
+        .unwrap();
+        assert_eq!(
+            departure.survey_mission,
+            localexception_playtest::campaign::Scenario::M19Departure
+        );
+        assert!(Cli::try_parse_from([
+            "localexception-playtest",
+            "--survey-mission",
+            "m19-departure"
+        ])
+        .is_err());
         for args in [
             ["--map", "2"],
             ["--mode", "tdm"],

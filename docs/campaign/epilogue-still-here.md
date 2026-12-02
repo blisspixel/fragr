@@ -148,7 +148,9 @@ at the bench.
   bases, repainted homes and washing, the repaired tram with Sorrel at the
   controls behind its windscreen, the "STILL LOOKING" board with flowers under
   it, and the ferry board timing Low Water and the Waterworks. Walking down to the quay is the second objective; sitting with
-  Latch on the bench ends it.
+  Latch on the bench ends it. At a doorway off the court, a neighbour mentions
+  a story in the morning paper. The Moon picked up a signal from deep space, and
+  Mars has heard it too. Walk close to hear the report once, or pass it by.
 - **Who is there.** The family Latch let out of a recall car (level 3), Edda
   (level 4), Splice in their own body (level 5), Orrin (level 8), Sorrel (level
   11), the armed entrants (level 15) and the people off the prison bus (level
@@ -213,7 +215,7 @@ status:             arrival illustrated and ready for Nick's taste review; four 
 FACTION:            free humans and free agents; Inheritance machines only at a distance (refuge)
 PLACE:              Earth, the refuge at the end of Pier 4 by Low Water; years later for one still
 LEVEL / MODE:       epilogue pages and the exhaustion ending; after the wipe
-PERIOD CHECK:       ~2070 repaired homes, a tram, a salvaged display, lamps carried by hand
+PERIOD CHECK:       Mid-2050s refuge and its later repairs; same tram, salvaged display and hand-carried lamps
 CANON LINES:        - "repairs, memorials, clean water and muted regrowth coexist with absence" (campaign/epilogue-still-here.md)
                     - "The refuge holding, without you" and "The worlds in one wide frame; the ledger's last page" (plans/campaign-scenes.md, scene 22)
 PROPOSALS USED:     lore-gate P1 (Latch's warm values); no new proposal

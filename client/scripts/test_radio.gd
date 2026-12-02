@@ -287,11 +287,11 @@ func _test_scene_hold() -> void:
 
 func _test_volume_table() -> void:
 	_check(is_equal_approx(RadioScript.target_db(false, false, true), -6.0), "spectating sits at -6 dB")
-	_check(is_equal_approx(RadioScript.target_db(true, false, true), -8.0), "playing keeps music present at -8 dB")
-	_check(is_equal_approx(RadioScript.target_db(false, true, true), -15.0), "spectating plus duck is -15 dB")
-	_check(is_equal_approx(RadioScript.target_db(true, true, true), -17.0), "playing plus duck is -17 dB")
-	_check(is_equal_approx(RadioScript.target_db(true, true, false), -8.0), "LOCK IN does not duck while playing")
-	_check(is_equal_approx(RadioScript.target_db(false, true, false), -15.0), "LOCK IN still ducks under the Host while spectating")
+	_check(is_equal_approx(RadioScript.target_db(true, false, true), -7.0), "playing keeps music present at -7 dB")
+	_check(is_equal_approx(RadioScript.target_db(false, true, true), -10.0), "spectating plus duck is -10 dB")
+	_check(is_equal_approx(RadioScript.target_db(true, true, true), -11.0), "playing plus duck is -11 dB")
+	_check(is_equal_approx(RadioScript.target_db(true, true, false), -7.0), "LOCK IN does not duck while playing")
+	_check(is_equal_approx(RadioScript.target_db(false, true, false), -10.0), "LOCK IN still ducks under the Host while spectating")
 
 
 func _test_playback_retirement() -> void:

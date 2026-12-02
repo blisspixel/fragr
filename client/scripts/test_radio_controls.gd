@@ -231,7 +231,7 @@ func _test_pause_menu() -> void:
 	_check(radio.station_index == before_index, "a station key does not act behind the open match menu either")
 	menu._music_volume.value = 0.0
 	_check(menu._music_volume_note.visible, "volume zero says the radio is still playing")
-	_check(is_equal_approx(float(prefs.get_value("audio", "music")), 0.7), "volume is a draft until the menu closes")
+	_check(is_equal_approx(float(prefs.get_value("audio", "music")), 0.8), "volume is a draft until the menu closes")
 	menu.close()
 	_check(is_equal_approx(float(prefs.get_value("audio", "music")), 0.0), "closing the menu saves the music volume")
 	var shortcut: InputEventKey = InputEventKey.new()

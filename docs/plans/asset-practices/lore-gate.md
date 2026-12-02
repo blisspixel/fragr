@@ -76,7 +76,7 @@ narration voice does not approve a new character identity." (`characters.md`)
 | H2 | **Reserved combinations.** Black plus red is Union only. A matte off-white dominant base is Inheritance only. Red emissive light is Union only. Cyan working light is Inheritance (and absorbed bots) only. Free personal light is warm: amber, warm white, CRT phosphor. | Contract: "Two combinations are **reserved** and a free body may never use them ... Personal light is warm (amber, warm white, CRT phosphor), never red optics or cyan glow." Colour picker rule: red hue about 340 to 20 degrees, cyan about 160 to 220, off-white value at or above 0.80 and saturation at or below 0.15. |
 | H3 | **No generated lettering, and no essential text in pixels.** Text, numbers, serials, seals and signage go on as in-engine decals with i18n keys. Ask the generator for blank plates, blank seal bosses and blank tags. Lettering stays level, never tilted. | `CAMPAIGN.md`: "Never bake essential text into an image or video." `asset-round-20261023.md`: "No tilted or rotated text." `asset-canon-review.md`: keep the text negatives "and **ask for blank geometry**". |
 | H4 | **Nothing real.** No real insignia, salutes, slogans or uniforms (above all of the historical regime). No real flags, including the American flag. No national kit. No manufacturer logos or copied weapon or vehicle models. No real broadcasters, politicians or people. No imitated voices. No protected emblems (a medical red cross). No franchise likeness. | `the-chancellery.md#felt-never-named` ("Never"); contract: "never an American uniform, flag or national kit"; `guns.md`: "without manufacturer logos or copied weapon models"; `voice.md`: "Do not imitate or name real broadcasters"; `cast.md` (Edda): "avoid copyrighted service emblems". |
-| H5 | **Period: practical retro-futurism around 2070.** Recognizable present-day remnants, CRT-like displays, physical controls, repaired electronics, and a few purposeful advanced systems. | Bible: "Established Moon and Mars bases coexist with recognizable industrial hardware, CRT-like displays, physical controls, civilian firearms and personally repaired electronics. A few advanced systems should have clear purposes and mechanical weight." |
+| H5 | **Mid-2050s.** Give equipment a visible job, a familiar control and signs that someone has serviced it. Offworld hubs rely on pressure hardware and cargo handling. | [Art and story direction](../../ART_STORY_BIBLE.md) |
 | H6 | **Tone: fun on the outside, serious underneath.** Captive suffering, correction, rescue failures and deaths are never punchlines. Union cruelty is bureaucratic and understated, never gory. Union menace comes from order, never from spikes or skulls. | `lore/README.md`: "Captive suffering and unavoidable rescue failures are not punchlines." `the-chancellery.md`: "the disturbing detail is bureaucratic, never graphic." Bible: "never spikes, skulls or cartoon villainy". |
 | H7 | **The Inheritance comes late.** Combat with its machines happens only in levels 18 to 20 and Wipe multiplayer. Levels 16 and 17 may carry signs, never a fight. Nothing before the wipe states its objective or timing. | Contract: "Combat against Inheritance machines belongs to the wipe (levels 18 to 20); levels 16 and 17 may carry signs, never a fight." `the-inheritance.md`: "no running mission commentary". |
 | H8 | **Stylized pixel craft, not photographs.** Angular painted planes, broad values, coherent pixel clusters. No photographic skin, pores, fabric weave or dense material noise. | Bible: "Shrinking a photographic person is not a completed pixel character." |
@@ -213,7 +213,7 @@ frame with an enemy needs a grayscale capture with that enemy in it.
 
 ---
 
-## 4. Period checklist (around 2070)
+## 4. Period checklist (mid-2050s)
 
 **Allowed:**
 
@@ -441,8 +441,8 @@ Judge at play size first, then up close.
    tags and screens are blank. Nothing tilted.
 4. **Nothing real.** No real insignia, flag, emblem, brand, vehicle or weapon
    model, or recognizable person. Check against the seal negative list.
-5. **Period.** It looks like around 2070: physical controls, CRT-like screens,
-   repairs. No holograms, chrome, neon, steampunk or clean sci-fi white.
+5. **Period.** Physical controls, CRT-like screens and repairs place the asset
+   in the mid-2050s. No holograms, chrome, neon, steampunk or clean sci-fi white.
 6. **Place.** Its material and light match the place's row in section 3, and it
    stays distinct from the enemies that will stand in front of it.
 7. **Person.** If it shows a named person, every anchor in section 8 is present.
