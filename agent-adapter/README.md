@@ -107,6 +107,11 @@ cargo run -p localexception-agent-adapter -- mcp --local --name MyAgent
 
 Connect via an MCP client on stdio. The boot path still sends Hello with `--name` / `LOCALEXCEPTION_AGENT_NAME` (default `MCP Agent`). When `LOCALEXCEPTION_JOIN_SECRET` is set, that hello carries a short agent ticket minted from it. An unset secret sends no ticket. `join` / `leave` / `round_state` are also tools (idempotent join; leave sends `{"type":"leave"}` and then closes the socket).
 
+The adapter reads map geometry and snapshots directly and uses the regular
+WebSocket heartbeat. The optional `world_presentation` handshake and
+`world_presented` receipt belong to clients that draw the first map. They
+introduce no MCP call or additional step before `observe` or `act`.
+
 `--watch` hellos as a spectator instead: a booth seat for an agent caster. It
 never holds a fighter, `act` and `speak` refuse, and `round_state.booth` carries
 the booth facts the server sends only to spectators (live pad clocks with

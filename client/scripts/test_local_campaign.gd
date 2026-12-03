@@ -64,6 +64,27 @@ func _local_pawn() -> Dictionary:
 			return player
 	return {}
 
+func _pistol_route_input(held: StringName) -> void:
+	for action: StringName in [&"move_left", &"move_right", &"move_forward"]:
+		if action == held:
+			if not Input.is_action_pressed(action):
+				Input.action_press(action)
+		elif Input.is_action_pressed(action):
+			Input.action_release(action)
+
+func _steer_to_entry_pistol() -> bool:
+	var pawn: Dictionary = _local_pawn()
+	if pawn.is_empty():
+		_pistol_route_input(&"")
+		return false
+	var x: float = float(pawn["x"])
+	# Facing positive Z at entry, keep correcting the strafe until the server grants the pistol.
+	if absf(x) < 0.6:
+		_pistol_route_input(&"move_forward")
+		return true
+	_pistol_route_input(&"move_left" if x < 0.0 else &"move_right")
+	return false
+
 func _crash(pid: int) -> bool:
 	if OS.get_name() == "Windows":
 		return OS.kill(pid) == OK
@@ -160,15 +181,16 @@ func _run() -> void:
 	var first_map: Dictionary = current_scene.current_map_info.duplicate(true)
 	current_scene._on_map_info(first_map)
 	_expect(not is_instance_valid(current_scene.opening) and current_scene._opening_finished, "a repeated mission map does not replay the story")
-	var side: String = "move_left" if float(_local_pawn().get("x", 0.0)) < 0.0 else "move_right"
-	Input.action_press(side)
-	var centered: bool = await _until(func() -> bool: return absf(float(_local_pawn().get("x", 99.0))) < 0.6, "player centers on the pistol route")
-	Input.action_release(side)
+	var centered: bool = await _until(_steer_to_entry_pistol, "player centers on the pistol route")
 	if not centered:
+		_pistol_route_input(&"")
 		return
-	Input.action_press("move_forward")
-	var found_pistol: bool = await _until(func() -> bool: return current_scene.net_client.equipment.get("selected") == "tack", "walking from entry claims the pistol on the live server")
-	Input.action_release("move_forward")
+	var found_pistol: bool = await _until(func() -> bool:
+		if current_scene.net_client.equipment.get("selected") == "tack":
+			return true
+		_steer_to_entry_pistol()
+		return false, "walking from entry claims the pistol on the live server")
+	_pistol_route_input(&"")
 	if not found_pistol:
 		return
 	if not await preload("res://scripts/qa_pad_controls.gd").run(self, current_scene, _until, _expect, "campaign-pad"):

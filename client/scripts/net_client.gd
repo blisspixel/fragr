@@ -112,6 +112,10 @@ var player_id = null
 ## welcome omits it, and the action must not carry the key or that server
 ## drops the whole input.
 var duck_supported: bool = false
+## Only a viewer that owns a draw hook requests the first-world receipt.
+var presents_world: bool = false
+var _awaiting_presentation_map: bool = false
+var presentation_map: int = -1
 ## The Welcome said this host keeps fun metrics: match-level tallies on its
 ## own disk, shredded after 67 days. Absent reads false.
 var fun_metrics: bool = false
@@ -416,6 +420,8 @@ func _try_resume() -> bool:
 	return true
 
 func send_hello():
+	_awaiting_presentation_map = false
+	presentation_map = -1
 	var hello = {
 		"type": "hello",
 		"role": role,
@@ -424,6 +430,8 @@ func send_hello():
 		"gameplay_version": GAMEPLAY_VERSION
 	}
 	var ticket := ""
+	if presents_world:
+		hello["world_presentation"] = true
 	if ticket_transport_allowed(server_url):
 		var nonce := Crypto.new().generate_random_bytes(16).hex_encode()
 		ticket = join_ticket_v2(role, OS.get_environment("LOCALEXCEPTION_JOIN_SECRET"), int(Time.get_unix_time_from_system()) + 60, nonce, audience_for(server_url))
@@ -440,6 +448,13 @@ func send_hello():
 			hello["seat"] = seat_token
 	seat_token = ""
 	send_json(hello)
+
+func world_presented(map_id: int) -> void:
+	if map_id < 0 or map_id != presentation_map:
+		return
+	send_json({"type": "world_presented", "map_id": map_id})
+	if last_send_ok:
+		presentation_map = -1
 
 ## The stored resume token, or empty when this Hello is for a different server.
 ## An empty string asks that server for its own token and keeps the old one.
@@ -784,11 +799,13 @@ func _handle_message(text: String):
 			_mission_previous.clear()
 			player_id = data.get("player_id")
 			var tally: Variant = data.get("fun_metrics", false)
-			if not tally is bool:
+			var presentation: Variant = data.get("world_presentation", false)
+			if not tally is bool or not presentation is bool:
 				disconnect_from_server()
 				server_error.emit("The server sent an invalid welcome. Connection closed.")
 				return
 			fun_metrics = tally
+			_awaiting_presentation_map = presents_world and presentation
 			_fun_metrics_notice = tally
 			duck_supported = data.get("duck") == true
 			print("Welcome received! Role: ", data.get("role"), " Player ID: ", player_id, " Mode: ", data.get("mode_name", "Scrap League"), "/", data.get("playlist", "Larak Lot"))
@@ -925,6 +942,11 @@ func _handle_message(text: String):
 			_movement_ack_previous.clear()
 			_world.clear()
 			aim.clear()
+			if _awaiting_presentation_map:
+				presentation_map = int(data["map_id"])
+				_awaiting_presentation_map = false
+			elif presentation_map != int(data["map_id"]):
+				presentation_map = -1
 			map_info_received.emit(data)
 			mission_received.emit({})
 		"mission":

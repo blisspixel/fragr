@@ -4,13 +4,20 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
-## Unreleased
+## v0.99.31 - 2026-12-03
+
+- Backing out of automatic graphics tuning returns to the benchmark menu.
+  Continuing from the campaign result also handles the key before changing
+  scenes. Both transitions could previously crash the desktop client.
+- A spectator joining on a cold graphics cache gets time to draw the first
+  arena before the usual connection timeout resumes. Radeon 780M systems
+  now select the intended graphics preset on Linux.
 
 - Recall Notice opens with four illustrated pages. Latch's decision at the
   workbench leads straight to the recall and Mara's lead. The freight yard
   and recovery square now each open on a single page.
 - In the years-later refuge, an optional neighbour has heard news from the
-  lunar and Martian observatories.
+  lunar and Martian observatories. Two repaired bicycles stand in the court.
 - Multiplayer fighters can choose **Return to watching** in the match menu.
   On a controller, press Start or Options, move down once from Resume and
   confirm. The match continues for everyone else.

@@ -51,6 +51,7 @@ async fn hello(url: &str, role: Role, index: usize, version: u32) -> Socket {
                 body: None,
                 dress: None,
                 seat: None,
+                world_presentation: false,
             })
             .unwrap()
             .into(),

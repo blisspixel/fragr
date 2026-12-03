@@ -161,6 +161,7 @@ async fn connect(
                 body: None,
                 dress: None,
                 seat: None,
+                world_presentation: false,
                 role,
                 name: format!("{role:?}"),
                 geometry_version: 2,

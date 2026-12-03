@@ -347,7 +347,7 @@ Effort: XS is under an hour, S a few hours, M a day or more. Every change lands 
 | 11 | `tools/prepare_model_candidates.gd` | Accept multi-part or multi-island meshes. Split into connected pieces, match pieces to the brief's moving parts, and emit named pivots. | Wheels, work heads, iris, optics, Walker joints. | M |
 | 12 | `tools/prepare_model_candidates.gd` | Turn the existing receipt fields into verdicts against the brief: per-object proportion (`worst_log_mismatch`), texel density, boundary and non-manifold edges, faction colour. Add the one new measurement, baked-lighting variance in the base colour. Fit against per-object brief dimensions, not area solids. | Makes section 2.4 a gate rather than a reading. Most of the measuring already exists. | S |
 | 13 | audiogen | Music items: `composition_plan`, `seed`, `store_for_inpainting`, `/v1/music/detailed`. A `stems` command. An `inpaint` item (keep and regenerate ranges, `conditioning_ref`, upload of an existing take). `pcm_48000` masters. | Clean endings, retakes of single sections, aligned layers. | M |
-| 14 | audiogen | Implemented per-item SFX `model` and single-effect `--model`. | The six-cue v2/v3 comparison is open. | Done |
+| 14 | audiogen | Implemented per-item SFX `model` and single-effect `--model`. | Six matched cues are ready for human listening. | Done |
 | 15 | spritegen | A Gate A check on each spec: it must point to a brief that names faction, place, canon quotes, per-object dimensions and integration slot. Reference roles must appear in the prompt. Flag off-palette hex codes, and check reserved-colour words against the faction. | Puts the lore gate into the tool, not only into prose. | S |
 | 16 | spritegen | An nsfw stop records `Stopped(nsfw)` and the remaining frames continue. Record `X-Correlation-ID`, `expires_at` and `expires_after`. | One refusal no longer needs a new spec, and support gets the evidence it asks for. | XS |
 
@@ -392,7 +392,7 @@ In order. Steps 1 and 2 cost nothing.
 7. **Audio (before 2026-11-06 for this allowance).**
    - Recast first: owned voices for the Host and the narrator (Nick casts them), then A/B v3 against v4 on 10 lines each.
    - Regenerate only the plain Host calls.
-   - Pilot SFX v3 on the six worst shipping cues (Rocket blast, Repeater, CTF): 2 models × 2 takes, through the existing offline processing.
+   - Listen blind to the two takes per model for the Repeater, rocket, three Sabotage events and the Conquest warning. [Six-cue pilot](elevenlabs.md#six-cue-sound-effects-pilot)
    - Repair E-15 endings by inpainting (upload the take, regenerate the ending chunk) where the plan allows; otherwise redo with composition plans and explicit endings.
    - Rebuild the L20 hold layers from the stems of a single track.
 8. **Gate B and integration evidence for every keeper:** play size, target light, in motion, beside an approved asset, with screenshots as `AGENTS.md` requires. AGENTS.md authorizes credits only for assets that will be integrated and visible; a pilot whose output is not meant to ship needs Nick's written approval.

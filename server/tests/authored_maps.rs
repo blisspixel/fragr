@@ -131,6 +131,7 @@ async fn authored_map_is_shared_by_humans_agents_and_spectators() {
                     body: None,
                     dress: None,
                     seat: None,
+                    world_presentation: false,
                     gameplay_version: localexception_server::protocol::GAMEPLAY_VERSION,
                     geometry_version: GEOMETRY_VERSION,
                     role,

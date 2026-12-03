@@ -175,10 +175,14 @@ pub struct ClientTraffic {
     unanswered_us: AtomicU64,
     /// One past the send time of the newest ping the client answered, or 0.
     answered_us: AtomicU64,
+    /// The first MapInfo written to this negotiated viewer, or a sentinel.
+    first_world: AtomicU64,
 }
 
 /// No ping awaits an answer.
 const NO_PING_OUT: u64 = u64::MAX;
+const NO_WORLD_SENT: u64 = u64::MAX;
+const WORLD_PRESENTED: u64 = u64::MAX - 1;
 
 impl ClientTraffic {
     pub fn new(role: Role, totals: Arc<TrafficCounters>) -> Arc<Self> {
@@ -190,7 +194,25 @@ impl ClientTraffic {
             rtt_us: AtomicU32::new(NO_PING),
             unanswered_us: AtomicU64::new(NO_PING_OUT),
             answered_us: AtomicU64::new(0),
+            first_world: AtomicU64::new(NO_WORLD_SENT),
         })
+    }
+
+    pub(crate) fn first_world_sent(&self, map_id: u32) {
+        self.first_world.store(u64::from(map_id), Ordering::Relaxed);
+    }
+
+    pub(crate) fn world_presented(&self, map_id: u32) {
+        let _ = self.first_world.compare_exchange(
+            u64::from(map_id),
+            WORLD_PRESENTED,
+            Ordering::Relaxed,
+            Ordering::Relaxed,
+        );
+    }
+
+    pub(crate) fn first_world_presented(&self) -> bool {
+        self.first_world.load(Ordering::Relaxed) == WORLD_PRESENTED
     }
 
     /// Microseconds since the session opened, the clock pings carry.
