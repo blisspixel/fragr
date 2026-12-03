@@ -1246,8 +1246,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().set_meta(BenchmarkRun.CANCELLED_META, true)
 			if _benchmark_tune:
 				get_tree().set_meta(BenchmarkRun.TUNE_CANCELLED_META, true)
-		_on_leave_requested()
 		get_viewport().set_input_as_handled()
+		_on_leave_requested()
 		return
 	if _benchmark or pause_menu == null:
 		return
@@ -1694,12 +1694,9 @@ func _arm_onward() -> void:
 		if mission_hud != null:
 			mission_hud.set_run_onward(armed)
 
-func _try_onward(event: InputEvent) -> bool:
-	if not _onward_armed or not event.is_action_pressed("ui_accept") or event.is_echo() \
-		or (pause_menu != null and pause_menu.is_open()) or (console != null and console.is_open()):
-		return false
-	_request_onward()
-	return true
+func _onward_pressed(event: InputEvent) -> bool:
+	return _onward_armed and event.is_action_pressed("ui_accept") and not event.is_echo() \
+		and (pause_menu == null or not pause_menu.is_open()) and (console == null or not console.is_open())
 
 ## The tally's continue, or the older prompt, both ask Single Player to open
 ## the saved next mission. The tally defers this call so that button is done
@@ -1720,8 +1717,12 @@ func _request_onward() -> void:
 	_on_leave_requested()
 
 func _input(_event):
-	if _try_continue(_event) or _try_onward(_event):
+	if _try_continue(_event):
 		get_viewport().set_input_as_handled()
+		return
+	if _onward_pressed(_event):
+		get_viewport().set_input_as_handled()
+		_request_onward()
 		return
 	if _event.is_action_released("interact"):
 		interact_held = false
