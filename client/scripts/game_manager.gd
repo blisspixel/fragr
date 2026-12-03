@@ -425,7 +425,10 @@ func _ready():
 	net_client.requested_body = settings.player_body()
 	net_client.requested_dress = settings.player_dress()
 	net_client.presents_world = true
-	net_client.connect_to_server(role, player_name)
+	if DisplayServer.get_name() == "headless":
+		net_client.connect_to_server(role, player_name)
+	else:
+		_connect_after_shell_draw(role, player_name, _world_load_generation)
 	hud.set_mode(str(boot.get("hud_mode", "SPECTATING")))
 	_setup_radio()
 	_setup_host_voice()
@@ -575,6 +578,23 @@ func _ready():
 		traveling_shots = TravelingShots.new()
 		traveling_shots.name = "TravelingShots"
 		add_child(traveling_shots)
+
+## The opaque loading shell itself has cold GPU pipelines. Start consuming
+## the host's handshake deadline only when the viewer can poll its socket.
+func _connect_after_shell_draw(role: String, player_name: String, generation: int) -> void:
+	var tree := get_tree()
+	if DisplayServer.get_name() != "headless":
+		var window := get_window()
+		while true:
+			await RenderingServer.frame_post_draw
+			if not is_inside_tree() or is_queued_for_deletion() or _leaving or generation != _world_load_generation:
+				return
+			if window.visible and window.mode != Window.MODE_MINIMIZED:
+				break
+	await tree.process_frame
+	if not is_inside_tree() or is_queued_for_deletion() or _leaving or generation != _world_load_generation:
+		return
+	net_client.connect_to_server(role, player_name)
 
 ## Replace whatever the arena scene shipped with the environment in
 ## arena_sky.gd, so both arenas get the same sky from one place.

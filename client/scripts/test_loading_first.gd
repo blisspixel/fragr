@@ -56,6 +56,11 @@ func _run() -> void:
 	# snapshot ordering below are delivered at the real presenter boundaries.
 	scene.net_client.set_process(false)
 	var original_peer: Object = scene.net_client.socket
+	scene._connect_after_shell_draw("spectator", "Cancelled", scene._world_load_generation)
+	scene._begin_world_load()
+	await process_frame
+	await process_frame
+	_check(scene.net_client.socket == original_peer and not scene.net_client.is_processing(), "cancelling a delayed first connection leaves the old socket untouched")
 	var receipt_peer := ReceiptPeer.new()
 	scene.net_client.socket = receipt_peer
 	scene.net_client.presentation_map = 1
