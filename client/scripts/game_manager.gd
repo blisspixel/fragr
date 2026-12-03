@@ -424,7 +424,11 @@ func _ready():
 	_awaiting_map = true
 	net_client.requested_body = settings.player_body()
 	net_client.requested_dress = settings.player_dress()
-	net_client.connect_to_server(role, player_name)
+	net_client.presents_world = true
+	if DisplayServer.get_name() == "headless":
+		net_client.connect_to_server(role, player_name)
+	else:
+		_connect_after_shell_draw(role, player_name, _world_load_generation)
 	hud.set_mode(str(boot.get("hud_mode", "SPECTATING")))
 	_setup_radio()
 	_setup_host_voice()
@@ -574,6 +578,23 @@ func _ready():
 		traveling_shots = TravelingShots.new()
 		traveling_shots.name = "TravelingShots"
 		add_child(traveling_shots)
+
+## The opaque loading shell itself has cold GPU pipelines. Start consuming
+## the host's handshake deadline only when the viewer can poll its socket.
+func _connect_after_shell_draw(role: String, player_name: String, generation: int) -> void:
+	var tree := get_tree()
+	if DisplayServer.get_name() != "headless":
+		var window := get_window()
+		while true:
+			await RenderingServer.frame_post_draw
+			if not is_inside_tree() or is_queued_for_deletion() or _leaving or generation != _world_load_generation:
+				return
+			if window.visible and window.mode != Window.MODE_MINIMIZED:
+				break
+	await tree.process_frame
+	if not is_inside_tree() or is_queued_for_deletion() or _leaving or generation != _world_load_generation:
+		return
+	net_client.connect_to_server(role, player_name)
 
 ## Replace whatever the arena scene shipped with the environment in
 ## arena_sky.gd, so both arenas get the same sky from one place.
@@ -1054,24 +1075,32 @@ func _begin_world_load() -> void:
 
 func _queue_world_reveal(snapshot: Dictionary) -> void:
 	var card: LoadingCard = get_node_or_null("LoadingCard") as LoadingCard
-	if card == null or not card.waiting_for_world or card.failed or _world_reveal_pending \
+	var map_id: int = int(snapshot.get("map_id", -1))
+	var curtain_waiting: bool = card != null and card.waiting_for_world
+	# A story page can already own the screen, or a resumed socket can
+	# already have a visible world. Those draws still settle initial loading.
+	if (not curtain_waiting and net_client.presentation_map != map_id) or (card != null and card.failed) or _world_reveal_pending \
 		or _awaiting_map or current_map_info.is_empty() \
 		or snapshot.get("map_id") != current_map_info.get("map_id"):
 		return
 	_world_reveal_pending = true
-	_reveal_world_after_draw.call_deferred(_world_load_generation)
+	_reveal_world_after_draw.call_deferred(_world_load_generation, map_id, net_client.socket)
 
-func _reveal_world_after_draw(generation: int) -> void:
+func _reveal_world_after_draw(generation: int, map_id: int, peer: Object) -> void:
 	# A real first draw occurs beneath the opaque card. Headless checks have no
 	# framebuffer and exercise lifecycle ordering on their next process frame.
 	if DisplayServer.get_name() == "headless":
 		await get_tree().process_frame
 	else:
 		await RenderingServer.frame_post_draw
-	if generation != _world_load_generation or _awaiting_map:
+	if generation != _world_load_generation:
 		return
 	_world_reveal_pending = false
+	if _awaiting_map or peer != net_client.socket or current_map_info.get("map_id") != map_id:
+		return
 	var card: LoadingCard = get_node_or_null("LoadingCard") as LoadingCard
+	if card == null or not card.failed:
+		net_client.world_presented(map_id)
 	if card != null and not card.failed:
 		card.finish_loading(is_human_player and not _mission_map())
 	if _benchmark:
@@ -1217,8 +1246,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().set_meta(BenchmarkRun.CANCELLED_META, true)
 			if _benchmark_tune:
 				get_tree().set_meta(BenchmarkRun.TUNE_CANCELLED_META, true)
-		_on_leave_requested()
 		get_viewport().set_input_as_handled()
+		_on_leave_requested()
 		return
 	if _benchmark or pause_menu == null:
 		return
@@ -1665,12 +1694,9 @@ func _arm_onward() -> void:
 		if mission_hud != null:
 			mission_hud.set_run_onward(armed)
 
-func _try_onward(event: InputEvent) -> bool:
-	if not _onward_armed or not event.is_action_pressed("ui_accept") or event.is_echo() \
-		or (pause_menu != null and pause_menu.is_open()) or (console != null and console.is_open()):
-		return false
-	_request_onward()
-	return true
+func _onward_pressed(event: InputEvent) -> bool:
+	return _onward_armed and event.is_action_pressed("ui_accept") and not event.is_echo() \
+		and (pause_menu == null or not pause_menu.is_open()) and (console == null or not console.is_open())
 
 ## The tally's continue, or the older prompt, both ask Single Player to open
 ## the saved next mission. The tally defers this call so that button is done
@@ -1691,8 +1717,12 @@ func _request_onward() -> void:
 	_on_leave_requested()
 
 func _input(_event):
-	if _try_continue(_event) or _try_onward(_event):
+	if _try_continue(_event):
 		get_viewport().set_input_as_handled()
+		return
+	if _onward_pressed(_event):
+		get_viewport().set_input_as_handled()
+		_request_onward()
 		return
 	if _event.is_action_released("interact"):
 		interact_held = false

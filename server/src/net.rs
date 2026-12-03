@@ -59,6 +59,7 @@ struct WriterPolicy {
     /// After a `MapInfo` or `Mission`, how long the reader may build the
     /// level without reading before either close applies.
     load_grace: Duration,
+    world_presentation: bool,
     /// This reader applies snapshot deltas (`DELTA_GAMEPLAY_VERSION`).
     deltas: bool,
 }
@@ -73,6 +74,8 @@ struct LoadGrace {
     window: Duration,
     /// The window's end and the ping clock when it opened.
     open: Option<(std::time::Instant, u64)>,
+    /// Only the first negotiated MapInfo gets the fixed first-draw window.
+    first_draw: Option<u32>,
     /// When the last window closed.
     resumed_at: Option<std::time::Instant>,
 }
@@ -82,10 +85,28 @@ impl LoadGrace {
         self.open = Some((now + self.window, self.traffic.now_us()));
     }
 
+    fn later_boundary(&mut self, map: Option<u32>, now: std::time::Instant) {
+        if let Some(first) = self.first_draw {
+            // Repeated facts for the same initial world cannot extend its
+            // deadline, even if the viewer never sends a receipt. Replacing
+            // that world abandons the old draw and starts an ordinary load.
+            if !self.traffic.first_world_presented() && map.is_none_or(|id| id == first) {
+                return;
+            }
+            self.first_draw = None;
+        }
+        self.begin(now);
+    }
+
     /// Whether a load window is open at `now`; closes it once it is over.
     fn active(&mut self, now: std::time::Instant) -> bool {
         if let Some((until, since)) = self.open {
-            if now < until && !self.traffic.answered_since(since) {
+            let finished = if self.first_draw.is_some() {
+                self.traffic.first_world_presented()
+            } else {
+                self.traffic.answered_since(since)
+            };
+            if now < until && !finished {
                 return true;
             }
             self.open = None;
@@ -207,15 +228,18 @@ where
 {
     let WriterMeters { traffic, probe } = meters;
     let mut sent_world = SentWorld::new(limits.deltas);
+    let mut first_draw_requested = limits.world_presentation;
     let mut grace = LoadGrace {
         traffic: Arc::clone(&traffic),
         window: limits.load_grace,
         open: None,
+        first_draw: None,
         resumed_at: None,
     };
     let mut ping = tokio::time::interval_at(tokio::time::Instant::now() + ping_every, ping_every);
     ping.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
     loop {
+        let mut first_map_sent = None;
         let (frame, stale_at) = tokio::select! {
             delivery = rx.recv() => {
                 let Some(delivery) = delivery else { break };
@@ -223,11 +247,16 @@ where
                 if let Some(probe) = &probe {
                     probe.taken(delivery.queued_at, taken);
                 }
-                if matches!(
-                    delivery.frame.message(),
-                    ServerMessage::MapInfo { .. } | ServerMessage::Mission { .. }
-                ) {
-                    grace.begin(taken);
+                match delivery.frame.message() {
+                    ServerMessage::MapInfo { map_id, .. } if first_draw_requested => {
+                        first_draw_requested = false;
+                        first_map_sent = Some(*map_id);
+                        grace.begin(taken);
+                        grace.first_draw = Some(*map_id);
+                    }
+                    ServerMessage::MapInfo { map_id, .. } => grace.later_boundary(Some(*map_id), taken),
+                    ServerMessage::Mission { .. } => grace.later_boundary(None, taken),
+                    _ => {}
                 }
                 let mut stale_at = grace.clock(delivery.queued_at) + limits.stale_after;
                 if grace.active(taken) {
@@ -305,6 +334,11 @@ where
         let allowed = stale_at.map_or(limits.send_timeout, |stale_at| {
             stale_at.saturating_duration_since(sending)
         });
+        if let Some(map_id) = first_map_sent {
+            // Arm at the write: a local viewer can echo before the sending
+            // task resumes. A failed write retires the socket anyway.
+            traffic.first_world_sent(map_id);
+        }
         match tokio::time::timeout(allowed, sink.send(frame)).await {
             Ok(Ok(())) => {}
             outcome => {
@@ -2003,6 +2037,10 @@ async fn read_session(
             left = true;
             continue;
         }
+        if let ClientMessage::WorldPresented { map_id } = message {
+            traffic.world_presented(map_id);
+            continue;
+        }
         if let ClientMessage::Board(request) = &message {
             let posted = matches!(request.op, crate::protocol::BoardOp::Post);
             let bytes = if posted {
@@ -2156,6 +2194,7 @@ async fn handle_connection(
     let role;
     let player_id;
     let traffic;
+    let first_draw_requested;
     // RAII returns seats after failed admission and development-party disconnect.
     // Solo admission consumes its permit for the server lifetime below.
     // A resume request parks the seat instead of returning it on a drop.
@@ -2184,7 +2223,9 @@ async fn handle_connection(
                 body: requested_body,
                 dress: requested_dress,
                 seat: seat_token,
+                world_presentation,
             }) => {
+                first_draw_requested = world_presentation;
                 let admitted = {
                     let mut nonces = policy
                         .nonces
@@ -2288,6 +2329,7 @@ async fn handle_connection(
                         body: Some(accepted.body),
                         duck: true,
                         fun_metrics: policy.fun_metrics,
+                        world_presentation,
                     };
                     if send_welcome(&mut ws_sink, &welcome, &traffic)
                         .await
@@ -2474,6 +2516,7 @@ async fn handle_connection(
                         body: player_id.map(|_| accepted_body),
                         duck: true,
                         fun_metrics: policy.fun_metrics,
+                        world_presentation,
                     };
 
                     if let Some(guard) = auto_join.as_ref() {
@@ -2638,6 +2681,7 @@ async fn handle_connection(
             stale_after: OUTBOUND_STALE_AFTER,
             read_behind_after: policy.limits.read_behind_after,
             load_grace: policy.limits.load_grace,
+            world_presentation: first_draw_requested,
             deltas: reader_version >= crate::protocol::DELTA_GAMEPLAY_VERSION,
         },
         policy.limits.ping_every,

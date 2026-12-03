@@ -10,6 +10,7 @@ class BufferedPeer extends RefCounted:
 	var packets: Array[PackedByteArray] = []
 	var state: WebSocketPeer.State = WebSocketPeer.STATE_OPEN
 	var polls: int = 0
+	var sent: Array[Dictionary] = []
 
 	func poll() -> void:
 		polls += 1
@@ -25,6 +26,10 @@ class BufferedPeer extends RefCounted:
 
 	func get_close_reason() -> String:
 		return ""
+
+	func send_text(text: String) -> Error:
+		sent.append(JSON.parse_string(text) as Dictionary)
+		return OK
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -57,6 +62,7 @@ func _run() -> void:
 			_check(ActorState.validation_error(rebuilt).is_empty(), "case %d rebuilds a valid fought world" % index)
 	_refusals(cases[0]["base"] if not cases.is_empty() else {})
 	_net_client()
+	_first_world_receipt()
 	if cases.size() > 2:
 		_slow_drain(cases[2])
 	if _failures == 0:
@@ -137,6 +143,37 @@ func _net_client() -> void:
 	client._handle_message(JSON.stringify(fought.get("delta", {}), "", true, true))
 	_check(errors.size() == 1 and errors[0] == SnapshotDelta.INVALID, "no delta reaches across a new map")
 	client.queue_free()
+
+func _first_world_receipt() -> void:
+	var client: Node = NET.new()
+	var peer := BufferedPeer.new()
+	root.add_child(client)
+	client.set_process(false)
+	client.socket = peer
+	client.role = "spectator"
+	var map := FileAccess.get_file_as_string("res://golden/larak_lot_map_info.json")
+	var map_id: int = int((JSON.parse_string(map) as Dictionary)["map_id"])
+	client.send_hello()
+	_check(not peer.sent.back().has("world_presentation"), "a consumer without a draw hook stays on ordinary liveness")
+	client.presents_world = true
+	client.send_hello()
+	_check(peer.sent.back().get("world_presentation") == true, "a viewer negotiates the receipt on Hello")
+	client._handle_message('{"type":"welcome"}')
+	client._handle_message(map)
+	client.world_presented(map_id)
+	_check(peer.sent.size() == 2, "an older server receives no new message")
+	client.send_hello()
+	client._handle_message('{"type":"welcome","world_presentation":true}')
+	client.world_presented(map_id)
+	client._handle_message(map)
+	client.world_presented(map_id + 1)
+	_check(peer.sent.size() == 3, "no early receipt or receipt for another map")
+	client.world_presented(map_id)
+	client.world_presented(map_id)
+	client._handle_message(map)
+	client.world_presented(map_id)
+	_check(peer.sent.size() == 4 and peer.sent.back().get("type") == "world_presented" and int(peer.sent.back().get("map_id", -1)) == map_id, "exactly one receipt despite duplicate calls and map resends")
+	client.free()
 
 ## A slow map and first world fill two separate frames. The event and delta
 ## behind them still arrive in order, including when the next poll sees close.

@@ -3,6 +3,20 @@ extends SceneTree
 const TOUR = preload("res://scripts/qa_tour.gd")
 var _failures: int = 0
 
+class ReceiptPeer extends RefCounted:
+	var receipts: Array[Dictionary] = []
+	var state := WebSocketPeer.STATE_OPEN
+
+	func get_ready_state() -> WebSocketPeer.State:
+		return state
+
+	func close() -> void:
+		state = WebSocketPeer.STATE_CLOSED
+
+	func send_text(text: String) -> Error:
+		receipts.append(JSON.parse_string(text) as Dictionary)
+		return OK
+
 func _initialize() -> void:
 	set_meta("fragr_automated", true)
 	set_meta("localexception_settings_path", "user://loading-first-%d.cfg" % OS.get_process_id())
@@ -41,6 +55,15 @@ func _run() -> void:
 	# Stop polling the deliberately unreachable connection. Geometry and
 	# snapshot ordering below are delivered at the real presenter boundaries.
 	scene.net_client.set_process(false)
+	var original_peer: Object = scene.net_client.socket
+	scene._connect_after_shell_draw("spectator", "Cancelled", scene._world_load_generation)
+	scene._begin_world_load()
+	await process_frame
+	await process_frame
+	_check(scene.net_client.socket == original_peer and not scene.net_client.is_processing(), "cancelling a delayed first connection leaves the old socket untouched")
+	var receipt_peer := ReceiptPeer.new()
+	scene.net_client.socket = receipt_peer
+	scene.net_client.presentation_map = 1
 	card = scene.get_node_or_null("LoadingCard") as LoadingCard
 	_check(card != null and card.visible and card.waiting_for_world and scene.controls_blocked(),
 		"the main scene already covers its default arena before the first frame")
@@ -60,16 +83,23 @@ func _run() -> void:
 	await process_frame
 	_check(card.visible and card.failed and card._return.visible and card._hint.text == tr("SABOTAGE_MATCH_FULL"),
 		"an error cancels queued reveal and offers return without exposing the world")
+	_check(receipt_peer.receipts.is_empty(), "an aborted generation never acknowledges its world")
 	scene._begin_world_load()
+	receipt_peer = ReceiptPeer.new()
+	scene.net_client.socket = receipt_peer
+	scene.net_client.presentation_map = 1
 	scene._queue_world_reveal({"map_id": 1})
 	await process_frame
 	_check(card.visible and card.waiting_for_world, "a new loading generation also requires geometry")
 	scene._on_map_info(info)
 	scene._queue_world_reveal({"map_id": 1})
+	_check(receipt_peer.receipts.is_empty(), "the matching snapshot still waits for the first frame")
 	for index: int in range(4):
 		await process_frame
 	_check(scene.get_node_or_null("LoadingCard") == null,
 		"spectator world becomes visible after matching readiness and a completed frame")
+	_check(receipt_peer.receipts.size() == 1 and receipt_peer.receipts[0].get("type") == "world_presented" and int(receipt_peer.receipts[0].get("map_id", -1)) == 1, "the matching draw acknowledges exactly its map")
+	scene.net_client.socket = original_peer
 	_check(scene.place_armed and scene.throw_armed,
 		"released devices accept a fresh press immediately after reveal")
 	Input.action_press("throw_grenade")

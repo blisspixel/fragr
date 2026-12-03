@@ -83,7 +83,7 @@ Live /v1/models: eleven_v4 (10,000 chars, cost multiplier 1.0), eleven_v4_turbo 
 
 | Gap | Evidence | Fix | Effort |
 |---|---|---|---|
-| Combat SFX comparison | First-light ambience uses v3. The six-cue combat comparison is open. | Compare two takes per model for the E-4/E-7 clipping, dark rocket and near-silent single shots. | S |
+| Combat SFX comparison | Two 48 kHz takes per model for six gameplay cues are ready for blind listening. | Choose the take that communicates each event during a fight. [Listening set and open choices](https://github.com/blisspixel/fragr/issues/548) | S |
 | TTS default v3, no similarity_boost | lib.rs:43, tts_request | default `eleven_v4` after a 10-line A/B; add `similarity_boost`, `seed`, `language_code: en`, `apply_text_normalization`, `previous_text/next_text` | S |
 | Billing provenance | SFX logs report the provider's numeric `character-cost` when supplied. | Store itemized costs and identifiers in the manifest. | S |
 | Music is prompt-only | music_request | add `composition_plan` items (v2.5 chunks), `seed`, `store_for_inpainting`, `/v1/music/detailed` to keep plan + song_id; plan-first workflow via free? (`/v1/music/plan` — check billing) | M |
@@ -161,7 +161,19 @@ Live /v1/models: eleven_v4 (10,000 chars, cost multiplier 1.0), eleven_v4_turbo 
   Keep `audio_effects` filters off character voices.
 
 ## 6. Cheap pilots before the next batch (all paid, need Nick's go)
-1. The v3 first-light courtyard loop measures -36.6 LUFS integrated and -21.1 dBTP before the Effects bus. Its 24 seconds cost 291 included credits on a 960-credit reservation. The game places it below the later harbour by 2.5 LU. Human listening and the separate six-cue combat comparison (two takes per model, pcm_48000) are open.
+1. The v3 first-light courtyard loop measures -36.6 LUFS integrated and -21.1 dBTP before the Effects bus. Its 24 seconds cost 291 included credits on a 960-credit reservation. The game places it below the later harbour by 2.5 LU. Human listening remains open.
 2. TTS v3 vs v4 on the chosen replacement Host voice and Elowen: 10 lines x 2 (~300 credits).
 3. Music plan pilot: one 60 s menu loop via v2.5 plan + store_for_inpainting + glue loop + stems
    (~1,000-2,000 credits + stem separation cost, unknown; check before).
+
+### Six-cue sound effects pilot
+
+The Repeater shot, rocket blast, Sabotage plant, defuse and detonation, and Conquest low-ticket warning each have two v2 and two v3 takes. Both models used the same prompt, duration and 48 kHz PCM format for each cue. The twelve archived v2 recordings supplied the baseline. The twelve new recordings used 252 included credits. The rocket currently shares the grenade blast, so a rocket-only selection needs its own playback mapping.
+
+| Measurement | v2 | v3 |
+|---|---:|---:|
+| Raw takes with at least three consecutive full-scale samples | 8 of 12 | 0 of 12 |
+| Raw Repeater take 1, integrated LUFS | -42.9 | -19.5 |
+| Raw Repeater take 2, integrated LUFS | -46.0 | -20.0 |
+
+After level matching, all 24 takes and six current references passed the loudness gate. They measured -22.22 to -22.00 LUFS integrated, with a maximum true peak of -1.064 dBTP. The listening set plays each cue alone, through its Godot player, and against the same arena recording. Human choices and any resulting replacements are open. The four archived CTF stingers are audition extras because the game currently presents those flag events through the HUD. [Pilot and listening instructions](https://github.com/blisspixel/fragr/issues/548)

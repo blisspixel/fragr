@@ -961,7 +961,10 @@ func _build_later() -> void:
 		blind.position = front + Vector3(0, 0, 0.012)
 		_static.add_child(blind)
 	for at: Vector3 in [Vector3(-14.0, 0.0, -1.0), Vector3(8.0, 0.0, -2.0)]:
-		_bicycle(at)
+		var bicycle: Node3D = preload("res://assets/models/campaign/refuge_bicycle.glb").instantiate()
+		bicycle.position = at
+		bicycle.rotation.y = PI
+		_static.add_child(bicycle)
 
 func _young_tree(at: Vector3) -> void:
 	var bark: StandardMaterial3D = _material(Color("5a4630"))
@@ -971,41 +974,6 @@ func _young_tree(at: Vector3) -> void:
 		var crown: MeshInstance3D = _box("Leaves", at + Vector3(float(index % 2) * 0.5 - 0.25, 2.6 + float(index / 2) * 0.5, float(index / 2) * 0.4 - 0.2), Vector3(1.4, 1.0, 1.3), leaves)
 		crown.rotation.y = float(index) * 0.6
 		_sway.append(crown)
-
-func _bicycle(at: Vector3) -> void:
-	var frame: StandardMaterial3D = _material(Color("8e4a34"))
-	var tyre: StandardMaterial3D = _material(Color("1e1e1e"))
-	# Standing on its stand along +X: open wheels upright in the X-Y plane,
-	# a tyre ring, four spokes and the hub.
-	var spoke: StandardMaterial3D = _material(Color("8a8478"))
-	for x: float in [-0.52, 0.52]:
-		var wheel: MeshInstance3D = MeshInstance3D.new()
-		wheel.name = "Tyre"
-		var ring: TorusMesh = TorusMesh.new()
-		ring.inner_radius = 0.28
-		ring.outer_radius = 0.34
-		ring.rings = 20
-		ring.ring_segments = 6
-		wheel.mesh = ring
-		wheel.material_override = tyre
-		wheel.position = at + Vector3(x, 0.34, 0)
-		# The torus lies in XZ; stand it up into XY.
-		wheel.rotation.x = PI * 0.5
-		_static.add_child(wheel)
-		for turn: int in range(2):
-			var rod: MeshInstance3D = _box("Spoke", at + Vector3(x, 0.34, 0), Vector3(0.56, 0.012, 0.012), spoke)
-			rod.rotation.z = PI * 0.25 + float(turn) * PI * 0.5
-		_box("Hub", at + Vector3(x, 0.34, 0), Vector3(0.08, 0.08, 0.06), frame)
-	_box("TopTube", at + Vector3(0.02, 0.72, 0), Vector3(0.62, 0.04, 0.04), frame)
-	var down: MeshInstance3D = _box("DownTube", at + Vector3(0.12, 0.52, 0), Vector3(0.66, 0.04, 0.04), frame)
-	down.rotation.z = 0.62
-	var seat_tube: MeshInstance3D = _box("SeatTube", at + Vector3(-0.22, 0.56, 0), Vector3(0.04, 0.5, 0.04), frame)
-	seat_tube.rotation.z = -0.25
-	_box("Chainstay", at + Vector3(-0.36, 0.34, 0), Vector3(0.36, 0.03, 0.06), frame)
-	_box("Seat", at + Vector3(-0.28, 0.84, 0), Vector3(0.24, 0.05, 0.1), tyre)
-	_box("Fork", at + Vector3(0.44, 0.55, 0), Vector3(0.04, 0.46, 0.04), frame)
-	_box("Bars", at + Vector3(0.4, 0.86, 0), Vector3(0.05, 0.04, 0.5), frame)
-	_box("Basket", at + Vector3(0.6, 0.76, 0), Vector3(0.26, 0.2, 0.32), _material(Color("8a6a40")))
 
 # ---------------------------------------------------------------- people
 

@@ -56,6 +56,7 @@ fn hello_welcome_and_snapshot_carry_an_allowlisted_body() {
         body: None,
         duck: false,
         fun_metrics: false,
+        world_presentation: false,
     };
     assert!(serde_json::to_value(&spectator)
         .unwrap()
