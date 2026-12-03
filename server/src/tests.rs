@@ -173,6 +173,7 @@ fn test_protocol_client_message_hello_serialization() {
         body: None,
         dress: None,
         seat: None,
+        world_presentation: false,
         gameplay_version: crate::protocol::GAMEPLAY_VERSION,
         geometry_version: crate::protocol::GEOMETRY_VERSION,
         role: Role::Agent,
@@ -191,6 +192,7 @@ fn test_protocol_client_message_hello_serialization() {
             body: _,
             dress: _,
             seat: None,
+            world_presentation: false,
             role,
             name,
             geometry_version,
@@ -233,6 +235,7 @@ fn test_protocol_server_message_welcome() {
         resume: None,
         duck: false,
         fun_metrics: false,
+        world_presentation: false,
     };
     let json = serde_json::to_string(&welcome).unwrap();
     assert!(json.contains(r#""type":"welcome""#));
@@ -247,6 +250,7 @@ fn test_protocol_server_message_welcome() {
         resume: None,
         duck: false,
         fun_metrics: false,
+        world_presentation: false,
     };
     let json = serde_json::to_string(&welcome_spectator).unwrap();
     assert!(json.contains(r#""player_id":null"#));
@@ -2943,6 +2947,7 @@ async fn test_net_ws_agent_hello_welcome_and_connected_command() {
             resume: _,
             duck,
             fun_metrics: false,
+            world_presentation: false,
         } => {
             assert!(duck);
             assert_eq!(mode_name, default_mode_name());
@@ -3049,6 +3054,7 @@ async fn test_net_ws_spectator_hello_no_player_id() {
             resume: _,
             duck,
             fun_metrics: false,
+            world_presentation: false,
         } => {
             assert!(duck);
             assert_eq!(mode_name, default_mode_name());
@@ -3835,6 +3841,7 @@ fn test_welcome_includes_mode_identity() {
         resume: None,
         duck: false,
         fun_metrics: false,
+        world_presentation: false,
     };
     let json = serde_json::to_value(&welcome).unwrap();
     assert_eq!(json["mode_name"], "Scrap League");

@@ -126,6 +126,10 @@ Initial handshake message. Must be sent immediately after connection.
   - `human`: Keyboard/mouse player, receives snapshots, sends actions
   - `agent`: Bot/MCP agent, receives snapshots, sends actions
 - `name`: Display name (shown in game and logs)
+- `world_presentation`: Optional boolean. A graphical client can send
+  `true` to request time to draw its first map. A supporting server echoes
+  `"world_presentation":true` in `Welcome`. If the field is absent or false
+  in the reply, the client uses ordinary WebSocket liveness.
 - `ticket`: optional. Absent when the server has no join secret. When
   `LOCALEXCEPTION_JOIN_SECRET` is set, a `human` or `agent` hello must carry a ticket.
   `v1.<unix exp>.<human|agent>.<64 lowercase hex>` stays valid when the process
@@ -383,8 +387,15 @@ a client that stopped reading may never see it) and a fighter that asked for
 resume keeps its pawn for the usual ten seconds. After the server sends a
 `MapInfo` or `Mission` it waits up to 30 seconds, or until the client answers
 a ping sent after that message, before applying this rule or the frame-age
-rule below: a client builds the level on its main thread and reads nothing
-meanwhile. A queued frame still unsent two and a half seconds after the tick
+rule below. With negotiated `world_presentation`, the first `MapInfo` on a
+connection starts a bounded presentation window. A WebSocket pong can arrive
+while the GPU is still compiling the first frame. The client sends
+`{"type":"world_presented","map_id":1}` with the actual map ID after receiving
+the matching snapshot and drawing the world. Headless Godot uses the next
+process frame. The receipt ends the window early. Its maximum is 30 seconds
+from the first map, including time spent receiving mission updates. The
+receipt has no effect on mission readiness, seats, or simulation. Later
+loads use the ordinary ping rule. A queued frame still unsent two and a half seconds after the tick
 queued it closes the socket quietly, like a dropped connection (see Snapshot).
 The server also closes a session with a stable code when it:
 

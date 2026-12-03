@@ -227,20 +227,25 @@ If the numbers move and the people do not, trust the people.
   that reached the gate were both Assisted on seed 44. The reference fighter
   boarded and used the hatch. The hesitant fighter lost four attempts there.
   For the next playtest, watch a newcomer approach the market on Standard.
+  In Single player, open Practice and development, select Planned Works and
+  launch the prototype. This starts with Fists, 100 health and no ammunition
+  and leaves the player's campaign save alone. Record whether the player
+  reaches the market at all before asking what caught their attention.
   Do they notice the service pocket, the Sweeper and the strip in time to
   choose a route? Depleted ammo occurred on wins as well as losses. A human
   run can distinguish a difficult choice from one the player never saw.
   In Still Here, Tern keeps watch at first light and Splice's repaired tram
-  motor sits on its stand. The refuge now has separate first-light and
-  years-later sound beds. Human timing, voice and the remaining
+  motor sits on its stand. Years later, two repaired bicycles stand in the
+  court. Each visit has its own harbour sound. Human timing, voice and the remaining
   [page stills](campaign/epilogue-still-here.md#owed-to-the-next-asset-round)
   remain open.
 - **Network field evidence (#434).** Two-machine jitter/loss, the real Godot
   client on a shaped link and stage 6's transport comparison remain open.
   Loopback simulation does not close them. Profile before pursuing more byte
   savings in `shot_results`; no speculative transport rewrite.
-- **Release acceptance.** v0.99.30 remains the packaged release. On a Windows
-  build from current source, give a new player a controller and let them watch
+- **Release acceptance.** v0.99.30 remains the public release. Use the Windows
+  playtest package linked from [#472](https://github.com/blisspixel/fragr/issues/472).
+  Give a new player a controller and let them watch
   a match, take a seat, and find their way back to watching. Also try the first
   campaign mission with the intro skipped. Can they say who they came for and
   what the transfer record will do?

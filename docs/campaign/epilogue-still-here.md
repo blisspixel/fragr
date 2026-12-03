@@ -125,7 +125,9 @@ The first-light workshop holds Splice's repaired tram motor on its tagged stand.
 A twenty-four-second recording plays on the Effects bus as you walk through
 the first-light court. The turn to years later replaces it with the
 thirty-second harbour recording. The harbour falls silent when Latch answers
-at the bench.
+at the bench. Two repaired step-through bicycles stand in the later court. Their
+rust enamel frames, green chain guards and dark tyres read from the walkway.
+[Bicycle source and finish](../plans/meshy-assets/e-bicycle.md).
 
 - **Unlock.** Only a saved run whose last step is the Level 20 survival opens
   the walk: Single Player offers Walk Still Here in place of Continue Run, and a
@@ -204,7 +206,6 @@ round entries are in the [October 23 asset round](../plans/asset-round-20261023.
 | Narration for the arrival, years-later and three Last Page pages | New (brief below) | `narration` plus `"timing": "narration"` on each shot |
 | Crowd variety: women, elders and children among free humans, so the Ascender, the Kneeler and Mara do not share the default human's face | H-8, [`c-civilian-ensembles`](../plans/meshy-assets/c-civilian-ensembles.md) | body kinds in `StillHereRefuge._person` |
 | Mara, Orrin and Sorrel in their own bodies | [`c-mara`](../plans/meshy-assets/c-mara.md), [`c-orrin`](../plans/meshy-assets/c-orrin.md), [`c-sorrel`](../plans/meshy-assets/c-sorrel.md), H-11 | `StillHereRefuge._person` |
-| A bicycle in place of the local box build | [`e-bicycle`](../plans/meshy-assets/e-bicycle.md) | `StillHereRefuge._bicycle` |
 | Still Here theme, credits and the wipe-failure cue | E-15 | coda credits |
 | Harbour display chime when the fragment shows | E-13 | `StillHereRefuge.show_fragment` |
 

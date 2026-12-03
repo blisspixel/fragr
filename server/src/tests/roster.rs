@@ -50,6 +50,7 @@ async fn join(url: &str, role: Role, name: &str) -> (Socket, Option<Uuid>) {
                 body: None,
                 dress: None,
                 seat: None,
+                world_presentation: false,
                 gameplay_version: crate::protocol::GAMEPLAY_VERSION,
                 geometry_version: crate::protocol::GEOMETRY_VERSION,
                 role,

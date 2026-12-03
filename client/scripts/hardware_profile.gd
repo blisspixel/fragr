@@ -23,8 +23,8 @@ const SEEDS: Array[Dictionary] = [
 	{"match": "hd graphics", "tier": RenderQuality.POTATO, "note": "older Intel integrated"},
 	{"match": "uhd graphics", "tier": RenderQuality.POTATO, "note": "Intel UHD integrated"},
 	{"match": "iris", "tier": RenderQuality.LOW, "note": "Intel Iris integrated"},
-	{"match": "arc(tm) graphics", "tier": RenderQuality.MEDIUM, "note": "Intel Arc integrated"},
-	{"match": "arc", "tier": RenderQuality.HIGH, "note": "Intel Arc"},
+	{"match": " arc graphics ", "tier": RenderQuality.MEDIUM, "note": "Intel Arc integrated"},
+	{"match": " arc ", "tier": RenderQuality.HIGH, "note": "Intel Arc"},
 	{"match": "890m", "tier": RenderQuality.MEDIUM, "note": "Radeon integrated"},
 	{"match": "880m", "tier": RenderQuality.MEDIUM, "note": "Radeon integrated"},
 	{"match": "780m", "tier": RenderQuality.MEDIUM, "note": "Radeon integrated"},
@@ -97,6 +97,9 @@ static func display_key(fingerprint: Dictionary) -> String:
 ## seeds above High, and a CPU or software adapter starts at the floor.
 static func seed(fingerprint: Dictionary) -> Dictionary:
 	var name: String = str(fingerprint.get("adapter", "")).to_lower()
+	# GL names may end in the kernel build (for example, "omarchy").
+	# Match Arc as a model word, including Intel's trademark spellings.
+	name = " " + name.replace("arc(tm)", "arc").replace("arc™", "arc") + " "
 	var type: int = int(fingerprint.get("adapter_type", RenderingDevice.DEVICE_TYPE_OTHER))
 	var found: Dictionary = {"tier": RenderQuality.MEDIUM, "note": "not in the hardware list"}
 	if type == RenderingDevice.DEVICE_TYPE_CPU:

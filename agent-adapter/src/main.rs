@@ -274,6 +274,7 @@ fn booth_or_fighter_hello(
         body: (!watch).then_some(body),
         dress: dress.filter(|_| !watch),
         seat: None,
+        world_presentation: false,
         gameplay_version: localexception_server::protocol::GAMEPLAY_VERSION,
         geometry_version: localexception_server::protocol::GEOMETRY_VERSION,
         role,
@@ -744,6 +745,7 @@ async fn run_scripted_bot(
         body: Some(body),
         dress: None,
         seat: None,
+        world_presentation: false,
         gameplay_version: localexception_server::protocol::GAMEPLAY_VERSION,
         geometry_version: localexception_server::protocol::GEOMETRY_VERSION,
         role: Role::Agent,
@@ -2095,6 +2097,7 @@ mod tests {
             body: None,
             dress: None,
             seat: None,
+            world_presentation: false,
             gameplay_version: localexception_server::protocol::GAMEPLAY_VERSION,
             geometry_version: localexception_server::protocol::GEOMETRY_VERSION,
             role: protocol::Role::Agent,
@@ -2272,6 +2275,7 @@ mod tests {
             body: None,
             dress: None,
             seat: None,
+            world_presentation: false,
             gameplay_version: localexception_server::protocol::GAMEPLAY_VERSION,
             geometry_version: localexception_server::protocol::GEOMETRY_VERSION,
             role: Role::Agent,
@@ -3800,6 +3804,7 @@ fn main() -> ExitCode {
                 resume: None,
                 duck: false,
                 fun_metrics: false,
+                world_presentation: false,
             };
             ws.send(Message::Text(
                 serde_json::to_string(&welcome).unwrap().into(),
@@ -4008,6 +4013,7 @@ fn main() -> ExitCode {
                 resume: None,
                 duck: false,
                 fun_metrics: false,
+                world_presentation: false,
             };
             ws.send(Message::Text(
                 serde_json::to_string(&welcome).unwrap().into(),

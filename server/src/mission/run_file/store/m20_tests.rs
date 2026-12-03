@@ -340,6 +340,7 @@ async fn open_still_here(
                 body: None,
                 dress: None,
                 seat: None,
+                world_presentation: false,
                 role: Role::Human,
                 name: "Still here".into(),
                 geometry_version: crate::protocol::GEOMETRY_VERSION,

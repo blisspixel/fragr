@@ -1,0 +1,47 @@
+{
+	"finish": "Court tyre rubber, rust enamel, Low Water green chain guard, leather grips and saddle, metal rack and ochre straps",
+	"fitted_sha256": "b35353e19f9aef902a334051c640db678961e3a33dfc4f23b58b6a31d563a947",
+	"id": "refuge-bicycle",
+	"prepared_bounds_m": [
+		1.72000026702881,
+		0.888879597187042,
+		0.60984343290329
+	],
+	"prepared_sha256": "31044640f862e433627d3f0ba2e78ba0df9e596acdbbe29fc1b5dfdc27e685ba",
+	"provenance": {
+		"credits_consumed": 30,
+		"finish_recipe": "tools/prepare_refuge_bicycle.gd",
+		"geometry_resolution": "standard",
+		"job": "refuge-bicycle-20261202",
+		"model": "meshy-7.1",
+		"provider_task": "01a23923-5310-74c2-8c9b-78c6b66a557e",
+		"reference": "client/art/production-20261003/prop_bicycle.png",
+		"reference_sha256": "e2cfa0bd004219b48683849fb85a9bcfdbbc7043a26edf881206e77c47e0f602",
+		"source": "image",
+		"target_polycount": 4500,
+		"texture_resolution": "2k"
+	},
+	"raw_file": "refuge-bicycle-20261202-0.glb",
+	"raw_sha256": "f6a3a7794773c3788f1d28aa2a7053ec2ee8b7033b38d86d93bc2fb9522a5006",
+	"runtime_selected": true,
+	"schema": 1,
+	"surfaces": 1,
+	"texture_filter": "nearest",
+	"topology": {
+		"boundary_edges": 397.0,
+		"boundary_loops": 106.0,
+		"degenerate_triangles": 0.0,
+		"largest_loops_edges": [
+			29.0,
+			28.0,
+			23.0,
+			18.0,
+			13.0
+		],
+		"nonmanifold_edges": 227.0,
+		"watertight": false,
+		"welded_vertices": 1934.0
+	},
+	"triangles": 3887,
+	"vertices": 8983
+}

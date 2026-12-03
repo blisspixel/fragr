@@ -276,6 +276,7 @@ async fn seat_task(
         body: None,
         dress: None,
         seat: None,
+        world_presentation: false,
         gameplay_version: localexception_server::protocol::GAMEPLAY_VERSION,
         geometry_version: localexception_server::protocol::GEOMETRY_VERSION,
         role,

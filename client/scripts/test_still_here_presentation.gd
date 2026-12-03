@@ -24,6 +24,13 @@ static func _tram_numbers(view: StillHereRefuge) -> int:
 			count += 1
 	return count
 
+static func _bicycles(view: StillHereRefuge) -> Array[Node3D]:
+	var models: Array[Node3D] = []
+	for node: Node in view.find_children("*", "Node3D", true, false):
+		if node.scene_file_path == "res://assets/models/campaign/refuge_bicycle.glb":
+			models.append(node as Node3D)
+	return models
+
 static func _ids(geometry: Dictionary, refuge: Dictionary) -> Array[String]:
 	var result: Array[String] = []
 	for person: Dictionary in EpilogueMissionState.people(geometry, refuge):
@@ -47,6 +54,7 @@ func _run() -> void:
 		hidden.append_array(indices))
 	refuge_view.configure_map(first)
 	await process_frame
+	_check(_bicycles(refuge_view).is_empty(), "the first-light court has no bicycles")
 	var motor: Node3D = refuge_view.find_child("TramMotor", true, false) as Node3D
 	_check(motor != null and motor.scene_file_path.ends_with("/tram_motor.glb"), "the workshop stand holds Splice's repaired motor")
 	var hush: AudioStreamPlayer = refuge_view._ambience
@@ -138,6 +146,15 @@ func _run() -> void:
 			break
 	refuge_view.apply_state(later_message["state"])
 	await process_frame
+	var bicycles: Array[Node3D] = _bicycles(refuge_view)
+	_check(bicycles.size() == 2, "two bicycles stand in the years-later court")
+	if bicycles.size() == 2:
+		var anchors: Array[Vector3] = [bicycles[0].position, bicycles[1].position]
+		_check(anchors.has(Vector3(-14.0, 0.0, -1.0)) and anchors.has(Vector3(8.0, 0.0, -2.0)),
+			"both later court placements keep their original footprint")
+		for bicycle: Node3D in bicycles:
+			_check(bicycle.basis.x.is_equal_approx(Vector3.LEFT) and bicycle.scale.is_equal_approx(Vector3.ONE),
+				"the finished bicycle faces along the court at its prepared scale")
 	var bed: AudioStreamPlayer = refuge_view._ambience
 	_check(not is_instance_valid(hush) or not hush.is_inside_tree(), "the first-light player leaves with its court")
 	_check(bed != null and bed.playing and bed.bus == &"Effects" and bed.stream.resource_path.ends_with("/refuge_morning.wav") and (bed.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "the later court loops the harbour bed on Effects")
@@ -389,6 +406,8 @@ func _run() -> void:
 
 	eye.queue_free()
 	refuge_view.clear_map()
+	for bicycle: Node3D in bicycles:
+		_check(not is_instance_valid(bicycle) or not bicycle.is_inside_tree(), "clearing the court retires each bicycle")
 	refuge_view.queue_free()
 	await process_frame
 	if failures == 0:

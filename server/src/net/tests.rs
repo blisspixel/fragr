@@ -628,6 +628,7 @@ async fn stalled_writer_times_out_and_wakes_connection_cleanup() {
 /// Writer limits for tests that are not about staleness.
 fn limits(send_timeout: Duration) -> WriterPolicy {
     WriterPolicy {
+        world_presentation: false,
         send_timeout,
         stale_after: Duration::from_secs(60),
         read_behind_after: Duration::from_secs(60),
@@ -724,6 +725,7 @@ async fn a_frame_queued_past_its_age_closes_the_writer_before_it_is_sent() {
             stale_after: Duration::from_millis(50),
             read_behind_after: Duration::from_secs(60),
             load_grace: Duration::ZERO,
+            world_presentation: false,
             deltas: false,
         },
         Duration::from_secs(60),
@@ -758,6 +760,7 @@ async fn a_blocked_send_closes_when_its_frame_goes_stale_not_at_the_send_timeout
             stale_after: Duration::from_millis(40),
             read_behind_after: Duration::from_secs(60),
             load_grace: Duration::ZERO,
+            world_presentation: false,
             deltas: false,
         },
         Duration::from_secs(60),
@@ -814,6 +817,7 @@ async fn a_reader_slower_than_the_tick_is_closed_once_its_backlog_goes_stale() {
             stale_after: Duration::from_millis(300),
             read_behind_after: Duration::from_secs(60),
             load_grace: Duration::ZERO,
+            world_presentation: false,
             deltas: false,
         },
         Duration::from_secs(60),
@@ -852,6 +856,7 @@ async fn a_slow_but_sufficient_link_is_never_closed() {
             stale_after: Duration::from_millis(300),
             read_behind_after: Duration::from_secs(60),
             load_grace: Duration::ZERO,
+            world_presentation: false,
             deltas: false,
         },
         Duration::from_secs(60),
@@ -979,12 +984,17 @@ struct LoadingWriter {
     changed: tokio::sync::watch::Receiver<StopSignal>,
     answering: Arc<std::sync::atomic::AtomicBool>,
     probe: Arc<WriterProbe>,
+    traffic: Arc<crate::metrics::ClientTraffic>,
     writer: tokio::task::JoinHandle<PingAnswerer>,
     /// Dropping it would stop the writer.
     _stop: tokio::sync::oneshot::Sender<()>,
 }
 
-fn loading_writer(load_grace: Duration, answering: bool) -> LoadingWriter {
+fn loading_writer(
+    load_grace: Duration,
+    answering: bool,
+    world_presentation: bool,
+) -> LoadingWriter {
     let (tx, rx) = outbound_channel(8);
     let (shutdown, changed) = tokio::sync::watch::channel(StopSignal::Open);
     let (stop_writer, stop) = tokio::sync::oneshot::channel();
@@ -1002,12 +1012,13 @@ fn loading_writer(load_grace: Duration, answering: bool) -> LoadingWriter {
         WriterPolicy {
             read_behind_after: Duration::from_millis(60),
             load_grace,
+            world_presentation,
             ..limits(Duration::from_secs(60))
         },
         Duration::from_millis(10),
         stop,
         WriterMeters {
-            traffic,
+            traffic: Arc::clone(&traffic),
             probe: Some(Arc::clone(&probe)),
         },
     ));
@@ -1016,6 +1027,7 @@ fn loading_writer(load_grace: Duration, answering: bool) -> LoadingWriter {
         changed,
         answering: flag,
         probe,
+        traffic,
         writer,
         _stop: stop_writer,
     }
@@ -1036,7 +1048,8 @@ async fn a_reader_building_a_level_keeps_its_socket_until_the_load_grace_ends() 
         writer,
         answering: _answering,
         _stop,
-    } = loading_writer(Duration::from_millis(500), false);
+        ..
+    } = loading_writer(Duration::from_millis(500), false, false);
     let started = std::time::Instant::now();
     tx.try_send(map_info()).unwrap();
     tokio::time::sleep(Duration::from_millis(300)).await;
@@ -1067,7 +1080,8 @@ async fn an_answer_after_the_map_ends_the_load_grace_early() {
         probe,
         writer,
         _stop,
-    } = loading_writer(Duration::from_secs(30), true);
+        ..
+    } = loading_writer(Duration::from_secs(30), true, false);
     tx.try_send(map_info()).unwrap();
     // The level is built: pings sent after the map come back.
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -1084,6 +1098,81 @@ async fn an_answer_after_the_map_ends_the_load_grace_early() {
     writer.await.unwrap();
     assert_eq!(probe.report().behind_closes, 1);
     drop(tx);
+}
+
+#[tokio::test]
+async fn first_draw_survives_prefetched_pongs_then_releases_the_ordinary_idle_bound() {
+    let load = loading_writer(Duration::from_secs(30), true, true);
+    let map = map_info();
+    let ServerMessage::MapInfo { map_id, .. } = map else {
+        unreachable!()
+    };
+    load.traffic.world_presented(map_id); // Nothing written yet.
+    load.tx.try_send(map).unwrap();
+    // The first poll reads both the map and a ping. A subsequent draw
+    // blocks longer than the normal socket idle limit.
+    timeout(Duration::from_secs(5), async {
+        while load.traffic.ping_ms().is_none() {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .unwrap();
+    load.traffic.world_presented(map_id + 1);
+    load.answering
+        .store(false, std::sync::atomic::Ordering::SeqCst);
+    tokio::time::sleep(Duration::from_millis(180)).await;
+    assert_eq!(*load.changed.borrow(), StopSignal::Open);
+    load.traffic.world_presented(map_id);
+    load.traffic.world_presented(map_id);
+    let mut changed = load.changed;
+    timeout(Duration::from_secs(3), changed.changed())
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(*changed.borrow_and_update(), StopSignal::Idle);
+    load.writer.await.unwrap();
+}
+
+#[test]
+fn first_draw_deadline_survives_repeated_facts_and_replacements_get_ordinary_grace() {
+    let now = std::time::Instant::now();
+    let window = Duration::from_millis(300);
+    let traffic = crate::metrics::ClientTraffic::new(Role::Spectator, Default::default());
+    let mut grace = LoadGrace {
+        traffic: Arc::clone(&traffic),
+        first_draw: Some(1),
+        window,
+        open: None,
+        resumed_at: None,
+    };
+    grace.begin(now);
+    traffic.first_world_sent(1);
+    grace.later_boundary(None, now + window / 2);
+    grace.later_boundary(Some(1), now + window);
+    assert!(!grace.active(now + window));
+    grace.later_boundary(None, now + window);
+    assert!(
+        !grace.active(now + window),
+        "mission repeats cannot restart an expired first draw"
+    );
+    grace.later_boundary(Some(2), now + window);
+    assert!(grace.first_draw.is_none() && grace.active(now + window));
+    traffic.world_presented(1);
+    assert!(
+        grace.active(now + window),
+        "the abandoned draw cannot release the replacement"
+    );
+
+    grace.first_draw = Some(1);
+    grace.begin(now);
+    grace.later_boundary(Some(2), now + window / 2);
+    assert!(grace.first_draw.is_none() && grace.active(now + window));
+    assert_eq!(
+        grace.until(),
+        Some(now + window + window / 2),
+        "a receipt immediately before rotation keeps the next full load window"
+    );
 }
 
 #[tokio::test]

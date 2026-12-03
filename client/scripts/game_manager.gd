@@ -424,6 +424,7 @@ func _ready():
 	_awaiting_map = true
 	net_client.requested_body = settings.player_body()
 	net_client.requested_dress = settings.player_dress()
+	net_client.presents_world = true
 	net_client.connect_to_server(role, player_name)
 	hud.set_mode(str(boot.get("hud_mode", "SPECTATING")))
 	_setup_radio()
@@ -1054,24 +1055,32 @@ func _begin_world_load() -> void:
 
 func _queue_world_reveal(snapshot: Dictionary) -> void:
 	var card: LoadingCard = get_node_or_null("LoadingCard") as LoadingCard
-	if card == null or not card.waiting_for_world or card.failed or _world_reveal_pending \
+	var map_id: int = int(snapshot.get("map_id", -1))
+	var curtain_waiting: bool = card != null and card.waiting_for_world
+	# A story page can already own the screen, or a resumed socket can
+	# already have a visible world. Those draws still settle initial loading.
+	if (not curtain_waiting and net_client.presentation_map != map_id) or (card != null and card.failed) or _world_reveal_pending \
 		or _awaiting_map or current_map_info.is_empty() \
 		or snapshot.get("map_id") != current_map_info.get("map_id"):
 		return
 	_world_reveal_pending = true
-	_reveal_world_after_draw.call_deferred(_world_load_generation)
+	_reveal_world_after_draw.call_deferred(_world_load_generation, map_id, net_client.socket)
 
-func _reveal_world_after_draw(generation: int) -> void:
+func _reveal_world_after_draw(generation: int, map_id: int, peer: Object) -> void:
 	# A real first draw occurs beneath the opaque card. Headless checks have no
 	# framebuffer and exercise lifecycle ordering on their next process frame.
 	if DisplayServer.get_name() == "headless":
 		await get_tree().process_frame
 	else:
 		await RenderingServer.frame_post_draw
-	if generation != _world_load_generation or _awaiting_map:
+	if generation != _world_load_generation:
 		return
 	_world_reveal_pending = false
+	if _awaiting_map or peer != net_client.socket or current_map_info.get("map_id") != map_id:
+		return
 	var card: LoadingCard = get_node_or_null("LoadingCard") as LoadingCard
+	if card == null or not card.failed:
+		net_client.world_presented(map_id)
 	if card != null and not card.failed:
 		card.finish_loading(is_human_player and not _mission_map())
 	if _benchmark:

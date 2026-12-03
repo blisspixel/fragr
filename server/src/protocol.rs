@@ -1193,6 +1193,13 @@ pub enum ClientMessage {
         /// its token is admitted. Never logged.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         seat: Option<String>,
+        /// The native viewer can acknowledge its first completed world draw.
+        #[serde(default, skip_serializing_if = "is_false")]
+        world_presentation: bool,
+    },
+    /// Receipt for the first negotiated MapInfo on this socket.
+    WorldPresented {
+        map_id: u32,
     },
     /// Explicit leave. A later socket close removes the pawn now.
     Leave,
@@ -1244,6 +1251,9 @@ pub enum ServerMessage {
         /// client can say so before anyone fights.
         #[serde(default)]
         fun_metrics: bool,
+        /// Echo of the viewer's request for a bounded first-draw grace period.
+        #[serde(default, skip_serializing_if = "is_false")]
+        world_presentation: bool,
     },
     /// The arena's shape: the bounds and the solids that block movement and
     /// shots. Sent once to every role on join and again to everyone when

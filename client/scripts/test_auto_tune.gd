@@ -289,6 +289,12 @@ func _deck_and_power() -> void:
 	_check(HardwareProfile.seed({"adapter": "AMD Radeon 780M Graphics"})["tier"] == RenderQuality.MEDIUM and HardwareProfile.seed({"adapter": "llvmpipe"})["tier"] == RenderQuality.POTATO
 		and HardwareProfile.seed({"adapter": "Unknown Device"})["tier"] == RenderQuality.MEDIUM and HardwareProfile.seed({"adapter": "NVIDIA GeForce RTX 4070", "renderer": "gl_compatibility"})["tier"] == RenderQuality.HIGH,
 		"the seed table guesses; unknown is Medium; Compatibility never seeds Ultra")
+	var mesa: String = "AMD Radeon 780M Graphics (radeonsi, phoenix, ACO, DRM 3.64, 7.2.15-4-omarchy)"
+	_check(HardwareProfile.seed({"adapter": mesa, "renderer": "gl_compatibility"}) == {"tier": RenderQuality.MEDIUM, "note": "Radeon integrated"}, "Mesa kernel suffix leaves the reported Radeon model intact")
+	_check(HardwareProfile.seed({"adapter": "Unknown GPU (Arch Linux)"})["note"] == "not in the hardware list", "a kernel name alone cannot identify an Arc")
+	for adapter: String in ["Intel(R) Arc(TM) A770 Graphics", "Arc A750", "Intel Arc™ B580 Graphics"]:
+		_check(HardwareProfile.seed({"adapter": adapter})["tier"] == RenderQuality.HIGH, "discrete Arc model recognized: " + adapter)
+	_check(HardwareProfile.seed({"adapter": "Intel(R) Arc(TM) Graphics"})["tier"] == RenderQuality.MEDIUM, "integrated Arc retains its distinct seed")
 	_check(HardwareProfile.integrated({"adapter": "Intel(R) Iris(R) Xe Graphics", "adapter_type": RenderingDevice.DEVICE_TYPE_OTHER}) and not HardwareProfile.integrated({"adapter": "x", "adapter_type": RenderingDevice.DEVICE_TYPE_DISCRETE_GPU}), "integrated graphics read from type, else name")
 	_check(HardwareProfile.is_apple_silicon({"os": "macOS", "driver": "metal"}) and not HardwareProfile.is_apple_silicon({"os": "macOS", "driver": "vulkan"}), "Apple silicon is macOS on Metal")
 	var supply: String = ProjectSettings.globalize_path(_dir.path_join("power"))
