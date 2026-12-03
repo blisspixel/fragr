@@ -21,6 +21,7 @@ func _press(action: StringName) -> void:
 	root.push_input(event)
 
 func _run() -> void:
+	var retirement: ClientRetirement = ClientRetirement.for_tree(self)
 	var listener: TCPServer = TCPServer.new()
 	if listener.listen(0, "127.0.0.1") != OK:
 		push_error("test_match_input_handoff: loopback listener failed")
@@ -31,6 +32,7 @@ func _run() -> void:
 	set_meta("localexception_boot", BenchmarkRun.boot_for(address, false, true))
 	change_scene_to_file("res://scenes/main.tscn")
 	await scene_changed
+	retirement.track_audio(current_scene)
 	_press(&"ui_cancel")
 	_check(current_scene == null and root.is_input_handled(), "benchmark Back consumes the event before detaching the match")
 	if current_scene == null:
@@ -49,6 +51,7 @@ func _run() -> void:
 	_press(&"ui_accept")
 	_check(current_scene == match_scene and not root.is_input_handled(), "Accept passes through before the onward prompt is armed")
 	match_scene._onward_armed = true
+	retirement.track_audio(match_scene)
 	_press(&"ui_accept")
 	_check(current_scene == null and root.is_input_handled(), "onward consumes Accept before detaching the match")
 	if current_scene == null:
@@ -58,6 +61,8 @@ func _run() -> void:
 	if current_scene != null:
 		current_scene.queue_free()
 	await process_frame
+	await process_frame
+	_check(await retirement.drain(), "match audio retires before the harness exits")
 	if _failures == 0:
 		print("test_match_input_handoff: PASS")
 	quit(0 if _failures == 0 else 1)
