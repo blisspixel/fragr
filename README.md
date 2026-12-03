@@ -118,7 +118,7 @@ WASD and mouse, keyboard-only controls and gamepads are supported; Xbox and
 PlayStation pads share one console-style layout with prompts named for the pad
 in hand. Press **J** to join, **L** to watch, and **Esc** for the match menu.
 In **Settings > Audio**, adjust the music, effects, story voice and announcer
-independently. The current development build defaults to **Big moments only**,
+independently. In v0.99.31, new profiles default to **Big moments only**,
 with at least 24 seconds between spoken Host highlights. Choose **On** for
 more commentary or **Off** for a quiet Host. Frags and objectives still show.
 Full controls, settings and save behavior are in the
