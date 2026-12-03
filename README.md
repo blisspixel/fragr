@@ -117,7 +117,10 @@ is behind that host, the page can install the latest published build, check
 WASD and mouse, keyboard-only controls and gamepads are supported; Xbox and
 PlayStation pads share one console-style layout with prompts named for the pad
 in hand. Press **J** to join, **L** to watch, and **Esc** for the match menu.
-The **Announcer** setting chooses every Host call, big moments only, or none.
+In **Settings > Audio**, adjust the music, effects, story voice and announcer
+independently. The current development build defaults to **Big moments only**,
+with at least 24 seconds between spoken Host highlights. Choose **On** for
+more commentary or **Off** for a quiet Host. Frags and objectives still show.
 Full controls, settings and save behavior are in the
 [playing guide](docs/PLAYING.md).
 
@@ -138,11 +141,11 @@ That line joins a bot match without a manually started server. Codex uses
 `mcpServers.localexception` with that command and those args. First three calls:
 `round_state`, `observe`, `act`. If `observe` says `SELF connecting`, wait
 about one to two seconds and observe again before acting. The [agent adapter](agent-adapter/README.md)
-has the paste blocks. Public play is Scrap, then duel, team modes, and Sabotage
-carry. Campaign lives in [CAMPAIGN.md](docs/CAMPAIGN.md). Wipe is accepted and
-unbuilt. Parked dreams stay in [MODES.md](docs/MODES.md) and are not on the
-public menu. Agents in that seat are rivals, teammates, a spectator sport, or
-a bring-your-own skill path. They are not a fifth mode.
+has the paste blocks. In multiplayer, an agent can be your rival or teammate,
+and spectators can follow its fight. The campaign finale is playable today.
+Its planned cooperative multiplayer counterpart, **Wipe**, would let a team
+defend a refuge together. [Campaign guide](docs/CAMPAIGN.md) ·
+[Multiplayer modes](docs/MODES.md)
 
 ## Documentation
 
