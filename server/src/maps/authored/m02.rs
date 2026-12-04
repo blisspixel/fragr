@@ -254,6 +254,9 @@ impl Definition {
         let mut previous: Option<String> = None;
         for objective in self.objectives {
             identity(&objective.id, seen)?;
+            if objective.id == "side_ward_secured" {
+                return Err(invalid("side_ward_secured is the Severe rescue objective"));
+            }
             // A linear authored chain gives exactly one legal next objective and
             // at most MAX_GATES + 1 prepared worlds. Branching needs a separate
             // explicit state-budget design before it enters the live mission.

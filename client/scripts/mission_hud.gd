@@ -9,7 +9,7 @@ const STAGE_SECONDS: float = 8.0
 ## Horizontal metres from an approach. Farther than this, the panel stays quiet.
 const NOTICE_RANGE: float = 4.0
 const PROGRESS_KEYS: Array[String] = ["m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "m15", "m16", "m17", "m18", "m19", "m20", "epilogue"]
-const M02_KNOWN: Array[String] = ["ward_reached", "companion_released", "party_departed"]
+const M02_KNOWN: Array[String] = ["ward_reached", "companion_released", "side_ward_secured", "party_departed"]
 const M02_USES: Array[String] = ["companion_released"]
 signal notice_requested(text: String)
 var _notice_attempt: String = ""
@@ -26,6 +26,7 @@ var state: Dictionary = {}
 var player_id: String = ""
 var _stage_phase: String = ""
 var _stage_left: float = 0.0
+var m02_ward: M02Ward
 var _card: PanelContainer
 var _copy: Label
 var _run_badge: Label
@@ -394,7 +395,8 @@ func _process(delta: float) -> void:
 		if chosen != _shown_template:
 			_render(chosen)
 	if _stage_left > 0.0:
-		_stage_left = maxf(0.0, _stage_left - delta)
+		if not _side_ward_card_waits():
+			_stage_left = maxf(0.0, _stage_left - delta)
 		if _card != null:
 			_card.visible = _stage_card_visible()
 	_status_left = maxf(0.0, _status_left - delta)
@@ -559,7 +561,29 @@ func _refresh_content() -> void:
 			use = tr("MISSION_USE_RECORD" if prompt["kind"] == "transfer_record" else "MISSION_USE_LIFT")
 	_show_prompt(use)
 
+func _side_ward_card_waits() -> bool:
+	return state.get("id") == MissionState.M02_ID and state.get("phase") == "in_progress" \
+		and is_instance_valid(m02_ward) and m02_ward.showing_release_caption() \
+		and state["m02"]["current"]["id"] == "side_ward_secured"
+
+## Remind only the fighter at the blocked exit, using the server's aboard fact.
+func _at_unfinished_rescue_exit() -> bool:
+	match state.get("id"):
+		MissionState.M02_ID:
+			if state["m02"]["current"]["id"] != "side_ward_secured":
+				return false
+		MissionState.M03_ID:
+			if state["m03"]["current"]["id"] != "siding_car":
+				return false
+		_: return false
+	for member: Dictionary in state["party"]:
+		if member["id"] == player_id:
+			return member["aboard"]
+	return false
+
 func _stage_card_visible() -> bool:
+	if _side_ward_card_waits():
+		return false
 	var phase := str(state.get("phase", ""))
 	# Still Here says nothing while the world turns or once it has ended.
 	if state.get("id") == MissionState.STILL_HERE_ID and (_copy == null or _copy.text.is_empty()):
@@ -567,7 +591,7 @@ func _stage_card_visible() -> bool:
 	if state.get("id") in [MissionState.M02_ID, MissionState.M03_ID, MissionState.M04_ID, MissionState.M05_ID, MissionState.M06_ID, MissionState.M07_ID, MissionState.M08_ID, MissionState.M09_ID, MissionState.M10_ID, MissionState.M11_ID, MissionState.M12_ID, MissionState.M13_ID, MissionState.M14_ID, MissionState.M15_ID, MissionState.M16_ID, MissionState.M17_ID, MissionState.M18_ID, MissionState.M19_ID, MissionState.M20_ID, MissionState.STILL_HERE_ID]:
 		# One line at most: a legal prompt replaces the objective line.
 		if phase == "in_progress":
-			return _stage_left > 0.0 and prompt_text.is_empty()
+			return prompt_text.is_empty() and (_stage_left > 0.0 or _at_unfinished_rescue_exit())
 		return true
 	if phase == "briefing" or phase == "departed":
 		return true
@@ -604,7 +628,7 @@ static func _stage_key(value: Dictionary) -> String:
 		return "%s:%s:%s" % [phase, objective, str(value.get("attempt", ""))]
 	if value.get("id") == MissionState.M03_ID and value.get("m03") is Dictionary:
 		var progress: Dictionary = value["m03"]
-		return "%s:%s:%s:%s:%s" % [phase, str(int(progress.get("mast_hp", 40)) == 0), str(progress.get("mast_secured", false)), str(progress.get("train_secured", false)), str(value.get("attempt", ""))]
+		return "%s:%s:%s:%s:%s" % [phase, str(progress.get("current", {}).get("id", "")), str(progress.get("mast_secured", false)), str(progress.get("train_secured", false)), str(value.get("attempt", ""))]
 	if value.get("id") != MissionState.M02_ID or not value.get("m02") is Dictionary:
 		return phase
 	var current: Variant = value["m02"].get("current")
@@ -670,6 +694,8 @@ func _refresh_m03() -> void:
 		_:
 			if int(progress["mast_hp"]) > 0:
 				line = _catalog("M03_OBJECTIVE_SHOOT_MAST" if progress["mast_secured"] else "M03_OBJECTIVE_CLEAR_MAST")
+			elif progress["current"]["id"] == "siding_car":
+				line = _catalog("M03_OBJECTIVE_FREE_SIDING")
 			else:
 				line = _catalog("M03_OBJECTIVE_BOARD_TRAIN" if progress["train_secured"] else "M03_OBJECTIVE_CLEAR_TRAIN")
 	_copy.text = line

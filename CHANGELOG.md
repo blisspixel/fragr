@@ -4,6 +4,18 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.32 - 2026-12-04
+
+- On Severe, freeing Latch in *Persons Unknown* leaves two captives in the
+  side ward who also need a way out. Clear their guards before heading for
+  the dock.
+- In *Scheduled Service*, Severe asks you to free the siding car before
+  boarding the locomotive. If you already freed the car on your way to the
+  mast, the rescue counts. Both rescues remain optional on Assisted and
+  Standard.
+- Campaign and multiplayer clients, servers and agent adapters now use
+  gameplay contract 70. Use matching builds when joining a host.
+
 ## v0.99.31 - 2026-12-03
 
 - Backing out of automatic graphics tuning returns to the benchmark menu.

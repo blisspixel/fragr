@@ -80,7 +80,10 @@ impl GameState {
             .collect();
         let mast_secured = self.encounters.is_complete(prepared.mast_encounter);
         let train_secured = self.encounters.is_complete(prepared.departure_encounter);
-        let departure_ready = run.phase == MissionPhase::InProgress
+        let siding_pending =
+            crate::protocol::m03_pending_siding(run.rules.difficulty, &progress.cars);
+        let departure_ready = !siding_pending
+            && run.phase == MissionPhase::InProgress
             && progress.mast_hp == 0
             && train_secured
             && !self.campaign_run_frozen()
@@ -111,6 +114,8 @@ impl GameState {
                     aim: geometry.mast.aim,
                 },
             })
+        } else if siding_pending {
+            geometry.siding_objective()
         } else {
             Some(MissionObjective {
                 id: "party_departed".into(),

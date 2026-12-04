@@ -441,8 +441,9 @@ static func m02_validation_error(message: Dictionary, geometry: Dictionary, prev
 	if value.has("run") and not valid_run(value):
 		return INVALID
 	var progress: Dictionary = value["m02"]
-	var total: int = int(geometry["total"])
-	if not progress.get("completed") is Array or not EquipmentState.integer(progress.get("total"), M02_MAX_OBJECTIVES) \
+	var rescue: bool = value["rules"]["difficulty"] == "severe" and geometry.get("side_ward", false)
+	var total: int = int(geometry["total"]) + int(rescue)
+	if not progress.get("completed") is Array or not EquipmentState.integer(progress.get("total"), total) \
 		or int(progress["total"]) != total or not EquipmentState.integer(progress.get("gate_mask"), 7) \
 		or not progress.get("ward_secured") is bool or not progress.get("side_ward_secured") is bool \
 		or progress.size() != ((7 if progress.has("current") else 6) if progress.has("evacuation") else (6 if progress.has("current") else 5)) \
@@ -462,7 +463,9 @@ static func m02_validation_error(message: Dictionary, geometry: Dictionary, prev
 		return INVALID
 	var seen: Array[String] = []
 	for id: Variant in completed:
-		if not valid_objective_id(id) or id in seen:
+		if not valid_objective_id(id) or id in seen \
+			or (id == "side_ward_secured") != (rescue and seen.size() + 2 == total) \
+			or (id == "side_ward_secured" and not progress["side_ward_secured"]):
 			return INVALID
 		seen.append(id)
 	if seen.count(M02_DEPARTURE) != (1 if departed else 0) or (departed and seen.back() != M02_DEPARTURE):
@@ -472,6 +475,9 @@ static func m02_validation_error(message: Dictionary, geometry: Dictionary, prev
 		var problem: String = _m02_objective_error(current, geometry, seen)
 		if not problem.is_empty():
 			return problem
+		if (current["id"] == "side_ward_secured") != (rescue and completed.size() + 2 == total) \
+			or (current["id"] == "side_ward_secured" and (progress["side_ward_secured"] or current["action"]["kind"] != "arrival")):
+			return INVALID
 		use_prompt = current["action"]["kind"] == "use" and value["phase"] == "in_progress"
 		if current["id"] == "companion_released" and not progress["ward_secured"]:
 			use_prompt = false

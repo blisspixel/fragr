@@ -962,10 +962,21 @@ fn living_enemies(session: &GameSession) -> usize {
 }
 
 fn ward_test_state() -> (GameState, Uuid) {
+    ward_test_state_on(crate::protocol::CampaignDifficulty::Standard, false)
+}
+
+fn ward_test_state_on(
+    difficulty: crate::protocol::CampaignDifficulty,
+    solo: bool,
+) -> (GameState, Uuid) {
     let map = AuthoredSource::Mission(MissionId::PersonsUnknown)
         .load()
         .unwrap();
     let mut state = GameState::with_authored_map(map);
+    state.set_campaign_difficulty(difficulty).unwrap();
+    if solo {
+        state.enable_campaign_run().unwrap();
+    }
     let id = Uuid::from_u128(0x02aa);
     state.add_player(id, "Release probe".into(), Role::Human);
     assert!(state.acknowledge_m02(id, 1));
@@ -1123,8 +1134,15 @@ fn ward_victory_precedes_the_local_release_and_a_second_use_is_inert() {
 }
 
 #[test]
-fn side_ward_clear_is_optional() {
-    let (mut state, id) = ward_test_state();
+fn only_severe_requires_the_side_ward_before_the_party_can_depart() {
+    use crate::protocol::CampaignDifficulty::{Assisted, Severe, Standard};
+    for difficulty in [Assisted, Standard, Severe] {
+        reach_dock_before_freeing_side_ward(difficulty);
+    }
+}
+
+fn reach_dock_before_freeing_side_ward(difficulty: crate::protocol::CampaignDifficulty) {
+    let (mut state, id) = ward_test_state_on(difficulty, true);
     let side_index = state
         .mission
         .as_ref()
@@ -1205,11 +1223,92 @@ fn side_ward_clear_is_optional() {
         .any(|player| { player.name == "side_ward_clerk" && player.hp > 0 }));
     [state.players[0].x, state.players[0].y, state.players[0].z] = [0.0, PLAYER_FLOOR_Y, 21.5];
     state.advance_m02();
-    assert!(
-        state.mission_departed(),
-        "the side ward cannot gate the dock"
-    );
+    let severe = difficulty == crate::protocol::CampaignDifficulty::Severe;
+    let mission = state.mission_state().unwrap();
+    mission.validate(state.tick).unwrap();
+    assert_eq!(state.mission_departed(), !severe);
+    let progress = mission.m02.unwrap();
+    assert_eq!(progress.total, 3 + u8::from(severe));
+    if severe {
+        assert_eq!(progress.completed, ["ward_reached", "companion_released"]);
+        let current = progress.current.unwrap();
+        assert_eq!(current.id, "side_ward_secured");
+        let MissionObjectiveAction::Arrival { feet, .. } = current.action else {
+            panic!("the Severe rescue must guide the party to the side ward")
+        };
+        state = reopen_quiet_m02_checkpoint(&mut state, id);
+        assert_eq!(
+            state
+                .mission_state()
+                .unwrap()
+                .m02
+                .unwrap()
+                .current
+                .unwrap()
+                .id,
+            "side_ward_secured"
+        );
+        [state.players[0].x, state.players[0].y, state.players[0].z] =
+            [feet[0], feet[1] + PLAYER_FLOOR_Y, feet[2]];
+        state.update_encounters();
+        state.advance_m02();
+        assert!(
+            !state.m02_side_ward_secured(),
+            "arrival alone cannot free the captives"
+        );
+        for guard in state
+            .players
+            .iter_mut()
+            .filter(|p| matches!(p.name.as_str(), "side_ward_clerk" | "side_ward_sweeper"))
+        {
+            guard.hp = 0;
+        }
+        state.update_encounters();
+        let mission = state.mission_state().unwrap();
+        mission.validate(state.tick).unwrap();
+        assert_eq!(mission.m02.unwrap().current.unwrap().id, "party_departed");
+        state = reopen_quiet_m02_checkpoint(&mut state, id);
+        assert!(state.m02_side_ward_secured());
+        [state.players[0].x, state.players[0].y, state.players[0].z] = [0., PLAYER_FLOOR_Y, 21.5];
+        state.advance_m02();
+        let mission = state.mission_state().unwrap();
+        mission.validate(state.tick).unwrap();
+        assert_eq!(mission.phase, MissionPhase::Departed);
+        assert_eq!(
+            mission.m02.unwrap().completed,
+            [
+                "ward_reached",
+                "companion_released",
+                "side_ward_secured",
+                "party_departed"
+            ]
+        );
+    }
+}
 
+fn reopen_quiet_m02_checkpoint(state: &mut GameState, id: Uuid) -> GameState {
+    state.update_campaign_checkpoint();
+    state.tick += crate::mission::checkpoint::CHECKPOINT_INTERVAL_TICKS;
+    state.update_campaign_checkpoint();
+    let document = state.campaign_run_document().unwrap().unwrap();
+    assert!(
+        document.checkpoint.is_some(),
+        "the quiet room produced a durable checkpoint"
+    );
+    assert_eq!(state.campaign_checkpoint_ticks().last(), Some(&state.tick));
+    let map = AuthoredSource::Mission(MissionId::PersonsUnknown)
+        .load()
+        .unwrap();
+    let mut reopened = GameState::with_authored_map(map);
+    reopened.load_campaign_run(&document).unwrap();
+    reopened.add_player(id, "Release probe".into(), Role::Human);
+    assert!(reopened.acknowledge_m02(id, 1));
+    reopened.update_campaign_checkpoint();
+    reopened
+}
+
+#[test]
+fn side_ward_requires_the_authored_guard_encounter() {
     let (mut optional, _) = ward_test_state();
     [
         optional.players[0].x,
@@ -1242,7 +1341,6 @@ fn side_ward_clear_is_optional() {
         enemy.hp = 0;
     }
     optional.update_encounters();
-    assert!(optional.encounters.is_complete(side_index));
     assert!(
         optional
             .mission_state()

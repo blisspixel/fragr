@@ -147,8 +147,8 @@ and the map version in observations, and closes its MCP game session if a map
 has unsupported or invalid geometry, or the server sends malformed JSON.
 Ground-filled legacy maps remain readable.
 
-The adapter sends the server crate's current gameplay contract (69 for private
-aim, arena weapon raise timing and spatial handling events). Production campaign and arcade servers refuse earlier
+The adapter sends the server crate's current gameplay contract (70 for the
+Severe rescue objectives in Persons Unknown and Scheduled Service). Production campaign and arcade servers refuse earlier
 clients with an update message. Use `localexception-agent-adapter` and the
 `LOCALEXCEPTION_` environment variables; the prior product identifiers are not
 aliases. A shared arcade room
@@ -199,7 +199,7 @@ no private aim. This is a slow observation of authoritative facts, not a second
 combat controller.
 
 `observe.mission.rules` reports the host's fixed difficulty (`assisted`, `standard`
-or `severe`) and tuning `revision` (currently 3). Humans, agents and spectators
+or `severe`) and tuning `revision` (currently 4). Humans, agents and spectators
 share these rules. Unknown revisions or changing rules fail validation, including
 across a same-mission geometry update. Difficulty does not alter MCP budgets or
 agent control frequency. Use matching builds when connecting to campaign servers.
@@ -277,15 +277,16 @@ combat or equipment target. Map changes replace navigation even with the same ID
 For the M02 development mission, `observe.mission.m02` carries completed IDs,
 objective count, prepared gate mask, the server-owned `ward_secured` and
 `side_ward_secured` facts. `observe.map.m02_side_ward` identifies whether the
-authored map has the optional room. When true, the mission state also carries
+authored map has the room. When true, the mission state also carries
 `evacuation` with its phase, two server-owned world-feet positions and final
 `evacuated` fact. Freeing the side ward and evacuating both captives are
 separate facts. This optional movement never gates
 player departure. The mission state also carries the current arrival region or
 physical use target. The target's decoration index refers to
 `observe.map.presentation`.
-`observe.map.m02_objectives` is present only for M02 and matches the mission's
-objective count; numeric map IDs alone do not identify a mission.
+`observe.map.m02_objectives` gives the authored count. Severe adds one when
+the map has a side ward. After Latch's release, follow the
+`side_ward_secured` arrival target and defeat its guards to unlock departure.
 M02 presentations may also contain `gate_locked` and `gate_open` lamp panels.
 They mirror each gate's real state in the current map and are never use
 targets; the adapter rejects a target that names one.
@@ -303,9 +304,10 @@ approach, boarding region, departure panel and optional car definitions.
 car's `released` fact and authoritative captive feet, and the current objective.
 `mast_disabled` is a `shoot` objective: aim and fire through the normal action
 channel after its guards are cleared. `interact` cannot damage the mast.
-Shutdown replaces MapInfo before presenting `party_departed` as a `use`
-objective. Cars release automatically after their own guards and local approach;
-they never gate boarding. `mission_ready` and `mission_continue` accept
+Shutdown replaces MapInfo before the next objective. On Severe, an unreleased
+`siding_car` becomes an `arrival` objective. Clear its guards and reach its
+platform. Cars release automatically. When the siding is free, or on either
+lower tier, follow `party_departed` to the train control. `mission_ready` and `mission_continue` accept
 `scheduled_service` with the observed attempt and run identity.
 
 For M04, `observe.map.m04` binds the six arrival objectives, clinic shutter,

@@ -1,6 +1,6 @@
 use crate::maps::{AuthoredSource, RuntimeMap};
-use crate::protocol::MissionId;
 use crate::protocol::{Action, LookAt, MissionPhase, MissionReady, Role, WeaponType};
+use crate::protocol::{CampaignDifficulty, MissionId};
 use crate::session::GameSession;
 use serde_json::json;
 use uuid::Uuid;
@@ -18,9 +18,14 @@ fn document() -> serde_json::Value {
             "companion_start":[-2,0,0],"cars":[{"id":"platform_car","requires_encounter":"car_watch","release":{"min":[-6,0,-2],"max":[-3,2,2]},"held":[[-5,0,0],[-5,0,1]],"safe":[[-8,0,0],[-8,0,1]]}]}})
 }
 fn fixture() -> (GameSession, Uuid) {
-    let map = crate::maps::AuthoredMap::read(serde_json::to_vec(&document()).unwrap().as_slice())
-        .unwrap();
+    car_fixture("platform_car", CampaignDifficulty::Standard)
+}
+fn car_fixture(car: &str, difficulty: CampaignDifficulty) -> (GameSession, Uuid) {
+    let mut doc = document();
+    doc["m03"]["cars"][0]["id"] = json!(car);
+    let map = crate::maps::AuthoredMap::read(serde_json::to_vec(&doc).unwrap().as_slice()).unwrap();
     let mut session = GameSession::with_authored_map(map);
+    session.state.set_campaign_difficulty(difficulty).unwrap();
     session.state.seed(42);
     let id = Uuid::from_u128(3003);
     session.state.add_player(id, "Visitor".into(), Role::Human);
@@ -210,14 +215,7 @@ fn m03_released_captives_wait_on_registered_segment_then_resume() {
     );
 }
 
-#[test]
-fn m03_departure_consumes_early_press_and_requires_final_clear_and_entire_party() {
-    let (mut session, id) = fixture();
-    ready(&mut session, id);
-    clear_group(&mut session, 0);
-    place(&mut session, id, [4., 0., 4.]);
-    shoot_pod(&mut session, id);
-    place(&mut session, id, [0., 0., 6.]);
+fn board_action(session: &GameSession) -> Action {
     let point = session
         .state
         .map
@@ -229,7 +227,7 @@ fn m03_departure_consumes_early_press_and_requires_final_clear_and_entire_party(
             &session.state.map.arena().solids,
         )
         .unwrap();
-    let aim = Action {
+    Action {
         interact: true,
         look_at: Some(LookAt {
             x: Some(point[0]),
@@ -238,7 +236,169 @@ fn m03_departure_consumes_early_press_and_requires_final_clear_and_entire_party(
             player_id: None,
         }),
         ..Default::default()
-    };
+    }
+}
+
+#[test]
+fn m03_severe_requires_the_guarded_siding_car_before_departure() {
+    use CampaignDifficulty::{Assisted, Severe, Standard};
+    for (difficulty, car, rescue_required) in [
+        (Severe, "siding_car", true),
+        (Standard, "siding_car", false),
+        (Assisted, "siding_car", false),
+        (Severe, "platform_car", false),
+    ] {
+        let (mut session, id) = car_fixture(car, difficulty);
+        ready(&mut session, id);
+        clear_group(&mut session, 0);
+        clear_group(&mut session, 1);
+        place(&mut session, id, [4., 0., 4.]);
+        shoot_pod(&mut session, id);
+        place(&mut session, id, [0., 0., 6.]);
+        let aim = board_action(&session);
+        session.state.set_action(id, aim);
+        session.state.tick(0.05);
+        if rescue_required {
+            let held = session.state.mission_state().unwrap();
+            held.validate(session.state.tick).unwrap();
+            assert_eq!(held.phase, MissionPhase::InProgress);
+            assert!(held.prompts.is_empty());
+            let facts = held.m03.as_ref().unwrap();
+            assert_eq!(
+                facts.current,
+                session.state.map.m03_geometry().unwrap().siding_objective()
+            );
+            assert_eq!(facts.mast_hp, 0);
+            assert!(facts.train_secured);
+            let mut bypass = held.clone();
+            bypass.phase = MissionPhase::Departed;
+            bypass.m03.as_mut().unwrap().current = None;
+            assert!(bypass.validate(session.state.tick).is_err());
+            place(&mut session, id, [-5., 0., 0.]);
+            session.state.advance_m03_captives(0.05);
+            assert!(session.state.m03_liberated_car_ids().is_empty());
+            // With its watch gone, the ordinary controller must lead a fighter
+            // from the train to the siding platform and back to a legal Use.
+            place(&mut session, id, [0., 0., 6.]);
+            clear_group(&mut session, 2);
+            let map = session.state.map.clone();
+            let mut controller = crate::mission::MissionClient::default();
+            controller
+                .replace_map_with_id(
+                    1003,
+                    None,
+                    false,
+                    None,
+                    map.half_extent(),
+                    &map.arena().solids,
+                    map.presentation_ref(),
+                )
+                .unwrap();
+            controller
+                .replace_map_with_m03(
+                    map.m03_geometry().as_ref(),
+                    map.half_extent(),
+                    &map.arena().solids,
+                    map.presentation_ref(),
+                )
+                .unwrap();
+            let mut navigator = crate::navigation::Navigator::default();
+            for _ in 0..300 {
+                controller
+                    .observe(session.state.tick, session.state.mission_state().unwrap())
+                    .unwrap();
+                let action = controller.steer(
+                    &mut navigator,
+                    map.navigation(),
+                    id,
+                    &session.state.snapshot(),
+                    Action::default(),
+                );
+                session.state.set_action(id, action);
+                session.tick_messages(0.05);
+                if session.state.mission_departed() {
+                    break;
+                }
+            }
+            assert_eq!(session.state.m03_liberated_car_ids(), ["siding_car"]);
+        } else {
+            assert!(session.state.m03_liberated_car_ids().is_empty());
+        }
+        assert!(session.state.mission_departed());
+        session
+            .state
+            .mission_state()
+            .unwrap()
+            .validate(session.state.tick)
+            .unwrap();
+    }
+}
+
+#[test]
+fn m03_severe_checkpoint_restores_mast_and_siding_objective() {
+    let mut doc = document();
+    doc["m03"]["cars"][0]["id"] = json!("siding_car");
+    let map = crate::maps::AuthoredMap::read(serde_json::to_vec(&doc).unwrap().as_slice()).unwrap();
+    let mut session = GameSession::with_authored_map(map.clone());
+    session.state.seed(42);
+    session
+        .state
+        .set_campaign_difficulty(CampaignDifficulty::Severe)
+        .unwrap();
+    session.state.enable_campaign_run().unwrap();
+    let id = Uuid::from_u128(3003);
+    session.state.add_player(id, "Visitor".into(), Role::Human);
+    ready(&mut session, id);
+    for group in 0..3 {
+        clear_group(&mut session, group);
+    }
+    place(&mut session, id, [4., 0., 4.]);
+    shoot_pod(&mut session, id);
+    for (feet, goal) in [
+        ([0., 0., 6.], "siding_car"),
+        ([-5., 0., 0.], "party_departed"),
+    ] {
+        place(&mut session, id, feet);
+        let after = session.state.tick;
+        for _ in 0..1300 {
+            session.tick_messages(0.05);
+            if session
+                .state
+                .campaign_checkpoint_ticks()
+                .last()
+                .is_some_and(|tick| *tick > after)
+            {
+                break;
+            }
+        }
+        let saved = session.state.campaign_run_document().unwrap().unwrap();
+        assert!(saved
+            .checkpoint
+            .as_ref()
+            .is_some_and(|checkpoint| checkpoint.tick > after));
+        let mut resumed = GameSession::with_authored_map(map.clone());
+        resumed.state.load_campaign_run(&saved).unwrap();
+        resumed.state.add_player(id, "Visitor".into(), Role::Human);
+        ready(&mut resumed, id);
+        resumed.tick_messages(0.05);
+        let restored = resumed.state.mission_state().unwrap();
+        restored.validate(resumed.state.tick).unwrap();
+        let facts = restored.m03.unwrap();
+        assert_eq!(restored.rules.difficulty, CampaignDifficulty::Severe);
+        assert_eq!(facts.mast_hp, 0);
+        assert_eq!(facts.current.unwrap().id, goal);
+    }
+}
+
+#[test]
+fn m03_departure_consumes_early_press_and_requires_final_clear_and_entire_party() {
+    let (mut session, id) = fixture();
+    ready(&mut session, id);
+    clear_group(&mut session, 0);
+    place(&mut session, id, [4., 0., 4.]);
+    shoot_pod(&mut session, id);
+    place(&mut session, id, [0., 0., 6.]);
+    let aim = board_action(&session);
     session.state.set_action(id, aim.clone());
     session.state.tick(0.05);
     assert!(!session.state.mission_departed());

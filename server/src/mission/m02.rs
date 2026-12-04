@@ -46,8 +46,7 @@ impl GameState {
         self.m02_encounter_complete("ward_guards")
     }
 
-    /// The optional group is independent of departure and resets with the
-    /// authored encounter state on Continue.
+    /// Continue restores the side ward with its authored encounter state.
     pub(crate) fn m02_side_ward_secured(&self) -> bool {
         self.m02_encounter_complete("side_ward_guards")
     }
@@ -83,7 +82,7 @@ impl GameState {
         let run = self.mission.as_ref()?;
         let progress = run.m02.as_ref()?;
         let prepared = run.initial_map.m02_objectives()?;
-        let current = prepared.objective(progress.index).and_then(|step| {
+        let mut current = prepared.objective(progress.index).and_then(|step| {
             Some(MissionObjective {
                 id: step.id.clone(),
                 action: if let Some(region) = &step.arrival {
@@ -98,9 +97,29 @@ impl GameState {
                 },
             })
         });
-        let completed = (0..progress.index)
+        let mut completed: Vec<_> = (0..progress.index)
             .filter_map(|index| prepared.objective(index).map(|step| step.id.clone()))
             .collect();
+        let rescue = run.severe_side_ward();
+        let side_ward_secured = self.m02_side_ward_secured();
+        let departure_index = prepared.len().checked_sub(1)?;
+        if let Some(region) = rescue.filter(|_| progress.index >= departure_index) {
+            if side_ward_secured {
+                completed.insert(departure_index, "side_ward_secured".into());
+            } else {
+                current = Some(MissionObjective {
+                    id: "side_ward_secured".into(),
+                    action: MissionObjectiveAction::Arrival {
+                        region: region.clone(),
+                        feet: [
+                            (region.min[0] + region.max[0]) * 0.5,
+                            region.min[1],
+                            (region.min[2] + region.max[2]) * 0.5,
+                        ],
+                    },
+                });
+            }
+        }
         let exit = prepared
             .objective(prepared.len().checked_sub(1)?)?
             .arrival
@@ -187,10 +206,10 @@ impl GameState {
             m19: None,
             m02: Some(M02ObjectiveState {
                 completed,
-                total: u8::try_from(prepared.len()).ok()?,
+                total: u8::try_from(prepared.len() + usize::from(rescue.is_some())).ok()?,
                 gate_mask: progress.gate_mask,
                 ward_secured: self.m02_ward_secured(),
-                side_ward_secured: self.m02_side_ward_secured(),
+                side_ward_secured,
                 evacuation: run
                     .initial_map
                     .has_m02_side_ward()
@@ -266,6 +285,9 @@ impl GameState {
                 && actor_active(self.mission.as_ref(), player.id, player.campaign)
         };
         let eligible = if objective.id == "party_departed" {
+            if run.severe_side_ward().is_some() && !self.m02_side_ward_secured() {
+                return;
+            }
             // Match M01's shared departure: every current participant counts.
             // A dead or unready member blocks the exit, even if another is aboard.
             let mut party = self
@@ -353,6 +375,20 @@ impl GameState {
             self.spawn_m02_companion();
         }
         tracing::info!(objective = %completed_id, gate_mask = next_mask, "M02 objective progressed");
+    }
+}
+
+impl MissionRun {
+    fn severe_side_ward(&self) -> Option<&crate::protocol::Region3> {
+        if self.rules.difficulty != crate::protocol::CampaignDifficulty::Severe {
+            return None;
+        }
+        self.initial_map
+            .encounters()
+            .iter()
+            .find(|encounter| encounter.id == "side_ward_guards")?
+            .regions
+            .first()
     }
 }
 

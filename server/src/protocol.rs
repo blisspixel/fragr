@@ -183,6 +183,7 @@ pub use m12::{
     M12AidVehicle, M12ChallengeState, M12MapGeometry, M12ObjectiveState, M12PumpGeometry,
     M12_OBJECTIVE_IDS, M12_PUMP_MAX_HP,
 };
+pub(crate) use mission::m03_pending_siding;
 pub(crate) use mission::CampaignSupply;
 pub use mission::{
     CampaignDifficulty, CampaignRules, CampaignRunState, CampaignRunStatus, InteractionKind,
@@ -989,7 +990,9 @@ pub const SHOT_SENSE_GAMEPLAY_VERSION: u32 = 67;
 pub const IDENTITY_GAMEPLAY_VERSION: u32 = 68;
 /// Private resolved aim cone, arena raise deadlines and spatial handling cues.
 pub const AIM_GAMEPLAY_VERSION: u32 = 69;
-pub const GAMEPLAY_VERSION: u32 = AIM_GAMEPLAY_VERSION;
+/// Severe includes the side ward and siding car in the departure objectives.
+pub const RESCUE_OBJECTIVES_GAMEPLAY_VERSION: u32 = 70;
+pub const GAMEPLAY_VERSION: u32 = RESCUE_OBJECTIVES_GAMEPLAY_VERSION;
 const _: () = assert!(
     GAMEPLAY_VERSION >= ZONES_GAMEPLAY_VERSION
         && GAMEPLAY_VERSION >= MAP_VOTE_GAMEPLAY_VERSION

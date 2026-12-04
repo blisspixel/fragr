@@ -461,7 +461,33 @@ fn mission_identifier(id: &str) -> bool {
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_')
 }
 
+pub(crate) fn m03_pending_siding(difficulty: CampaignDifficulty, cars: &[M03CarState]) -> bool {
+    difficulty == CampaignDifficulty::Severe
+        && cars
+            .iter()
+            .any(|car| car.id == "siding_car" && !car.released)
+}
+
 impl M03MapGeometry {
+    pub(crate) fn siding_objective(&self) -> Option<MissionObjective> {
+        let car = self.cars.iter().find(|car| car.id == "siding_car")?;
+        let region = &car.release;
+        // Prefer the platform side, inside the bundled siding watch's trigger.
+        // Every authored car registers its first held position inside the release.
+        let feet = if region.contains(car.safe[0]) {
+            car.safe[0]
+        } else {
+            car.held[0]
+        };
+        Some(MissionObjective {
+            id: car.id.clone(),
+            action: MissionObjectiveAction::Arrival {
+                region: region.clone(),
+                feet,
+            },
+        })
+    }
+
     pub fn validate(
         &self,
         half: f32,
@@ -517,6 +543,7 @@ impl M03MapGeometry {
             if !mission_identifier(&car.id)
                 || !ids.insert(&car.id)
                 || !car.release.valid(half)
+                || !car.release.contains(car.held[0])
                 || car
                     .held
                     .iter()
@@ -1160,10 +1187,11 @@ impl MissionState {
                             }))
                         || (self.id == MissionId::ScheduledService
                             && prompt.kind == InteractionKind::ObjectiveUse
-                            && self
-                                .m03
-                                .as_ref()
-                                .is_some_and(|m03| m03.mast_hp == 0 && m03.train_secured)
+                            && self.m03.as_ref().is_some_and(|m03| {
+                                m03.mast_hp == 0
+                                    && m03.train_secured
+                                    && !m03_pending_siding(self.rules.difficulty, &m03.cars)
+                            })
                             && !self.party.is_empty()
                             && self.party.iter().all(|p| p.alive && p.ready && p.aboard))
                         || (prompt.kind == InteractionKind::ObjectiveUse
@@ -1198,6 +1226,7 @@ impl MissionState {
 
     fn validate_m03(&self) -> Result<(), &'static str> {
         let state = self.m03.as_ref().ok_or("M03 state is missing")?;
+        let siding_pending = m03_pending_siding(self.rules.difficulty, &state.cars);
         if self.m02.is_some()
             || !matches!(
                 self.phase,
@@ -1213,7 +1242,7 @@ impl MissionState {
                     || state.train_secured
                     || state.cars.iter().any(|car| car.released)))
             || (self.phase == MissionPhase::Departed
-                && (state.mast_hp != 0 || !state.train_secured))
+                && (state.mast_hp != 0 || !state.train_secured || siding_pending))
         {
             return Err("invalid M03 progression");
         }
@@ -1244,6 +1273,9 @@ impl MissionState {
                 MissionObjectiveAction::Use { target }
                     if target.decoration < super::MAX_MAP_DECORATIONS
                         && target.approach.iter().all(|value| value.is_finite()) => {}
+                MissionObjectiveAction::Arrival { region, feet }
+                    if region.valid(crate::movement::MAX_HALF_EXTENT) && region.contains(*feet) => {
+                }
                 _ => return Err("invalid M03 objective target"),
             }
         }
@@ -1253,8 +1285,13 @@ impl MissionState {
                 if hp > 0
                     && current.id == "mast_disabled"
                     && matches!(current.action, MissionObjectiveAction::Shoot { .. }) => {}
-            (Some(current), _, 0)
-                if current.id == "party_departed"
+            (Some(current), MissionPhase::InProgress, 0)
+                if siding_pending
+                    && current.id == "siding_car"
+                    && matches!(current.action, MissionObjectiveAction::Arrival { .. }) => {}
+            (Some(current), MissionPhase::InProgress, 0)
+                if !siding_pending
+                    && current.id == "party_departed"
                     && matches!(current.action, MissionObjectiveAction::Use { .. }) => {}
             _ => return Err("invalid M03 current objective"),
         }
@@ -1263,10 +1300,13 @@ impl MissionState {
 
     fn validate_m02(&self) -> Result<(), &'static str> {
         let m02 = self.m02.as_ref().ok_or("M02 objective state is missing")?;
+        let rescue =
+            self.rules.difficulty == CampaignDifficulty::Severe && m02.evacuation.is_some();
+        let extra = u8::from(rescue);
         if !matches!(
             self.phase,
             MissionPhase::Briefing | MissionPhase::InProgress | MissionPhase::Departed
-        ) || !(1..=8).contains(&m02.total)
+        ) || !(1 + extra..=8 + extra).contains(&m02.total)
             || m02.completed.len() > usize::from(m02.total)
             || m02.gate_mask > 7
             || (self.phase == MissionPhase::Departed)
@@ -1285,6 +1325,26 @@ impl MissionState {
             })
         {
             return Err("invalid M02 objective progress");
+        }
+        for (index, id) in m02
+            .completed
+            .iter()
+            .chain(m02.current.iter().map(|s| &s.id))
+            .enumerate()
+        {
+            if (id == "side_ward_secured") != (rescue && index + 2 == usize::from(m02.total)) {
+                return Err("invalid M02 Severe rescue objective order");
+            }
+        }
+        if rescue
+            && (m02.completed.iter().any(|id| id == "side_ward_secured") && !m02.side_ward_secured
+                || m02.current.as_ref().is_some_and(|s| {
+                    s.id == "side_ward_secured"
+                        && (m02.side_ward_secured
+                            || !matches!(s.action, MissionObjectiveAction::Arrival { .. }))
+                }))
+        {
+            return Err("invalid M02 Severe rescue progress");
         }
         let valid_id = |id: &str| {
             !id.is_empty()

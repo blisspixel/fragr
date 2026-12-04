@@ -131,6 +131,7 @@ func _run() -> void:
 	var restart_phase: Dictionary = ready.duplicate(true)
 	restart_phase["tick"] = 38
 	_invalid(restart_phase, fallen_geometry, "terminal phase cannot regress", departed)
+	await _severe_siding(fallen, ready)
 	await _hud(message, freed, disabled, ready, departed)
 	_network(info, fallen, message, disabled)
 	await _mast_notice(info, fallen)
@@ -138,6 +139,52 @@ func _run() -> void:
 	if failures == 0:
 		print("test_m03_mission: PASS map-bound Shoot/Use, captive routes, monotonic progress, retry, party prompts, HUD and yard")
 	quit(0 if failures == 0 else 1)
+
+func _severe_siding(fallen: Dictionary, ready: Dictionary) -> void:
+	var info: Dictionary = fallen.duplicate(true)
+	var car: Dictionary = info["m03"]["cars"][0]
+	car["id"] = "siding_car"
+	car["safe"] = [[8.5, 0, -1], [8.5, 0, 1]]
+	var geometry: Dictionary = MissionState.geometry_for(info)
+	var held: Dictionary = ready.duplicate(true)
+	var state: Dictionary = held["state"]
+	state["rules"]["difficulty"] = "severe"
+	state["m03"]["cars"][0]["id"] = car["id"]
+	_invalid(held, geometry, "Severe cannot bypass a held siding car with the ordinary boarding objective")
+	state["m03"]["current"] = {"id": "siding_car", "action": {"kind": "arrival", "region": car["release"], "feet": car["safe"][0].duplicate()}}
+	_invalid(held, geometry, "a held siding car suppresses the train prompt")
+	state["prompts"] = []
+	_check(MissionState.validation_error(held, geometry).is_empty(), "Severe points to the siding car's platform")
+	var off_platform: Dictionary = info.duplicate(true)
+	off_platform["m03"]["cars"][0]["safe"] = [[8.5, 0, 5], [8.5, 0, 6]]
+	var fallback: Dictionary = held.duplicate(true)
+	fallback["state"]["m03"]["current"]["action"]["feet"] = car["held"][0]
+	_check(MissionState.validation_error(fallback, MissionState.geometry_for(off_platform)).is_empty(), "cars with a distant refuge guide the player to the captive's held position")
+	var forged: Dictionary = held.duplicate(true)
+	forged["state"]["m03"]["current"]["action"]["feet"] = [10, 0, 0]
+	_invalid(forged, geometry, "the car objective binds to the platform meet point")
+	var bypass: Dictionary = held.duplicate(true)
+	bypass["state"]["phase"] = "departed"
+	bypass["state"]["m03"].erase("current")
+	_invalid(bypass, geometry, "a terminal Severe state must record the siding rescue")
+	var released: Dictionary = held.duplicate(true)
+	released["state"]["m03"]["cars"][0]["released"] = true
+	released["state"]["m03"]["current"] = ready["state"]["m03"]["current"]
+	_check(MissionState.validation_error(released, geometry, held).is_empty(), "the released car returns the objective to boarding")
+	var display: MissionHud = MissionHud.new()
+	root.add_child(display)
+	await process_frame
+	display.apply(state, PLAYER)
+	_check(display._copy.text == "FREE THE SIDING CAR" and display._card.visible, "the guarded car has one short rescue instruction")
+	display._process(MissionHud.STAGE_SECONDS + 0.1)
+	_check(display._card.visible and display.prompt_text.is_empty(), "the train still explains why the player cannot board")
+	var away: Dictionary = state.duplicate(true)
+	away["party"][0]["aboard"] = false
+	display.apply(away, PLAYER)
+	_check(not display._card.visible, "leaving the blocked train quiets its reminder")
+	display.apply(released["state"], PLAYER)
+	_check(display._card.visible and display._copy.text == tr("M03_OBJECTIVE_BOARD_TRAIN"), "freeing the car restages the boarding instruction")
+	display.queue_free()
 
 func _hud(message: Dictionary, freed: Dictionary, disabled: Dictionary, ready: Dictionary, departed: Dictionary) -> void:
 	var display: MissionHud = MissionHud.new()
