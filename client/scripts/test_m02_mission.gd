@@ -432,6 +432,14 @@ func _rescue_card(rescue: Dictionary, before_release: Dictionary) -> void:
 		hud._process(0.01)
 		_expect(hud._card.visible and hud._copy.text == "FREE THE SIDE-WARD CAPTIVES" and hud._stage_left > 7.9,
 			"players have the full objective window after watching or skipping the reveal")
+		hud._process(MissionHud.STAGE_SECONDS)
+		_expect(not hud._card.visible, "the side-ward reminder stays quiet away from the dock")
+		var dock: Dictionary = rescue["state"].duplicate(true)
+		dock["party"][0]["aboard"] = true
+		hud.apply(dock, PLAYER)
+		_expect(hud._card.visible and hud.prompt_text.is_empty(), "the dock explains the outstanding rescue after the first cue expires")
+		hud.apply(dock, "")
+		_expect(not hud._card.visible, "a spectator gets no personal blocked-exit reminder")
 		hud.free()
 		ward.free()
 

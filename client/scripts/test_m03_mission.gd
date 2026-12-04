@@ -177,6 +177,11 @@ func _severe_siding(fallen: Dictionary, ready: Dictionary) -> void:
 	display.apply(state, PLAYER)
 	_check(display._copy.text == "FREE THE SIDING CAR" and display._card.visible, "the guarded car has one short rescue instruction")
 	display._process(MissionHud.STAGE_SECONDS + 0.1)
+	_check(display._card.visible and display.prompt_text.is_empty(), "the train still explains why the player cannot board")
+	var away: Dictionary = state.duplicate(true)
+	away["party"][0]["aboard"] = false
+	display.apply(away, PLAYER)
+	_check(not display._card.visible, "leaving the blocked train quiets its reminder")
 	display.apply(released["state"], PLAYER)
 	_check(display._card.visible and display._copy.text == tr("M03_OBJECTIVE_BOARD_TRAIN"), "freeing the car restages the boarding instruction")
 	display.queue_free()

@@ -566,6 +566,21 @@ func _side_ward_card_waits() -> bool:
 		and is_instance_valid(m02_ward) and m02_ward.showing_release_caption() \
 		and state["m02"]["current"]["id"] == "side_ward_secured"
 
+## Remind only the fighter at the blocked exit, using the server's aboard fact.
+func _at_unfinished_rescue_exit() -> bool:
+	match state.get("id"):
+		MissionState.M02_ID:
+			if state["m02"]["current"]["id"] != "side_ward_secured":
+				return false
+		MissionState.M03_ID:
+			if state["m03"]["current"]["id"] != "siding_car":
+				return false
+		_: return false
+	for member: Dictionary in state["party"]:
+		if member["id"] == player_id:
+			return member["aboard"]
+	return false
+
 func _stage_card_visible() -> bool:
 	if _side_ward_card_waits():
 		return false
@@ -576,7 +591,7 @@ func _stage_card_visible() -> bool:
 	if state.get("id") in [MissionState.M02_ID, MissionState.M03_ID, MissionState.M04_ID, MissionState.M05_ID, MissionState.M06_ID, MissionState.M07_ID, MissionState.M08_ID, MissionState.M09_ID, MissionState.M10_ID, MissionState.M11_ID, MissionState.M12_ID, MissionState.M13_ID, MissionState.M14_ID, MissionState.M15_ID, MissionState.M16_ID, MissionState.M17_ID, MissionState.M18_ID, MissionState.M19_ID, MissionState.M20_ID, MissionState.STILL_HERE_ID]:
 		# One line at most: a legal prompt replaces the objective line.
 		if phase == "in_progress":
-			return _stage_left > 0.0 and prompt_text.is_empty()
+			return prompt_text.is_empty() and (_stage_left > 0.0 or _at_unfinished_rescue_exit())
 		return true
 	if phase == "briefing" or phase == "departed":
 		return true
