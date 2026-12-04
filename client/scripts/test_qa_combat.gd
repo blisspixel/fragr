@@ -120,6 +120,18 @@ func _run() -> void:
 	magazine["loaded"][0].erase("ready_at")
 	magazine["loaded"].append({"weapon":"tack","rounds":40})
 	_check(not QaCombat.reload_needed(magazine), "rounds parked in another gun are not spare reserve")
+	_check(QaCombat.fire_strip_needs_pickup(magazine), "a capture cannot use rounds parked in another magazine")
+	var rail: Dictionary = {"selected":"rail", "weapons":["fists","rail"], "loaded":[{"weapon":"rail","rounds":0}], "ammo":[{"pool":"cells","rounds":0}]}
+	_check(QaCombat.fire_strip_needs_pickup(rail), "the finite dry Rail needs a pickup before the shot")
+	rail["weapons"] = ["rail"]
+	_check(not QaCombat.fire_strip_needs_pickup(rail), "a weapon-only Rail can reload from its unlimited reserve")
+	rail["weapons"] = ["fists","rail"]
+	rail["ammo"][0]["rounds"] = 3
+	_check(not QaCombat.fire_strip_needs_pickup(rail), "spare cells supply an ordinary reload")
+	rail["loaded"][0]["ready_at"] = 42
+	_check(not QaCombat.fire_strip_needs_pickup(rail), "an active reload can finish")
+	rail["loaded"][0] = {"weapon":"rail","rounds":3}
+	_check(not QaCombat.fire_strip_needs_pickup(rail), "a loaded Rail is ready to fire")
 	_check(not QaCombat.reload_needed({"selected":"flechette","ammo":[{"pool":"bullets","rounds":40}]}), "older single-count agents are not given reload behavior")
 	var carried: Dictionary = {"selected": "flechette", "ammo": [{"pool": "bullets", "rounds": 76}, {"pool": "shells", "rounds": 32}, {"pool": "cells", "rounds": 1}],
 		"loaded": [{"weapon": "flechette", "rounds": 20}]}

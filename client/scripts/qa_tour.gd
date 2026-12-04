@@ -811,7 +811,7 @@ func _run() -> void:
 		if strip_frames > 0:
 			var strip_name: String = "%02d_%s_strip.png" % [_results.size() + 1, state_name]
 			await _capture_strip(state, strip_frames, strip_name)
-			_strip_for_state = strip_name
+			_strip_for_state = strip_name if _capture_images.has(_out_dir.path_join(strip_name)) else ""
 		else:
 			_strip_for_state = ""
 			_probe_frames = 0
@@ -1805,7 +1805,8 @@ func _capture_strip(state: Dictionary, frames: int, file_name: String) -> void:
 		push_error("qa_tour: no node named " + probe_name + " to watch")
 		_failed = true
 	if trigger == "fire":
-		await _await_fire_strip(state, probe)
+		if not await _await_fire_strip(state, probe):
+			return
 		if state.get("single_shot", false):
 			Input.action_release("fire")
 	var jump_start: Vector3 = Vector3.ZERO
@@ -1961,40 +1962,47 @@ func _capture_strip(state: Dictionary, frames: int, file_name: String) -> void:
 ## Framing can outlive the selected pawn. Reestablish the actual live input
 ## premise at the trigger boundary, and permit one respawn if a bot kills it
 ## before a visible effect arrives. An alive pawn without an effect still fails.
-func _await_fire_strip(state: Dictionary, probe: Node) -> void:
+func _await_fire_strip(state: Dictionary, probe: Node) -> bool:
 	var manager: Node = _game_manager()
 	for attempt: int in range(2):
 		Input.action_release("fire")
 		if not await _wait_live_joined_fighter(str(state.get("name", "fire strip"))):
-			return
+			return false
 		if state.has("weapon"):
 			await _select_weapon(str(state["weapon"]))
 		if state.has("aim_pitch"):
 			await _set_aim_pitch(float(state["aim_pitch"]))
 		var receipt: Dictionary = {"before": _fire_strip_status(), "respawn_retry": attempt}
 		_fire_strip_report.append(receipt)
-		var empty_loadout: Dictionary = _equipment().duplicate(true)
-		if QaCombat.reload_needed(empty_loadout):
-			# Fire strips use the same finite human magazines as ordinary play.
-			# Request one normal reload and wait for the authoritative reply.
-			receipt["reload_before"] = empty_loadout
+		var loadout: Dictionary = _equipment().duplicate(true)
+		var selected: String = str(loadout.get("selected", ""))
+		if EquipmentState.shots(loadout, selected) == 0 and _local_human_alive(manager):
+			var magazine: Dictionary = EquipmentState.magazine(loadout, selected)
+			var pending: bool = magazine.has("ready_at")
+			if QaCombat.fire_strip_needs_pickup(loadout):
+				receipt["unsupplied"] = loadout
+				push_error("qa_tour: %s cannot fire %s: no loaded rounds or available reserve" % [state.get("name", "fire strip"), selected])
+				_failed = true
+				return false
+			receipt["reload_before"] = loadout
 			var reload_started: int = Time.get_ticks_msec()
-			var press: InputEventAction = InputEventAction.new()
-			press.action = "reload"
-			press.pressed = true
-			Input.parse_input_event(press)
-			var release: InputEventAction = press.duplicate()
-			release.pressed = false
-			Input.parse_input_event(release)
+			if not pending:
+				var press: InputEventAction = InputEventAction.new()
+				press.action = "reload"
+				press.pressed = true
+				Input.parse_input_event(press)
+				var release: InputEventAction = press.duplicate()
+				release.pressed = false
+				Input.parse_input_event(release)
 			var reload_deadline: int = reload_started + 2500
-			while EquipmentState.shots(_equipment(), str(empty_loadout["selected"])) == 0 and Time.get_ticks_msec() < reload_deadline:
+			while _local_human_alive(manager) and EquipmentState.shots(_equipment(), selected) == 0 and Time.get_ticks_msec() < reload_deadline:
 				await process_frame
 			receipt["reload_after"] = _equipment().duplicate(true)
 			receipt["reload_elapsed_ms"] = Time.get_ticks_msec() - reload_started
-			if EquipmentState.shots(_equipment(), str(empty_loadout["selected"])) <= 0:
+			if _local_human_alive(manager) and EquipmentState.shots(_equipment(), selected) <= 0:
 				push_error("qa_tour: ordinary reload did not produce loaded rounds within 2500 ms")
 				_failed = true
-				return
+				return false
 		if not _local_human_alive(manager):
 			receipt["interrupted_by_death"] = true
 			continue
@@ -2018,10 +2026,13 @@ func _await_fire_strip(state: Dictionary, probe: Node) -> void:
 		receipt["after"] = _fire_strip_status()
 		receipt["effect_seen"] = probe != null and _probe_active(probe, state)
 		if probe == null or receipt["effect_seen"] or _local_human_alive(manager):
-			return
+			return true
 		receipt["interrupted_by_death"] = true
 		Input.action_release("fire")
 	Input.action_release("fire")
+	push_error("qa_tour: fighter died during both fire strip attempts")
+	_failed = true
+	return false
 
 func _fire_strip_status() -> Dictionary:
 	var manager: Node = _game_manager()
