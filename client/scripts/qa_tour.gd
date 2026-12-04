@@ -811,7 +811,7 @@ func _run() -> void:
 		if strip_frames > 0:
 			var strip_name: String = "%02d_%s_strip.png" % [_results.size() + 1, state_name]
 			await _capture_strip(state, strip_frames, strip_name)
-			_strip_for_state = strip_name
+			_strip_for_state = strip_name if _capture_images.has(_out_dir.path_join(strip_name)) else ""
 		else:
 			_strip_for_state = ""
 			_probe_frames = 0
