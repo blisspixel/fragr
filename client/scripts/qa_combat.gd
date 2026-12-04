@@ -345,6 +345,14 @@ func engage(manager: Node, me: Dictionary, target: Dictionary, solids: Array, an
 	if not loadout.is_empty() and EquipmentState.shots(loadout, loadout["selected"]) != 0 and allow_fire:
 		Input.action_press("fire")
 
+## A shot capture needs an ordinary pickup if an empty gun cannot reload.
+static func fire_strip_needs_pickup(loadout: Dictionary) -> bool:
+	var selected: String = str(loadout.get("selected", ""))
+	if EquipmentState.shots(loadout, selected) != 0:
+		return false
+	var magazine: Dictionary = EquipmentState.magazine(loadout, selected)
+	return magazine.is_empty() or (not magazine.has("ready_at") and EquipmentState.reserve(loadout, selected) == 0)
+
 static func reload_needed(loadout: Dictionary) -> bool:
 	var selected: String = str(loadout.get("selected", ""))
 	var pool: String = str(EquipmentState.POOLS.get(selected, ""))
