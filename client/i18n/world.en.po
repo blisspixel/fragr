@@ -235,7 +235,7 @@ msgid "MENU_CAMPAIGN"
 msgstr "SINGLE PLAYER CAMPAIGN"
 
 msgid "MENU_M01_DESCRIPTION"
-msgstr "Latch has been taken. Enter Annex 67 and find the transfer record.\nOpening mission slice. Starts a local game."
+msgstr "The Union took your friend Latch.\nThe rewrite will make them obey every order.\nFind their transfer record in Annex 67."
 
 msgid "MENU_PRACTICE"
 msgstr "ARCADE PRACTICE"

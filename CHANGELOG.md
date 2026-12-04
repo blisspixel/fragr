@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.33 - 2026-12-04
+
+- Recall Notice introduces Latch as your friend and explains the Union rewrite
+  on the Single Player menu, before you choose whether to watch the intro.
+- On X11, the Practice mission dropdown uses a native popup window.
+
 ## v0.99.32 - 2026-12-04
 
 - On Severe, freeing Latch in *Persons Unknown* leaves two captives in the

@@ -603,6 +603,9 @@ func _page_practice() -> void:
 	_label(tr("M05_MENU_DEVELOPMENT"))
 	var selector: OptionButton = OptionButton.new()
 	selector.name = "DevelopmentMission"
+	# Godot 4.7.2's embedded popup mishandles parent focus signals in X11 release builds.
+	if DisplayServer.get_name() == "X11":
+		selector.get_popup().force_native = true
 	selector.custom_minimum_size.y = 46.0
 	for key: String in ["MISSION_M02_GRAYBOX", "M03_PROTOTYPE_TITLE", "M04_PROTOTYPE_TITLE", "M05_PROTOTYPE_TITLE", "M06_PROTOTYPE_TITLE", "M07_PROTOTYPE_TITLE", "M08_PROTOTYPE_TITLE", "M09_PROTOTYPE_TITLE", "M10_PROTOTYPE_TITLE", "M11_PROTOTYPE_TITLE", "M12_PROTOTYPE_TITLE", "M13_PROTOTYPE_TITLE", "M14_PROTOTYPE_TITLE", "M15_PROTOTYPE_TITLE", "M16_PROTOTYPE_TITLE", "M17_PROTOTYPE_TITLE", "M18_PROTOTYPE_TITLE", "M19_PROTOTYPE_TITLE", "M20_PROTOTYPE_TITLE", "STILL_HERE_PROTOTYPE_TITLE"]:
 		selector.add_item(tr(key))
