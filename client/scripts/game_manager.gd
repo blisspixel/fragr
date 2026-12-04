@@ -578,6 +578,7 @@ func _ready():
 		traveling_shots = TravelingShots.new()
 		traveling_shots.name = "TravelingShots"
 		add_child(traveling_shots)
+	mission_hud.m02_ward = m02_ward
 
 ## The opaque loading shell itself has cold GPU pipelines. Start consuming
 ## the host's handshake deadline only when the viewer can poll its socket.

@@ -163,6 +163,8 @@ impl MissionClient {
                 approach: geometry.mast.approach,
                 aim: geometry.mast.aim,
             })
+        } else if crate::protocol::m03_pending_siding(state.rules.difficulty, &facts.cars) {
+            geometry.siding_objective().map(|goal| goal.action)
         } else if state.phase != MissionPhase::Departed {
             Some(MissionObjectiveAction::Use {
                 target: geometry.departure.clone(),
@@ -272,7 +274,20 @@ impl MissionClient {
                 };
                 self.steer_m02_use(navigator, world, id, snapshot, action, feet, &target, point)
             }
-            MissionObjectiveAction::Arrival { .. } => Action::default(),
+            MissionObjectiveAction::Arrival { feet: goal, .. } => {
+                self.press_down = false;
+                navigator.steer(
+                    world,
+                    feet,
+                    NavigationGoal {
+                        feet: goal,
+                        combat: false,
+                    },
+                    action,
+                    snapshot.tick,
+                    true,
+                )
+            }
         }
     }
     pub fn replace_map_with_m03(
@@ -669,7 +684,10 @@ impl MissionClient {
         } else if state.id == MissionId::PersonsUnknown {
             self.m02_map.as_ref().is_some_and(|map| {
                 state.m02.as_ref().is_some_and(|m02| {
-                    m02.total == map.total && m02.evacuation.is_some() == map.side_ward
+                    let rescue = map.side_ward
+                        && state.rules.difficulty == crate::protocol::CampaignDifficulty::Severe;
+                    m02.total == map.total + u8::from(rescue)
+                        && m02.evacuation.is_some() == map.side_ward
                 })
             })
         } else {

@@ -102,6 +102,20 @@ func _run() -> void:
 	var exit: Dictionary = _state(["ward_reached", "companion_released"], _arrival("party_departed", 4), "in_progress", [], 1, 21, true)
 	var done: Dictionary = _state(["ward_reached", "companion_released", "party_departed"], null, "departed", [], 1, 22, true)
 	var optional_room: Dictionary = _state(["ward_reached"], _use(), "in_progress", [], 1, 21, true, true)
+	var rescue: Dictionary = exit.duplicate(true)
+	rescue["state"]["rules"]["difficulty"] = "severe"
+	rescue["state"]["m02"]["total"] = 4
+	rescue["state"]["m02"]["current"] = _arrival("side_ward_secured", 7)
+	_expect(MissionState.validation_error(rescue, geometry).is_empty(), "Severe shows the live rescue after freeing Latch")
+	_rescue_card(rescue, use)
+	var unearned_exit: Dictionary = rescue.duplicate(true)
+	unearned_exit["state"]["m02"]["current"] = exit["state"]["m02"]["current"]
+	_expect(not MissionState.validation_error(unearned_exit, geometry).is_empty(), "Severe cannot skip the side ward for the dock")
+	unearned_exit["state"]["m02"]["completed"].append("side_ward_secured")
+	_expect(not MissionState.validation_error(unearned_exit, geometry).is_empty(), "living guards forbid an unearned rescue")
+	var severe_small: Dictionary = no_side_ward.duplicate(true)
+	severe_small["state"]["rules"]["difficulty"] = "severe"
+	_expect(MissionState.validation_error(severe_small, small_geometry).is_empty(), "Severe on a generic map never invents a rescue")
 	for valid: Dictionary in [first, ward_fight, use, exit, done, optional_room]:
 		_expect(MissionState.validation_error(valid, geometry).is_empty(), "valid M02 state accepted: " + str(valid["state"]["m02"]))
 	var briefing: Dictionary = _state([], _arrival("ward_reached", -4), "briefing")
@@ -387,11 +401,39 @@ func _hud(first: Dictionary, ward_fight: Dictionary, use: Dictionary, exit: Dict
 	hud.apply(unknown, PLAYER)
 	_expect(hud._copy.text == tr("M02_OBJECTIVE_UNKNOWN"), "an unregistered objective uses neutral copy")
 	for key: String in ["M02_OBJECTIVE_WARD_REACHED", "M02_OBJECTIVE_COMPANION_RELEASED", "M02_OBJECTIVE_COMPANION_SECURED",
-		"M02_OBJECTIVE_PARTY_DEPARTED", "M02_OBJECTIVE_UNKNOWN",
+		"M02_OBJECTIVE_PARTY_DEPARTED", MissionHud.objective_key("side_ward_secured"), "M02_OBJECTIVE_UNKNOWN",
 		"M02_USE_CONSOLE", "M02_USE_COMPANION_RELEASED", "M02_WAITING", "M02_DEPARTED",
 		"MISSION_M02_GRAYBOX", "MENU_M02_DEVELOPMENT", "MENU_EXIT_DEVELOPMENT"]:
 		_expect(tr(key) != key and not tr(key).contains("\n"), "localized single line: " + key)
 	hud.queue_free()
+
+func _rescue_card(rescue: Dictionary, before_release: Dictionary) -> void:
+	for skip: bool in [false, true]:
+		var ward: M02Ward = M02Ward.new()
+		root.add_child(ward)
+		var info: Dictionary = _map()
+		info.erase("presentation")
+		info["solids"] = [{"min_x": 8.0, "max_x": 9.0, "bottom": 0.0, "top": 2.6, "min_z": -13.0, "max_z": -9.0}]
+		ward.configure_map(info)
+		ward.apply_state(before_release["state"])
+		ward.apply_state(rescue["state"])
+		var hud: MissionHud = MissionHud.new()
+		root.add_child(hud)
+		hud.m02_ward = ward
+		hud.apply(rescue["state"], PLAYER)
+		hud._process(MissionHud.STAGE_SECONDS)
+		_expect(not hud._card.visible and is_equal_approx(hud._stage_left, MissionHud.STAGE_SECONDS),
+			"the side-ward card gives the restraint caption its own time")
+		if skip:
+			ward.skip_presentation()
+		else:
+			for frame: int in range(121):
+				ward._process(0.1)
+		hud._process(0.01)
+		_expect(hud._card.visible and hud._copy.text == "FREE THE SIDE-WARD CAPTIVES" and hud._stage_left > 7.9,
+			"players have the full objective window after watching or skipping the reveal")
+		hud.free()
+		ward.free()
 
 func _evacuation_hud(moving: Dictionary, waiting: Dictionary, arrived: Dictionary, frozen: Dictionary, no_side_ward: Dictionary) -> void:
 	var hud: MissionHud = MissionHud.new()

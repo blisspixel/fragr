@@ -196,9 +196,6 @@ impl Definition {
                 }
             }
             for car in &geometry.cars {
-                if !car.release.contains(car.held[0]) {
-                    return Err(invalid("M03 release region must cover the car"));
-                }
                 for (held, safe) in car.held.iter().zip(car.safe) {
                     if !nav.walkable(*held, safe) {
                         return Err(invalid("M03 captive evacuation must be a walkable segment"));

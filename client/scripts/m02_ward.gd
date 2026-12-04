@@ -258,6 +258,9 @@ func _input(event: InputEvent) -> void:
 		skip_presentation()
 		get_viewport().set_input_as_handled()
 
+func showing_release_caption() -> bool:
+	return _built and _released and _caption_left > 0.0
+
 ## Skip affects no game state. The second bay and list remain open.
 func skip_presentation() -> void:
 	if not _built or not _released:

@@ -5,9 +5,8 @@ Shared [world direction](../design/earth.md) and
 [character, voice and scene continuity](../design/characters.md) govern assets
 and staging. This anchor is a production target, not finished-appearance evidence.
 
-**Status:** planned, accepted 2026-09-25, unbuilt. A new level in the
-[twenty-level expansion](../plans/campaign-expansion.md); no ten-mission
-counterpart. [Story arc](story-arc.md).
+**Status:** connected campaign level. The authored yard, mast, car releases
+and train departure are playable. [Story arc](story-arc.md).
 
 | Episode | Place | New | First run | Par | Doors |
 |---|---|---|---|---|---|
@@ -119,14 +118,16 @@ the far end shows open country and, on the horizon, a smudge that is Low Water.
 - A six on the signal box's back ladder: its roof, reached from a car roof by
   a readable jump, holds Bullets and a sightline over the mast crest.
 
-**Brief.** Assisted: open the first car. Standard adds: open every car,
-including the two on the side siding. Severe adds: kill the mast Jammer before
-it fires a second pulse.
+**Brief.** Disable the mast, clear the train platform and board together.
+Assisted and Standard let you choose which cars to free. On Severe the train waits for you to free
+the two captives in the western siding car. Clear their watch and reach the
+car to open it. Doing this on the way to the mast counts. If the mast falls
+first, the objective sends you back for them.
 
 **Par and the runner's line.** 4:00. Up the first ladder and along the car
-roofs of lane two, dropping only for the mast crest. It skips platform one's
-cars, which is why the runner's line and a full Standard brief pull against
-each other.
+roofs of lane two, dropping only for the mast crest. The direct line skips the
+siding. A Severe runner can weave the rescue into the approach before climbing
+for the mast.
 
 **Story in play.** Page in: "The freight yard on the complex's spur. Twenty
 minutes later. A recall train is loading for Low Water, and a mast is jamming

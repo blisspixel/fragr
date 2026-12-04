@@ -83,6 +83,11 @@ Difficulty changes authored rosters, resources and optional challenges rather
 than relying on health inflation. Core story and rescue objectives remain on
 every difficulty; higher tiers can add secondary objectives.
 
+On Severe, Persons Unknown requires freeing the side ward before leaving the
+dock. In Scheduled Service, the crew must release the captives in the siding
+car before leaving the yard. Both rescues are optional on Assisted and
+Standard.
+
 Secondary objectives can require destroying an extra security relay, retrieving
 supplies, or taking a harder extraction route, all fights or arrivals. They are shown clearly and do not
 silently remove the main story from the easiest setting.

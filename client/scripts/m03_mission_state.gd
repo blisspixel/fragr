@@ -85,7 +85,8 @@ static func map_error(info: Dictionary) -> String:
 	var ids: Array[String] = []
 	for car: Variant in value["cars"]:
 		if not _exact(car, ["id", "release", "held", "safe"]) or not MissionState.valid_objective_id(car["id"]) \
-			or car["id"] in ids or not _region(car["release"], half) or not _pair(car["held"], half) or not _pair(car["safe"], half):
+			or car["id"] in ids or not _region(car["release"], half) or not _pair(car["held"], half) or not _pair(car["safe"], half) \
+			or not _inside(car["held"][0], car["release"]):
 			return MissionState.INVALID
 		ids.append(car["id"])
 		for person: int in range(2):
@@ -137,6 +138,21 @@ static func validation_error(message: Dictionary, geometry: Dictionary, previous
 		return MissionState.INVALID
 	if value["phase"] == "briefing" and (int(progress["mast_hp"]) != MAST_HP or progress["mast_secured"] or progress["train_secured"]):
 		return MissionState.INVALID
+	var pending_siding: Dictionary = {}
+	for index: int in range(progress["cars"].size()):
+		var car: Variant = progress["cars"][index]
+		var bound: Dictionary = geometry["m03"]["cars"][index]
+		if not _exact(car, ["id", "released", "captives"]) or car["id"] != bound["id"] or not car["released"] is bool \
+			or not _pair(car["captives"], float(geometry["half_extent"])) or (value["phase"] == "briefing" and car["released"]):
+			return MissionState.INVALID
+		if value["rules"]["difficulty"] == "severe" and car["id"] == "siding_car" and not car["released"]:
+			pending_siding = bound
+		for person: int in range(2):
+			var valid: bool = _released_point(car["captives"][person], bound["held"][person], bound["safe"][person]) if car["released"] else _same_point(car["captives"][person], bound["held"][person])
+			if not valid:
+				return MissionState.INVALID
+	if departed and not pending_siding.is_empty():
+		return MissionState.INVALID
 	if not departed:
 		var current: Variant = progress["current"]
 		if not _exact(current, ["id", "action"]):
@@ -145,20 +161,15 @@ static func validation_error(message: Dictionary, geometry: Dictionary, previous
 		if int(progress["mast_hp"]) > 0:
 			var mast: Dictionary = geometry["m03"]["mast"]
 			expected = {"id": "mast_disabled", "action": {"kind": "shoot", "solid": mast["solid"], "approach": mast["approach"], "aim": mast["aim"]}}
+		elif not pending_siding.is_empty():
+			var region: Dictionary = pending_siding["release"]
+			var safe: Array = pending_siding["safe"][0]
+			var feet: Array = safe if _inside(safe, region) else pending_siding["held"][0]
+			expected = {"id": "siding_car", "action": {"kind": "arrival", "region": region, "feet": feet}}
 		else:
 			expected = {"id": "party_departed", "action": {"kind": "use", "target": geometry["m03"]["departure"]}}
 		if current != expected:
 			return MissionState.INVALID
-	for index: int in range(progress["cars"].size()):
-		var car: Variant = progress["cars"][index]
-		var bound: Dictionary = geometry["m03"]["cars"][index]
-		if not _exact(car, ["id", "released", "captives"]) or car["id"] != bound["id"] or not car["released"] is bool \
-			or not _pair(car["captives"], float(geometry["half_extent"])) or (value["phase"] == "briefing" and car["released"]):
-			return MissionState.INVALID
-		for person: int in range(2):
-			var valid: bool = _released_point(car["captives"][person], bound["held"][person], bound["safe"][person]) if car["released"] else _same_point(car["captives"][person], bound["held"][person])
-			if not valid:
-				return MissionState.INVALID
 	var party: Dictionary = {}
 	var aboard: bool = not value["party"].is_empty()
 	for member: Variant in value["party"]:
@@ -177,7 +188,7 @@ static func validation_error(message: Dictionary, geometry: Dictionary, previous
 		return MissionState.INVALID
 	var prompted: Array[String] = []
 	for prompt: Variant in value["prompts"]:
-		if value["phase"] != "in_progress" or int(progress["mast_hp"]) != 0 or not progress["train_secured"] or not aboard \
+		if value["phase"] != "in_progress" or int(progress["mast_hp"]) != 0 or not progress["train_secured"] or not pending_siding.is_empty() or not aboard \
 			or not _exact(prompt, ["player_id", "kind"]) or prompt["kind"] != "objective_use" \
 			or not prompt["player_id"] is String or not party.has(prompt["player_id"]) or prompt["player_id"] in prompted:
 			return MissionState.INVALID

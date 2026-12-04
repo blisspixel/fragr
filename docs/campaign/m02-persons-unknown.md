@@ -9,7 +9,7 @@ and staging. This anchor is a production target, not finished-appearance evidenc
 two-Clerk Shotgun introduction, single Crawler, later pack, guarded Latch
 release and cross-mission run carry have seeded engineering checks in stacked
 drafts. The officer's [upper mezzanine](../plans/m02-floor-gantry.md),
-[optional side ward](../plans/m02-side-ward.md) and
+[side ward](../plans/m02-side-ward.md) and
 [maintenance circulation](../plans/m02-maintenance-circulation.md) are also in
 draft review. [Draft #278](https://github.com/blisspixel/fragr/pull/278) moves
 the optional captives from that ward to the dock under server authority. The
@@ -112,7 +112,7 @@ side-ward return loops around processing machinery after Latch's release.
 | Antechamber | Workroom with cover and a view into the ward | Recover after the stair and read the ward before entering it |
 | Ward | Open ward around the restraint frame | Set-piece fight; the correction stops when the guards fall; free Latch |
 | Processing floor | Two usable levels with broad stairs and machinery islands | The escape draft puts Latch beside the player; the gantry draft raises the Clerk officer. The ten-enemy roster is staged in three encounters; unsteered player balance review remains open. |
-| Service loop | A stair bypass and two approaches to the side ward | The early cut offers a learned route around the pack landing; clear the optional guards and the captives free themselves, then move to the dock after the floor is safe |
+| Service loop | A stair bypass and two approaches to the side ward | Clear the guards and the two captives free themselves, then move to the dock after the floor is safe. Severe requires this fight. |
 | Loading exit | Open dock with the yard in view | Clerk and Sweeper crest, regroup and leave for the rail yard |
 
 Winning the ward is the crest's first half; escaping together is the second.
@@ -136,7 +136,7 @@ cache behind a clearly altered service panel. Neither changes the core rescue.
 `ward_reached` -> `companion_released` (ward guards defeated, then local Use at
 the frame) -> `party_departed` (dock arrival). Ward victory quiets the machine;
 the release is a separate authoritative one-time transition.
-Optional prisoner groups have distinct released/evacuated states.
+On Severe, the HUD names the side ward after Latch's release. The two guards must fall before the party can leave. The captives finish their own journey to the dock if the party gives them time.
 
 The current side-ward draft has one required Use control and a ward-exit
 shutter raised by that same release. The ward scene shows Latch freeing another
@@ -213,8 +213,8 @@ answers it.
 5. **Turn.** The reunion, in engine, under thirty seconds. Latch's first act,
    before they speak to you, is opening the next restraint. Then they read the
    transfer list on the frame's screen: Low Water, next.
-6. **Breath.** The side ward on the maintenance loop, optional: captives who
-   free themselves once their guards are down.
+6. **Breath.** The side ward on the maintenance loop. Two captives free
+   themselves once their guards are down. Severe sends the party here.
 7. **Climax.** The processing floor, two levels of machinery islands, Latch
    fighting beside you, a human officer on the upper gantry as the priority
    target. Four Sweepers, four Clerks, a last Crawler pair.
@@ -234,11 +234,9 @@ Latch's release at the existing restraint control.
 - The processing floor's upper gantry ledge, reached by a readable jump from
   the stair: a medkit and a sightline down onto the crest.
 
-**Optional challenge ideas, not active objectives.** Freeing the side ward,
-clearing the upper gantry and stopping the Crawler pack before the landing may
-become named challenges later. The side ward remains optional on Assisted,
-Standard and Severe. No tier adds a required rescue or changes the ward release
-and dock departure chain.
+**Severe brief.** Free the side-ward captives before leaving for the rail yard.
+The fight is optional on Assisted and Standard. Clearing the upper gantry and
+stopping the Crawler pack before the landing remain possible future challenges.
 
 **Par and the runner's line.** 4:30. The maintenance cut after the lone Crawler
 skips the pack landing and rejoins at the antechamber. The side ward has a

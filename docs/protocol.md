@@ -6,7 +6,8 @@ WebSocket JSON protocol between clients and the authoritative server.
 **Format:** JSON text messages
 **Tick rate:** ~20 Hz (50ms per tick)
 
-Current contract: matching readers advertise gameplay 69 and geometry 2.
+Matching readers advertise gameplay 70 and geometry 2. Contract 70 exposes
+the Severe rescue objectives in Persons Unknown and Scheduled Service.
 Contract 69 adds private authoritative aim, arena weapon raise timing and spatial
 weapon handling events.
 Contract 68 introduced the Local Exception identity boundary. Every production door
@@ -38,8 +39,7 @@ metrics notice (`Welcome.fun_metrics`) and interest filtering (the
 per-fighter `sense` rows, below). Contract 67 applies the same senses to
 the rest of a fighter's world: a heard shot carries `ShotResult.sense`, and
 shots, things in flight and pickup events the fighter could not perceive
-are left out (below); it is the highest this build speaks, and a shared
-room requires it. Declared Goods, Weight of Permission, Launch Authority and
+are left out (below). Declared Goods, Weight of Permission, Launch Authority and
 All Systems Normal, which place Ranged Sweepers, require 66.
 Numbered
 capabilities below record when a feature first appeared. Earlier per-map floors
@@ -432,10 +432,10 @@ message and then a policy close whose reason is the same code:
 **Protocol version.** There is no single `protocol_version` in `Hello`.
 `gameplay_version` and `geometry_version` are the two contracts. A shared
 arcade room, including free-for-all, team play, capture the flag, Sabotage,
-and the night list, requires the current gameplay contract (`69`) and geometry `2`. An older hello
+and the night list, requires the current gameplay contract (`70`) and geometry `2`. An older hello
 and a newer hello are both refused before `Welcome`, with
 `unsupported_gameplay` or `unsupported_geometry`. The message names version
-69 or geometry 2. The native client repeats that sentence only when it is
+70 or geometry 2. The native client repeats that sentence only when it is
 one plain line of at most 300 characters. A line break, a hidden mark or
 any other non-space whitespace is replaced by the release check. An older hello is also sent to
 `https://github.com/blisspixel/fragr/releases/latest` and told to check the
@@ -443,8 +443,8 @@ archive against `SHA256SUMS.txt` on that page. Join does not fetch the page.
 The join page can offer to download that archive after the player asks.
 That offer is not a status field, and a host that omits its version is not
 fetched. A newer hello is told which version this process speaks. A campaign or
-local mission also requires gameplay 69. A hello above
-69 or geometry above 2 is refused there too. The envelope itself
+local mission also requires gameplay 70. A hello above
+70 or geometry above 2 is refused there too. The envelope itself
 (JSON text frames tagged by `type`) has not changed. A breaking envelope
 change would add that field then, with its own rejection. `GET /status` may
 include both versions. A missing field does not make the host unreadable,
@@ -609,11 +609,11 @@ and before the corresponding snapshot whenever shared state changes. `state` is:
   abandonment has no member, and completion requires `departed`. Nonplaying states
   contain no use prompts. Run identity and rules survive geometry changes.
 - `m02`: present only for `persons_unknown`, absent from the M01 JSON. It has
-  `completed` (ordered stable objective IDs), `total` (1 to 8), `gate_mask`
+  `completed` (ordered stable objective IDs), `total` (authored count plus one on Severe maps with a side ward), `gate_mask`
   (three low bits for prepared gate variants; M02 uses bit 0 for the ward exit
   shutter raised on `companion_released`), `ward_secured` (server-owned
   `ward_guards` completion, which stops correction before release),
-  `side_ward_secured` (optional `side_ward_guards` completion), optional
+  `side_ward_secured` (`side_ward_guards` completion), optional
   `evacuation`, and
   `current`.
   Both facts are derived from encounter state on each projection, not stored
@@ -629,7 +629,10 @@ and before the corresponding snapshot whenever shared state changes. `state` is:
   The figures have no fighter seats, combat state, score, or spectator target.
   `evacuated` is true exactly when both reach the safe dock and `phase` is
   `evacuated`. `side_ward_secured` alone never means evacuated. Departure can
-  precede evacuation and then freezes the current state. Continue starts a new
+  precede evacuation and then freezes the current state. On Severe a map with
+  the side ward inserts the `side_ward_secured` objective immediately before
+  `party_departed`. Its arrival target guides the party to the guard encounter.
+  Defeating the guards completes the objective. Continue starts a new
   attempt with both captives held. The current
   objective is null or omitted only after departure. An arrival objective has
   `{"id":"ward_reached","action":{"kind":"arrival","region":{"min":[x,y,z],"max":[x,y,z]},"feet":[x,y,z]}}`.
@@ -656,14 +659,17 @@ list of `{id,released,captives}` with two authoritative world-feet positions
 per car. Held positions match the map definition; released captives walk the
 validated held-to-safe segment at server tick rate. A release requires that
 car's encounter clear and a living ready participant in its approach region.
-It never gates train departure. These facts cannot regress within an attempt.
+On Severe, a registered `siding_car` must release before the party can depart. Other cars and lower tiers keep optional rescues. Release facts persist for the attempt.
 
 While the mast is intact, `current` is
 `{"id":"mast_disabled","action":{"kind":"shoot","solid":34,"approach":[22,2.5,13],"aim":[22,7.5,17]}}`.
 The solid index, approach and aim bind exactly to `map_info.m03.mast`.
-Shutdown sends the precomputed fallen MapInfo before mission state, then
-`current` becomes `party_departed` with a `use` action naming the exact
-departure target. A deliberately pressed, in-range, aimed Use requires the
+Shutdown sends the precomputed fallen MapInfo before mission state. If the
+Severe siding rescue is outstanding, `current.id` is `siding_car` and its
+`arrival` action names that car's release region. Its feet bind to the first
+captive's safe position when inside the region, otherwise to their held
+position. Once the rescue is satisfied, or on a tier
+without that requirement, `party_departed` names the exact departure Use target. A deliberately pressed, in-range, aimed Use requires the
 final guards cleared and all living ready party members aboard. Departure
 omits `current`. Retry restores the intact mast, guards and unreleased cars.
 
