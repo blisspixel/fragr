@@ -534,11 +534,15 @@ func _build_checkpoint() -> void:
 	# Two black banners with the original red seal flank the hall opening.
 	for x: float in [-6.0, 6.0]:
 		_banner_south(props, Vector3(x, 0, -21.0))
-	# A camera over the opening, its small red optic is Union hardware.
-	var arm: StandardMaterial3D = _mat("camera_arm", Color("2f3132"), 0.4, 0.6)
-	_rod("CameraArm", Vector3(4.6, 3.95, -21.05), Vector3(4.2, 3.6, -21.6), 0.03, arm)
-	_piece("CameraBody", Vector3(0.22, 0.2, 0.42), arm, Vector3(4.15, 3.5, -21.75))
-	_piece("CameraOptic", Vector3(0.06, 0.06, 0.02), _glow("camera_optic", Color("c43a32"), 1.2), Vector3(4.15, 3.5, -21.97))
+	# The mounting plate sits in the east jamb, with the guarded lens facing the queue.
+	var camera: Node3D = CampaignProps.instance("records_hall_camera")
+	if camera != null:
+		camera.position = Vector3(4.35, 3.05, -21.59)
+		camera.rotation.y = -PI * 0.5
+		room.add_child(camera)
+		var optic: MeshInstance3D = _shape.cylinder(camera, "CameraOptic", 0.042, 0.012,
+			_glow("camera_optic", Color("c43a32"), 1.2), Vector3(-0.54, 0.55, -0.005), 12)
+		optic.rotation.y = PI * 0.5
 	for z: float in [-35.0, -30.0, -24.0]:
 		_pool(room, Vector3(0, 3.7, z), 1.7, 8.0, 44.0, 4.0)
 	_dust(props, Vector3(0, 0, -37.6), Vector2(5.0, 0.9), 14, 3)

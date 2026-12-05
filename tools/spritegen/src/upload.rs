@@ -168,6 +168,7 @@ mod tests {
         fn new(body: &str, put_status: u16) -> Self {
             Storage {
                 reply: Response {
+                    retry_after_seconds: None,
                     status: 200,
                     body: body.into(),
                 },

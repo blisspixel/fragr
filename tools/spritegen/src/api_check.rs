@@ -215,7 +215,11 @@ mod tests {
 
     fn fake(replies: Vec<(u16, &str)>) -> Fake {
         Fake {
-            replies: RefCell::new(replies.into_iter().map(|(status, body)| Ok(Response {status, body: body.into()})).collect()),
+            replies: RefCell::new(replies.into_iter().map(|(status, body)| Ok(Response {
+                status,
+                body: body.into(),
+                retry_after_seconds: None,
+            })).collect()),
             sent: RefCell::new(Vec::new()),
             docs: Some(br#"{"paths":{"/model/v1":{"post":{}},"/requests/{id}/status":{"get":{}},"/bad?secret=x":{"post":{}}}}"#.to_vec()),
         }
@@ -302,6 +306,7 @@ mod tests {
             .contains("secret-pair"));
         transport.docs = Some(b"not json".to_vec());
         transport.replies.borrow_mut().push_back(Ok(Response {
+            retry_after_seconds: None,
             status: 200,
             body: r#"{"usd":0}"#.into(),
         }));

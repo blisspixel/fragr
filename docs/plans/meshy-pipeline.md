@@ -11,7 +11,7 @@ photographic direction with a deliberately stylized black/red source.
 ## Goal and scope
 
 Nick selected Premium for Local Exception, configured `meshy` in the ignored `.env` and
-requested live API credit checks in the developer tool. The free balance probe
+requested live API credit checks in the developer tool. The October 3 pilot balance probe
 returned HTTP 200 and 3,100 credits. Build a reusable native account checker and
 bounded image-to-3D and humanoid-rigging path within `tools/spritegen`.
 The first pilot targets one enemy, one weapon and one prop within 150 existing
@@ -26,7 +26,7 @@ supplies the selected directional sprites through PR #340; the weapon and prop
 remain candidates. The topology generator comparison was not submitted.
 
 The subsequent stylized Clerk model and rig consumed 40 credits under a separate
-bounded plan. Its final free checker reports 2,905 available credits and the
+bounded plan. Its final free check reported 2,905 available credits and the
 unchanged 15-credit local hold. Net locally tracked consumption is 165; a separate
 30-credit account decrease has no local production receipt. The new source,
 directional poses, lighting and guard-room replay are
@@ -57,48 +57,37 @@ acceptance work under the existing roadmap's art rung.
 - Accept `meshy` and `MESHY_API_KEY` in the existing ignored dotenv file. Never
   print credentials or provider error bodies. No new dependency or scripting runtime.
 
-## Primary-source research, checked 2026-10-03
+## Current API and prices
 
-- [Authentication](https://docs.meshy.ai/en/api/authentication): Bearer credentials;
-  monthly key credit limits are available in the developer account.
-- [Balance](https://docs.meshy.ai/en/api/balance): authenticated
-  `GET /openapi/v1/balance`, integer `balance` field.
-- [Image-to-3D](https://docs.meshy.ai/en/api/image-to-3d): pin `meshy-7.1`, GLB output,
-  PBR textures, optional remeshing and canonical poses. Retired modes are excluded.
-- [Rigging](https://docs.meshy.ai/en/api/rigging): textured humanoids, 5 credits,
-  rigged GLB and basic walking/running outputs. Failed anatomy is not retried blindly.
-- [Pricing](https://docs.meshy.ai/en/api/pricing): textured 2K/4K generation is
-  30 credits; Ultra geometry adds 5. This is API task pricing, not a subscription tier.
-  Rechecked 2026-10-23: unchanged. `meshy-7.1` mesh with 2K or 4K textures is 30,
-  the Ultra geometry surcharge (`geometry_resolution` `2k`/`4k`) is +5, `meshy-t2`
-  with 2K or 4K textures is 15, and rigging is 5. 8K textures (35, or 20 on t2)
-  stay outside the tool's accepted options. The page also notes that `lowpoly`
-  retires on 2026-10-30; the tool never selects it. `PRICING_DATE` stays
-  `2026-10-03` because it is part of each reservation identity and the prices
-  did not change.
-- [Plan guide](https://help.meshy.ai/en/articles/12062933-which-meshy-plan-is-right-for-you-free-vs-pro-vs-premium-vs-ultra):
-  Premium $40/month, 3,000 monthly credits, first-month offer user-reported at $20.
-  Budget at $0.02 per credit conservatively, the documented Pro retail ratio,
-  rather than calling that an itemized charge on this Premium account.
-- [Terms](https://www.meshy.ai/terms-of-use), updated 2026-09-19: paid customers
-  own their output to the extent allowed by law. Keep original input rights and
-  required copyright/license notices. Free-plan outputs have separate obligations.
-- [Retention](https://docs.meshy.ai/en/api/asset-retention): API models last at most
-  three days. Download complete GLBs immediately, retain source images and hashes,
-  and back up accepted work. A remote task link is not durable storage.
-- [Rate limits](https://docs.meshy.ai/en/api/rate-limits): keep the pilot sequential,
-  poll at five-second intervals with a bounded attempt count, and never retry a
-  POST automatically on a timeout, throttling response or lost response.
+Meshy released API v2 on December 2, 2026. Feature development on v1 ends January 15, 2027, and v1 endpoints with v2 equivalents close March 15, 2027. The account uses its existing Bearer key. [Migration guide](https://docs.meshy.ai/en/api/migrate-to-v2) · [Authentication](https://docs.meshy.ai/en/api/authentication)
+
+| Operation | Path under `https://api.meshy.ai/openapi/v2` | Receipt or output |
+|---|---|---|
+| Free account check | `GET /balance` | Total balance, monthly credits and their reset time, and permanent credits |
+| Create a model | `POST /image-to-3d` | Task object with a top-level `id`. The completed GLB is at `output.model_urls.glb`. |
+| Create a humanoid rig | `POST /rigging` | Task object with an `id`. The rigged GLB and basic walk/run clips are under `output`. |
+| Read either task | `GET /tasks/{id}` | Task type, status, charge and output. This route can also read v1 task IDs. |
+
+[Balance](https://docs.meshy.ai/en/api/v2/balance) · [Image to 3D](https://docs.meshy.ai/en/api/v2/image-to-3d) · [Rigging](https://docs.meshy.ai/en/api/v2/rigging) · [Tasks](https://docs.meshy.ai/en/api/v2/tasks)
+
+The tool pins the geometry model through `ai_model` and sends `texture_model: "meshy-7"` for PBR textures. V2 rejects the old `model_type` parameter. Checked December 5, 2026, these are the credit costs for the options the tool accepts. Its dollar ceiling values each plan credit at $0.02. [Migration reference](https://docs.meshy.ai/en/api/migrate-to-v2/reference) · [API pricing](https://docs.meshy.ai/en/api/pricing)
+
+| Stage | Credits | Reservation value |
+|---|---:|---:|
+| Meshy 7.1, standard geometry, 2K or 4K textures | 30 | $0.60 |
+| Meshy 7.1, Ultra geometry, 2K or 4K textures | 35 | $0.70 |
+| Smart Topology T2, standard geometry, 2K or 4K textures | 15 | $0.30 |
+| Biped rig with the character's height in metres and the `meshyrig` skeleton | 5 | $0.10 |
+
+Keep the biped source and each accepted animation locally. V2 rigs use metres and can include unweighted tip bones. Inspect orientation, height, bind pose and walk/run clips in Godot before replacing an existing rig. API download URLs expire. Preserve the source rights, required notices and hashes with each accepted asset. [Rigging outputs](https://docs.meshy.ai/en/api/v2/rigging) · [Asset retention](https://docs.meshy.ai/en/api/asset-retention) · [Terms](https://www.meshy.ai/terms-of-use)
 
 ## Commands
 
-The root ignored dotenv accepts `meshy=<key>` or `MESHY_API_KEY=<key>`. Duplicate
-aliases with conflicting values are refused. From the repository root:
+Set `meshy=<key>` or `MESHY_API_KEY=<key>` in the ignored root dotenv file. Conflicting aliases are refused. From the repository root, check and bound the single 35-credit model example below.
 
 ```sh
-cargo run -p localexception-spritegen --locked -- meshy-check --required-credits 150
 cargo run -p localexception-spritegen --locked -- meshy-check --out art/raw/meshy-pilot-20261003 --required-credits 35 --report .agents/meshy-balance.json
-cargo run -p localexception-spritegen --locked -- meshy-gen --spec .agents/meshy-models.json --max-credits 150 --max-spend-usd 3
+cargo run -p localexception-spritegen --locked -- meshy-gen --spec .agents/meshy-models.json --max-credits 35 --max-spend-usd 0.70
 ```
 
 `meshy-gen --max-credits` accepts 1 to 1,900 since 2026-10-23 (`MAX_CREDITS`,
@@ -115,6 +104,18 @@ the existing locked `ledger.jsonl`. A conservative pending hold may count credit
 already deducted by the provider; reconcile before raising a budget. Separate
 ledger directories do not provide an account-wide cap, so retain one account's
 production directory and serialize work. Other account users can race a live check.
+
+### Resume a reserved stage
+
+Use the original spec, stage ID and output directory. When the ledger already contains a task ID, rerun the same `meshy-gen` command. The tool extracts the ID from a matching legacy receipt and polls the v2 task route. It uses the provider's `Retry-After` delay when present, with a five-second fallback. A poll cycle allows up to 240 task reads and 20 minutes of requested delays. A timeout or a succeeded task whose charge is still unknown retains the hold for another read. [Task reads](https://docs.meshy.ai/en/api/v2/tasks) · [Rate limits](https://docs.meshy.ai/en/api/rate-limits)
+
+If the POST response was lost, verify the existing task ID for that exact reservation in the Meshy account first. Attach it locally, then rerun the original command. If no task ID can be verified, retain the reservation.
+
+```sh
+cargo run -p localexception-spritegen --locked -- recover --out art/raw/meshy-pilot-20261003 --frame-id "$stage_id" --request-id "$task_id"
+```
+
+### Model specifications
 
 Model specifications reject unknown parameters and case-colliding IDs. Example:
 

@@ -42,6 +42,10 @@
 			"sha256": "8861edeaee5748a03f7d3c481a9e8df17429e34a094d07ab17f804d273939bd6"
 		},
 		{
+			"file": "campaign/records_hall_camera.glb",
+			"sha256": "b1e1e716fbeed5cd89eec4a7794be51301baf0956e24f6da8bf51ef907fd16a9"
+		},
+		{
 			"file": "campaign/ship_bunk.glb",
 			"sha256": "5efef55dd464d5e374d95eef9a81d418e6fb21043d4584db78dbd0e8eb6dede5"
 		},

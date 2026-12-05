@@ -198,9 +198,18 @@ impl Transport for HttpTransport {
             .send()
             .map_err(|e| Error::Transport(e.to_string()))?;
         let status = response.status().as_u16();
+        let retry_after_seconds = response
+            .headers()
+            .get(reqwest::header::RETRY_AFTER)
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.parse::<u64>().ok());
         let bytes = read_bounded(response, 4 * 1024 * 1024)?;
         let body = String::from_utf8(bytes).map_err(|e| Error::Transport(e.to_string()))?;
-        Ok(Response { status, body })
+        Ok(Response {
+            retry_after_seconds,
+            status,
+            body,
+        })
     }
 
     fn download(&self, url: &str) -> Result<Vec<u8>, Error> {
@@ -685,7 +694,7 @@ mod tests {
                 "private-key",
                 &Request {
                     method: Method::Get,
-                    url: "https://api.meshy.ai/openapi/v1/balance".into(),
+                    url: "https://api.meshy.ai/openapi/v2/balance".into(),
                     body: None
                 }
             )
