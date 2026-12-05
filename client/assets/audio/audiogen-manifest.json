@@ -364,6 +364,19 @@
       "bytes": 295496,
       "generated_unix": 1793207356
     },
+    "epilogue/harbour_chime": {
+      "kind": "sfx",
+      "file": "epilogue/harbour_chime.wav",
+      "prompt": "A public harbour display board chime: a warm soft three-note electronic announcement tone, calm and civic. Isolated game sound effect, clean, no voice, no music.",
+      "model": "eleven_text_to_sound_v2",
+      "format": "pcm_48000",
+      "title": "Harbour display chime (E-13 take a, original 1.5 s stereo PCM; DC removed, mono, trimmed with 4 ms fades, soft clip up to 2 dB, gain -6.44 dB; K50 -14, -6.66 dBTP)",
+      "seconds": 1.48,
+      "looping": false,
+      "channels": 1,
+      "bytes": 142124,
+      "generated_unix": 1792805098
+    },
     "fire": {
       "kind": "sfx",
       "file": "fire.wav",

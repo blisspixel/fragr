@@ -57,6 +57,8 @@ func _run() -> void:
 	_check(_bicycles(refuge_view).is_empty(), "the first-light court has no bicycles")
 	var motor: Node3D = refuge_view.find_child("TramMotor", true, false) as Node3D
 	_check(motor != null and motor.scene_file_path.ends_with("/tram_motor.glb"), "the workshop stand holds Splice's repaired motor")
+	refuge_view.show_fragment(true)
+	_check(not refuge_view.fragment and refuge_view.find_child("HarbourChime", true, false) == null, "the dark first-light board is silent")
 	var hush: AudioStreamPlayer = refuge_view._ambience
 	_check(hush.playing and hush.bus == &"Effects" and hush.stream.resource_path.ends_with("/refuge_first_light.wav"), "the first light plays the quiet quay on Effects")
 	for index: int in first["epilogue"]["later_only"]:
@@ -198,7 +200,32 @@ func _run() -> void:
 	_check((lines[0] as Label3D).modulate == StillHereRefuge.FERRY_TEXT, "the ferry is timed in the refuge's warm amber")
 
 	# The fragment fits the board, level, at one size; then the ferry again.
+	var chime: AudioStreamPlayer3D = refuge_view.find_child("HarbourChime", true, false) as AudioStreamPlayer3D
+	_check(chime != null and chime.get_parent().name == "FerryBoard" and chime.bus == &"Effects"
+		and chime.stream.resource_path.ends_with("/epilogue/harbour_chime.wav")
+		and (chime.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_DISABLED and not chime.playing,
+		"the years-later timetable has one silent spatial Effects cue")
+	var skipped_board: StillHereCoda = StillHereCoda.new()
+	skipped_board.refuge = refuge_view
+	root.add_child(skipped_board)
+	var advance: InputEventAction = InputEventAction.new()
+	advance.action = "ui_accept"
+	advance.pressed = true
+	skipped_board._input(advance)
+	skipped_board._process(0.01)
+	_check(not refuge_view.fragment and not chime.playing, "skipping the fragment before the board lights makes no sound")
+	skipped_board.queue_free()
+	var reveal: StillHereCoda = StillHereCoda.new()
+	reveal.refuge = refuge_view
+	root.add_child(reveal)
+	reveal._process(StillHereCoda.FRAGMENT_AT + 0.5)
+	_check(chime.playing, "the seated reveal sounds at the board")
+	reveal._input(advance)
+	reveal._process(0.01)
+	_check(not chime.playing and not refuge_view.fragment, "skipping an active board ends the chime with the fragment")
 	refuge_view.show_fragment(true)
+	_check(not chime.playing, "presenting the same fragment again makes no sound")
+	reveal.queue_free()
 	var board_width: float = float(refuge_view.get("_ferry_width"))
 	var size: float = -1.0
 	var showing: Array[String] = []
@@ -295,6 +322,15 @@ func _run() -> void:
 		_check(TranslationServer.translate("STILL_HERE_NAME_" + who) not in "\n".join(last), who + " is not named by an ending that never reached the refuge")
 	_check(TranslationServer.translate("STILL_HERE_NAME_LATCH") in "\n".join(last), "Latch in either ending")
 	var other: StillHereCoda = StillHereCoda.new()
+	refuge_view.clear_map()
+	refuge_view.configure_map(later_info)
+	refuge_view.show_fragment(true)
+	chime = refuge_view.find_child("HarbourChime", true, false) as AudioStreamPlayer3D
+	_check(not chime.playing, "rebuilding the later map after disconnect does not repeat the cue")
+	refuge_view.configure_map(first)
+	refuge_view.configure_map(later_info)
+	chime = refuge_view.find_child("HarbourChime", true, false) as AudioStreamPlayer3D
+	other.refuge = refuge_view
 	other.ending = StillHereCoda.EXHAUSTION
 	var closed: Array[bool] = []
 	other.finished.connect(func() -> void: closed.append(true))
@@ -303,6 +339,7 @@ func _run() -> void:
 	other._process(StillHereCoda.EXHAUSTION_FRAGMENT_AT + 1.0)
 	var veil: ColorRect = other.get_node("Veil")
 	var words: Label = other.get_node("Fragment")
+	_check(not chime.playing and not refuge_view.fragment, "the exhaustion fragment leaves the physical board silent")
 	_check(veil.color.a == 1.0 and other.fragment_showing(), "the exhaustion fragment shows on black")
 	_check(words.text == "%s\n%s" % [TranslationServer.translate("STILL_HERE_BOARD_FRAGMENT_A"), TranslationServer.translate("STILL_HERE_BOARD_FRAGMENT_B")], "the same two lines, nothing more")
 	_check(words.get_theme_color("font_color") == StillHereRefuge.DISPLAY_TEXT, "in the pier display's voice")
@@ -314,6 +351,9 @@ func _run() -> void:
 		other._process(0.5)
 	_check(closed.size() == 1, "the exhaustion coda ends")
 	other.queue_free()
+	refuge_view.show_fragment(true)
+	_check(chime.playing, "a fresh walk from first light earns its own cue")
+	chime.stop()
 
 	# Audio is optional in both endings. Reader pages and coda controls still
 	# close once with the master bus muted, including repeated skip input.

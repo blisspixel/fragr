@@ -172,7 +172,7 @@ rust enamel frames, green chain guards and dark tyres read from the walkway.
   not stated anywhere.
 - **The end.** You sit down beside Latch, who has half turned on the bench.
   Latch, asked the score: "I stopped counting." The ferry board, salvaged from
-  the pier's harbour display, shows "YOU WENT BACK FOR THEM." and "I INCLUDED
+  the pier's harbour display, sounds its old three-note chime once as it shows "YOU WENT BACK FOR THEM." and "I INCLUDED
   THAT." once, in the colour it used on the pier, then times the ferry again in
   the refuge's amber. Nothing says who wrote the lines or settles whether
   anything was forecast. A ring of light around nothing in deep space
@@ -207,7 +207,6 @@ round entries are in the [October 23 asset round](../plans/asset-round-20261023.
 | Crowd variety: women, elders and children among free humans, so the Ascender, the Kneeler and Mara do not share the default human's face | H-8, [`c-civilian-ensembles`](../plans/meshy-assets/c-civilian-ensembles.md) | body kinds in `StillHereRefuge._person` |
 | Mara, Orrin and Sorrel in their own bodies | [`c-mara`](../plans/meshy-assets/c-mara.md), [`c-orrin`](../plans/meshy-assets/c-orrin.md), [`c-sorrel`](../plans/meshy-assets/c-sorrel.md), H-11 | `StillHereRefuge._person` |
 | Still Here theme, credits and the wipe-failure cue | E-15 | coda credits |
-| Harbour display chime when the fragment shows | E-13 | `StillHereRefuge.show_fragment` |
 
 ```text
 id:                 still-still-here (five stills: arrival, later, refuge, worlds, ledger)

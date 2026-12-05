@@ -376,18 +376,10 @@ func _after_confirm(candidate: Dictionary, measure: Dictionary) -> void:
 	if was_passing and not holds and not _confirm_drop_done and not tier_pinned and int(candidate["tier"]) > min_tier \
 			and limiter != "cpu" and (fragile or lower < float(target)):
 		_confirm_drop_done = true
-		var below: Dictionary = _measured(int(candidate["tier"]) - 1)
-		_best = candidate.duplicate()
-		_best["tier"] = int(candidate["tier"]) - 1
-		_best["render_scale"] = start_scale
-		_best["kind"] = "best"
-		_best_measure = below if not below.is_empty() else {"low_1_count_fps": 0.0}
-		if below.is_empty():
-			_pending = _candidate(int(_best["tier"]), start_scale, start_height, "confirm")
-			return
-		final_low_1 = float(below.get("low_1_count_fps", 0.0))
-		passed = float(below.get("low_1_count_fps", 0.0)) >= threshold
-		_finish()
+		var lower_tier: int = int(candidate["tier"]) - 1
+		_best = _candidate(lower_tier, start_scale, start_height, "best")
+		_best_measure = _measured(lower_tier)
+		_begin_confirm()
 		return
 	final_low_1 = lower
 	passed = holds
@@ -396,7 +388,9 @@ func _after_confirm(candidate: Dictionary, measure: Dictionary) -> void:
 	_finish()
 
 func _measured(tier: int) -> Dictionary:
-	for row: Dictionary in history:
+	# A near-threshold repeat scores both windows in the later row.
+	for index: int in range(history.size() - 1, -1, -1):
+		var row: Dictionary = history[index]
 		var candidate: Dictionary = row["candidate"]
 		if int(candidate["tier"]) == tier and int(candidate["render_scale"]) == start_scale and str(candidate["kind"]) == "tier":
 			return {"low_1_count_fps": row["low_1_count_fps"], "over_50_count": row["over_50_count"]}

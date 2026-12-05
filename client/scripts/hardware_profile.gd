@@ -93,13 +93,15 @@ static func hardware_key(fingerprint: Dictionary) -> String:
 static func display_key(fingerprint: Dictionary) -> String:
 	return _key(fingerprint, DISPLAY_FIELDS)
 
+## Pad model words so an OS or driver suffix cannot identify the adapter.
+static func _model_name(fingerprint: Dictionary) -> String:
+	var name: String = str(fingerprint.get("adapter", "")).to_lower()
+	return " " + name.replace("arc(tm)", "arc").replace("arc™", "arc") + " "
+
 ## The seed tier and why, from the adapter name. A Compatibility renderer never
 ## seeds above High, and a CPU or software adapter starts at the floor.
 static func seed(fingerprint: Dictionary) -> Dictionary:
-	var name: String = str(fingerprint.get("adapter", "")).to_lower()
-	# GL names may end in the kernel build (for example, "omarchy").
-	# Match Arc as a model word, including Intel's trademark spellings.
-	name = " " + name.replace("arc(tm)", "arc").replace("arc™", "arc") + " "
+	var name: String = _model_name(fingerprint)
 	var type: int = int(fingerprint.get("adapter_type", RenderingDevice.DEVICE_TYPE_OTHER))
 	var found: Dictionary = {"tier": RenderQuality.MEDIUM, "note": "not in the hardware list"}
 	if type == RenderingDevice.DEVICE_TYPE_CPU:
@@ -123,8 +125,8 @@ static func integrated(fingerprint: Dictionary) -> bool:
 	if type == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU:
 		return false
 	# OpenGL reports OTHER; read the name.
-	var name: String = str(fingerprint.get("adapter", "")).to_lower()
-	for hint: String in ["hd graphics", "uhd graphics", "iris", "radeon graphics", "radeon(tm) graphics", "vega", "780m", "760m", "680m", "880m", "890m", "custom gpu", "apple m"]:
+	var name: String = _model_name(fingerprint)
+	for hint: String in [" arc graphics ", "hd graphics", "uhd graphics", "iris", "radeon graphics", "radeon(tm) graphics", "vega", "780m", "760m", "680m", "880m", "890m", "custom gpu", "apple m"]:
 		if name.contains(hint):
 			return true
 	return false
@@ -171,9 +173,13 @@ static func power_state(root: String = "/sys/class/power_supply") -> String:
 	return "ac" if mains_seen else "unknown"
 
 static func _read_line(path: String) -> String:
-	if not FileAccess.file_exists(path):
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	if file == null:
 		return ""
-	return FileAccess.get_file_as_string(path).strip_edges().left(32)
+	# Sysfs may advertise a full page for a single short line.
+	var value: String = file.get_line().strip_edges().left(32)
+	file.close()
+	return value
 
 ## The Deck's frame target and pacing. 40 fps at 40 Hz (45 at 90 Hz on OLED)
 ## is the default: every frame is new and battery life stays near 30 fps.

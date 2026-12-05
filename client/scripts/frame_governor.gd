@@ -55,10 +55,13 @@ func push(interval: float) -> void:
 	played_seconds += interval
 	if _window_seconds < WINDOW_SECONDS:
 		return
-	var stats: Dictionary = FrameStats.report(_window)
-	last_window_low_1 = float(stats.get("low_1_count_fps", 0.0))
+	_window.sort()
+	last_window_low_1 = FrameStats.low_1_count_fps(_window)
 	windows += 1
-	if last_window_low_1 < float(target):
+	# Timestamps are whole microseconds: a steady 60 Hz alternates between
+	# 16666 and 16667 us. Compare the slow tail at the clock's precision.
+	var slow_us: int = roundi(1_000_000.0 / last_window_low_1)
+	if slow_us > ceili(1_000_000.0 / float(target)):
 		failing_windows += 1
 		_streak += 1
 		if _streak >= FAIL_WINDOWS:

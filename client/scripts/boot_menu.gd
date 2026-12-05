@@ -115,6 +115,8 @@ var _opening: CampaignOpening
 var _title: Label
 var _wordmark: VBoxContainer
 var _device_revision: int = -1
+var _benchmark_hint: Label
+var _benchmark_hint_template: String
 ## The selected server's status and actions. It sits under the exact row or
 ## address it describes, so a check never reads as another server's result.
 var _selected_card: PanelContainer = null
@@ -399,7 +401,7 @@ func _show(page: String) -> void:
 			_page_launch()
 	_scroll_page(page)
 	await get_tree().process_frame
-	if not is_inside_tree() or _page != page:
+	if not is_inside_tree() or _page != page or is_instance_valid(_tune_offer):
 		return
 	_size_page_scroll()
 	if page == "settings" and _page == page:
@@ -475,6 +477,8 @@ func _process(delta: float) -> void:
 		_tick_tune_offer(delta)
 	if _device_revision != InputDevice.revision and _status != null:
 		_device_revision = InputDevice.revision
+		if is_instance_valid(_benchmark_hint):
+			_benchmark_hint.text = InputGlyphs.plain(_benchmark_hint_template)
 		if _local_match == null or _local_match.error_key.is_empty():
 			_status.text = _nav_hint()
 
@@ -1124,6 +1128,7 @@ func _should_offer_tune() -> bool:
 ## A visible card, not a silent job: the tune starts a local match and loads
 ## the graphics chip, and a fan spinning up unexplained is worse than a card.
 func _open_tune_offer() -> void:
+	_column.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
 	get_tree().set_meta(TUNE_OFFERED_META, true)
 	var cover: Control = Control.new()
 	cover.name = "TuneOffer"
@@ -1168,8 +1173,8 @@ func _open_tune_offer() -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_theme_font_size_override("font_size", MenuTheme.BODY)
 	body.add_theme_color_override("font_color", _palette.text)
-	body.text = (tr("BENCH_TUNE_COMPAT") + " " if record.has("compat_trial") else "") + tr("BENCH_TUNE_BODY").format({
-		"seconds": roundi(BenchmarkRun.tune_seconds() / 10.0) * 10, "fps": _settings.target_fps()})
+	_set_benchmark_hint(body, (tr("BENCH_TUNE_COMPAT") + " " if record.has("compat_trial") else "") + tr("BENCH_TUNE_BODY").format({
+		"seconds": roundi(BenchmarkRun.tune_seconds() / 10.0) * 10, "fps": _settings.target_fps()}))
 	column.add_child(body)
 	var count: Label = Label.new()
 	count.name = "TuneOfferCount"
@@ -1199,6 +1204,11 @@ func _open_tune_offer() -> void:
 	_tick_tune_offer(0.0)
 	start.grab_focus.call_deferred()
 
+func _set_benchmark_hint(label: Label, template: String) -> void:
+	_benchmark_hint = label
+	_benchmark_hint_template = template
+	label.text = InputGlyphs.plain(template)
+
 func _tick_tune_offer(delta: float) -> void:
 	# The countdown waits while a capture or check holds the card open.
 	if not get_tree().has_meta(TUNE_OFFER_FORCE_META):
@@ -1215,6 +1225,7 @@ func _tune_offer_node(node_name: String) -> Node:
 	return _tune_offer.find_child(node_name, true, false) if is_instance_valid(_tune_offer) else null
 
 func _close_tune_offer() -> void:
+	_column.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	var cover: Node = get_node_or_null("TuneOffer")
 	if cover != null:
 		remove_child(cover)
@@ -1287,7 +1298,7 @@ func _page_benchmark() -> void:
 			["Takes", "%s only: about %s. Low, Medium and High: about %s." % [current, _minutes(BenchmarkRun.nominal_seconds(1)), _minutes(BenchmarkRun.nominal_seconds(3))]],
 			["Auto settings", "About %d s. Tries settings with the local server running, keeps the best look that holds %d fps, and says why." % [roundi(BenchmarkRun.tune_seconds() / 10.0) * 10, _settings.target_fps()]],
 			["Last tune", _tune_summary(record)],
-			["While it runs", "V-sync and the frame cap are off. Esc cancels. Your settings come back."],
+			["While it runs", "V-sync and the frame cap are off. {back} cancels. Your settings come back."],
 			["Results", "Average FPS, 1% low and frame-time spikes, saved as JSON and CSV."],
 			["This computer", "%s, %s, %d x %d." % [adapter if not adapter.is_empty() else "Graphics adapter not reported", RenderQuality.renderer_name(RenderingServer.get_current_rendering_method()), size.x, size.y]]]:
 		var key: Label = Label.new()
@@ -1297,7 +1308,10 @@ func _page_benchmark() -> void:
 		key.custom_minimum_size.x = 250.0
 		grid.add_child(key)
 		var value: Label = Label.new()
-		value.text = row[1]
+		if str(row[1]).contains("{back}"):
+			_set_benchmark_hint(value, row[1])
+		else:
+			value.text = row[1]
 		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		value.custom_minimum_size.x = 740.0
 		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL

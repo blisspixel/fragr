@@ -4,6 +4,22 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.35 - 2026-12-05
+
+- First-launch graphics tuning keeps keyboard and controller focus on Start
+  and Skip. The cancellation hint follows the active input device.
+- Auto settings confirms the final tier after a downgrade and keeps the stall
+  check on that tier. The first-frame timeout starts after preset setup, so
+  completed setup work on a busy computer cannot consume its draw allowance.
+- In-match graphics checks calculate only the slowest-frame statistic they
+  need. A display running steadily at the chosen target keeps its settings.
+- Fixed Linux power detection and recognition of integrated Intel Arc graphics
+  on renderers that omit the adapter type.
+- In *Still Here*, the salvaged ferry board sounds its old three-note chime
+  once when its message appears.
+- The Sabotage survey reports comeback rates only for completed matches with
+  the specified deficit. With no qualifying matches it reports no rate.
+
 ## v0.99.34 - 2026-12-05
 
 - In *All Systems Normal*, the objective card tells you to take the tram part

@@ -44,11 +44,12 @@ func _click(control: Control) -> void:
 		root.push_input(click, true)
 	await _settle()
 
-func _key(keycode: Key) -> void:
+func _key(keycode: Key, shift: bool = false) -> void:
 	for pressed: bool in [true, false]:
 		var key: InputEventKey = InputEventKey.new()
 		key.keycode = keycode
 		key.physical_keycode = keycode
+		key.shift_pressed = shift
 		key.pressed = pressed
 		root.push_input(key)
 	await _settle()
@@ -102,9 +103,44 @@ func _run() -> void:
 				var on: StyleBoxFlat = theme.get_stylebox(state, toggle) as StyleBoxFlat
 				_check(on != null and on.border_color != MenuTheme.EMBER, "a switched-on %s is not drawn as selected (%s)" % [toggle, state])
 
+	set_meta("localexception_tune_offer_force", true)
 	var menu: Control = load("res://scenes/boot_menu.tscn").instantiate()
 	root.add_child(menu)
 	await _settle(4)
+	var start: Button = menu.find_child("TuneOfferStart", true, false) as Button
+	var skip: Button = menu.find_child("TuneOfferSkip", true, false) as Button
+	_check(start != null and _focus() == start, "first launch gives the visible Start button initial focus")
+	var body: Label = menu.find_child("TuneOfferBody", true, false) as Label
+	await _key(KEY_TAB, true)
+	var key_hint: String = InputGlyphs.plain("{back}")
+	_check(body.text.contains(key_hint + " stops it"), "offer identifies the keyboard cancel control")
+	_check(_focus() == skip, "reverse Tab wraps inside the tuning offer")
+	await _key(KEY_TAB)
+	_check(_focus() == start, "Tab wraps forward inside the tuning offer")
+	await _pad(JOY_BUTTON_DPAD_UP)
+	var pad_hint: String = InputGlyphs.plain("{back}")
+	_check(pad_hint != key_hint and body.text.contains(pad_hint + " stops it"), "open offer follows controller input")
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	_check(_focus() == start, "moving vertically keeps focus inside the tuning offer")
+	await _pad(JOY_BUTTON_DPAD_RIGHT)
+	_check(_focus() == skip, "D-pad right selects Skip on the card")
+	await _pad(JOY_BUTTON_A)
+	_check(menu.get_node_or_null("TuneOffer") == null and menu._page == "main", "confirming Skip returns control to the menu")
+	menu._open_tune_offer()
+	await _settle()
+	await _pad(JOY_BUTTON_B)
+	_check(menu.get_node_or_null("TuneOffer") == null and menu._page == "main", "controller Back skips the offer")
+	remove_meta("localexception_tune_offer_force")
+	await menu._show("benchmark")
+	var hints: Array[Node] = menu.find_child("BenchmarkSetup", true, false).find_children("*", "Label", true, false)
+	var cancel_hint: Label
+	for hint: Label in hints:
+		if hint.text.contains("cancels"):
+			cancel_hint = hint
+			break
+	_check(cancel_hint != null and cancel_hint.text.contains(pad_hint + " cancels"), "benchmark setup opens with the active pad control")
+	await _key(KEY_TAB)
+	_check(cancel_hint != null and cancel_hint.text.contains(key_hint + " cancels"), "open benchmark setup follows keyboard input")
 	await menu._show("main")
 	await _settle()
 	var owner: MenuFocus = root.get_meta(MenuFocus.META) as MenuFocus
@@ -236,6 +272,7 @@ func _run() -> void:
 		and items[2].get_draw_mode() == BaseButton.DRAW_HOVER, "keys leave the pointed item as hover only")
 	pause.queue_free()
 	await _settle()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(str(get_meta("localexception_settings_path"))))
 	if _failures == 0:
 		print("test_menu_focus: PASS one activation target across pointer, keys, pad, rebuilds, clips and window return")
 	quit(0 if _failures == 0 else 1)
