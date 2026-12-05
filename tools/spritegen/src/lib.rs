@@ -101,6 +101,7 @@ pub struct Request {
 
 #[derive(Debug, Clone)]
 pub struct Response {
+    pub retry_after_seconds: Option<u64>,
     pub status: u16,
     pub body: String,
 }
@@ -721,6 +722,7 @@ mod tests {
 
         fn one(status: u16, body: &str) -> Self {
             FakeTransport::new(vec![Response {
+                retry_after_seconds: None,
                 status,
                 body: body.to_string(),
             }])
@@ -1084,14 +1086,17 @@ mod tests {
     fn poll_backs_off_and_returns_the_completed_body() {
         let transport = FakeTransport::new(vec![
             Response {
+                retry_after_seconds: None,
                 status: 200,
                 body: r#"{"request_id":"r1","status":"queued"}"#.into(),
             },
             Response {
+                retry_after_seconds: None,
                 status: 200,
                 body: r#"{"request_id":"r1","status":"processing"}"#.into(),
             },
             Response {
+                retry_after_seconds: None,
                 status: 200,
                 body: r#"{"request_id":"r1","status":"completed","images":[{"url":"https://cdn/a.png"}]}"#.into(),
             },
@@ -1132,6 +1137,7 @@ mod tests {
     fn poll_gives_up_rather_than_spinning_forever() {
         let transport = FakeTransport::new(vec![
             Response {
+                retry_after_seconds: None,
                 status: 200,
                 body: r#"{"request_id":"r1","status":"queued"}"#.into(),
             };
@@ -1167,6 +1173,7 @@ mod tests {
     fn poll_caps_the_delay_at_ten_seconds() {
         let transport = FakeTransport::new(vec![
             Response {
+                retry_after_seconds: None,
                 status: 200,
                 body: r#"{"request_id":"r1","status":"queued"}"#.into(),
             };

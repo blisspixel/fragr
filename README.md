@@ -158,8 +158,9 @@ defend a refuge together. [Campaign guide](docs/CAMPAIGN.md) ·
 | Install and build packages | [Desktop packages](docs/DESKTOP.md) |
 | Host a server and moderate a match | [Hosting](docs/HOSTING.md) and [LAN setup](infra/docs/HOME-LAN.md) |
 | Bring an agent | [Agent adapter](agent-adapter/README.md), [skill card](docs/skills/localexception/SKILL.md), [reference fighter](agents/brain/README.md) |
+| Balance and playtesting | [Campaign and multiplayer balance experiments](docs/plans/agent-playtest-loop.md#offline-balance-experiments), [run the playtest harness](tools/playtest/README.md) |
 | Story, factions and campaign | [Lore](docs/lore/README.md), [campaign contract](docs/CAMPAIGN.md), [mission briefs](docs/CAMPAIGN-MISSIONS.md) |
-| Art direction and asset production | [Art and story bible](docs/ART_STORY_BIBLE.md), [design continuity](docs/design/README.md), [full asset plan](docs/plans/meshy-full-game-assets.md) |
+| Art direction and asset production | [Art and story bible](docs/ART_STORY_BIBLE.md), [design continuity](docs/design/README.md), [full asset plan](docs/plans/meshy-full-game-assets.md), [generating and resuming models](docs/plans/meshy-pipeline.md) |
 | Sound, voice and music review (developers) | [Audio generation](tools/audiogen/README.md), including a local page for marking radio tracks keep or reject |
 | Architecture and network contract | [Architecture](docs/ARCHITECTURE.md) and [protocol](docs/protocol.md) |
 | Current work and shipped changes | [Roadmap](docs/ROADMAP.md) and [changelog](CHANGELOG.md) |

@@ -1,27 +1,16 @@
-# Meshy: current practice vs Local Exception pipeline (checked 2026-10-24)
+# Meshy asset practice
 
-Read-only research. No paid calls. One free call: `GET /openapi/v1/animations/library`
-(saved beside this file as `meshy-animation-library-20261024.json`, 678 clips).
+## Production API, checked December 5, 2026
 
-## Primary sources (all fetched 2026-10-24)
-- Image to 3D API: https://docs.meshy.ai/en/api/image-to-3d
-- Multi-Image to 3D API: https://docs.meshy.ai/en/api/multi-image-to-3d
-- Text to 3D v2: https://docs.meshy.ai/en/api/text-to-3d
-- Pricing: https://docs.meshy.ai/en/api/pricing
-- Changelog: https://docs.meshy.ai/en/api/changelog
-- Rigging: https://docs.meshy.ai/en/api/rigging-and-animation
-- Animation + library: https://docs.meshy.ai/en/api/animation
-- Text to Motion: https://docs.meshy.ai/en/api/text-to-motion
-- Remesh: https://docs.meshy.ai/en/api/remesh ; Resize: https://docs.meshy.ai/en/api/resize
-- Retexture: https://docs.meshy.ai/en/api/retexture ; UV Unwrap: https://docs.meshy.ai/en/api/uv-unwrap
-- Auto Split: https://docs.meshy.ai/en/api/auto-split
-- Webapp Image to 3D: https://docs.meshy.ai/en/webapp/image-to-3d
-- Help: better image-to-3D results (2026-08-19): https://help.meshy.ai/en/articles/15723519
-- Help: character pose/face/hands (2026-08-15): https://help.meshy.ai/en/articles/16102152
-- Multi-view tutorial (2026-09-08): https://www.meshy.ai/tutorials/multi-view-image-to-3d
-- Low-poly: generate or decimate (2026-09-29): https://www.meshy.ai/topics/ai-low-poly-generate-or-decimate
+For a new run, use the [bounded production commands and recovery procedure](../meshy-pipeline.md#commands). Meshy v2 has a free balance read, separate creates for models and rigs, and one task-read route. The shared ledger preserves reservations from the October v1 runs. [Balance](https://docs.meshy.ai/en/api/v2/balance) · [Tasks](https://docs.meshy.ai/en/api/v2/tasks) · [Migration reference](https://docs.meshy.ai/en/api/migrate-to-v2/reference)
 
-## Key dated facts
+Keep the geometry and texture models explicit when comparing art. The project pins either `meshy-7.1` or Smart Topology `meshy-t2` for geometry and `meshy-7` for texture. The current `latest` geometry alias points to Meshy 7.5. A standard 2K or 4K textured comparison costs 30 credits for 7.1 or 15 for T2. For character rigs, inspect the metre-scale output and the two named animation clips at the intended size in Godot. [Image to 3D](https://docs.meshy.ai/en/api/v2/image-to-3d) · [Rigging](https://docs.meshy.ai/en/api/v2/rigging) · [Pricing](https://docs.meshy.ai/en/api/pricing)
+
+## October 2026 research
+
+The references and observations below describe the October asset round. The free v1 animation-library read returned 678 clips. [Multi-view tutorial](https://www.meshy.ai/tutorials/multi-view-image-to-3d) · [Character reference guidance](https://help.meshy.ai/en/articles/16102152)
+
+### Provider features observed in October
 - 2026-09-18 meshy-7.1 (`latest`), `geometry_resolution` standard/2k/4k (4k single-image only).
 - 2026-10-15 `meshy-t2.5` Smart Topology: default smart-topology model, "sharper detail for game
   assets", triangles only, target_polycount 100-30,000 (default 15,000). Same price as t2 (15 textured).
@@ -34,7 +23,7 @@ Read-only research. No paid calls. One free call: `GET /openapi/v1/animations/li
 - 2026-09-28 rate-limit headers incl. Retry-After.
 - remove_lighting: honoured only by meshy-6 (7.1 accepts and ignores).
 
-## Prices (credits)
+### October price comparison (credits)
 Image/Multi-image 7.1 textured 2k/4k 30, 8k 35, Ultra geometry +5; t2/t2.5 textured 15 (image only);
 mesh-only 7.1 20, t2.x 5. Text-to-3D preview 20 (7.1) / 5 (t2.x), refine 10. Retexture 10.
 Remesh 5, UV Unwrap 5, Resize 1, Convert 1, Auto Split 10. Rig 5. Animation 3/action. Motion 10/3.
@@ -51,7 +40,7 @@ Remesh 5, UV Unwrap 5, Resize 1, Convert 1, Auto Split 10. Rig 5. Animation 3/ac
 - Topology: custody-housing 806 open / 1229 non-manifold edges; growth-rack 423/383; recall-car 319/414.
 - 6 Union subjects lost the restrained red accent through generation + palette lock.
 
-## Gaps (ranked)
+## Gaps observed in the October art round
 1. Single-image only. Multi-Image to 3D costs the same (30 / 35) and constrains depth and the back.
 2. Smart Topology path pinned to meshy-t2 <=15k; meshy-t2.5 (30k, game-detail) not allowed.
 3. No Animation stage; rig keeps only walk/run. Library has death, hit, reload, shoot-walk, idle clips.

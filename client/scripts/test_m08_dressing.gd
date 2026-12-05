@@ -87,6 +87,17 @@ func _run() -> void:
 	archive.configure_map(info)
 	for room: String in ROOMS:
 		_expect(room in archive.rooms and archive.has_node(room), "room dressed: " + room)
+	var camera: Node3D = archive.get_node_or_null("Checkpoint/RecordsHallCamera")
+	_expect(camera != null, "the Union camera dresses the intake checkpoint")
+	if camera != null:
+		var bounds: AABB = camera.transform * CampaignProps.model_bounds(camera)
+		var jamb: AABB = M08Dressing._bounds(info["solids"][info["m08"]["index_of"]["ring_south_east"]])
+		_expect(bounds.intersects(jamb) and bounds.end.z < jamb.position.z + 0.03,
+			"the camera plate sits flush against the checkpoint jamb")
+		var optic: MeshInstance3D = camera.get_node_or_null("CameraOptic")
+		_expect(optic != null and optic.global_position.z < bounds.position.z + 0.1
+			and (optic.material_override as StandardMaterial3D).emission_enabled,
+			"the camera's lit optic faces the queue")
 	_expect(archive.lamps >= 40, "pendants and pools shape the archive, found %d" % archive.lamps)
 	var pendants: int = 0
 	for light: Node in archive.find_children("*", "OmniLight3D", true, false):

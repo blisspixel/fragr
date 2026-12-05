@@ -354,7 +354,13 @@ func _run() -> void:
 	other.queue_free()
 	refuge_view.show_fragment(true)
 	_check(chime.playing, "a fresh walk from first light earns its own cue")
-	chime.stop()
+	var old_bed: AudioStreamPlayer = refuge_view._ambience
+	_check(old_bed.has_stream_playback() and chime.has_stream_playback(), "the rebuilt court has two live voices before reconnect")
+	var voices_at_exit: Array[bool] = []
+	old_bed.tree_exiting.connect(func() -> void: voices_at_exit.append(old_bed.has_stream_playback()))
+	chime.tree_exiting.connect(func() -> void: voices_at_exit.append(chime.has_stream_playback()))
+	refuge_view.configure_map(later_info)
+	_check(voices_at_exit == [false, false], "reconnecting stops both refuge voices before they leave the tree")
 
 	# Audio is optional in both endings. Reader pages and coda controls still
 	# close once with the master bus muted, including repeated skip input.

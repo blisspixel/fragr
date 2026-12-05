@@ -31,6 +31,7 @@ impl Fake {
                     .into_iter()
                     .map(|v| {
                         Ok(Response {
+                            retry_after_seconds: None,
                             status: 200,
                             body: v.to_string(),
                         })
@@ -114,7 +115,7 @@ fn spec(dir: &TestDir, ids: &[&str]) -> Spec {
 }
 
 fn completed(id: &str) -> Value {
-    json!({"id": id,"status":"SUCCEEDED","consumed_credits":35,"model_urls":{"glb":"https://assets.meshy.ai/task/model.glb?Expires=123"}})
+    json!({"id": id,"type":"image-to-3d","status":"SUCCEEDED","consumed_credits":35,"output":{"model_urls":{"glb":"https://assets.meshy.ai/task/model.glb?Expires=123"}}})
 }
 fn run(fake: &Fake, spec: &Spec, credits: u64, cap: Option<f64>) -> Result<(), Error> {
     generate(
@@ -296,15 +297,18 @@ fn balance_is_free_strict_and_does_not_echo_errors() {
     );
     for response in [
         Ok(Response {
+            retry_after_seconds: None,
             status: 401,
             body: "private-key".into(),
         }),
         Err(Error::Transport("private-key".into())),
         Ok(Response {
+            retry_after_seconds: None,
             status: 200,
             body: "private-key".into(),
         }),
         Ok(Response {
+            retry_after_seconds: None,
             status: 200,
             body: "x".repeat(4 * 1024 * 1024 + 1),
         }),
@@ -358,13 +362,14 @@ fn origins_and_recovery_ids_are_bound_to_the_stage() {
         "task-1"
     );
     for url in [
-        "http://api.meshy.ai/openapi/v1/balance",
-        "https://api.meshy.ai.evil/openapi/v1/balance",
-        "https://api.meshy.ai:444/openapi/v1/balance",
-        "https://a@api.meshy.ai/openapi/v1/balance",
-        "https://api.meshy.ai/openapi/v1/balance?key=x",
+        "http://api.meshy.ai/openapi/v2/balance",
+        "https://api.meshy.ai.evil/openapi/v2/balance",
+        "https://api.meshy.ai:444/openapi/v2/balance",
+        "https://a@api.meshy.ai/openapi/v2/balance",
+        "https://api.meshy.ai/openapi/v2/balance?key=x",
         "https://api.meshy.ai/not-api",
-        "https://api.meshy.ai/openapi/v1/balance#x",
+        "https://api.meshy.ai/openapi/v1/balance",
+        "https://api.meshy.ai/openapi/v2/balance#x",
     ] {
         assert!(validate_api_url(url).is_err());
     }
@@ -402,7 +407,8 @@ fn exact_pricing_and_unknown_parameters_are_validated_locally() {
         .priced()
         .unwrap();
     assert_eq!(credits, 15);
-    assert_eq!(identity.request["params"]["model_type"], "smart-topology");
+    assert!(identity.request["params"].get("model_type").is_none());
+    assert_eq!(identity.request["params"]["texture_model"], "meshy-7");
     assert!(identity.request["params"].get("should_remesh").is_none());
     assert!(identity.request["params"]
         .get("image_enhancement")
@@ -517,8 +523,8 @@ fn each_paid_stage_rechecks_balance_and_completed_models_resume_free() {
     let mut fake = Fake::new(vec![
         json!({"balance":100}),
         json!({"balance":100}),
-        json!({"result":"task-a"}),
-        json!({"id":"task-a","status":"IN_PROGRESS"}),
+        json!({"id":"task-a"}),
+        json!({"id":"task-a","type":"image-to-3d","status":"IN_PROGRESS"}),
         completed("task-a"),
         json!({"balance":34}),
     ]);
@@ -529,7 +535,7 @@ fn each_paid_stage_rechecks_balance_and_completed_models_resume_free() {
     let next = Fake::new(vec![
         json!({"balance":35}),
         json!({"balance":35}),
-        json!({"result":"task-b"}),
+        json!({"id":"task-b"}),
         completed("task-b"),
     ]);
     run(&next, &spec, 35, Some(0.7)).unwrap();
@@ -619,13 +625,15 @@ fn task_status_failure_mismatch_and_timeout_preserve_reservations() {
         let mut values = vec![
             json!({"balance":100}),
             json!({"balance":100}),
-            json!({"result":"task-a"}),
+            json!({"id":"task-a"}),
         ];
         if status == "TIMEOUT" {
-            values.extend((0..240).map(|_| json!({"id":"task-a","status":"PENDING"})));
+            values.extend(
+                (0..240).map(|_| json!({"id":"task-a","type":"image-to-3d","status":"PENDING"})),
+            );
         } else {
             values.push(
-                json!({"id":if status=="MISMATCH" {"other"} else {"task-a"},"status":status}),
+                json!({"id":if status=="MISMATCH" {"other"} else {"task-a"},"type":"image-to-3d","status":status}),
             );
         }
         let fake = Fake::new(values);
@@ -642,7 +650,7 @@ fn changed_identity_and_invalid_download_are_never_paid_again() {
     let mut fake = Fake::new(vec![
         json!({"balance":100}),
         json!({"balance":100}),
-        json!({"result":"task-a"}),
+        json!({"id":"task-a"}),
         completed("task-a"),
     ]);
     fake.bytes = b"bad".to_vec();
@@ -675,16 +683,21 @@ fn rig_downloads_only_documented_outputs_and_rejects_foreign_urls() {
     let fake = Fake::new(vec![
         json!({"balance":5}),
         json!({"balance":5}),
-        json!({"result":"rig-a"}),
-        json!({"id":"rig-a","status":"SUCCEEDED","result":{
+        json!({"id":"rig-a"}),
+        json!({"id":"rig-a","type":"rig","status":"SUCCEEDED","consumed_credits":5,"output":{
         "rigged_character_glb_url":"https://assets.meshy.ai/rig.glb", "basic_animations":{"walking_glb_url":"https://assets.meshy.ai/walk.glb","running_glb_url":"https://assets.meshy.ai/run.glb"}}}),
     ]);
     run(&fake, &spec, 5, Some(0.1)).unwrap();
     assert_eq!(fake.downloads.borrow().len(), 3);
+    let sent = fake.sent.borrow();
+    assert_eq!(sent[2].url, "https://api.meshy.ai/openapi/v2/rigging");
+    let params: Value = serde_json::from_str(sent[2].body.as_ref().unwrap()).unwrap();
+    assert_eq!(params["skeleton_template"], "meshyrig");
+    assert_eq!(sent[3].url, "https://api.meshy.ai/openapi/v2/tasks/rig-a");
     assert!(output_urls("meshy/image-to-3d", &json!({})).is_err());
     assert!(output_urls(
         "meshy/image-to-3d",
-        &json!({"model_urls":{"glb":"https://evil/model.glb"}})
+        &json!({"output":{"model_urls":{"glb":"https://evil/model.glb"}}})
     )
     .is_err());
     for value in [
@@ -706,7 +719,7 @@ fn consumption_receipts_survive_reopen_and_price_drift_stops_next_stage() {
     let fake = Fake::new(vec![
         json!({"balance":100}),
         json!({"balance":100}),
-        json!({"result":"task-a"}),
+        json!({"id":"task-a"}),
         result,
     ]);
     assert!(matches!(
@@ -734,9 +747,139 @@ fn consumption_receipts_survive_reopen_and_price_drift_stops_next_stage() {
     let fake = Fake::new(vec![
         json!({"balance":100}),
         json!({"balance":100}),
-        json!({"result":"task-a"}),
+        json!({"id":"task-a"}),
         result,
     ]);
     assert!(run(&fake, &spec, 35, Some(1.0)).is_err());
     assert_eq!(fake.posts(), 1);
+}
+
+#[test]
+fn v1_submitted_stages_resume_on_the_shared_v2_route_without_creating() {
+    for model in ["meshy-7.1", "meshy-t2"] {
+        let dir = TestDir::new();
+        let spec = parse_spec(&json!({"out_dir":dir.0, "jobs":[{"id":"legacy","kind":"image","ai_model":model,
+            "image_url":"https://example.com/bicycle.png","geometry_resolution":"standard","texture_resolution":"2k",
+            "target_polycount":4500,"pose_mode":""}]}).to_string()).unwrap();
+        let mut params = json!({"image_url":"https://example.com/bicycle.png","ai_model":model,
+            "model_type":"standard","geometry_resolution":"standard","texture_resolution":"2k",
+            "should_texture":true,"enable_pbr":true,"should_remesh":true,"topology":"triangle",
+            "target_polycount":4500,"pose_mode":"","image_enhancement":false,"target_formats":["glb"]});
+        let credits = if model == "meshy-t2" {
+            params["model_type"] = json!("smart-topology");
+            for key in [
+                "geometry_resolution",
+                "should_remesh",
+                "topology",
+                "image_enhancement",
+            ] {
+                params.as_object_mut().unwrap().remove(key);
+            }
+            15
+        } else {
+            30
+        };
+        let mut ledger = Ledger::open(&dir.0).unwrap();
+        ledger.record("legacy", Event::Reserved {
+            estimated_usd: credits as f64 / 50.0,
+            identity: Identity {model:"meshy/image-to-3d".into(),
+                request:json!({"credits":credits,"usd_per_credit":0.02,"pricing_checked":"2026-10-03","params":params})},
+        }).unwrap();
+        ledger
+            .record(
+                "legacy",
+                Event::Submitted {
+                    status_url: "https://api.meshy.ai/openapi/v1/image-to-3d/old-id".into(),
+                },
+            )
+            .unwrap();
+        drop(ledger);
+        let mut finished = completed("old-id");
+        finished["consumed_credits"] = json!(credits);
+        let fake = Fake::new(vec![finished]);
+        run(&fake, &spec, 1, Some(0.02)).unwrap();
+        assert_eq!(fake.posts(), 0);
+        assert_eq!(
+            fake.sent.borrow()[0].url,
+            "https://api.meshy.ai/openapi/v2/tasks/old-id"
+        );
+        assert!(dir.0.join("legacy-0.glb").is_file());
+    }
+}
+
+#[test]
+fn poll_honors_retry_after_and_waits_for_a_confirmed_charge() {
+    let dir = TestDir::new();
+    let spec = spec(&dir, &["one"]);
+    let mut missing_charge = completed("job");
+    missing_charge["consumed_credits"] = Value::Null;
+    let fake = Fake::new(vec![
+        json!({"balance":35}),
+        json!({"balance":35}),
+        json!({"id":"job","status":"PENDING","type":"image-to-3d"}),
+        Value::Null,
+        json!({"id":"job","type":"image-to-3d","status":"IN_PROGRESS"}),
+        missing_charge,
+        completed("job"),
+    ]);
+    {
+        let mut replies = fake.replies.borrow_mut();
+        replies[2].as_mut().unwrap().retry_after_seconds = Some(2);
+        replies[3].as_mut().unwrap().status = 429;
+        replies[3].as_mut().unwrap().retry_after_seconds = Some(7);
+        replies[4].as_mut().unwrap().retry_after_seconds = Some(3);
+    }
+    let mut delays = vec![];
+    generate(
+        &fake,
+        "key",
+        &spec,
+        35,
+        Some(0.70),
+        &mut Vec::new(),
+        &mut |d| delays.push(d.as_secs()),
+    )
+    .unwrap();
+    assert_eq!(delays, [2, 7, 3, 5]);
+    assert_eq!(fake.posts(), 1);
+    let sent = fake.sent.borrow();
+    assert_eq!(sent[0].url, "https://api.meshy.ai/openapi/v2/balance");
+    assert_eq!(sent[2].url, "https://api.meshy.ai/openapi/v2/image-to-3d");
+    assert!(sent[3..]
+        .iter()
+        .all(|r| r.url == "https://api.meshy.ai/openapi/v2/tasks/job"));
+    let params: Value = serde_json::from_str(sent[2].body.as_ref().unwrap()).unwrap();
+    assert_eq!(params["texture_model"], "meshy-7");
+    assert!(params.get("model_type").is_none());
+    assert_eq!(
+        Ledger::open(&dir.0)
+            .unwrap()
+            .job("one")
+            .unwrap()
+            .consumed_credits,
+        Some(35)
+    );
+}
+
+#[test]
+fn long_poll_hint_or_wrong_task_type_retains_the_same_reservation() {
+    let dir = TestDir::new();
+    let spec = spec(&dir, &["probe"]);
+    let fake = Fake::new(vec![
+        json!({"balance":35}),
+        json!({"balance":35}),
+        json!({"id":"probe-id"}),
+    ]);
+    fake.replies.borrow_mut()[2]
+        .as_mut()
+        .unwrap()
+        .retry_after_seconds = Some(u64::MAX);
+    assert!(run(&fake, &spec, 35, Some(0.70)).is_err());
+    assert_eq!(fake.posts(), 1);
+    let mut wrong = completed("probe-id");
+    wrong["type"] = json!("rig");
+    let retry = Fake::new(vec![wrong]);
+    assert!(run(&retry, &spec, 1, Some(0.02)).is_err());
+    assert_eq!(retry.posts(), 0);
+    assert_eq!(pending_credits(&Ledger::open(&dir.0).unwrap()).unwrap(), 35);
 }

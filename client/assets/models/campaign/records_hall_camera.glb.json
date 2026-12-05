@@ -1,0 +1,89 @@
+{
+	"excluded_classes": [
+		"cyan",
+		"magenta"
+	],
+	"faction": "union",
+	"faction_colour": {
+		"area_shares": {
+			"bone": 0.01,
+			"cyan": 0.0,
+			"dark": 0.427,
+			"green": 0.0,
+			"magenta": 0.0,
+			"pale": 0.0,
+			"red": 0.017,
+			"steel": 0.544,
+			"warm": 0.002
+		},
+		"problems": [],
+		"verdict": "faction colour ok"
+	},
+	"fit": {
+		"basis": "intended 1.2 on longest m",
+		"fill_ratio_xyz": [],
+		"fitted_m": [
+			1.19999992847443,
+			0.676966488361359,
+			0.232664182782173
+		],
+		"scale": 0.631112105877407,
+		"slot_or_intended_m": [],
+		"worst_log_mismatch": 0.0,
+		"yaw_degrees": 0.0
+	},
+	"id": "records_hall_camera",
+	"metres_per_source_unit": 0.631112105877407,
+	"normal_map_px": 128,
+	"orm_maps": false,
+	"paint_locked_px": 64,
+	"paint_presented_px": 1024,
+	"paint_source_px": [
+		2048,
+		2048
+	],
+	"palette": "docs/palette.json x shades [0.7, 1.0, 1.2] + shipped M05 rust/green/ochre",
+	"prepared_bounds_m": [
+		1.19999992847443,
+		0.676966428756714,
+		0.232664182782173
+	],
+	"prepared_sha256": "b1e1e716fbeed5cd89eec4a7794be51301baf0956e24f6da8bf51ef907fd16a9",
+	"provenance": {
+		"credits_consumed": 30.0,
+		"finish_recipe": "tools/prepare_model_candidates.gd, Union palette, longest axis 1.2 m",
+		"geometry_resolution": "standard",
+		"job": "records-hall-camera-v2-20261205",
+		"model": "meshy-7.1",
+		"provider_task": "01a2477b-293c-75bb-8ec2-d4833eb7983c",
+		"reference": "client/art/production-20261003/prop_union_camera.png",
+		"reference_sha256": "6ff4c3deb281bd5814c56b6d7f68b142adb7a6a1910b1d2eb664a2cfa3f81288",
+		"source": "image",
+		"target_polycount": 2500.0,
+		"texture_resolution": "2k"
+	},
+	"raw_bounds_units": [
+		1.90140545368195,
+		1.07265651226044,
+		0.368657469749451
+	],
+	"raw_file": "records-hall-camera-v2-20261205-0.glb",
+	"raw_sha256": "6e32154cde9c19ad6e88ded320fdfdd88e69d699df7e3e182a86c3665f3296d6",
+	"runtime_selected": true,
+	"schema": 1,
+	"surface_area_m2": 1.38326900930218,
+	"texels_per_metre": 45.4812135561904,
+	"texture_filter": "nearest",
+	"topology": {
+		"boundary_edges": 0,
+		"boundary_loops": 0,
+		"degenerate_triangles": 0,
+		"largest_loops_edges": [],
+		"nonmanifold_edges": 0,
+		"watertight": true,
+		"welded_vertices": 1236
+	},
+	"triangles": 2500,
+	"uv_coverage": 0.698571378052637,
+	"vertices": 2653
+}

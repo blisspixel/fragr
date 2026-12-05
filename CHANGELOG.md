@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.36 - 2026-12-05
+
+- A wall-mounted surveillance camera looks down the entry queue in *Custodian of Record*. Its red lens faces the approaching player.
+- The harbour ambience and ferry-board chime now stop cleanly when you leave or reload the refuge in *Still Here*.
+- The offline Meshy tool submits and resumes model jobs through API v2. It can finish a submitted v1 job using its original receipt and keeps reserved credits held until the provider reports the charge.
+
 ## v0.99.35 - 2026-12-05
 
 - Desktop release archives and their checksum file carry verifiable GitHub build provenance.

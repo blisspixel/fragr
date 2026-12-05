@@ -428,6 +428,9 @@ gates are described in
 
 ## Bot ladder and map timing
 
+
+The [balance experiment guide](../../docs/plans/agent-playtest-loop.md#offline-balance-experiments) covers paired seeds, weapon access, campaign pressure and human playtests. Save a separate report per seed when comparing builds.
+
 `--bot-ladder` measures the rule bots' five rungs (`server/src/sim/bot_skill.rs`:
 tourist, walk-in, regular, headliner, no-crumbs). Every pair of rungs plays
 seeded 2-bot Duels on Larak Lot, Compliance Yard and Low Water, each seed twice

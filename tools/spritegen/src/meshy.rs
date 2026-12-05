@@ -9,11 +9,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::ledger::{Event, Identity, Ledger, Stage};
-use crate::{check_budget, Error, Method, Request, Transport};
+use crate::{check_budget, Error, Method, Request, Response, Transport};
 
-pub const API_BASE: &str = "https://api.meshy.ai/openapi/v1";
+pub const API_BASE: &str = "https://api.meshy.ai/openapi/v2";
 pub const USD_PER_CREDIT: f64 = 0.02;
-pub const PRICING_DATE: &str = "2026-10-03";
+pub const PRICING_DATE: &str = "2026-12-05";
 /// Largest `--max-credits` one run may name: Nick's reported 1,900-credit
 /// monthly allowance. The live balance and retained holds still gate every
 /// stage, so a run can never reserve more than the account actually has.
@@ -55,7 +55,7 @@ pub fn validate_api_url(raw: &str) -> Result<reqwest::Url, Error> {
     if url.host_str() != Some("api.meshy.ai")
         || url.port_or_known_default() != Some(443)
         || url.query().is_some()
-        || !url.path().starts_with("/openapi/v1/")
+        || !url.path().starts_with("/openapi/v2/")
     {
         return Err(Error::Transport(
             "request is outside the model API origin".into(),
@@ -74,25 +74,30 @@ fn endpoint(model: &str) -> Result<&'static str, Error> {
 
 pub fn status_url(model: &str, id: &str) -> Result<String, Error> {
     crate::validation::validate_request_id(id)?;
-    Ok(format!("{API_BASE}/{}/{id}", endpoint(model)?))
+    endpoint(model)?;
+    Ok(format!("{API_BASE}/tasks/{id}"))
 }
 
 pub fn status_request_id(model: &str, raw: &str) -> Result<String, Error> {
-    let url = validate_api_url(raw)?;
-    let prefix = format!("/openapi/v1/{}/", endpoint(model)?);
-    let id = url
-        .path()
-        .strip_prefix(&prefix)
+    // Old receipts keep their original endpoint. Extract only the ID from an
+    // exact, stage-matched path; authenticated reads always use a new v2 URL.
+    let legacy = format!("https://api.meshy.ai/openapi/v1/{}/", endpoint(model)?);
+    let id = raw
+        .strip_prefix("https://api.meshy.ai/openapi/v2/tasks/")
+        .or_else(|| raw.strip_prefix(&legacy))
         .ok_or_else(|| Error::Transport("invalid model task path".into()))?;
     crate::validation::validate_request_id(id)?;
     Ok(id.to_owned())
 }
 
-fn send(transport: &dyn Transport, key: &str, request: &Request) -> Result<Value, Error> {
+fn send(transport: &dyn Transport, key: &str, request: &Request) -> Result<Response, Error> {
     validate_api_url(&request.url)?;
-    let response = transport.send(key, request).map_err(|_| {
+    transport.send(key, request).map_err(|_| {
         Error::Transport("model API transport failed; retain any pending reservation".into())
-    })?;
+    })
+}
+
+fn response_json(response: &Response) -> Result<Value, Error> {
     if !matches!(response.status, 200..=202) {
         // Provider bodies and transport errors can echo a credential or signed URL.
         return Err(Error::Api {
@@ -122,7 +127,7 @@ struct Balance {
 }
 
 fn balance_details(transport: &dyn Transport, key: &str) -> Result<Balance, Error> {
-    let value = send(
+    let response = send(
         transport,
         key,
         &Request {
@@ -131,6 +136,7 @@ fn balance_details(transport: &dyn Transport, key: &str) -> Result<Balance, Erro
             body: None,
         },
     )?;
+    let value = response_json(&response)?;
     // Only the documented reset may explicitly be null. Missing detail remains
     // compatible with the historical balance-only response.
     if ["monthly_credits", "permanent_credits"]
@@ -387,12 +393,17 @@ impl JobSpec {
                     ));
                 }
                 let mut params = json!({"image_url": image_url, "ai_model": ai_model,
-                    "model_type": "standard", "geometry_resolution": geometry_resolution,
+                    "texture_model": "meshy-7", "geometry_resolution": geometry_resolution,
                     "texture_resolution": texture_resolution, "should_texture": true, "enable_pbr": true,
                     "should_remesh": true, "topology": "triangle", "target_polycount": target_polycount,
                     "pose_mode": pose_mode, "image_enhancement": false, "target_formats": ["glb"]});
+                if pose_mode.is_empty() {
+                    params
+                        .as_object_mut()
+                        .expect("constructed parameters")
+                        .remove("pose_mode");
+                }
                 if ai_model == "meshy-t2" {
-                    params["model_type"] = json!("smart-topology");
                     let fields = params.as_object_mut().expect("constructed parameters");
                     for key in [
                         "geometry_resolution",
@@ -427,7 +438,7 @@ impl JobSpec {
                 }
                 (
                     "meshy/rigging",
-                    json!({"input_task_id": input_task_id, "height_meters": height_meters}),
+                    json!({"input_task_id": input_task_id, "height_meters": height_meters, "skeleton_template": "meshyrig"}),
                     5,
                 )
             }
@@ -441,6 +452,31 @@ impl JobSpec {
             credits,
         ))
     }
+}
+
+/// Reconstruct the exact identity v1 would have reserved for this same spec.
+fn matches_reservation(recorded: Option<&Identity>, current: &Identity) -> bool {
+    if recorded == Some(current) {
+        return true;
+    }
+    let mut legacy = current.clone();
+    legacy.request["pricing_checked"] = json!("2026-10-03");
+    let params = legacy.request["params"]
+        .as_object_mut()
+        .expect("priced parameters");
+    if current.model == "meshy/rigging" {
+        params.remove("skeleton_template");
+    } else {
+        params.remove("texture_model");
+        let model_type = if params["ai_model"] == "meshy-t2" {
+            "smart-topology"
+        } else {
+            "standard"
+        };
+        params.insert("model_type".into(), json!(model_type));
+        params.entry("pose_mode").or_insert(json!(""));
+    }
+    recorded == Some(&legacy)
 }
 
 pub fn parse_spec(text: &str) -> Result<Spec, Error> {
@@ -518,7 +554,7 @@ pub fn generate(
     for job in &spec.jobs {
         let (identity, credits) = job.priced()?;
         if let Some(previous) = ledger.job(&job.id) {
-            if previous.identity.as_ref() != Some(&identity) {
+            if !matches_reservation(previous.identity.as_ref(), &identity) {
                 return Err(Error::Spec("model request identity changed".into()));
             }
             match &previous.stage {
@@ -541,6 +577,7 @@ pub fn generate(
     }
     for job in &spec.jobs {
         let (identity, credits) = job.priced()?;
+        let mut next_delay = 0;
         if ledger.job(&job.id).is_none() {
             require_balance(
                 transport,
@@ -557,7 +594,7 @@ pub fn generate(
                     estimated_usd: credits as f64 / 50.0,
                 },
             )?;
-            let result = send(
+            let response = send(
                 transport,
                 key,
                 &Request {
@@ -566,13 +603,12 @@ pub fn generate(
                     body: Some(identity.request["params"].to_string()),
                 },
             )?;
-            let id = result
-                .get("result")
-                .and_then(Value::as_str)
-                .ok_or_else(|| {
-                    Error::Transport("model task response has no ID; reservation retained".into())
-                })?;
+            let result = response_json(&response)?;
+            let id = result.get("id").and_then(Value::as_str).ok_or_else(|| {
+                Error::Transport("model task response has no ID; reservation retained".into())
+            })?;
             crate::validation::validate_request_id(id)?;
+            next_delay = response.retry_after_seconds.unwrap_or(5).max(1);
             ledger.record(
                 &job.id,
                 Event::Accepted {
@@ -597,50 +633,72 @@ pub fn generate(
         let urls = match stage {
             Stage::Downloaded { .. } => continue,
             Stage::Completed { urls, .. } => urls,
-            Stage::Submitted { status_url } => {
-                let id = status_request_id(&identity.model, &status_url)?;
+            Stage::Submitted {
+                status_url: stored_url,
+            } => {
+                let id = status_request_id(&identity.model, &stored_url)?;
+                let url = status_url(&identity.model, &id)?;
+                let expected_type = if identity.model == "meshy/rigging" {
+                    "rig"
+                } else {
+                    "image-to-3d"
+                };
+                let mut wait_remaining = 1200;
                 let mut urls = None;
-                for attempt in 0..240 {
-                    let value = send(
+                for _ in 0..240 {
+                    if next_delay > wait_remaining {
+                        break;
+                    }
+                    if next_delay > 0 {
+                        sleep(Duration::from_secs(next_delay));
+                        wait_remaining -= next_delay;
+                    }
+                    let response = send(
                         transport,
                         key,
                         &Request {
                             method: Method::Get,
-                            url: status_url.clone(),
+                            url: url.clone(),
                             body: None,
                         },
                     )?;
+                    next_delay = response.retry_after_seconds.unwrap_or(5).max(1);
+                    if response.status == 429 {
+                        continue;
+                    }
+                    let value = response_json(&response)?;
                     if value.get("id").and_then(Value::as_str) != Some(id.as_str()) {
                         return Err(Error::Transport("model task ID mismatch".into()));
                     }
+                    if value.get("type").and_then(Value::as_str) != Some(expected_type) {
+                        return Err(Error::Transport("model task type mismatch".into()));
+                    }
                     match value.get("status").and_then(Value::as_str) {
-                        Some("PENDING" | "IN_PROGRESS") => {
-                            if attempt < 239 {
-                                sleep(Duration::from_secs(5));
-                            }
-                        }
+                        Some("PENDING" | "IN_PROGRESS") => continue,
                         Some("SUCCEEDED") => {
                             let received = output_urls(&identity.model, &value)?;
-                            if let Some(reported) = value.get("consumed_credits") {
-                                let consumed = reported
-                                    .as_u64()
-                                    .filter(|credits| *credits <= 10000)
-                                    .ok_or_else(|| {
-                                        Error::Transport("invalid reported model credit use".into())
-                                    })?;
-                                ledger.record(
-                                    &job.id,
-                                    Event::Usage {
-                                        consumed_credits: consumed,
-                                    },
-                                )?;
-                                writeln!(
-                                    output,
-                                    "{}: provider reports {consumed} credits consumed",
-                                    job.id
-                                )
-                                .map_err(io_error)?;
+                            // A finished task may temporarily have no charge receipt.
+                            if value["consumed_credits"].is_null() {
+                                continue;
                             }
+                            let consumed = value["consumed_credits"]
+                                .as_u64()
+                                .filter(|credits| *credits <= 10000)
+                                .ok_or_else(|| {
+                                    Error::Transport("invalid reported model credit use".into())
+                                })?;
+                            ledger.record(
+                                &job.id,
+                                Event::Usage {
+                                    consumed_credits: consumed,
+                                },
+                            )?;
+                            writeln!(
+                                output,
+                                "{}: provider reports {consumed} credits consumed",
+                                job.id
+                            )
+                            .map_err(io_error)?;
                             ledger.record(
                                 &job.id,
                                 Event::Completed {
@@ -650,7 +708,7 @@ pub fn generate(
                             urls = Some(received);
                             break;
                         }
-                        Some("FAILED" | "CANCELED" | "EXPIRED") => {
+                        Some("FAILED" | "CANCELED") => {
                             ledger.record(
                                 &job.id,
                                 Event::Stopped {
@@ -728,12 +786,12 @@ fn require_balance(
 fn output_urls(model: &str, value: &Value) -> Result<Vec<String>, Error> {
     let paths: &[&str] = if model == "meshy/rigging" {
         &[
-            "/result/rigged_character_glb_url",
-            "/result/basic_animations/walking_glb_url",
-            "/result/basic_animations/running_glb_url",
+            "/output/rigged_character_glb_url",
+            "/output/basic_animations/walking_glb_url",
+            "/output/basic_animations/running_glb_url",
         ]
     } else {
-        &["/model_urls/glb"]
+        &["/output/model_urls/glb"]
     };
     let mut urls = Vec::new();
     for path in paths {

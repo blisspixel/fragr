@@ -312,6 +312,7 @@ mod tests {
 
     fn reply(body: serde_json::Value) -> Result<Response, Error> {
         Ok(Response {
+            retry_after_seconds: None,
             status: 200,
             body: body.to_string(),
         })
@@ -665,6 +666,7 @@ mod tests {
                     reply(json!({"usd":0.02})),
                     reply(json!({"usd":0.02})),
                     Ok(Response {
+                        retry_after_seconds: None,
                         status: 201,
                         body: body.into(),
                     }),
@@ -692,6 +694,7 @@ mod tests {
             let fake = Fake::new(
                 &dir,
                 first_run(Ok(Response {
+                    retry_after_seconds: None,
                     status: 200,
                     body: body.into(),
                 })),
