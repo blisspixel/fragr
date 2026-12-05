@@ -206,6 +206,13 @@ var hearing: bool = false
 var hidden_solids: Array[int] = []
 
 func clear_map() -> void:
+	# Leaving the tree pauses a voice. Stop the court's voices while attached
+	# so the mixer can retire them even across immediate reconnects.
+	for voice: Node in [_ambience, _board_chime]:
+		if voice is AudioStreamPlayer or voice is AudioStreamPlayer3D:
+			if is_inside_tree() and voice.has_stream_playback():
+				ClientRetirement.for_tree(get_tree()).track_audio(voice)
+			voice.stop()
 	_info.clear()
 	geometry.clear()
 	later = false
