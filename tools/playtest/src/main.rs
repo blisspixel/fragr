@@ -759,18 +759,28 @@ fn print_survey(report: &localexception_playtest::sabotage::SurveyReport) {
         .collect();
     println!("death cells (3 or more): {}", tally(&hot));
     println!("unarmed when live: {}", tally(&report.unarmed_at_live));
-    println!(
-        "comeback after 0 to 3: {} of {} ({:.0} percent)",
-        report.comebacks,
-        report.comeback_chances,
-        report.comeback_rate * 100.0
-    );
-    println!(
-        "comeback after three behind: {} of {} ({:.0} percent)",
-        report.deficit3_comebacks,
-        report.deficit3_chances,
-        report.deficit3_rate * 100.0
-    );
+    for (deficit, wins, chances, rate) in [
+        (
+            "0 to 3",
+            report.comebacks,
+            report.comeback_chances,
+            report.comeback_rate,
+        ),
+        (
+            "three behind",
+            report.deficit3_comebacks,
+            report.deficit3_chances,
+            report.deficit3_rate,
+        ),
+    ] {
+        match rate {
+            Some(share) => println!(
+                "comeback after {deficit}: {wins} of {chances} ({:.0} percent)",
+                share * 100.0
+            ),
+            None => println!("comeback after {deficit}: no completed match with this deficit"),
+        }
+    }
     println!(
         "by site: plants {}, detonations {}, defuses {}",
         tally(&report.plants_by_site),

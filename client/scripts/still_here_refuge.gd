@@ -196,6 +196,10 @@ var state_applied: int = 0
 var departed: bool = false
 ## The ferry board's one fragment is showing.
 var fragment: bool = false
+var _board_chime: AudioStreamPlayer3D
+## Rebuilding the later world after reconnect cannot replay its reveal.
+## A new epilogue walk begins in the first-light court.
+var _board_chimed: bool = false
 ## Lines are heard only by the human walking the court in first person;
 ## a spectator's free camera passing a doorway says nothing.
 var hearing: bool = false
@@ -211,6 +215,7 @@ func clear_map() -> void:
 	_ferry_lines.clear()
 	_ferry_screen = null
 	_ferry_light = null
+	_board_chime = null
 	_lamps.clear()
 	_fountain_material = null
 	_sway.clear()
@@ -239,6 +244,8 @@ func configure_map(info: Dictionary) -> void:
 	_info = info.duplicate(true)
 	geometry = _info["epilogue"]
 	later = geometry["later"] == true
+	if not later:
+		_board_chimed = false
 	refuge = kept
 	_spoken = said
 	_static = Node3D.new()
@@ -586,6 +593,15 @@ func _build_ferry_board() -> void:
 	_ferry_light.light_energy = 0.0
 	_ferry_light.omni_range = 6.0
 	root.add_child(_ferry_light)
+	if later:
+		_board_chime = AudioStreamPlayer3D.new()
+		_board_chime.name = "HarbourChime"
+		_board_chime.stream = preload("res://assets/audio/epilogue/harbour_chime.wav")
+		_board_chime.bus = &"Effects"
+		_board_chime.volume_db = -7.0
+		_board_chime.unit_size = 8.0
+		_board_chime.max_distance = 40.0
+		root.add_child(_board_chime)
 	show_fragment(false)
 
 ## The board years later times the ferry in the refuge's amber. Once, at the
@@ -598,8 +614,12 @@ func show_fragment(on: bool) -> void:
 		return
 	var copy: Array[String] = ["", "", "", ""]
 	if fragment:
+		if not _board_chimed:
+			_board_chimed = true
+			_board_chime.play()
 		copy = ["", tr("STILL_HERE_BOARD_FRAGMENT_A"), tr("STILL_HERE_BOARD_FRAGMENT_B"), ""]
 	elif later:
+		_board_chime.stop()
 		copy = [tr("STILL_HERE_BOARD_PIER"), tr("STILL_HERE_BOARD_LOW_WATER"), tr("STILL_HERE_BOARD_WATERWORKS"), tr("STILL_HERE_BOARD_WEATHER")]
 	# Every line fits the board at one shared size: the widest line sets it.
 	var widest: float = 1.0

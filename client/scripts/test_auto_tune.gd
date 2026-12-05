@@ -149,6 +149,15 @@ func _search() -> void:
 	seen = drive(near, {"High": [m(67.0, 10.0, 0.9), m(70.0, 10.0, 0.9)], "Ultra": m(40.0, 16.0, 0.95), "High confirm": m(69.0, 10.0, 0.9)})
 	_check(seen.size() >= 2 and seen[0] == "High" and seen[1] == "High" and int(near.result()["tier"]) == RenderQuality.HIGH, "a figure near the line is measured twice: %s" % str(seen))
 	_check(near.history[0]["outcome"] == "near the line, measured again", "the extra window is recorded")
+	for stalls: int in [0, 1]:
+		var fallback: AutoTune = tuner(RenderQuality.MEDIUM, true, true)
+		seen = drive(fallback, {"Medium": [m(64.0, 10.0, 0.9), m(71.0, 10.0, 0.9)],
+			"High": m(80.0, 10.0, 0.9), "Ultra": m(55.0, 10.0, 0.9),
+			"High confirm": m(50.0, 10.0, 0.9), "Medium confirm": m(74.0, 10.0, 0.9, stalls)})
+		result = fallback.result()
+		_check(seen[-1] == "Medium confirm" and int(result["tier"]) == RenderQuality.MEDIUM
+			and is_equal_approx(float(result["low_1_count_fps"]), 67.5) and bool(result["passed"]) == (stalls == 0),
+			"the final tier uses its scored repeat and must clear its own stall check: " + str(seen))
 
 	# A tier the player pinned is measured, never moved; only resolution moves.
 	var pinned: AutoTune = tuner(RenderQuality.HIGH)
@@ -175,6 +184,27 @@ func _search() -> void:
 	_check(AutoTune.cap_offer(60, 144, false) == 60 and AutoTune.cap_offer(60, 60, false) == 0 and AutoTune.cap_offer(60, 144, true) == 0 and AutoTune.cap_offer(144, 144, false, true) == 138, "the frame cap offer follows V-Sync and VRR")
 
 func _governor() -> void:
+	for rate: int in [59, 60, 90, 120, 144]:
+		var paced: FrameGovernor = FrameGovernor.new()
+		paced.target = maxi(60, rate)
+		var last_us: int = 0
+		for frame: int in range(1, 91 * rate + 1):
+			var end_us: int = roundi(float(frame) * 1_000_000.0 / float(rate))
+			paced.push(float(end_us - last_us) / 1_000_000.0)
+			last_us = end_us
+		_check(paced.windows == 3 and paced.armed == (rate < paced.target),
+			"whole-microsecond pacing at %d fps against target %d" % [rate, paced.target])
+	var mixed: FrameGovernor = FrameGovernor.new()
+	for excluded: float in [0.0, NAN, INF, -1.0, 0.5]:
+		mixed.push(excluded)
+	_check(mixed.windows == 0 and mixed.played_seconds == 0.0, "an empty or excluded window has no score")
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	while mixed.windows == 0:
+		var interval: float = 0.049 if samples.size() % 59 == 0 else 0.016
+		samples.append(interval)
+		mixed.push(interval)
+	_check(is_equal_approx(mixed.last_window_low_1, float(FrameStats.report(samples)["low_1_count_fps"])),
+		"the in-game window scores the same slowest one percent of frames as the full benchmark")
 	RenderQuality.reductions = PackedStringArray()
 	var governor: FrameGovernor = FrameGovernor.new()
 	governor.target = 60
@@ -297,6 +327,19 @@ func _deck_and_power() -> void:
 	_check(HardwareProfile.seed({"adapter": "Intel(R) Arc(TM) Graphics"})["tier"] == RenderQuality.MEDIUM, "integrated Arc retains its distinct seed")
 	_check(HardwareProfile.integrated({"adapter": "Intel(R) Iris(R) Xe Graphics", "adapter_type": RenderingDevice.DEVICE_TYPE_OTHER}) and not HardwareProfile.integrated({"adapter": "x", "adapter_type": RenderingDevice.DEVICE_TYPE_DISCRETE_GPU}), "integrated graphics read from type, else name")
 	_check(HardwareProfile.is_apple_silicon({"os": "macOS", "driver": "metal"}) and not HardwareProfile.is_apple_silicon({"os": "macOS", "driver": "vulkan"}), "Apple silicon is macOS on Metal")
+	var arc: Dictionary = {"adapter": "Intel(R) Arc(TM) Graphics", "adapter_type": RenderingDevice.DEVICE_TYPE_OTHER, "os": "Windows", "renderer": "gl_compatibility"}
+	_check(AutoTune.for_settings(preferences, arc, Vector2i(1920, 1080), "unknown").fragile, "integrated Arc keeps thermal headroom when the renderer reports no device type")
+	arc["adapter_type"] = RenderingDevice.DEVICE_TYPE_DISCRETE_GPU
+	_check(not HardwareProfile.integrated(arc), "a discrete device type overrides the integrated name fallback")
+	for name: String in ["Intel(R) Arc(TM) A770 Graphics", "Intel Arc™ B580 Graphics"]:
+		_check(not HardwareProfile.integrated({"adapter": name}), "a named discrete Arc does not use integrated headroom: " + name)
+	var rtx: Dictionary = {"adapter": "NVIDIA GeForce RTX 4090", "os": "Windows", "renderer": "forward_plus"}
+	for method: String in ["forward_plus", "gl_compatibility"]:
+		rtx["renderer"] = method
+		var search: AutoTune = AutoTune.for_settings(preferences, rtx, Vector2i(1920, 1080), "unknown")
+		var ceiling: int = RenderQuality.ULTRA if method == "forward_plus" else RenderQuality.HIGH
+		_check(search.next()["tier"] == RenderQuality.HIGH and search.max_tier == ceiling and search.result().is_empty(),
+			"RTX 4090 starts at High with the renderer's ceiling and no measured result on " + method)
 	var supply: String = ProjectSettings.globalize_path(_dir.path_join("power"))
 	DirAccess.make_dir_recursive_absolute(supply.path_join("AC"))
 	DirAccess.make_dir_recursive_absolute(supply.path_join("BAT0"))
@@ -307,6 +350,8 @@ func _deck_and_power() -> void:
 	_check(HardwareProfile.power_state(supply) == "battery", "a discharging battery with mains offline is battery")
 	_write(supply.path_join("AC/online"), "1\n")
 	_check(HardwareProfile.power_state(supply) == "ac", "mains online is AC")
+	_write(supply.path_join("AC/online"), "1\nunrelated trailing data")
+	_check(HardwareProfile.power_state(supply) == "ac", "only the first line carries the power supply value")
 	_check(HardwareProfile.power_state(supply.path_join("missing")) == "unknown", "no power supply folder is unknown")
 
 func _records_and_triggers() -> void:

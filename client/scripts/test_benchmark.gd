@@ -4,6 +4,25 @@ extends SceneTree
 # progress and HUD, the results screen and the Benchmark page.
 # Run: godot --path client --headless --script res://scripts/test_benchmark.gd
 
+# The server's first replay snapshot is applied before waiting for a draw.
+# Simulate a long map rebuild without delaying the test by five seconds.
+class SlowReplayWorld extends Node:
+	var hud: Node = self
+	var ended_podium_shown: bool = false
+	var run: BenchmarkRun
+
+	func _clear_world() -> void:
+		pass
+
+	func reset_host_chrome() -> void:
+		pass
+
+	func _on_map_info(_info: Dictionary) -> void:
+		run._preparing_started_usec -= 6000000
+
+	func _apply_render_preferences() -> void:
+		pass
+
 var _failures: int = 0
 var _result_dir: String = ""
 
@@ -36,6 +55,7 @@ func _run() -> void:
 	_frame_stats()
 	_camera()
 	await _measurement()
+	await _preparation_deadline()
 	await _hud_layout()
 	await _results_view()
 	_history()
@@ -176,6 +196,25 @@ func _measurement() -> void:
 	_check(failed.size() == 1 and failed[0]["state"] == "failed" and (failed[0]["runs"] as Array).is_empty() and failed[0]["interrupted"] == "scoring" and failed[0]["interrupted_preset"] == "Medium", "an interrupted run reports where it stopped and no result")
 	_check(BenchmarkResults.stopped_during(failed[0]) == "Measuring Medium." and BenchmarkResults.stopped_during({"interrupted": "capturing"}) == "Recording the fight." and BenchmarkResults.stopped_during({}) == "Starting.", "a stopped run names the step it was on")
 	stopped.queue_free()
+	await process_frame
+
+func _preparation_deadline() -> void:
+	var run: BenchmarkRun = BenchmarkRun.new()
+	var world: SlowReplayWorld = SlowReplayWorld.new()
+	world.run = run
+	run.manager = world
+	run.preferences = LocalExceptionSettings.new()
+	run.presets.assign([RenderQuality.MEDIUM])
+	run.phase = "preparing"
+	root.add_child(run)
+	run._begin_preset()
+	run._process(0.0)
+	_check(run.phase == "preparing" and run.final_report.is_empty(), "a completed slow rebuild gets a full wait for its first frame")
+	run._preparing_started_usec = Time.get_ticks_usec() - 6000000
+	run._process(0.0)
+	_check(run.final_report.get("interrupted") == "preparing" and run.results.is_empty(), "an undrawn preset still times out before scoring")
+	run.queue_free()
+	world.queue_free()
 	await process_frame
 
 func _hud_layout() -> void:

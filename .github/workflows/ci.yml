@@ -6,10 +6,6 @@ on:
   pull_request:
     branches: [main]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   CARGO_TERM_COLOR: always
 
@@ -31,14 +27,13 @@ jobs:
           terraform validate
           terraform test
 
-  test:
+  workspace:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      # This job builds the workspace four ways (clippy, tests, coverage and
-      # release). Preinstalled SDKs it never uses would leave too little room.
+      # Clippy, tests and release builds share this runner's disk.
       - name: Free runner disk
         run: |
           df -h /
@@ -50,13 +45,10 @@ jobs:
         with:
           # Pin the current stable toolchain across CI and release builds.
           toolchain: 1.99.1
-          components: rustfmt, clippy, llvm-tools-preview
+          components: rustfmt, clippy
 
       - name: Cache cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-
-      - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@3597834a0a5e3e38f058c7b6dc454f0aa1a25609 # cargo-llvm-cov
 
       - name: Check formatting
         run: cargo fmt --all -- --check
@@ -121,12 +113,41 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      - name: Build release
+        run: cargo build --workspace --release --locked
+
+  coverage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Free runner disk for instrumented builds
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: 1.99.1
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@3597834a0a5e3e38f058c7b6dc454f0aa1a25609 # cargo-llvm-cov
       - name: Check code coverage
         # Bound instrumented setup concurrency while retaining every test and deadline.
         run: cargo llvm-cov --workspace --locked --fail-under-lines 90 -- --test-threads=2
 
-      - name: Build release
-        run: cargo build --workspace --release --locked
+  test:
+    needs: [workspace, coverage]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require workspace and coverage to pass
+        env:
+          WORKSPACE_RESULT: ${{ needs.workspace.result }}
+          COVERAGE_RESULT: ${{ needs.coverage.result }}
+        run: |
+          echo "workspace=$WORKSPACE_RESULT coverage=$COVERAGE_RESULT"
+          test "$WORKSPACE_RESULT" = success && test "$COVERAGE_RESULT" = success
 
   container:
     runs-on: ubuntu-24.04
