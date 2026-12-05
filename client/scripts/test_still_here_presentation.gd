@@ -38,6 +38,7 @@ static func _ids(geometry: Dictionary, refuge: Dictionary) -> Array[String]:
 	return result
 
 func _run() -> void:
+	var retirement: ClientRetirement = ClientRetirement.for_tree(self)
 	var fixture: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://golden/epilogue_lifecycle.json"))
 	if not fixture is Dictionary or not fixture.get("messages") is Array:
 		push_error("test_still_here_presentation: missing native lifecycle fixture")
@@ -445,11 +446,15 @@ func _run() -> void:
 	owned.free()
 
 	eye.queue_free()
+	# The replay left the years-later ambience playing. Observe its playback
+	# before clear_map removes the player, then let the mixer release it.
+	retirement.track_audio(refuge_view)
 	refuge_view.clear_map()
 	for bicycle: Node3D in bicycles:
 		_check(not is_instance_valid(bicycle) or not bicycle.is_inside_tree(), "clearing the court retires each bicycle")
 	refuge_view.queue_free()
 	await process_frame
+	_check(await retirement.drain(), "the refuge mixer playbacks retired before exit")
 	if failures == 0:
 		print("test_still_here_presentation: PASS")
 	quit(1 if failures > 0 else 0)
