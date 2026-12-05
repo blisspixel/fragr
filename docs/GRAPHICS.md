@@ -12,7 +12,9 @@ computer**, about 90 seconds, with **Start now** and **Skip**. It starts by
 itself after eight seconds. It plays a short local fight with ten bots on
 Larak Lot, tries a few settings while that fight replays, and keeps the best
 look that still holds your target frame rate in the slowest moments. Then it
-shows one card that says what it chose and why. **Skip** (or Esc) uses a guess
+shows one card that says what it chose and why. On a controller, use the
+D-pad to choose **Start now** or **Skip**. Back skips the prompt or cancels a
+running tune. **Skip** uses a guess
 from a small list of known graphics chips and says it was not measured. Run it
 again any time from **Benchmark > Auto settings**. It never runs again by
 itself; when your graphics hardware, driver, renderer or display changes, or a
@@ -56,7 +58,8 @@ new version of the game draws differently, the main menu says so and offers
     percent apart are labelled variable and the lower one counts. On a laptop
     on battery or integrated graphics, a choice whose lower figure no longer
     passes drops one tier; anywhere, a choice that falls below the target
-    itself drops one tier.
+    itself drops one tier. The lower tier gets its own confirmation window,
+   including the same 50 ms stall check.
 11. **Saves and explains** the choice, its figures, the fingerprint, the date
     and the build's rendering-cost revision, then shows the card.
 
@@ -75,6 +78,16 @@ line, the frame-time timeline, and **Details**. Crackpot's benchmark
 certificate sings once here too, as after a benchmark. **Copy summary** puts
 the card and the figures on the clipboard for a bug report. The JSON and CSV
 are saved as `autotune-*.json` and `.csv` beside the benchmark results.
+
+## Checking a Windows gaming PC
+
+Run **Benchmark > Auto settings** at the output resolution and refresh rate
+you intend to play at. Use **Settings > Graphics > Target frame rate** first
+if you want to tune above the default 60 fps. The result names the adapter,
+output size and refresh rate. On an RTX 4090, High is the starting guess.
+Forward+ can select Ultra if the replay measurements support it. **Copy
+summary** preserves the measured choice and its 1% low. For a repeat, use the
+same display, target and renderer and close any competing heavy workloads.
 
 ## Your target
 

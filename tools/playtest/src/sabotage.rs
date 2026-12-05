@@ -112,15 +112,15 @@ pub struct SurveyReport {
     pub attacker_round_share: f64,
     /// The attack's round share by the site it went for, "a" or "b".
     pub attacker_share_by_site: BTreeMap<String, f64>,
-    /// Matches where one group of fighters stood 0 to 3, and how many of
+    /// Completed matches where one group of fighters stood 0 to 3, and how many of
     /// those that group still won.
     pub comeback_chances: u32,
     pub comebacks: u32,
-    pub comeback_rate: f64,
+    pub comeback_rate: Option<f64>,
     /// The same for a three-round deficit at any score.
     pub deficit3_chances: u32,
     pub deficit3_comebacks: u32,
-    pub deficit3_rate: f64,
+    pub deficit3_rate: Option<f64>,
     pub mean_round_seconds: f64,
     pub longest_round_seconds: f64,
 }
@@ -162,16 +162,42 @@ pub fn run_survey(config: &SurveyConfig) -> SurveyReport {
                 .insert(site.to_string(), won as f64 / played.len() as f64);
         }
     }
-    report.comeback_chances = report.matches.iter().filter(|m| m.fell_behind_0_3).count() as u32;
-    report.comebacks = report.matches.iter().filter(|m| m.came_back).count() as u32;
-    report.comeback_rate = f64::from(report.comebacks) / f64::from(report.comeback_chances.max(1));
-    report.deficit3_chances = report.matches.iter().filter(|m| m.fell_behind_3).count() as u32;
-    report.deficit3_comebacks = report.matches.iter().filter(|m| m.came_back_3).count() as u32;
-    report.deficit3_rate =
-        f64::from(report.deficit3_comebacks) / f64::from(report.deficit3_chances.max(1));
+    report.finish_comeback_counts();
     report.mean_round_seconds = report.rounds.iter().map(|r| r.seconds).sum::<f64>() / total as f64;
     report.longest_round_seconds = report.rounds.iter().map(|r| r.seconds).fold(0.0, f64::max);
     report
+}
+
+impl SurveyReport {
+    fn finish_comeback_counts(&mut self) {
+        let completed = self.matches.iter().filter(|record| record.finished);
+        let chances = |opening_only: bool| {
+            let mut count = 0;
+            let mut wins = 0;
+            for record in completed.clone() {
+                let (trailed, won) = if opening_only {
+                    (record.fell_behind_0_3, record.came_back)
+                } else {
+                    (record.fell_behind_3, record.came_back_3)
+                };
+                if trailed {
+                    count += 1;
+                    wins += u32::from(won);
+                }
+            }
+            (
+                count,
+                wins,
+                (count > 0).then(|| f64::from(wins) / f64::from(count)),
+            )
+        };
+        (self.comeback_chances, self.comebacks, self.comeback_rate) = chances(true);
+        (
+            self.deficit3_chances,
+            self.deficit3_comebacks,
+            self.deficit3_rate,
+        ) = chances(false);
+    }
 }
 
 fn survey_seed(config: &SurveyConfig, seed: u64, report: &mut SurveyReport) {
@@ -474,6 +500,43 @@ mod tests {
         report.rounds[1].winner = Some(Team::Union);
         let problems = check_survey(&report);
         assert_eq!(problems.len(), 4, "{problems:?}");
+    }
+
+    #[test]
+    fn comeback_rates_require_finished_matches_with_the_relevant_deficit() {
+        let mut report = SurveyReport::default();
+        let mut record = MatchRecord {
+            seed: 1,
+            rounds: 3,
+            finished: false,
+            winner: None,
+            seconds: 150.0,
+            fell_behind_0_3: true,
+            came_back: false,
+            fell_behind_3: true,
+            came_back_3: false,
+        };
+        report.matches.push(record.clone());
+        report.finish_comeback_counts();
+        assert_eq!((report.comeback_chances, report.comeback_rate), (0, None));
+        assert_eq!((report.deficit3_chances, report.deficit3_rate), (0, None));
+        assert!(serde_json::to_value(&report).unwrap()["comeback_rate"].is_null());
+
+        record.finished = true;
+        record.winner = Some(Team::Union);
+        report.matches.push(record.clone());
+        record.fell_behind_0_3 = false;
+        record.came_back_3 = true;
+        report.matches.push(record);
+        report.finish_comeback_counts();
+        assert_eq!(
+            (report.comeback_chances, report.comeback_rate),
+            (1, Some(0.0))
+        );
+        assert_eq!(
+            (report.deficit3_chances, report.deficit3_rate),
+            (2, Some(0.5))
+        );
     }
 
     #[test]

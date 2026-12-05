@@ -1857,7 +1857,7 @@ msgid "BENCH_TUNE_COMPAT"
 msgstr "Measuring again under the Compatibility renderer, to keep whichever is faster."
 
 msgid "BENCH_TUNE_BODY"
-msgstr "About {seconds} seconds. Ten bots fight on Larak Lot while the game tries settings and keeps the best look that holds {fps} frames a second. Your fan may spin up. Esc stops it; nothing changes until it finishes, and then Crackpot sings your hardware its compliance certificate."
+msgstr "About {seconds} seconds. Ten bots fight on Larak Lot while the game tries settings and keeps the best look that holds {fps} frames a second. Your fan may spin up. {back} stops it; nothing changes until it finishes, and then Crackpot sings your hardware its compliance certificate."
 
 msgid "BENCH_TUNE_START"
 msgstr "Start now"

@@ -1560,6 +1560,8 @@ measurements (deterministic, in CI). Real run: `client/scripts/qa_auto_tune.gd`.
   counts. The choice drops one tier (once) when the lower figure fails the
   threshold and either the machine is fragile (battery or integrated) or the
   figure is under the target itself; a CPU-bound choice is never dropped.
+  Confirm the fallback tier for 12 seconds, using its scored repeat when one
+  exists. The stall gate applies to that final tier too.
 - **Apply.** `AutoTune.apply_record` moves `quality`, `render_scale`,
   `resolution_height` and, on a Deck, `fps_cap` and `vsync`, each only when
   not pinned. `video/tune` keeps the record (`AutoTune.clean_record`: version,
@@ -1585,7 +1587,10 @@ names `local_host: running`. Files are `autotune-*.json` and `.csv`, so
 
 `FrameGovernor` (`client/scripts/frame_governor.gd`), fed by the match manager
 one drawn frame at a time during play only (no pause menu, loading card or
-story scene, window focused). Windows of 30 s; an interval of 0.5 s or more is
+story scene, window focused). At the end of a window the governor calculates
+only the count-based 1% low. It compares frame periods at the microsecond
+precision of the sample clock so a steady display at its target keeps its tier.
+Windows of 30 s; an interval of 0.5 s or more is
 a gap and restarts the window. Three windows in a row with a 1% low under the
 target arm one step; it is taken at the next death, own respawn, checkpoint or
 round end, in `RenderQuality.GOVERNOR_ORDER` (volumetric fog, SSIL, SSR, SSAO

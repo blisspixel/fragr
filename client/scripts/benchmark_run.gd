@@ -478,7 +478,6 @@ func _finish_capture() -> void:
 func _begin_preset() -> void:
 	if not is_inside_tree() or phase != "preparing":
 		return
-	_preparing_started_usec = Time.get_ticks_usec()
 	set_process(true)
 	_refresh_hud()
 	render_settings = preferences.draft()
@@ -496,6 +495,8 @@ func _begin_preset() -> void:
 	capture.rewind()
 	for snapshot: Dictionary in capture.due(0.0):
 		manager._on_snapshot_received(snapshot)
+	# Deadline for a rendered frame once the world is ready to draw.
+	_preparing_started_usec = Time.get_ticks_usec()
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	if not is_inside_tree() or phase != "preparing":

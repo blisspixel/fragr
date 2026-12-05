@@ -62,7 +62,7 @@ static func report(intervals: PackedFloat32Array) -> Dictionary:
 		"smoothness": p99 / median if median > 0.0 else 0.0,
 		"low_1_percentile_fps": _invert(p99),
 		"low_01_percentile_fps": _invert(_percentile(sorted, 99.9)),
-		"low_1_count_fps": _invert(_worst_count_mean(sorted, 100)),
+		"low_1_count_fps": low_1_count_fps(sorted),
 		"low_01_count_fps": _invert(_worst_count_mean(sorted, 1000)),
 		"low_1_time_fps": _invert(_worst_time_mean(sorted, elapsed, 0.01)),
 		"low_01_time_fps": _invert(_worst_time_mean(sorted, elapsed, 0.001)),
@@ -118,6 +118,10 @@ static func _percentile(sorted: PackedFloat32Array, percent: float) -> float:
 	var lower: int = int(floor(rank))
 	var upper: int = int(ceil(rank))
 	return lerpf(sorted[lower], sorted[upper], rank - float(lower))
+
+## The governor and the full report both supply sorted, positive frame times.
+static func low_1_count_fps(sorted: PackedFloat32Array) -> float:
+	return _invert(_worst_count_mean(sorted, 100)) if not sorted.is_empty() else 0.0
 
 static func _worst_count_mean(sorted: PackedFloat32Array, divisor: int) -> float:
 	var take: int = maxi(1, ceili(float(sorted.size()) / float(divisor)))

@@ -72,7 +72,9 @@ A watched match:
 ## Quick start
 
 Desktop packages include the matching server. Download, extract and launch the
-game; choose **Single Player > Recall Notice**. See
+game and choose **Single Player > Recall Notice**. The first launch offers
+graphics tuning. To tune for a high-refresh display, set your target in
+**Settings > Graphics**, then run **Benchmark > Auto settings**. See
 [installation help](docs/DESKTOP.md) for platform details.
 
 To run from source, install [Rust stable](https://rustup.rs/) and Godot
