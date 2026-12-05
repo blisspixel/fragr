@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_test_pick_next_no_repeat()
 	_test_station_cycle_and_toggle()
 	_test_volume_table()
+	await _test_power_on_mix()
 	await _test_missing_track_stops_previous()
 	await _test_scene_hold()
 	await _test_playback_retirement()
@@ -216,6 +217,14 @@ func _test_hold_gestures() -> void:
 	Input.action_release("radio_prev_station")
 	radio.handle_input(_pad_button(JOY_BUTTON_DPAD_LEFT, false))
 	_check(radio.enabled and radio.station_index == 1, "holding D-pad left again switches it back on at the same station")
+	radio.handle_input(_pad_button(JOY_BUTTON_DPAD_LEFT, true))
+	Input.action_press("radio_prev_station")
+	radio.shortcuts_blocked = true
+	radio.advance_holds(RadioScript.HOLD_SECONDS + 0.01)
+	radio.shortcuts_blocked = false
+	Input.action_release("radio_prev_station")
+	radio.handle_input(_pad_button(JOY_BUTTON_DPAD_LEFT, false))
+	_check(radio.enabled and radio.station_index == 1, "opening the match menu cancels a pending radio gesture")
 	# A hold whose release never arrives is dropped, not fired.
 	radio.handle_input(right_down)
 	radio.advance_holds(RadioScript.HOLD_SECONDS + 0.01)
@@ -292,6 +301,28 @@ func _test_volume_table() -> void:
 	_check(is_equal_approx(RadioScript.target_db(true, true, true), -11.0), "playing plus duck is -11 dB")
 	_check(is_equal_approx(RadioScript.target_db(true, true, false), -7.0), "LOCK IN does not duck while playing")
 	_check(is_equal_approx(RadioScript.target_db(false, true, false), -10.0), "LOCK IN still ducks under the Host while spectating")
+
+
+func _test_power_on_mix() -> void:
+	var radio: Node = RadioScript.new()
+	radio.enabled = false
+	root.add_child(radio)
+	await process_frame
+	radio.set_process(false)
+	radio.set_human_mode(true)
+	radio.venue_db = -3.0
+	radio.toggle()
+	_check(radio.player.playing and is_equal_approx(radio.player.volume_db, RadioScript.PLAYING_DB - 3.0),
+		"switching on starts the song at the player's venue level")
+	radio.toggle()
+	radio._process(0.1)
+	radio.set_human_mode(false)
+	radio.duck(2.0)
+	radio.next_station()
+	_check(radio.player.playing and is_equal_approx(radio.player.volume_db, RadioScript.SPECTATE_DB + RadioScript.DUCK_DB - 3.0),
+		"turning the dial from off starts the song under an active Host call")
+	root.remove_child(radio)
+	radio.free()
 
 
 func _test_playback_retirement() -> void:

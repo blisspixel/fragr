@@ -30,8 +30,9 @@ Carrier, M11 Right of Search, M12 Terms of Cooperation, M13 The Weight of
 Permission, M14 Launch Authority, M15 Civic Pressure Valve, M16 Freedom of
 Movement, M17 Peace Without Interruption, M18 All Systems Normal, M19 Planned Works and M20 Local Exception. Saves retain mission-entry retries,
 equipment, remaining continues and completed choices, distinguishing released
-people from those actually evacuated or aboard. A save from another build is
-refused rather than converted. M12 adds the Arc, Assessor, shelter,
+people from those actually evacuated or aboard. Incompatible run files are
+refused. A compatible run can still reopen at mission entry if its checkpoint
+came from a different build. M12 adds the Arc, Assessor, shelter,
 pump conditions and coalition departure. M13 adds the first finite Rocket
 Launcher, voluntary worker choices, guarded gallery, protected town feed,
 machinery hazards and physical freight-lift departure. M14 adds the Continuance
@@ -474,9 +475,9 @@ suspend-and-resume and `continue_mission` returns to the entry, a one-branch
 change in `server/src/mission/recovery.rs`.
 
 Decided 2026-09-25: three continues, refilled to three at the start of each
-episode. M01 enforces the three-continue allowance. Saved promotion refills once
-on entry to M06 (Episode II) and M10 (Episode III). Same-episode carry and retries
-do not refill it. Later episode starts remain unimplemented with their missions.
+episode. The run starts with three in M01. Saved progression refills the
+allowance once on entry to M06, M10, M15 and M18. Same-episode progress
+and retries carry the remaining allowance.
 The allowance still needs playtests. A successful run
 targets about four hours, excluding failed attempts. Cutscenes remain skippable
 on retries and mandatory travel must stay purposeful.

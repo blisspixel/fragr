@@ -50,7 +50,11 @@ var unavailable := false
 var scene_hold := false
 ## The match menu is open: its own Music / Radio buttons drive the radio, and
 ## the D-pad moves the menu focus instead of turning the dial behind it.
-var shortcuts_blocked := false
+var shortcuts_blocked := false:
+	set(value):
+		shortcuts_blocked = value
+		if value:
+			_holds.clear()
 var _holds: Dictionary = {}
 
 
@@ -235,6 +239,10 @@ func play_random() -> void:
 	if stream is AudioStreamMP3:
 		(stream as AudioStreamMP3).loop = false
 	if player:
+		# Coming out of RADIO OFF starts a new song. Reserve the slow
+		# volume recovery for an already-playing track under a Host call.
+		if player.stream == null:
+			_apply_volume(0.0, true)
 		# One player owns radio playback; replacing its stream stops the old one.
 		player.stream = stream
 		player.play()
@@ -369,7 +377,6 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Returns true when the event was a radio control.
 func handle_input(event: InputEvent) -> bool:
 	if shortcuts_blocked:
-		# A hold begun before the menu opened loses its release and is dropped.
 		return false
 	for action: String in STATION_ACTIONS:
 		if not InputMap.has_action(action):

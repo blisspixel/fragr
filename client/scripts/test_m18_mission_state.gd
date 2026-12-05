@@ -186,6 +186,19 @@ func _run() -> void:
 	briefing["state"]["phase"] = "briefing"
 	briefing["state"]["party"] = []
 	_check(MissionState.validation_error(briefing, geometry).is_empty(), "briefing state validates")
+	var hud: MissionHud = MissionHud.new()
+	root.add_child(hud)
+	hud.apply(briefing["state"], PLAYER)
+	_check(hud._card.visible and hud._copy.text == tr("M18_WAITING"), "briefing names the recovery square")
+	var entry: Dictionary = fixture_state(info)["state"]
+	hud.apply(entry, PLAYER)
+	_check(hud._card.visible and hud._copy.text == tr("M18_OBJECTIVE_AID_CHECKIN"), "entry tells the player where to take the tram part")
+	entry["prompts"] = [{"player_id": PLAYER, "kind": "objective_use"}]
+	hud.apply(entry, PLAYER)
+	_check(hud.prompt_text == InputGlyphs.plain(tr("M18_USE_DEPOT")) and not hud._card.visible, "the depot offers the tram hand-in")
+	hud.apply(fixture_state(info, 7)["state"], PLAYER)
+	_check(hud._card.visible and hud._copy.text == tr("M18_DEPARTED"), "departure confirms the concourse evacuation")
+	hud.free()
 
 	var premature_concourse: Dictionary = fixture_state(info, 0, 10)
 	premature_concourse["state"]["m18"]["challenges"]["concourse_secured"] = true

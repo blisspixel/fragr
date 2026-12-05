@@ -209,8 +209,21 @@ func _hud(message: Dictionary, freed: Dictionary, disabled: Dictionary, ready: D
 	_check(not display._card.visible and not display._evac_badge.visible, "an unchanged status line leaves the view with the objective card")
 	display.apply(freed["state"], PLAYER)
 	_check(not display._evac_badge.visible, "repeating the same status does not restage it")
-	display.apply(disabled["state"], PLAYER)
-	_check(display._copy.text == tr("M03_OBJECTIVE_CLEAR_TRAIN"), "mast shutdown stages final fight")
+	display.feet = Vector3(5.0, 0.0, 5.0)
+	var contested: Dictionary = disabled["state"].duplicate(true)
+	contested["party"][0]["aboard"] = true
+	display.apply(contested, PLAYER)
+	_check(display._card.visible and display._copy.text == tr("M03_OBJECTIVE_CLEAR_TRAIN")
+		and display.prompt_text.is_empty(), "a fighter on the contested train sees the fight objective")
+	var boarding: Dictionary = ready["state"].duplicate(true)
+	boarding["prompts"] = []
+	boarding["party"].append({"id": "00000000-0000-0000-0000-000000000003", "name": "Passenger",
+		"ready": true, "alive": true, "aboard": false})
+	display.apply(boarding, PLAYER)
+	_check(display.prompt_text.is_empty(), "the train panel waits for the rest of the party")
+	boarding["party"][1]["aboard"] = true
+	display.apply(boarding, PLAYER)
+	_check(display.prompt_text == tr("USE_AIM_PANEL"), "the cleared train offers an aim hint once all are aboard")
 	display.apply(ready["state"], PLAYER)
 	_check(not display._card.visible and display.prompt_text == "F: TAKE THE TRAIN TO LOW WATER", "legal owner prompt replaces the staged objective")
 	InputDevice.force(InputDevice.Kind.GAMEPAD, "gamepad", "letters")

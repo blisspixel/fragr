@@ -76,8 +76,8 @@ game; choose **Single Player > Recall Notice**. See
 [installation help](docs/DESKTOP.md) for platform details.
 
 To run from source, install [Rust stable](https://rustup.rs/) and Godot
-4.7.2-stable, then run from the repository root. On Arch Linux, `pacman -S godot`
-ships that pin. Elsewhere, use the official 4.7.2-stable zip and check it with
+4.7.2-stable, then run from the repository root. Verify the editor version with `godot --version`. For the official
+4.7.2-stable archive, check it with
 `tools/check_godot_archive.sh` against `tools/godot/SHA512-SUMS.txt`.
 `tools/solo_scrap.sh` uses `GODOT_BIN` when it is set, then `godot` or
 `Godot_v4.7.2-stable_linux.x86_64` on `PATH`, then the CI binary path.
@@ -88,7 +88,7 @@ godot --path client
 ```
 
 `localexception-server --version` and `localexception-agent-adapter --version` print the build
-string `/status` reports as `build.release`. If port 6767 is taken, the server
+string `/status` reports as `ops.build.release`. If port 6767 is taken, the server
 names that address and suggests `--bind 127.0.0.1:6768` (or the next port) or
 stopping the other process. Find the listener with `ss -ltnp 'sport = :6767'`.
 
@@ -118,7 +118,7 @@ WASD and mouse, keyboard-only controls and gamepads are supported; Xbox and
 PlayStation pads share one console-style layout with prompts named for the pad
 in hand. Press **J** to join, **L** to watch, and **Esc** for the match menu.
 In **Settings > Audio**, adjust the music, effects, story voice and announcer
-independently. In v0.99.31, new profiles default to **Big moments only**,
+independently. New profiles default to **Big moments only**,
 with at least 24 seconds between spoken Host highlights. Choose **On** for
 more commentary or **Off** for a quiet Host. Frags and objectives still show.
 Full controls, settings and save behavior are in the
