@@ -4,6 +4,17 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.34 - 2026-12-05
+
+- In *All Systems Normal*, the objective card tells you to take the tram part
+  to the depot, and the interaction prompt offers to hand it in. The HUD now
+  keeps this mission's objectives and prompts throughout the level.
+- In *Persons Unknown* and *Scheduled Service*, a locked restraint or
+  contested train keeps its objective on screen until the panel can be used.
+- Turning the radio back on or selecting the first station starts music at the
+  chosen volume. Opening the match menu cancels a held controller radio
+  shortcut, so navigating the menu leaves the station alone.
+
 ## v0.99.33 - 2026-12-04
 
 - Recall Notice introduces Latch as your friend and explains the Union rewrite

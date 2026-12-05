@@ -199,6 +199,10 @@ static func approach_points(state: Dictionary, geometry: Dictionary) -> Array:
 		if current is Dictionary:
 			var action: Variant = current.get("action")
 			if action is Dictionary and str(action.get("kind", "")) == "use":
+				if progress_key == "m02" and current.get("id") == "companion_released" and not progress["ward_secured"]:
+					return points
+				if progress_key == "m03" and (not progress["train_secured"] or not _party_aboard(state)):
+					return points
 				_push_approach(points, action.get("target", {}))
 		if progress_key == "m04" and progress.get("clinic_secured") == true and progress.get("clinic_open") != true:
 			var block: Variant = geometry.get("m04", {})
@@ -492,6 +496,7 @@ func _refresh_content() -> void:
 		return
 	if state.get("id") == MissionState.M18_ID:
 		_refresh_m18()
+		return
 	if state.get("id") == MissionState.M19_ID:
 		_refresh_m19()
 		return

@@ -371,13 +371,19 @@ func _hud(first: Dictionary, ward_fight: Dictionary, use: Dictionary, exit: Dict
 	_expect(_lines(hud) == 0 and is_zero_approx(hud._stage_left) and hud.state == quiet_state,
 		"M02 device refresh does not restage a timed-out objective or change mission facts")
 	InputDevice.reset()
+	hud.feet = Vector3(-2.0, 0.0, -3.5)
 	hud.apply(ward_fight["state"], PLAYER)
 	_expect(_lines(hud) == 1 and hud._copy.text == tr("M02_OBJECTIVE_COMPANION_RELEASED") and not hud._prompt.visible,
 		"ward guards block the restraint prompt")
+	var cleared: Dictionary = use["state"].duplicate(true)
+	cleared["prompts"] = []
+	hud.apply(cleared, PLAYER)
+	_expect(hud.prompt_text == tr("USE_AIM_PANEL"), "a player at the cleared restraint is asked to aim")
 	hud.apply(use["state"], PLAYER)
 	_expect(_lines(hud) == 1 and hud._copy.text == tr("M02_OBJECTIVE_COMPANION_SECURED") and hud._prompt.visible
 		and hud.prompt_text == InputGlyphs.plain(tr("M02_USE_COMPANION_RELEASED")) and hud.prompt_text == "F: OPEN LATCH'S RESTRAINT",
 		"a legal use shows only the prompt: " + hud.prompt_text)
+	hud.feet = Vector3(INF, INF, INF)
 	hud.apply(use["state"], "00000000-0000-0000-0000-000000000009")
 	_expect(not hud._prompt.visible, "another participant's prompt stays private")
 	hud.apply(exit["state"], PLAYER)

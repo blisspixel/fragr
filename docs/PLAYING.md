@@ -5,17 +5,17 @@
 
 ## Choose a game
 
-**Recall Notice** is the local solo campaign development mission. Build the
-server (`cargo build -p localexception-server --release --locked`), run
-`godot --path client`, then choose **Single Player > Recall Notice** and a
-difficulty. The client starts its own server on loopback. Find Latch's transfer
-record in transfer control, after dispatch, recover weapons from the Annex, and
+On a fresh run, choose **Single Player > Recall Notice** and a difficulty.
+The desktop package starts its bundled server on loopback. If playing from
+source, follow the [source quick start](../README.md#quick-start) first.
+Find Latch's transfer record in transfer control, recover weapons from the Annex, and
 leave by the custody lift. The objective card leaves after a few seconds. A
 corner line keeps the bearing until you are at the panel.
 Assisted, Standard and Severe change enemy timing; health, damage and finite
 supplies stay consistent. M01 has an optional Shiv secret. **Persons Unknown**
-continues the run through the M02 ward, with Latch's rescue and an optional side-ward
-release. Finishing Recall Notice and pressing CONTINUE on the tally starts
+continues the run through the ward, where you free Latch. On Severe, you also
+need to free the side ward before heading for the dock. That rescue is optional
+on Assisted and Standard. Finishing Recall Notice and pressing CONTINUE starts
 that next mission when the saved run names it. Its independent practice entry
 remains available alongside the durable **Continue Run** path. These missions still need fresh-player acceptance.
 
@@ -23,9 +23,9 @@ remains available alongside the durable **Continue Run** path. These missions st
 Player > Practice and Development > Scheduled Service: rail yard prototype**
 to start an independent practice child. Clear the freight-yard crews, use
 the car roofs or ground flanks, shoot the red transmitter pod after its guards,
-then clear and deliberately board the locomotive. Latch releases optional
-recall cars after their guards fall and you approach. Those rescues never block
-departure. Arrival and train departure currently use reader-paced story pages.
+then clear and deliberately board the locomotive. Latch releases recall cars after their guards fall and you approach.
+On Severe you must free the siding car before boarding. The other cars are
+optional, as are all car rescues on Assisted and Standard. Arrival and train departure currently use reader-paced story pages.
 
 **Notice to Vacate** is the level 4 development prototype. Choose **Single
 Player > Practice and Development > Notice to Vacate: Development** for an
@@ -139,8 +139,8 @@ godot --path client res://scenes/main.tscn -- --solo
 ```
 
 **Multiplayer** asks one question first: **Find / join a match** or **Run a
-match**. Run a match starts Team Deathmatch, 5v5 Sector 9 Sabotage or Holdfast
-Atoll Conquest with the bundled server; mutators, friendly fire, LAN and port
+match**. Run a match offers Team Deathmatch, Sabotage, Conquest, Free-for-all,
+Capture the Flag and Duel with the bundled server; mutators, friendly fire, LAN and port
 fold behind **Rules, LAN and port**. Find / join a match opens the join view:
 a direct address with Check host, then the servers on this network and the
 ones saved on this computer. Choosing a server moves its card under that row:
@@ -359,22 +359,22 @@ their own starts. Campaign supply still reaches six, from authored claims.
 
 ## Solo runs and local records
 
-The campaign offers three continues per episode. Quiet moments save a checkpoint
-(a CHECKPOINT line in the feed) at least every few minutes of play; death
-presents an explicit retry that spends a continue and returns to the latest
-checkpoint, or to the level start before the first. Exhausting the allowance
-ends the run. **Continue Run**
-reopens the saved mission entry, including body, difficulty, health, armor,
-weapons, ammunition, grenades, mines and remaining continues. It does not resume
-a mid-mission position. Leaving for the menu retains that entry; **Start New
-Run** replaces the saved run after confirmation. A save from a different build
-or a damaged file cannot be continued; the menu says which and offers a new run.
+The campaign gives you three continues per episode. Watch for **CHECKPOINT**
+in the feed when the game saves during a quiet moment. After death, Retry
+spends one continue and restores the latest checkpoint. Before the first
+checkpoint it restarts the mission from its entry. Running out of continues
+ends the run when you next need a retry.
 
-Completing each built mission saves the next destination. Episode II refills
-continues once when entering Port of Entry after level 5. Source builds also
-refill Episode III once on entering Common Carrier after level 9. Reopening, previewing
-or retrying does not refill them. Retry resets the current mission's encounters,
-devices and local outcomes while preserving earlier recorded choices.
+When you leave a mission alive, **Continue Run** resumes a compatible checkpoint
+without spending a continue. If the checkpoint is missing or cannot be
+restored, the game uses the saved mission entry if it is valid. The menu
+explains when the run itself cannot be loaded. **Start New Run** asks for
+confirmation before archiving the old run.
+
+Finishing a mission saves the next destination and carries forward your
+equipment and recorded choices. Continues refill when you first enter levels
+6, 10, 15 and 18, the starts of Episodes II through V. Reopening or retrying
+a mission keeps the remaining allowance.
 Practice entries leave the durable campaign save untouched.
 
 Rescuing people and seeing them actually depart are separate facts. The workshop

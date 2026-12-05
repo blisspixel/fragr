@@ -35,9 +35,8 @@ and settings continue to use the `localexception` user data directory.
 On macOS you can also remove the downloaded-file quarantine flag from an
 archive you trust with `xattr -dr com.apple.quarantine 'Local Exception.app'`.
 
-Single Player launches the bundled campaign server. Builds containing the
-desktop Host controls offer **Multiplayer > Run a match** for Team Deathmatch or
-5v5 Sabotage using the same bundled executable. The menu keeps the match
+Single Player launches the bundled campaign server. **Multiplayer > Run a match** uses the same
+bundled executable for all six [host modes](PLAYING.md#choose-a-game). The menu keeps the match
 alive while you watch, leave a fighter seat or return to the menu. Use
 **Stop server** to end it; closing the app also ends its owned match.
 Older releases connect to a separately started server. Multiplayer Join and
