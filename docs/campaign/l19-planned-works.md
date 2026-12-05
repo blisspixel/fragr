@@ -71,7 +71,11 @@ machine. Running the same binary with Ubuntu 24.04's math library reaches the
 400-second limit on that attempt. The checkpoint regression isolates the
 gallery flight, real restores and hatch interaction from the intervening fight.
 
-The market remains the first place to take a fresh player. Across the 27
+Start a fresh-player observation at the concourse crossing. In the v0.99.32
+Standard survey, nine of 18 first attempts ended there with ammunition
+remaining and one timed out. [Six-seed results and observation prompts](https://github.com/blisspixel/fragr/issues/472#issuecomment-7415234453).
+
+Across the earlier 27
 matched trials, all 13 that ended in the market had no usable ranged rounds
 at death. Eight had entered it dry. Twelve of 20 successful market attempts
 also entered dry. On Standard, observe the approach from the optional
