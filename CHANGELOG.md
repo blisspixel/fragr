@@ -6,6 +6,8 @@ Release history, newest first. Planned work stays in
 
 ## v0.99.35 - 2026-12-05
 
+- Desktop release archives and their checksum file carry verifiable GitHub build provenance.
+
 - First-launch graphics tuning keeps keyboard and controller focus on Start
   and Skip. The cancellation hint follows the active input device.
 - Auto settings confirms the final tier after a downgrade and keeps the stall

@@ -35,6 +35,30 @@ and settings continue to use the `localexception` user data directory.
 On macOS you can also remove the downloaded-file quarantine flag from an
 archive you trust with `xattr -dr com.apple.quarantine 'Local Exception.app'`.
 
+### Verify a download
+
+For releases with build provenance, GitHub CLI can verify that the downloaded
+archive and checksum file came from this repository's release workflow at the
+tagged commit. Releases through v0.99.34 provide checksums only. In a fresh
+directory, set `tag` to the release you want and select your platform:
+
+```bash
+repo=blisspixel/fragr
+archive="localexception-${tag:?Set tag to the release name}-linux-x86_64.zip"
+gh release download "$tag" --repo "$repo" --pattern "$archive" --pattern SHA256SUMS.txt
+commit=$(gh api "repos/$repo/commits/$tag" --jq .sha)
+for file in "$archive" SHA256SUMS.txt; do
+  gh attestation verify "$file" --repo "$repo" \
+    --signer-workflow "$repo/.github/workflows/release.yml" \
+    --source-ref "refs/tags/$tag" --source-digest "$commit" || exit 1
+done
+```
+
+Independently check the archive's SHA-256 digest against its line in
+`SHA256SUMS.txt`. Linux and Windows Git Bash can run
+`sha256sum --check --ignore-missing SHA256SUMS.txt` in that directory.
+On macOS, run `shasum -a 256 "$archive"` and compare the digest.
+
 Single Player launches the bundled campaign server. **Multiplayer > Run a match** uses the same
 bundled executable for all six [host modes](PLAYING.md#choose-a-game). The menu keeps the match
 alive while you watch, leave a fighter seat or return to the menu. Use
