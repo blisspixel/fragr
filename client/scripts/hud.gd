@@ -852,11 +852,11 @@ func _refresh_mode_chip() -> void:
 		elif match_rules.get("mode", "") == "ffa":
 			score_line = score_subject.text()
 			if round_target > 0:
-				score_line += (" // " if not score_line.is_empty() else "") + "FIRST TO " + str(round_target)
+				score_line += (" // " if not score_line.is_empty() else "") + tr("HUD_FIRST_TO").format({"target": round_target})
 		elif match_rules.get("mode", "") == "tdm":
 			score_line = team_score_text
 			if round_target > 0:
-				score_line += " // FIRST TO " + str(round_target)
+				score_line += " // " + tr("HUD_FIRST_TO").format({"target": round_target})
 		elif match_rules.get("mode", "") == "ctf":
 			score_line = team_score_text
 		if round_clock_known:
@@ -868,9 +868,9 @@ func _refresh_mode_chip() -> void:
 	if sudden_death and round_chrome_state == "Active":
 		lines.append(tr("HUD_SUDDEN_DEATH_ROUND" if sabotage() else "HUD_SUDDEN_DEATH"))
 	if pressure_id == "compliance_drone":
-		lines.append("ARTICLE 7 ENFORCEMENT")
+		lines.append(tr("HUD_PRESSURE_DRONE"))
 	elif pressure_id == "compliance":
-		lines.append("APPROVED LANES ONLY")
+		lines.append(tr("HUD_PRESSURE_LANES"))
 	var chip: String = MatchRules.modifier_text(match_rules)
 	if chip != "":
 		lines.append(chip)
@@ -984,15 +984,37 @@ func _refresh_telemetry_lines() -> void:
 		if node:
 			node.visible = debug_telemetry
 
+func _client_mode_label() -> String:
+	match client_mode:
+		"PLAYING":
+			return tr("HUD_CLIENT_PLAYING")
+		"SPECTATING":
+			return tr("HUD_CLIENT_SPECTATING")
+		"CAMPAIGN":
+			return tr("HUD_MODE_CAMPAIGN")
+		_:
+			return client_mode
+
+func _round_state_label() -> String:
+	match round_chrome_state.to_upper():
+		"WARMUP":
+			return tr("HUD_STATE_WARMUP")
+		"ACTIVE":
+			return tr("HUD_STATE_ACTIVE")
+		"ROUNDEND", "ROUND_END":
+			return tr("HUD_STATE_ROUND_END")
+		_:
+			return round_chrome_state.to_upper()
+
 func _refresh_mode_label():
 	if not mode_label:
 		return
 	mode_label.text = MatchRules.mode_text(match_rules)
 	if campaign_context:
-		mode_label.text = "CAMPAIGN"
+		mode_label.text = tr("HUD_MODE_CAMPAIGN")
 	elif mode_label.text.is_empty():
-		mode_label.text = "SOLO BROADCAST" if not episode_title.is_empty() else client_mode
-	round_label.text = client_mode + " // " + round_chrome_state.to_upper()
+		mode_label.text = tr("HUD_MODE_SOLO_BROADCAST") if not episode_title.is_empty() else _client_mode_label()
+	round_label.text = _client_mode_label() + " // " + _round_state_label()
 	_controls_revision = InputDevice.revision
 	var watching: bool = client_mode == "SPECTATING"
 	_controls_visible = Time.get_ticks_msec() - mode_entered_ms < CONTROLS_HINT_MS \
@@ -1487,6 +1509,15 @@ func show_critical_crossing(before: int, after: int) -> void:
 	_critical_pulse.tween_property(health_value, "scale", Vector2(1.12, 1.12), 0.08)
 	_critical_pulse.tween_property(health_value, "scale", Vector2.ONE, 0.18)
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_refresh_mode_label()
+		update_scoreboard()
+		if warmup_tv_active and warmup_tv_countdown != null:
+			warmup_tv_countdown.text = tr("HUD_GOES_LIVE_IN").format({"seconds": warmup_tv_secs}) if warmup_tv_secs > 0 else tr("HUD_GOES_LIVE")
+			if warmup_tv_roster != null and warmup_tv_roster_names.is_empty():
+				warmup_tv_roster.text = tr("HUD_ROSTER_FILLING")
+
 func apply_preferences(settings: LocalExceptionSettings) -> void:
 	scope_mode = int(settings.get_value("controls", "scope_mode"))
 	if sniper_scope != null:
@@ -1635,9 +1666,9 @@ func _apply_warmup_tv(host_line: String, secs_left: int, roster, refresh_only: b
 		warmup_tv_map.text = map_label.to_upper()
 	if warmup_tv_countdown:
 		if warmup_tv_secs > 0:
-			warmup_tv_countdown.text = "GOES LIVE IN " + str(warmup_tv_secs)
+			warmup_tv_countdown.text = tr("HUD_GOES_LIVE_IN").format({"seconds": warmup_tv_secs})
 		else:
-			warmup_tv_countdown.text = "GOES LIVE"
+			warmup_tv_countdown.text = tr("HUD_GOES_LIVE")
 		warmup_tv_countdown.add_theme_color_override("font_color", MenuTheme.EMBER)
 	_set_warmup_roster(roster)
 	if warmup_tv_host:
@@ -1665,7 +1696,7 @@ func _set_warmup_roster(roster) -> void:
 	if warmup_tv_roster == null:
 		return
 	if names.size() == 0:
-		warmup_tv_roster.text = "SCRAP ROSTER FILLING"
+		warmup_tv_roster.text = tr("HUD_ROSTER_FILLING")
 		return
 	var upper = []
 	for n in names:
@@ -1684,7 +1715,7 @@ func show_round_start(round_number: int, host_line: String = "") -> void:
 	# One source for the Host's words: the server's line, or the plain intro.
 	var line: String = host_line
 	if line.is_empty():
-		line = _plain_intro() + " FIGHT!"
+		line = _plain_intro() + " " + tr("HUD_FIGHT_CALL")
 	sticky_host_line = line
 	host_line_seen = true
 	_refresh_mode_label()
@@ -1749,7 +1780,7 @@ func show_round_end(mvp_name: String, reason: String, mvp_frags: int = 0, host_l
 	# The board stores callsigns through the same plain-line rule, so the
 	# MVP mark still finds the row.
 	board_mvp = "" if mvp_name.is_empty() else FragFeed._name(mvp_name)
-	result_subject = "MVP: " + board_mvp + " // " + str(mvp_frags) if not mvp_name.is_empty() else "ROUND OVER"
+	result_subject = tr("HUD_MVP_SUBJECT").format({"name": board_mvp, "frags": mvp_frags}) if not mvp_name.is_empty() else tr("HUD_ROUND_OVER")
 	score_subject.clear()
 	host_duck(4.0, true)
 	# Round-end MVP / podium Host drama. The board keeps the round's final
@@ -1795,9 +1826,9 @@ func show_round_end(mvp_name: String, reason: String, mvp_frags: int = 0, host_l
 		var message = host_line
 		if message == "":
 			if mvp_name != "":
-				message = "HOST: ROUND MVP. " + mvp_name + " WITH " + str(mvp_frags) + " FRAGS. CONTINUANCE DENIES THE PODIUM."
+				message = tr("HUD_ROUND_MVP_FALLBACK").format({"name": mvp_name, "frags": mvp_frags})
 			else:
-				message = "HOST: ROUND CLOSED. NO MVP. LEAGUE DENIES THE SCRAP."
+				message = tr("HUD_ROUND_CLOSED_FALLBACK")
 		if reason != "":
 			message += "\n" + reason.to_upper()
 		# Podium: top three scrap scores. Each place is one unbreakable unit, so
@@ -1813,7 +1844,7 @@ func show_round_end(mvp_name: String, reason: String, mvp_frags: int = 0, host_l
 				var place: String = "#" + rank + " " + nm + (" " + sc if sc != "" else "")
 				lines.append(place.replace(" ", NBSP))
 		if lines.size() > 0:
-			message += "\nPODIUM:   " + "   ".join(PackedStringArray(lines))
+			message += "\n" + tr("HUD_PODIUM_PREFIX") + "   " + "   ".join(PackedStringArray(lines))
 		# The rules and the venue, not the broadcaster's name.
 		var rules_name: String = MatchRules.mode_text(match_rules)
 		message += "\n" + (rules_name + " // " if not rules_name.is_empty() else "") + map_label.to_upper()

@@ -1,0 +1,572 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Review-Status: draft\n"
+
+msgid "SETTINGS_TAB_CONTROLS"
+msgstr "CONTROLES"
+
+msgid "SETTINGS_TAB_LOOK"
+msgstr "CÁMARA"
+
+msgid "SETTINGS_TAB_DISPLAY"
+msgstr "PANTALLA"
+
+msgid "SETTINGS_TAB_GRAPHICS"
+msgstr "GRÁFICOS"
+
+msgid "SETTINGS_TAB_AUDIO"
+msgstr "AUDIO"
+
+msgid "SETTINGS_SAVE"
+msgstr "GUARDAR"
+
+msgid "SETTINGS_CANCEL"
+msgstr "CANCELAR"
+
+msgid "BIND_HEADER_ACTION"
+msgstr "ACCIÓN"
+
+msgid "BIND_HEADER_KEY"
+msgstr "TECLA"
+
+msgid "BIND_HEADER_ALT"
+msgstr "TECLA 2"
+
+msgid "BIND_HEADER_PAD"
+msgstr "MANDO"
+
+msgid "BIND_WAITING"
+msgstr "PULSA"
+
+msgid "BIND_NOTE"
+msgstr "Elige un hueco y pulsa una tecla, botón de ratón, botón o gatillo del mando.\nEscape cancela. Retroceso borra. Las palancas siempre mueven y apuntan."
+
+msgid "BIND_WAITING_NOTE"
+msgstr "Esperando {slot} para {action}. Escape cancela, Retroceso borra."
+
+msgid "BIND_MOVED"
+msgstr "{input} pasó de {from} a {to}."
+
+msgid "BIND_SET"
+msgstr "{action}: {input}."
+
+msgid "BIND_CONFLICT"
+msgstr "{input} está en {first} y {second}. Reasigna una de las dos."
+
+msgid "BIND_RESET"
+msgstr "RESTAURAR CONTROLES"
+
+msgid "BIND_RESET_DONE"
+msgstr "Controles por defecto restaurados. Guarda para conservarlos."
+
+msgid "BIND_WRONG_SLOT_PAD"
+msgstr "Ese hueco requiere un botón o gatillo del mando."
+
+msgid "BIND_WRONG_SLOT_KEY"
+msgstr "Ese hueco requiere una tecla o botón de ratón."
+
+msgid "ACTION_MOVE_FORWARD"
+msgstr "AVANZAR"
+
+msgid "ACTION_MOVE_BACK"
+msgstr "RETROCEDER"
+
+msgid "ACTION_MOVE_LEFT"
+msgstr "PASO IZQUIERDA"
+
+msgid "ACTION_MOVE_RIGHT"
+msgstr "PASO DERECHA"
+
+msgid "ACTION_STRAFE"
+msgstr "DESPLAZAR (MANTENER)"
+
+msgid "ACTION_JUMP"
+msgstr "SALTAR"
+
+msgid "ACTION_DUCK"
+msgstr "AGACHARSE (MANTENER)"
+
+msgid "ACTION_DODGE"
+msgstr "ESQUIVAR"
+
+msgid "ACTION_TURN_LEFT"
+msgstr "GIRAR IZQUIERDA"
+
+msgid "ACTION_TURN_RIGHT"
+msgstr "GIRAR DERECHA"
+
+msgid "ACTION_LOOK_UP"
+msgstr "MIRAR ARRIBA"
+
+msgid "ACTION_LOOK_DOWN"
+msgstr "MIRAR ABAJO"
+
+msgid "ACTION_CENTER_VIEW"
+msgstr "CENTRAR VISTA"
+
+msgid "ACTION_FIRE"
+msgstr "DISPARAR"
+
+msgid "ACTION_INTERACT"
+msgstr "USAR"
+
+msgid "ACTION_THROW_GRENADE"
+msgstr "LANZAR GRANADA"
+
+msgid "ACTION_PLACE_MINE"
+msgstr "COLOCAR MINA"
+
+msgid "ACTION_PLACE_REMOTE_MINE"
+msgstr "COLOCAR CARGA REMOTA"
+
+msgid "ACTION_TRIGGER_REMOTE_MINES"
+msgstr "DETONAR CARGAS"
+
+msgid "ACTION_WEAPON_NEXT"
+msgstr "ARMA SIGUIENTE"
+
+msgid "ACTION_WEAPON_PREV"
+msgstr "ARMA ANTERIOR"
+
+msgid "ACTION_WEAPON_1"
+msgstr "ARMA 1"
+
+msgid "ACTION_WEAPON_2"
+msgstr "ARMA 2"
+
+msgid "ACTION_WEAPON_3"
+msgstr "ARMA 3"
+
+msgid "ACTION_WEAPON_4"
+msgstr "ARMA 4"
+
+msgid "ACTION_WEAPON_5"
+msgstr "ARMA 5"
+
+msgid "ACTION_WEAPON_6"
+msgstr "ARMA 6"
+
+msgid "ACTION_WEAPON_7"
+msgstr "LANZACOHETES"
+
+msgid "ACTION_RELOAD"
+msgstr "RECARGAR"
+
+msgid "ACTION_SCOPE"
+msgstr "MIRA"
+
+msgid "LOOK_SCOPE_MODE"
+msgstr "MODO DE MIRA"
+
+msgid "LOOK_SCOPE_HOLD"
+msgstr "MANTENER 4x"
+
+msgid "LOOK_SCOPE_TOGGLE"
+msgstr "ALTERNAR 4x"
+
+msgid "LOOK_SCOPE_CYCLE"
+msgstr "ROTAR 2x / 4x"
+
+msgid "ACTION_SCOREBOARD"
+msgstr "MARCADOR (MANTENER)"
+
+msgid "ACTION_SPEAK"
+msgstr "BURLA"
+
+msgid "ACTION_PAUSE"
+msgstr "MENÚ DE PARTIDA"
+
+msgid "ACTION_LEAVE_MATCH"
+msgstr "PASAR A ESPECTADOR"
+
+msgid "ACTION_JOIN_AS_HUMAN"
+msgstr "ENTRAR (ESPECTADOR)"
+
+msgid "ACTION_CYCLE_CAM"
+msgstr "SIGUIENTE LUCHADOR"
+
+msgid "ACTION_TOGGLE_FOLLOW"
+msgstr "VISTA DE CÁMARA"
+
+msgid "ACTION_RADIO_PREV_STATION"
+msgstr "RADIO: EMISORA ANTERIOR"
+
+msgid "ACTION_RADIO_NEXT_STATION"
+msgstr "RADIO: SIGUIENTE EMISORA"
+
+msgid "ACTION_RADIO_NEXT_TRACK"
+msgstr "RADIO: SALTAR PISTA"
+
+msgid "ACTION_RADIO_TOGGLE"
+msgstr "RADIO: ENCENDER/APAGAR"
+
+msgid "BIND_RADIO_NOTE"
+msgstr "En mando, mantén siguiente emisora para saltar pista y emisora anterior para apagar o encender la radio, salvo que tengan botón propio."
+
+msgid "RADIO_STATE_OFF"
+msgstr "RADIO APAGADA"
+
+msgid "RADIO_STATE_OFF_AIR"
+msgstr "Fuera del aire. Sin pistas todavía."
+
+msgid "RADIO_STATE_UNAVAILABLE"
+msgstr "Pista no disponible. Salta o cambia de emisora."
+
+msgid "RADIO_STATE_IDLE"
+msgstr "Entre pistas."
+
+msgid "RADIO_STATE_HELD"
+msgstr "{title} (en pausa por escena)"
+
+msgid "RADIO_STATE_NONE"
+msgstr "Sin radio en esta partida."
+
+msgid "MENU_MUSIC_HEADER"
+msgstr "MÚSICA / RADIO"
+
+msgid "MENU_SCORE"
+msgstr "BANDA SONORA"
+
+msgid "MENU_SCORE_ON"
+msgstr "Banda: Sí"
+
+msgid "MENU_SCORE_OFF"
+msgstr "Banda: No"
+
+msgid "MENU_SCORE_TAKE"
+msgstr "Toma de nivel: %s"
+
+msgid "MENU_SCORE_TAKE_NONE"
+msgstr "Sin tema de nivel"
+
+msgid "MENU_SCORE_CUE_TAKE"
+msgstr "Toma de escena: %s"
+
+msgid "MENU_FOOTSTEPS_TAKE"
+msgstr "Toma de pasos: %s"
+
+msgid "SETTINGS_CAMPAIGN_SCORE"
+msgstr "MÚSICA DE CAMPAÑA"
+
+msgid "MENU_RADIO_NOW_PLAYING"
+msgstr "Sonando: {title}"
+
+msgid "MENU_RADIO_DUCKED"
+msgstr "(bajada por el Anfitrión)"
+
+msgid "MENU_RADIO_OFF_NOTE"
+msgstr "Al encender empieza una pista nueva en esta emisora."
+
+msgid "MENU_RADIO_PREV"
+msgstr "EMISORA ANT."
+
+msgid "MENU_RADIO_NEXT"
+msgstr "SIG. EMISORA"
+
+msgid "MENU_RADIO_SKIP"
+msgstr "SALTAR PISTA"
+
+msgid "MENU_RADIO_OFF"
+msgstr "RADIO APAGADA"
+
+msgid "MENU_RADIO_ON"
+msgstr "RADIO ENCENDIDA"
+
+msgid "MENU_RADIO_HOLD"
+msgstr "MANTENER {input}"
+
+msgid "MENU_MUSIC_VOLUME"
+msgstr "VOLUMEN MÚSICA"
+
+msgid "MENU_MUSIC_VOLUME_ZERO"
+msgstr "Volumen en cero: la radio sigue sonando en silencio."
+
+msgid "LOOK_MOUSE_SENSITIVITY"
+msgstr "SENSIBILIDAD RATÓN"
+
+msgid "LOOK_INVERT"
+msgstr "INVERTIR EJE Y"
+
+msgid "LOOK_TURN_SPEED"
+msgstr "GIRO CON TECLAS"
+
+msgid "LOOK_AUTO_CENTRE"
+msgstr "AUTOCENTRAR TECLAS"
+
+msgid "LOOK_STICK_YAW"
+msgstr "GIRO DE PALANCA"
+
+msgid "LOOK_STICK_PITCH"
+msgstr "INCLINACIÓN PALANCA"
+
+msgid "LOOK_STICK_DEADZONE"
+msgstr "ZONA MUERTA"
+
+msgid "LOOK_STICK_CURVE"
+msgstr "CURVA DE PALANCA"
+
+msgid "LOOK_STICK_ACCEL"
+msgstr "ACELERACIÓN PALANCA"
+
+msgid "LOOK_AIM_ASSIST"
+msgstr "AYUDA DE APUNTADO"
+
+msgid "LOOK_ASSIST_OFF"
+msgstr "NO"
+
+msgid "LOOK_ASSIST_LIGHT"
+msgstr "LIGERA"
+
+msgid "LOOK_ASSIST_STANDARD"
+msgstr "ESTÁNDAR"
+
+msgid "LOOK_WEAPON_BOB"
+msgstr "BALANCEO DE ARMA"
+
+msgid "LOOK_ON"
+msgstr "SÍ"
+
+msgid "LOOK_OFF"
+msgstr "NO"
+
+msgid "LOOK_NOTE"
+msgstr "Ratón: lectura directa, sin suavizado ni ayuda. {cm} cm por vuelta a 800 CPI.\nLa ayuda de apuntado solo aplica a teclado y mando. Velocidades en grados por segundo."
+
+msgid "HUD_CONTROLS_PLAY"
+msgstr "{fire} disparar   {reload} recargar   {interact} usar   {jump} saltar   mantén {duck} agacharse   {weapon_next} arma   mantén {scores} marcador   {pause} menú"
+
+msgid "HUD_CONTROLS_WALK"
+msgstr "{interact} usar   {jump} saltar   {pause} menú"
+
+msgid "HUD_CONTROLS_WATCH"
+msgstr "{join} entrar   {cycle} luchador   {view} vista   mantén {scores} marcador   {pause} menú"
+
+msgid "MENU_PAUSE_HINT"
+msgstr "{pause} reanuda. La tilde abre la consola."
+
+msgid "MENU_NAV_KEYS"
+msgstr "FLECHAS + {accept}   /   {back} ATRÁS"
+
+msgid "MENU_NAV_PAD"
+msgstr "CRUCETA + {accept}   /   {back} ATRÁS"
+
+msgid "LOADING_CONTROLS_KEYS"
+msgstr "{move_forward} {move_left} {move_back} {move_right} / flechas: mover        Ratón / {turn_left} {turn_right}: girar\n{fire}: disparar        {interact}: usar panel        {jump}: saltar        Mantén {duck}: agacharse\n{strafe} + flechas: paso lateral        {look_up} {look_down}: mirar        Rueda / 1-7: armas\n{scope}: mira        {reload}: recargar        {pause}: menú        Tilde: consola\n{radio_prev} {radio_next}: emisora        {skip}: saltar pista        {radio_power}: radio sí/no"
+
+msgid "LOADING_CONTROLS_PAD"
+msgstr "Palanca izq. mueve        Palanca der. mira        {fire} dispara        {scope} mira        {jump} salta        {duck} agacha\n{reload} recarga        {interact} usa        {weapon_prev} {weapon_next} cambiar arma        {grenade} granada        {pause} menú\n{radio_prev} {radio_next} emisora, mantén {radio_next} para saltar, mantén {radio_prev} para encender/apagar"
+
+msgid "LOADING_BEGIN"
+msgstr "Pulsa cualquier tecla o botón para empezar"
+
+msgid "LOADING_WAIT"
+msgstr "Preparando el mundo. Larak está firmando las lámparas."
+
+msgid "LOADING_RETURN"
+msgstr "Volver al menú"
+
+msgid "LOADING_DISCONNECTED"
+msgstr "Conexión cerrada. Vuelve al menú para intentarlo de nuevo."
+
+msgid "SETTINGS_TAB_ACCESSIBILITY"
+msgstr "ACCESIBILIDAD"
+
+msgid "SETTINGS_REDUCED_MOTION"
+msgstr "MOVIMIENTO REDUCIDO"
+
+msgid "SETTINGS_REDUCED_MOTION_NOTE"
+msgstr "Quita sacudidas decorativas, pulsos del HUD, balanceo de armas y zoom de escenas. La mira, los actores y la maquinaria mantienen su movimiento normal."
+
+msgid "SETTINGS_SCREEN_FLASHES"
+msgstr "DESTELLOS EN PANTALLA"
+
+msgid "SETTINGS_FLASHES_FULL"
+msgstr "COMPLETOS"
+
+msgid "SETTINGS_FLASHES_REDUCED"
+msgstr "REDUCIDOS"
+
+msgid "SETTINGS_FLASHES_OFF"
+msgstr "DESACTIVADOS"
+
+msgid "SETTINGS_HUD_SCALE"
+msgstr "ESCALA DEL HUD"
+
+msgid "SETTINGS_TEXT_SIZE"
+msgstr "TAMAÑO DE TEXTO"
+
+msgid "SETTINGS_TEXT_STANDARD"
+msgstr "ESTÁNDAR"
+
+msgid "SETTINGS_TEXT_LARGE"
+msgstr "GRANDE"
+
+msgid "SETTINGS_TEAM_COLOURS"
+msgstr "COLORES DE EQUIPO"
+
+msgid "SETTINGS_TEAM_STANDARD"
+msgstr "ESTÁNDAR"
+
+msgid "SETTINGS_TEAM_HIGH_CONTRAST"
+msgstr "ALTO CONTRASTE"
+
+msgid "SETTINGS_TEAM_COLOUR_BLIND"
+msgstr "DALTONISMO ROJO-VERDE"
+
+msgid "SETTINGS_ACCESSIBILITY_NOTE"
+msgstr "Los destellos limitan los avisos en los bordes (máx. 3/s en Reducidos, apagados en Desactivados). Movimiento reducido quita sacudidas y balanceo decorativos. La escala y el texto reajustan el HUD. Colores de equipo: Alto contraste refuerza bandos; Daltonismo mantiene la Unión en rojo y pasa el bando libre a azul. Sangre No cambia impactos humanos por polvo. El papeleo sigue diciendo retiro no programado."
+
+msgid "SETTINGS_BLOOD"
+msgstr "SANGRE"
+
+msgid "BIND_LAYOUT_REFUSED"
+msgstr "Tus controles guardados eran de un esquema anterior y no se cargaron. Estos son los actuales. Guarda para conservarlos o reasigna."
+
+msgid "SETTINGS_ANNOUNCER"
+msgstr "LOCUTOR"
+
+msgid "SETTINGS_ANNOUNCER_VOLUME"
+msgstr "VOLUMEN DEL LOCUTOR"
+
+msgid "MENU_ANNOUNCER_VOLUME"
+msgstr "VOLUMEN"
+
+msgid "SETTINGS_ANNOUNCER_ON"
+msgstr "SÍ"
+
+msgid "SETTINGS_ANNOUNCER_BIG"
+msgstr "SOLO GRANDES MOMENTOS"
+
+msgid "SETTINGS_ANNOUNCER_OFF"
+msgstr "NO"
+
+msgid "SETTINGS_AUDIO_NOTE"
+msgstr "Solo grandes momentos espacia la voz al menos 24 segundos. Sí incluye más comentarios. No silencia al Anfitrión y el certificado del banco. Bajas, objetivos y resultados siempre se muestran.\nGuardar aplica la mezcla. Cero silencia ese canal."
+
+msgid "SETTINGS_LANGUAGE"
+msgstr "IDIOMA"
+
+msgid "SETTINGS_LANGUAGE_SYSTEM"
+msgstr "Sistema"
+
+msgid "SETTINGS_LANGUAGE_DRAFT_NOTE"
+msgstr "Traducción en borrador; las líneas sin revisar se muestran en inglés."
+
+msgid "SETTINGS_WINDOW"
+msgstr "VENTANA"
+
+msgid "SETTINGS_WINDOWED"
+msgstr "VENTANA"
+
+msgid "SETTINGS_FULLSCREEN"
+msgstr "PANTALLA COMPLETA"
+
+msgid "SETTINGS_VERTICAL_FOV"
+msgstr "CAMPO DE VISIÓN VERT."
+
+msgid "SETTINGS_VSYNC"
+msgstr "SINCRONIZACIÓN VERT."
+
+msgid "SETTINGS_RESOLUTION"
+msgstr "RESOLUCIÓN"
+
+msgid "SETTINGS_RES_NATIVE"
+msgstr "NATIVA"
+
+msgid "SETTINGS_RES_AUTO"
+msgstr "AUTOMÁTICA"
+
+msgid "SETTINGS_DISPLAY_NOTE_FULLSCREEN"
+msgstr "Pantalla completa usa la salida del escritorio. Los menús quedan nítidos.\nMundo efectivo: {w} x {h}. La resolución respeta la proporción."
+
+msgid "SETTINGS_DISPLAY_NOTE_WINDOWED"
+msgstr "Ventana: {w} x {h}, ajustada a tu monitor.\nAutomática respeta el tamaño manual. VSync depende del controlador."
+
+msgid "SETTINGS_FRAME_CAP"
+msgstr "LÍMITE DE FPS"
+
+msgid "SETTINGS_FRAME_CAP_UNLIMITED"
+msgstr "ILIMITADO"
+
+msgid "SETTINGS_MASTER"
+msgstr "GENERAL"
+
+msgid "SETTINGS_EFFECTS"
+msgstr "EFECTOS"
+
+msgid "SETTINGS_SAVE_FAILED"
+msgstr "ERROR AL GUARDAR ({code}). Revisa el espacio y los permisos de escritura."
+
+msgid "MENU_MATCH_TITLE"
+msgstr "MENÚ DE PARTIDA"
+
+msgid "MENU_RESUME"
+msgstr "Reanudar"
+
+msgid "MENU_SETTINGS"
+msgstr "Ajustes"
+
+msgid "MENU_LEAVE_MATCH"
+msgstr "Salir de la partida"
+
+msgid "MENU_QUIT_DESKTOP"
+msgstr "Salir al escritorio"
+
+msgid "MENU_SINGLE_PLAYER"
+msgstr "Un jugador"
+
+msgid "MENU_REJOIN_HOSTED"
+msgstr "Tu partida está activa - Volver"
+
+msgid "MENU_MULTIPLAYER"
+msgstr "Multijugador"
+
+msgid "MENU_YOUR_CALLSIGN"
+msgstr "Tu indicativo"
+
+msgid "MENU_BENCHMARK"
+msgstr "Rendimiento"
+
+msgid "MENU_QUIT"
+msgstr "Salir"
+
+msgid "MENU_PRACTICE_CALIBRATION"
+msgstr "Prueba de calibración"
+
+msgid "MENU_PRACTICE_ARENA"
+msgstr "Arena contra bots"
+
+msgid "MENU_PRACTICE_WATCH"
+msgstr "Ver a los bots"
+
+msgid "PROFILE_RETICLE_COLOUR"
+msgstr "COLOR DE RETÍCULA"
+
+msgid "PROFILE_RETICLE_BONE"
+msgstr "HUESO"
+
+msgid "PROFILE_RETICLE_AMBER"
+msgstr "ÁMBAR"
+
+msgid "PROFILE_RETICLE_CYAN"
+msgstr "CIAN"
+
+msgid "PROFILE_BODY"
+msgstr "CUERPO"
+
+msgid "PROFILE_ACCENT_PREFIX"
+msgstr "ACENTO: {name}"
+
+msgid "PROFILE_LOOK_AUTO"
+msgstr "ASPECTO: AUTO"
+
+msgid "PROFILE_LOOK_PREFIX"
+msgstr "ASPECTO: {name}"
+
+msgid "PROFILE_SAVE_BACK"
+msgstr "Guardar y volver"
+
+msgid "PROFILE_SAVE_FAILED"
+msgstr "No se pudo guardar el indicativo. Revisa el espacio en disco."

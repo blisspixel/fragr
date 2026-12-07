@@ -1,0 +1,1652 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Review-Status: draft\n"
+
+msgid "RESULT_COMPLETE"
+msgstr ""
+
+msgid "RESULT_ATTEMPT"
+msgstr ""
+
+msgid "RESULT_ALL_ATTEMPTS"
+msgstr ""
+
+msgid "RESULT_KILLS"
+msgstr ""
+
+msgid "RESULT_SECRETS"
+msgstr ""
+
+msgid "RESULT_DEATHS"
+msgstr ""
+
+msgid "RESULT_TIME"
+msgstr ""
+
+msgid "RESULT_TIME_UNAVAILABLE"
+msgstr ""
+
+msgid "RESULT_FIRST_BEST"
+msgstr ""
+
+msgid "RESULT_NEW_BEST"
+msgstr ""
+
+msgid "RESULT_TIED_BEST"
+msgstr ""
+
+msgid "RESULT_BEHIND_BEST"
+msgstr ""
+
+msgid "RESULT_BEST_SCOPE"
+msgstr ""
+
+msgid "RECORD_MISSION_BEST"
+msgstr ""
+
+msgid "RESULT_CONTINUE"
+msgstr ""
+
+msgid "CAPTION_CRAWLER_SCRABBLE"
+msgstr ""
+
+msgid "STORY_M01_HOME_TITLE"
+msgstr ""
+
+msgid "STORY_M01_HOME_BODY"
+msgstr ""
+
+msgid "STORY_M01_ADDRESS_TITLE"
+msgstr ""
+
+msgid "STORY_M01_ADDRESS_BODY"
+msgstr ""
+
+msgid "STORY_M01_RECALL_TITLE"
+msgstr ""
+
+msgid "STORY_M01_RECALL_BODY"
+msgstr ""
+
+msgid "STORY_M01_PURSUIT_TITLE"
+msgstr ""
+
+msgid "STORY_M01_PURSUIT_BODY"
+msgstr ""
+
+msgid "STORY_M01_RECAP"
+msgstr ""
+
+msgid "STORY_NEXT"
+msgstr ""
+
+msgid "STORY_BACK"
+msgstr ""
+
+msgid "STORY_SKIP"
+msgstr ""
+
+msgid "STORY_FINISH"
+msgstr ""
+
+msgid "STORY_REPLAY"
+msgstr ""
+
+msgid "STORY_PAGE"
+msgstr ""
+
+msgid "STORY_WAITING"
+msgstr ""
+
+msgid "STORY_READY_MEMBER"
+msgstr ""
+
+msgid "STORY_READING_MEMBER"
+msgstr ""
+
+msgid "STORY_SCROLL_HINT"
+msgstr ""
+
+msgid "STORY_SKIP_SCENE"
+msgstr ""
+
+msgid "STORY_CAPTIONS_ON"
+msgstr ""
+
+msgid "STORY_CAPTIONS_OFF"
+msgstr ""
+
+msgid "STORY_SPEAKER_MARA"
+msgstr ""
+
+msgid "STORY_L02_TITLE"
+msgstr ""
+
+msgid "STORY_L01_L02_LEDGER"
+msgstr ""
+
+msgid "STORY_L01_L02_SHIFT"
+msgstr ""
+
+msgid "STORY_L01_L02_WARD"
+msgstr ""
+
+msgid "SETTINGS_VOICE"
+msgstr "VOZ DE HISTORIA"
+
+msgid "SETTINGS_STORY_CAPTIONS"
+msgstr "SUBTÍTULOS DE HISTORIA"
+
+msgid "DIFFICULTY_CHOOSE"
+msgstr ""
+
+msgid "DIFFICULTY_ASSISTED"
+msgstr ""
+
+msgid "DIFFICULTY_STANDARD"
+msgstr ""
+
+msgid "DIFFICULTY_SEVERE"
+msgstr ""
+
+msgid "DIFFICULTY_ASSISTED_DESCRIPTION"
+msgstr ""
+
+msgid "DIFFICULTY_STANDARD_DESCRIPTION"
+msgstr ""
+
+msgid "DIFFICULTY_SEVERE_DESCRIPTION"
+msgstr ""
+
+msgid "LOCAL_SERVER_INVALID_DIFFICULTY"
+msgstr ""
+
+msgid "MENU_BACK"
+msgstr "Atrás"
+
+msgid "RUN_CONTINUES"
+msgstr "CONTINUACIONES: {count}"
+
+msgid "RUN_LEVEL_BADGE"
+msgstr "INTENTO {attempt}  /  {continues} CONTINUACIONES"
+
+msgid "RUN_FALLEN"
+msgstr "HAS CAÍDO. LA PELEA NO TERMINA."
+
+msgid "RUN_ENDED"
+msgstr "FIN DE LA PARTIDA"
+
+msgid "RUN_RESTORE_ENTRY"
+msgstr "Reinicia esta misión con el equipo con el que entraste."
+
+msgid "RUN_RESTORE_CHECKPOINT"
+msgstr "Vuelve a tu último punto de control con el equipo que llevabas."
+
+msgid "RUN_CONTINUE_INPUT"
+msgstr "{accept}: GASTAR UNA CONTINUACIÓN"
+
+msgid "RUN_NEXT_MISSION_INPUT"
+msgstr "{accept}: CONTINUAR LA PARTIDA"
+
+msgid "RUN_WAITING_OWNER"
+msgstr "Esperando a que el jugador continúe."
+
+msgid "RUN_FAILED"
+msgstr "No quedan continuaciones. Inicia una partida nueva en Un jugador."
+
+msgid "RUN_ABANDONED"
+msgstr "El jugador abandonó esta partida."
+
+msgid "RUN_MENU_INPUT"
+msgstr "{pause}: MENÚ DE PARTIDA"
+
+msgid "RUN_SEAT_CLOSED"
+msgstr "Esta partida ya tiene dueño. Observa como espectador o inicia una nueva."
+
+msgid "RECORD_TITLE"
+msgstr "Hoja de servicio"
+
+msgid "RECORD_BACK"
+msgstr ""
+
+msgid "RECORD_TAB_MISSION"
+msgstr ""
+
+msgid "RECORD_TAB_ARENA"
+msgstr ""
+
+msgid "RECORD_TAB_PRACTICE"
+msgstr ""
+
+msgid "RECORD_COMMENTARY"
+msgstr ""
+
+msgid "RECORD_EXPORT"
+msgstr ""
+
+msgid "RECORD_EXPORTED"
+msgstr ""
+
+msgid "RECORD_TOTALS"
+msgstr ""
+
+msgid "RECORD_RETENTION"
+msgstr ""
+
+msgid "RECORD_SAVE_ERROR"
+msgstr ""
+
+msgid "RECORD_STARTED_FRESH"
+msgstr ""
+
+msgid "RECORD_EMPTY"
+msgstr ""
+
+msgid "RECORD_ORIGIN_LOCAL"
+msgstr ""
+
+msgid "RECORD_ORIGIN_EXTERNAL"
+msgstr ""
+
+msgid "RECORD_MISSION"
+msgstr ""
+
+msgid "RECORD_COMBAT"
+msgstr ""
+
+msgid "RECORD_PACE"
+msgstr ""
+
+msgid "RECORD_DAMAGE"
+msgstr ""
+
+msgid "RECORD_WEAPON"
+msgstr ""
+
+msgid "RECORD_NOUN_SHOTS"
+msgstr ""
+
+msgid "RECORD_NOUN_USES"
+msgstr ""
+
+msgid "RECORD_PER_SHOT"
+msgstr ""
+
+msgid "RECORD_PER_USE"
+msgstr ""
+
+msgid "RECORD_PER_BODY"
+msgstr ""
+
+msgid "RECORD_PER_HURT"
+msgstr ""
+
+msgid "RECORD_HURT"
+msgstr ""
+
+msgid "RECORD_CONNECT"
+msgstr ""
+
+msgid "RECORD_HEAD"
+msgstr ""
+
+msgid "RECORD_WILSON"
+msgstr ""
+
+msgid "RECORD_RATE_HURT"
+msgstr ""
+
+msgid "RECORD_RATE_BODY"
+msgstr ""
+
+msgid "RECORD_RATE_HEAD"
+msgstr ""
+
+msgid "RECORD_KD"
+msgstr ""
+
+msgid "RECORD_SPK"
+msgstr ""
+
+msgid "RECORD_NO_ATTACKS"
+msgstr ""
+
+msgid "RECORD_SECRETS"
+msgstr ""
+
+msgid "RECORD_LATE_JOIN"
+msgstr ""
+
+msgid "RECORD_ATTEMPT"
+msgstr ""
+
+msgid "RECORD_INCOMPLETE"
+msgstr ""
+
+msgid "RECORD_STATUS_COMPLETE"
+msgstr ""
+
+msgid "RECORD_STATUS_FAILED"
+msgstr ""
+
+msgid "RECORD_STATUS_ABANDONED"
+msgstr ""
+
+msgid "RECORD_QUIP_DRY"
+msgstr ""
+
+msgid "RECORD_QUIP_MELEE"
+msgstr ""
+
+msgid "HUD_ROUND_START"
+msgstr "RONDA {round} - ¡A PELEAR!"
+
+msgid "HUD_COMPLIANCE"
+msgstr "Presión de cumplimiento activa."
+
+msgid "HUD_BOSS_ARRIVED"
+msgstr "{name} en escena."
+
+msgid "HUD_BOSS_DOWN"
+msgstr "{killer} derriba al dron."
+
+msgid "HUD_BOSS_DOWN_UNCLAIMED"
+msgstr "Dron derribado."
+
+msgid "HUD_PICKUP"
+msgstr "{player}: {item}"
+
+msgid "HUD_PICKUP_HEALTH"
+msgstr "+{amount} HP"
+
+msgid "HUD_PICKUP_ARMOR"
+msgstr "+{amount} ARMADURA"
+
+msgid "HUD_PICKUP_PLATE"
+msgstr "PLACA DE CUSTODIA +{amount}"
+
+msgid "HUD_PICKUP_AMMO"
+msgstr "+{amount} MUNICIÓN"
+
+msgid "HUD_PICKUP_GRENADES"
+msgstr "+{amount} GRANADAS"
+
+msgid "HUD_PICKUP_MINES"
+msgstr "+{amount} MINAS"
+
+msgid "HUD_PICKUP_REMOTES"
+msgstr "+{amount} CARGAS REMOTAS"
+
+msgid "HUD_SECRET_FOUND"
+msgstr "SECRETO ENCONTRADO"
+
+msgid "STORY_M03_ARRIVAL_YARD"
+msgstr ""
+
+msgid "STORY_M03_DEPARTURE_TITLE"
+msgstr ""
+
+msgid "STORY_M03_DEPARTURE_TRAIN"
+msgstr ""
+
+msgid "STORY_M03_DEPARTURE_HOME"
+msgstr ""
+
+msgid "STORY_M04_ARRIVAL_HOME"
+msgstr ""
+
+msgid "STORY_M04_ARRIVAL_MARKET"
+msgstr ""
+
+msgid "STORY_M04_DEPARTURE_TITLE"
+msgstr ""
+
+msgid "STORY_M04_DEPARTURE_STAIRS"
+msgstr ""
+
+msgid "STORY_M04_DEPARTURE_ROOFS"
+msgstr ""
+
+msgid "STORY_M05_ARRIVAL_ROOFS"
+msgstr ""
+
+msgid "STORY_M05_DEPARTURE_TITLE"
+msgstr ""
+
+msgid "STORY_M06_ARRIVAL_MOON"
+msgstr ""
+
+msgid "STORY_M06_ARRIVAL_PORT"
+msgstr ""
+
+msgid "STORY_M06_DEPARTURE_TITLE"
+msgstr ""
+
+msgid "STORY_L06_L07_TRANSIT"
+msgstr ""
+
+msgid "STORY_L05_L06_CARRIER"
+msgstr ""
+
+msgid "STORY_L05_L06_RECORDS"
+msgstr ""
+
+msgid "STORY_M08_ARRIVAL_DEPOT"
+msgstr ""
+
+msgid "STORY_M08_ARRIVAL_ORDERS"
+msgstr ""
+
+msgid "STORY_M08_DEPARTURE_TITLE"
+msgstr ""
+
+msgid "STORY_L08_L09_FREIGHT"
+msgstr ""
+
+msgid "STORY_M07_DEPARTURE_TITLE"
+msgstr ""
+
+msgid "MISSION_M09_TITLE"
+msgstr ""
+
+msgid "STORY_M09_ARRIVAL_BERTH"
+msgstr ""
+
+msgid "STORY_M09_ARRIVAL_CREW"
+msgstr ""
+
+msgid "STORY_M09_DEPARTURE_TITLE"
+msgstr ""
+
+msgid "STORY_L09_L10_PASSAGE"
+msgstr ""
+
+msgid "STORY_M10_ARRIVAL_SHIP"
+msgstr ""
+
+msgid "STORY_M10_ARRIVAL_BOARDERS"
+msgstr ""
+
+msgid "STORY_M10_DEPARTURE_SECURED"
+msgstr ""
+
+msgid "MISSION_M11_TITLE"
+msgstr ""
+
+msgid "M11_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M11_LOCAL_STARTING"
+msgstr ""
+
+msgid "M11_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M11_NEXT_TITLE"
+msgstr ""
+
+msgid "M11_NEXT_PENDING"
+msgstr ""
+
+msgid "M11_WAITING"
+msgstr ""
+
+msgid "M11_DEPARTED"
+msgstr ""
+
+msgid "M11_OBJECTIVE_ARMORY_FOUND"
+msgstr ""
+
+msgid "M11_OBJECTIVE_SPINE_SECURED"
+msgstr ""
+
+msgid "M11_OBJECTIVE_HOLDS_SECURED"
+msgstr ""
+
+msgid "M11_OBJECTIVE_RECORDS_SECURED"
+msgstr ""
+
+msgid "M11_OBJECTIVE_COUNTER_BOARDERS_SECURED"
+msgstr ""
+
+msgid "M11_OBJECTIVE_BRIDGE_SECURED"
+msgstr ""
+
+msgid "M11_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M11_USE_PANEL"
+msgstr ""
+
+msgid "M11_TRANSFERS_RELEASED"
+msgstr ""
+
+msgid "M11_RECORDS_COPIED"
+msgstr ""
+
+msgid "STORY_M11_ARRIVAL_TENDER"
+msgstr ""
+
+msgid "STORY_M11_ARRIVAL_TERN"
+msgstr ""
+
+msgid "REWARD_TITLE"
+msgstr "PREMIOS Y ASPECTO"
+
+msgid "REWARD_LOCAL"
+msgstr ""
+
+msgid "REWARD_RECALL_NOTICE_COMPLETE"
+msgstr ""
+
+msgid "REWARD_AUTHORED_SECRET_FOUND"
+msgstr ""
+
+msgid "REWARD_CRITERIA_RECALL_NOTICE_COMPLETE"
+msgstr ""
+
+msgid "REWARD_CRITERIA_AUTHORED_SECRET_FOUND"
+msgstr ""
+
+msgid "REWARD_LOCAL_EXCEPTION_COMPLETE"
+msgstr ""
+
+msgid "REWARD_CRITERIA_LOCAL_EXCEPTION_COMPLETE"
+msgstr ""
+
+msgid "REWARD_EARNED"
+msgstr ""
+
+msgid "REWARD_LOCKED"
+msgstr ""
+
+msgid "REWARD_SELECT_TITLE"
+msgstr ""
+
+msgid "REWARD_SELECT_EMBLEM"
+msgstr ""
+
+msgid "REWARD_SELECT_FINISH"
+msgstr ""
+
+msgid "REWARD_CHOICE_NONE"
+msgstr ""
+
+msgid "REWARD_CHOICE_ON_FILE"
+msgstr ""
+
+msgid "REWARD_CHOICE_MARGIN_READER"
+msgstr ""
+
+msgid "REWARD_CHOICE_TRANSFER_STAMP"
+msgstr ""
+
+msgid "REWARD_CHOICE_STANDARD"
+msgstr ""
+
+msgid "REWARD_CHOICE_OXIDE"
+msgstr ""
+
+msgid "REWARD_CHOICE_MARGIN_TEAL"
+msgstr ""
+
+msgid "REWARD_CHOICE_STILL_HERE"
+msgstr ""
+
+msgid "REWARD_CHOICE_HARBOUR_LAMP"
+msgstr ""
+
+msgid "REWARD_STAMP"
+msgstr ""
+
+msgid "REWARD_PREVIEW_LOCKED"
+msgstr ""
+
+msgid "REWARD_FINISH_SCOPE"
+msgstr ""
+
+msgid "REWARD_SAVE"
+msgstr ""
+
+msgid "REWARD_CANCEL"
+msgstr ""
+
+msgid "REWARD_NOTICE"
+msgstr ""
+
+msgid "MISSION_M12_TITLE"
+msgstr ""
+
+msgid "M12_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M12_LOCAL_STARTING"
+msgstr ""
+
+msgid "M12_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M12_NEXT_TITLE"
+msgstr ""
+
+msgid "M12_NEXT_PENDING"
+msgstr ""
+
+msgid "M12_WAITING"
+msgstr ""
+
+msgid "M12_DEPARTED"
+msgstr ""
+
+msgid "M12_OBJECTIVE_MARKET_SECURED"
+msgstr ""
+
+msgid "M12_OBJECTIVE_ARC_FOUND"
+msgstr ""
+
+msgid "M12_OBJECTIVE_GREENHOUSE_SECURED"
+msgstr ""
+
+msgid "M12_OBJECTIVE_SHELTER_ROUTE_SECURED"
+msgstr ""
+
+msgid "M12_OBJECTIVE_AID_FORCE_ARRIVED"
+msgstr ""
+
+msgid "M12_OBJECTIVE_COALITION_COMMITMENT"
+msgstr ""
+
+msgid "M12_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M12_USE_PANEL"
+msgstr ""
+
+msgid "M12_SHELTER_OPEN"
+msgstr ""
+
+msgid "M12_WORKERS_RELEASED"
+msgstr ""
+
+msgid "M12_SHELTER_SIGN"
+msgstr ""
+
+msgid "M12_AID_SIGN"
+msgstr ""
+
+msgid "STORY_M11_DEPARTURE_MARS"
+msgstr ""
+
+msgid "STORY_M12_ARRIVAL_LATE"
+msgstr ""
+
+msgid "STORY_M12_ARRIVAL_AID"
+msgstr ""
+
+msgid "MISSION_M13_TITLE"
+msgstr ""
+
+msgid "M13_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M13_LOCAL_STARTING"
+msgstr ""
+
+msgid "M13_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "MISSION_M14_TITLE"
+msgstr ""
+
+msgid "M14_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M14_LOCAL_STARTING"
+msgstr ""
+
+msgid "M14_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M14_NEXT_TITLE"
+msgstr ""
+
+msgid "M14_NEXT_PENDING"
+msgstr ""
+
+msgid "M14_WAITING"
+msgstr ""
+
+msgid "M14_DEPARTED"
+msgstr ""
+
+msgid "M14_OBJECTIVE_ARRIVAL"
+msgstr ""
+
+msgid "M14_OBJECTIVE_DEPOT_SECURED"
+msgstr ""
+
+msgid "M14_OBJECTIVE_ROAD_SECURED"
+msgstr ""
+
+msgid "M14_OBJECTIVE_APPROACH_SECURED"
+msgstr ""
+
+msgid "M14_OBJECTIVE_WALKER_DISABLED"
+msgstr ""
+
+msgid "M14_OBJECTIVE_GANTRY_SECURED"
+msgstr ""
+
+msgid "M14_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M14_USE_PANEL"
+msgstr ""
+
+msgid "M14_MACHINE_FALLEN"
+msgstr ""
+
+msgid "MISSION_M15_TITLE"
+msgstr ""
+
+msgid "M15_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M15_LOCAL_STARTING"
+msgstr ""
+
+msgid "M15_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M15_NEXT_TITLE"
+msgstr ""
+
+msgid "M15_NEXT_PENDING"
+msgstr ""
+
+msgid "M15_WAITING"
+msgstr ""
+
+msgid "M15_DEPARTED"
+msgstr ""
+
+msgid "M15_OBJECTIVE_PEN_ARMED"
+msgstr ""
+
+msgid "M15_OBJECTIVE_PEN_CLEARED"
+msgstr ""
+
+msgid "M15_OBJECTIVE_BLADE_LESSON_WON"
+msgstr ""
+
+msgid "M15_OBJECTIVE_WARDENS_CLEARED"
+msgstr ""
+
+msgid "M15_OBJECTIVE_BROADCAST_SECURED"
+msgstr ""
+
+msgid "M15_OBJECTIVE_BOUT_WON"
+msgstr ""
+
+msgid "M15_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M15_USE_ARMING"
+msgstr ""
+
+msgid "M15_USE_BOOTH"
+msgstr ""
+
+msgid "M15_USE_DEPARTURE"
+msgstr ""
+
+msgid "M15_BROADCAST_TAKEN"
+msgstr ""
+
+msgid "MISSION_M16_TITLE"
+msgstr ""
+
+msgid "M16_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M16_LOCAL_STARTING"
+msgstr ""
+
+msgid "M16_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M16_NEXT_TITLE"
+msgstr ""
+
+msgid "M16_NEXT_PENDING"
+msgstr ""
+
+msgid "M16_WAITING"
+msgstr ""
+
+msgid "M16_DEPARTED"
+msgstr ""
+
+msgid "M16_OBJECTIVE_RIDE_STARTED"
+msgstr ""
+
+msgid "M16_OBJECTIVE_BARRICADE_BROKEN"
+msgstr ""
+
+msgid "M16_OBJECTIVE_GREEN_WAVE_TRIGGERED"
+msgstr ""
+
+msgid "M16_OBJECTIVE_BUS_FREED"
+msgstr ""
+
+msgid "M16_OBJECTIVE_FORECOURT_SECURED"
+msgstr ""
+
+msgid "M16_OBJECTIVE_DOORS_REACHED"
+msgstr ""
+
+msgid "M16_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M16_USE_BUS"
+msgstr ""
+
+msgid "M16_USE_DEPARTURE"
+msgstr ""
+
+msgid "M16_BUS_FREED"
+msgstr ""
+
+msgid "M16_CHECKPOINT_LIFTED"
+msgstr ""
+
+msgid "M16_BUS_RELEASED"
+msgstr ""
+
+msgid "M16_CHAMBER_DOORS_OPEN"
+msgstr ""
+
+msgid "MISSION_M17_TITLE"
+msgstr ""
+
+msgid "M17_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M17_LOCAL_STARTING"
+msgstr ""
+
+msgid "M17_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M17_NEXT_TITLE"
+msgstr ""
+
+msgid "M17_NEXT_PENDING"
+msgstr ""
+
+msgid "M17_WAITING"
+msgstr ""
+
+msgid "M17_DEPARTED"
+msgstr ""
+
+msgid "M17_OBJECTIVE_APPROACH_BREACHED"
+msgstr ""
+
+msgid "M17_OBJECTIVE_HALL_SECURED"
+msgstr ""
+
+msgid "M17_OBJECTIVE_KESSEL_SECURED"
+msgstr ""
+
+msgid "M17_OBJECTIVE_CORE_UNSEALED"
+msgstr ""
+
+msgid "M17_OBJECTIVE_CORE_DEFEATED"
+msgstr ""
+
+msgid "M17_OBJECTIVE_VOSS_CAPTURED"
+msgstr ""
+
+msgid "M17_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M17_USE_KESSEL"
+msgstr ""
+
+msgid "M17_USE_CORE"
+msgstr ""
+
+msgid "M17_USE_VOSS"
+msgstr ""
+
+msgid "M17_USE_DEPARTURE"
+msgstr ""
+
+msgid "M17_KESSEL_SECURED"
+msgstr ""
+
+msgid "M17_CORE_UNSEALED"
+msgstr ""
+
+msgid "M17_VOSS_SECURED_ROOM"
+msgstr ""
+
+msgid "M17_VOSS_PROVIDED"
+msgstr ""
+
+msgid "M17_VOSS_RUN_IT"
+msgstr ""
+
+msgid "MISSION_M18_TITLE"
+msgstr ""
+
+msgid "M18_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M18_LOCAL_STARTING"
+msgstr ""
+
+msgid "M18_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M18_NEXT_TITLE"
+msgstr ""
+
+msgid "M18_NEXT_PENDING"
+msgstr ""
+
+msgid "M18_WAITING"
+msgstr ""
+
+msgid "M18_DEPARTED"
+msgstr ""
+
+msgid "M18_OBJECTIVE_AID_CHECKIN"
+msgstr ""
+
+msgid "M18_OBJECTIVE_SQUARE_DEFENSE"
+msgstr ""
+
+msgid "M18_OBJECTIVE_COLLECTOR_BREACH"
+msgstr ""
+
+msgid "M18_OBJECTIVE_SERVICE_ASCENT"
+msgstr ""
+
+msgid "M18_OBJECTIVE_OVERLOOK_RECON"
+msgstr ""
+
+msgid "M18_OBJECTIVE_CONCOURSE_EVAC"
+msgstr ""
+
+msgid "M18_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M18_USE_DEPOT"
+msgstr ""
+
+msgid "M18_USE_OVERLOOK"
+msgstr ""
+
+msgid "M18_USE_DEPARTURE"
+msgstr ""
+
+msgid "M18_AID_DELIVERED"
+msgstr ""
+
+msgid "M18_SQUARE_DEFENDED"
+msgstr ""
+
+msgid "M18_COLLECTOR_NEUTRALIZED"
+msgstr ""
+
+msgid "M18_OVERLOOK_WITNESSED"
+msgstr ""
+
+msgid "M18_CONCOURSE_SECURED"
+msgstr ""
+
+msgid "M18_LATCH_CURSED"
+msgstr ""
+
+msgid "M18_LATCH_CONTRACT"
+msgstr ""
+
+msgid "M18_SUPERVISOR_RESPOND"
+msgstr ""
+
+msgid "M18_LATCH_ALL_AT_ONCE"
+msgstr ""
+
+msgid "M18_LATCH_STILL_HERE"
+msgstr ""
+
+msgid "STORY_L17_L18_KEYS"
+msgstr ""
+
+msgid "STORY_M18_ARRIVAL_SQUARE"
+msgstr ""
+
+msgid "STORY_L18_L19_MOON"
+msgstr ""
+
+msgid "STORY_L18_L19_MARS"
+msgstr ""
+
+msgid "STORY_L18_L19_HERE"
+msgstr ""
+
+msgid "STORY_M07_ARRIVAL"
+msgstr ""
+
+msgid "STORY_L07_L08_CUSTODY"
+msgstr ""
+
+msgid "STORY_L10_L11_MESSAGE"
+msgstr ""
+
+msgid "STORY_M12_ARRIVAL_MARA"
+msgstr ""
+
+msgid "STORY_M15_ARRIVAL"
+msgstr ""
+
+msgid "STORY_M16_ARRIVAL"
+msgstr ""
+
+msgid "M16_MARA_NOT_US"
+msgstr ""
+
+msgid "M16_LATCH_NO_STEERING"
+msgstr ""
+
+msgid "M12_LATCH_FRAMES"
+msgstr ""
+
+msgid "M13_LATCH_ASK"
+msgstr ""
+
+msgid "M13_LATCH_THEIR_CALL"
+msgstr ""
+
+msgid "M14_LATCH_YOU_DRIVE"
+msgstr ""
+
+msgid "STORY_M17_ARRIVAL"
+msgstr ""
+
+msgid "M13_NEXT_TITLE"
+msgstr ""
+
+msgid "M13_NEXT_PENDING"
+msgstr ""
+
+msgid "M13_WAITING"
+msgstr ""
+
+msgid "M13_DEPARTED"
+msgstr ""
+
+msgid "M13_OBJECTIVE_FOUNDRY_ENTERED"
+msgstr ""
+
+msgid "M13_OBJECTIVE_MACHINE_HALL_CLEARED"
+msgstr ""
+
+msgid "M13_OBJECTIVE_ROCKET_FOUND"
+msgstr ""
+
+msgid "M13_OBJECTIVE_FREIGHT_LOOP_SECURED"
+msgstr ""
+
+msgid "M13_OBJECTIVE_RELAY_DISABLED"
+msgstr ""
+
+msgid "M13_OBJECTIVE_UPPER_GALLERY_SECURED"
+msgstr ""
+
+msgid "M13_OBJECTIVE_LIFT_BOARDED"
+msgstr ""
+
+msgid "M13_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M13_USE_PANEL"
+msgstr ""
+
+msgid "M13_WORKERS_CHOSE"
+msgstr ""
+
+msgid "M13_HAZARD_IDLE"
+msgstr ""
+
+msgid "M13_HAZARD_WARNING"
+msgstr ""
+
+msgid "M13_HAZARD_ACTIVE"
+msgstr ""
+
+msgid "STORY_M13_ARRIVAL"
+msgstr ""
+
+msgid "STORY_M13_WORKERS"
+msgstr ""
+
+msgid "M13_RELAY_ACTIVE"
+msgstr ""
+
+msgid "M13_RELAY_OFFLINE"
+msgstr ""
+
+msgid "STORY_M14_ARRIVAL_WORKS"
+msgstr ""
+
+msgid "STORY_M14_ARRIVAL_DEPOT"
+msgstr ""
+
+msgid "STORY_M14_DEPARTURE_CARGO"
+msgstr ""
+
+msgid "STORY_M14_DEPARTURE_TERN"
+msgstr ""
+
+msgid "STORY_M14_DEPARTURE_EARTH"
+msgstr ""
+
+msgid "MISSION_M19_TITLE"
+msgstr ""
+
+msgid "M19_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M19_LOCAL_STARTING"
+msgstr ""
+
+msgid "M19_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "STORY_M19_ARRIVAL"
+msgstr ""
+
+msgid "M19_WAITING"
+msgstr ""
+
+msgid "M19_DEPARTED"
+msgstr ""
+
+msgid "M19_OBJECTIVE_CONCOURSE_STORES"
+msgstr ""
+
+msgid "M19_OBJECTIVE_BROKEN_STAIR"
+msgstr ""
+
+msgid "M19_OBJECTIVE_CONCOURSE_CROSSING"
+msgstr ""
+
+msgid "M19_OBJECTIVE_TRAM_STREET"
+msgstr ""
+
+msgid "M19_OBJECTIVE_MARKET_STRIPS"
+msgstr ""
+
+msgid "M19_OBJECTIVE_WATER_TANKS"
+msgstr ""
+
+msgid "M19_OBJECTIVE_ROOF_LOOP"
+msgstr ""
+
+msgid "M19_OBJECTIVE_TRAM_TRENCH"
+msgstr ""
+
+msgid "M19_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M19_USE_STORES"
+msgstr ""
+
+msgid "M19_USE_WATERWORKS"
+msgstr ""
+
+msgid "M19_JETPACK_ON"
+msgstr ""
+
+msgid "M19_JET_GAUGE"
+msgstr ""
+
+msgid "M19_JET_THRUST"
+msgstr ""
+
+msgid "M19_JET_EMPTY"
+msgstr ""
+
+msgid "M19_JET_HINT"
+msgstr ""
+
+msgid "M19_STRIP_FIRST"
+msgstr ""
+
+msgid "M19_STRIP_PUT_OUT"
+msgstr ""
+
+msgid "M19_CROSSING_CLEARED"
+msgstr ""
+
+msgid "M19_PAVER_INTERRUPTED"
+msgstr ""
+
+msgid "M19_WATERWORKS_OPEN"
+msgstr ""
+
+msgid "M19_CLERK_FORM"
+msgstr ""
+
+msgid "M19_LATCH_FILING"
+msgstr ""
+
+msgid "M19_LATCH_TANK_REACH"
+msgstr ""
+
+msgid "M19_TERN_TANK_AGENTS"
+msgstr ""
+
+msgid "M19_LATCH_TANK_GOING"
+msgstr ""
+
+msgid "MISSION_M20_TITLE"
+msgstr ""
+
+msgid "M20_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M20_LOCAL_STARTING"
+msgstr ""
+
+msgid "M20_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M20_NEXT_TITLE"
+msgstr ""
+
+msgid "M20_WAITING"
+msgstr ""
+
+msgid "M20_DEPARTED"
+msgstr ""
+
+msgid "M20_OBJECTIVE_SLUICE_CROSSING"
+msgstr ""
+
+msgid "M20_OBJECTIVE_CREW_CROSSING"
+msgstr ""
+
+msgid "M20_OBJECTIVE_PIER_ARRIVAL"
+msgstr ""
+
+msgid "M20_OBJECTIVE_PIER_HOLD"
+msgstr ""
+
+msgid "M20_OBJECTIVE_LAST_SIX"
+msgstr ""
+
+msgid "M20_OBJECTIVE_LATCH_RETURNING"
+msgstr ""
+
+msgid "M20_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M20_USE_CROSSING"
+msgstr ""
+
+msgid "M20_CREW_CROSSING_BADGE"
+msgstr ""
+
+msgid "M20_CREW_CROSSED_BADGE"
+msgstr ""
+
+msgid "M20_NOTICE_CREW_CROSSING"
+msgstr ""
+
+msgid "M20_NOTICE_CREW_CROSSED"
+msgstr ""
+
+msgid "M20_NOTICE_MARK_BROKEN"
+msgstr ""
+
+msgid "M20_NOTICE_BARRICADE_FELL"
+msgstr ""
+
+msgid "M20_LATCH_EVEN"
+msgstr ""
+
+msgid "M20_TERN_POLITE"
+msgstr ""
+
+msgid "M20_DISPLAY_PIER"
+msgstr ""
+
+msgid "M20_DISPLAY_PERSONS"
+msgstr ""
+
+msgid "M20_DISPLAY_NAMES"
+msgstr ""
+
+msgid "M20_DISPLAY_CLOSES"
+msgstr ""
+
+msgid "M20_DISPLAY_EXCEPTED"
+msgstr ""
+
+msgid "M20_HOLD_LINE"
+msgstr ""
+
+msgid "M20_HOLD_BREATH"
+msgstr ""
+
+msgid "STORY_M20_DEPARTURE_LINE"
+msgstr ""
+
+msgid "STORY_M20_DEPARTURE_CROSSING"
+msgstr ""
+
+msgid "STILL_HERE_WALK"
+msgstr ""
+
+msgid "STILL_HERE_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "STILL_HERE_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "STILL_HERE_LOCAL_STARTING"
+msgstr ""
+
+msgid "STILL_HERE_WAITING"
+msgstr ""
+
+msgid "STILL_HERE_OBJECTIVE_STAY_WITH_LATCH"
+msgstr ""
+
+msgid "STILL_HERE_OBJECTIVE_YEARS_LATER"
+msgstr ""
+
+msgid "STILL_HERE_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "MISSION_STILL_HERE_TITLE"
+msgstr ""
+
+msgid "STORY_STILL_HERE_ARRIVAL"
+msgstr ""
+
+msgid "STORY_STILL_HERE_LATER_TITLE"
+msgstr ""
+
+msgid "STORY_STILL_HERE_LATER"
+msgstr ""
+
+msgid "STORY_WIPE_FAILURE_TITLE"
+msgstr ""
+
+msgid "STORY_WIPE_FAILURE_REFUGE"
+msgstr ""
+
+msgid "STORY_WIPE_FAILURE_WORLDS"
+msgstr ""
+
+msgid "STORY_WIPE_FAILURE_LEDGER"
+msgstr ""
+
+msgid "STILL_HERE_USE_LATCH"
+msgstr ""
+
+msgid "STILL_HERE_USE_SCORE"
+msgstr ""
+
+msgid "STILL_HERE_YEARS_LATER"
+msgstr ""
+
+msgid "STILL_HERE_LINE_LATCH_COUNTING"
+msgstr ""
+
+msgid "STILL_HERE_LINE_TERN_WATCHING"
+msgstr ""
+
+msgid "STILL_HERE_LINE_MARA_WATER"
+msgstr ""
+
+msgid "STILL_HERE_LINE_ASCENDER"
+msgstr ""
+
+msgid "STILL_HERE_LINE_KNEELER"
+msgstr ""
+
+msgid "STILL_HERE_LINE_SPARED"
+msgstr ""
+
+msgid "STILL_HERE_LINE_NEXT_DISTRICT"
+msgstr ""
+
+msgid "STILL_HERE_LINE_EDDA_NEXT"
+msgstr ""
+
+msgid "STILL_HERE_LINE_LAMP_KEEPER"
+msgstr ""
+
+msgid "STILL_HERE_LINE_SPLICE_CURSED"
+msgstr ""
+
+msgid "STILL_HERE_LINE_MECHANIC"
+msgstr ""
+
+msgid "STILL_HERE_LINE_ORRIN_NAMES"
+msgstr ""
+
+msgid "STILL_HERE_LINE_BUS_WAIT"
+msgstr ""
+
+msgid "STILL_HERE_LINE_LEAVING"
+msgstr ""
+
+msgid "STILL_HERE_LINE_CAR_FAMILY"
+msgstr ""
+
+msgid "STILL_HERE_LINE_LATCH_SCORE"
+msgstr ""
+
+msgid "STILL_HERE_LINE_LATCH_VIEW"
+msgstr ""
+
+msgid "STILL_HERE_LINE_SORREL_DOORS"
+msgstr ""
+
+msgid "STILL_HERE_LINE_EDDA_MORNING"
+msgstr ""
+
+msgid "STILL_HERE_LINE_CLINIC_KEEPER"
+msgstr ""
+
+msgid "STILL_HERE_LINE_SPLICE_FIFTH"
+msgstr ""
+
+msgid "STILL_HERE_LINE_TERN_FERRY"
+msgstr ""
+
+msgid "STILL_HERE_LINE_ORRIN_PLANTED"
+msgstr ""
+
+msgid "STILL_HERE_LINE_MARA_VOTE"
+msgstr ""
+
+msgid "STILL_HERE_LINE_MARA_VOTE_RESULT"
+msgstr ""
+
+msgid "STILL_HERE_LINE_TREES"
+msgstr ""
+
+msgid "STILL_HERE_LINE_KITCHEN"
+msgstr ""
+
+msgid "STILL_HERE_LINE_ENTRANT"
+msgstr ""
+
+msgid "STILL_HERE_LINE_GARDENER"
+msgstr ""
+
+msgid "STILL_HERE_LINE_MORNING_NEWS"
+msgstr ""
+
+msgid "STILL_HERE_BOARD_PIER"
+msgstr ""
+
+msgid "STILL_HERE_BOARD_LOW_WATER"
+msgstr ""
+
+msgid "STILL_HERE_BOARD_WATERWORKS"
+msgstr ""
+
+msgid "STILL_HERE_BOARD_WEATHER"
+msgstr ""
+
+msgid "STILL_HERE_BOARD_FRAGMENT_A"
+msgstr ""
+
+msgid "STILL_HERE_BOARD_FRAGMENT_B"
+msgstr ""
+
+msgid "STILL_HERE_CREDITS_TITLE"
+msgstr ""
+
+msgid "STILL_HERE_CREDITS_WITH"
+msgstr ""
+
+msgid "STILL_HERE_NAME_LATCH"
+msgstr ""
+
+msgid "STILL_HERE_NAME_MARA"
+msgstr ""
+
+msgid "STILL_HERE_NAME_TERN"
+msgstr ""
+
+msgid "STILL_HERE_NAME_EDDA"
+msgstr ""
+
+msgid "STILL_HERE_NAME_SPLICE"
+msgstr ""
+
+msgid "STILL_HERE_NAME_ORRIN"
+msgstr ""
+
+msgid "STILL_HERE_NAME_SORREL"
+msgstr ""
+
+msgid "STILL_HERE_CREDITS_EVERYONE"
+msgstr ""
+
+msgid "STILL_HERE_CREDITS_GAME"
+msgstr ""
+
+msgid "STILL_HERE_CREDITS_THANKS"
+msgstr ""
+
+msgid "BARK_SPEAKER_UNION"
+msgstr ""
+
+msgid "BARK_SPEAKER_UNIT"
+msgstr ""
+
+msgid "BARK_SPEAKER_LATCH"
+msgstr ""
+
+msgid "BARK_ENEMY_PERSONNEL_SIGHTING_0"
+msgstr ""
+
+msgid "BARK_ENEMY_PERSONNEL_SIGHTING_1"
+msgstr ""
+
+msgid "BARK_ENEMY_PERSONNEL_SIGHTING_2"
+msgstr ""
+
+msgid "BARK_ENEMY_PERSONNEL_FLANKING_0"
+msgstr ""
+
+msgid "BARK_ENEMY_PERSONNEL_FLANKING_1"
+msgstr ""
+
+msgid "BARK_ENEMY_PERSONNEL_FLANKING_2"
+msgstr ""
+
+msgid "BARK_ENEMY_PERSONNEL_OFFICER_DOWN_0"
+msgstr ""
+
+msgid "BARK_ENEMY_PERSONNEL_OFFICER_DOWN_1"
+msgstr ""
+
+msgid "BARK_ENEMY_PERSONNEL_OFFICER_DOWN_2"
+msgstr ""
+
+msgid "BARK_ENEMY_UNIT_SIGHTING_0"
+msgstr ""
+
+msgid "BARK_ENEMY_UNIT_SIGHTING_1"
+msgstr ""
+
+msgid "BARK_ENEMY_UNIT_SIGHTING_2"
+msgstr ""
+
+msgid "BARK_ENEMY_UNIT_FLANKING_0"
+msgstr ""
+
+msgid "BARK_ENEMY_UNIT_FLANKING_1"
+msgstr ""
+
+msgid "BARK_ENEMY_UNIT_FLANKING_2"
+msgstr ""
+
+msgid "BARK_ENEMY_UNIT_OFFICER_DOWN_0"
+msgstr ""
+
+msgid "BARK_ENEMY_UNIT_OFFICER_DOWN_1"
+msgstr ""
+
+msgid "BARK_ENEMY_UNIT_OFFICER_DOWN_2"
+msgstr ""
+
+msgid "BARK_LATCH_FLANK_WARNING_0"
+msgstr ""
+
+msgid "BARK_LATCH_FLANK_WARNING_1"
+msgstr ""
+
+msgid "BARK_LATCH_FLANK_WARNING_2"
+msgstr ""
+
+msgid "BARK_LATCH_PRIORITY_TARGET_AUDITOR_0"
+msgstr ""
+
+msgid "BARK_LATCH_PRIORITY_TARGET_AUDITOR_1"
+msgstr ""
+
+msgid "BARK_LATCH_PRIORITY_TARGET_AUDITOR_2"
+msgstr ""
+
+msgid "BARK_LATCH_PRIORITY_TARGET_TURRET_0"
+msgstr ""
+
+msgid "BARK_LATCH_PRIORITY_TARGET_TURRET_1"
+msgstr ""
+
+msgid "BARK_LATCH_PRIORITY_TARGET_TURRET_2"
+msgstr ""
+
+msgid "BARK_LATCH_LOW_HEALTH_0"
+msgstr ""
+
+msgid "BARK_LATCH_LOW_HEALTH_1"
+msgstr ""
+
+msgid "BARK_LATCH_LOW_HEALTH_2"
+msgstr ""

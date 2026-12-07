@@ -106,6 +106,7 @@ const DEFAULTS: Dictionary = {
 		"controls_hint_seen": false,
 	},
 	"accessibility": {
+		"language": LocalExceptionLocalization.SYSTEM,
 		"screen_flashes": 1,    # 0 Full, 1 Reduced, 2 Off
 		"reduced_motion": false,
 		"hud_scale": 100,       # 75 to 150 percent
@@ -264,6 +265,8 @@ func set_value(section: String, key: String, value: Variant) -> void:
 	elif path in ["video/upscaling", "video/show_fps", "controls/aim_assist", "controls/scope_mode", "accessibility/screen_flashes", "audio/announcer"]:
 		if not value is int or value not in [0, 1, 2]:
 			value = fallback
+	elif path == "accessibility/language":
+		value = LocalExceptionLocalization.valid_setting(value)
 	elif path == "accessibility/team_colours":
 		if not value is int or value not in [TEAM_STANDARD, TEAM_HIGH_CONTRAST, TEAM_COLOUR_BLIND]:
 			value = fallback
@@ -517,10 +520,14 @@ func reticle_colour() -> Color:
 
 ## Push everything at the engine. Safe to call repeatedly.
 func apply() -> void:
+	apply_language()
 	apply_video()
 	apply_audio()
 	apply_controls()
 	apply_accessibility()
+
+func apply_language() -> void:
+	LocalExceptionLocalization.apply(language())
 
 ## The team colour choice reaches every side colour through one owner.
 func apply_accessibility() -> void:
@@ -582,6 +589,9 @@ static func announcer_labels() -> Array[String]:
 	for key: String in ["SETTINGS_ANNOUNCER_ON", "SETTINGS_ANNOUNCER_BIG", "SETTINGS_ANNOUNCER_OFF"]:
 		labels.append(TranslationServer.translate(key))
 	return labels
+
+func language() -> String:
+	return LocalExceptionLocalization.valid_setting(get_value("accessibility", "language"))
 
 func screen_flashes() -> int:
 	return int(get_value("accessibility", "screen_flashes"))

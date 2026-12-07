@@ -1,0 +1,1979 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Review-Status: draft\n"
+
+msgid "WORLD_M03_TRANSFER_CAR"
+msgstr ""
+
+msgid "WORLD_CONFISCATED"
+msgstr ""
+
+msgid "WORLD_PROPERTY_INTAKE"
+msgstr ""
+
+msgid "WORLD_CIVIC_INTAKE"
+msgstr ""
+
+msgid "WORLD_TRANSFER_RECORDS"
+msgstr ""
+
+msgid "WORLD_SERVICE_ACCESS"
+msgstr ""
+
+msgid "WORLD_TRANSFER_CONTROL"
+msgstr ""
+
+msgid "WORLD_CUSTODY_LIFT"
+msgstr ""
+
+msgid "WORLD_PROPERTY_COMPLAINT"
+msgstr ""
+
+msgid "WORLD_TRANSFER_QUEUE"
+msgstr ""
+
+msgid "WORLD_LIFT_CONTROL"
+msgstr ""
+
+msgid "MISSION_M01_TITLE"
+msgstr "AVISO DE RETIRO"
+
+msgid "MISSION_FIND_RECORD"
+msgstr ""
+
+msgid "MISSION_BEARING_RECORD"
+msgstr ""
+
+msgid "MISSION_BEARING_LIFT"
+msgstr ""
+
+msgid "MISSION_BEARING_AHEAD"
+msgstr ""
+
+msgid "MISSION_BEARING_LEFT"
+msgstr ""
+
+msgid "MISSION_BEARING_RIGHT"
+msgstr ""
+
+msgid "MISSION_REACH_LIFT"
+msgstr ""
+
+msgid "WORLD_LATCH_RECORD"
+msgstr ""
+
+msgid "MISSION_TRANSFER_RECORD"
+msgstr ""
+
+msgid "MISSION_WAITING_FOR"
+msgstr ""
+
+msgid "MISSION_USE_RECORD"
+msgstr ""
+
+msgid "MISSION_USE_LIFT"
+msgstr ""
+
+msgid "USE_AIM_PANEL"
+msgstr ""
+
+msgid "MISSION_DEPARTED"
+msgstr ""
+
+msgid "MENU_RETURN_TO_WATCHING"
+msgstr "Volver a observar"
+
+msgid "MENU_LIVE_MATCH"
+msgstr "PARTIDA EN VIVO. BUSCA COBERTURA PRIMERO."
+
+msgid "MENU_EXIT_SAVES_RUN"
+msgstr "Salir al menú guarda esta partida al inicio de la misión. Las continuaciones pendientes se conservan."
+
+msgid "RUN_EXIT_MENU"
+msgstr "Salir al menú"
+
+msgid "RUN_CHECKING"
+msgstr "COMPROBANDO PARTIDA GUARDADA"
+
+msgid "RUN_PREVIEW_UNAVAILABLE"
+msgstr "No se pudo comprobar la partida guardada. Revisa el servidor local e inténtalo de nuevo."
+
+msgid "RUN_RETRY_PREVIEW"
+msgstr "Comprobar guardado de nuevo"
+
+msgid "RUN_CONTINUE"
+msgstr "Continuar partida"
+
+msgid "RUN_SAVED_DETAIL"
+msgstr "{difficulty} / intento {attempt} / {continues} continuaciones"
+
+msgid "RUN_SAVED_CHECKPOINT"
+msgstr "Reanuda en tu último punto de control."
+
+msgid "RUN_SAVED_MISSION"
+msgstr "SIGUIENTE: {mission}"
+
+msgid "RUN_AWAITING_DETAIL"
+msgstr "{difficulty} / {continues} continuaciones"
+
+msgid "RUN_BODY_BOUND"
+msgstr "Cuerpo de la partida: {body}. Esta elección se mantiene."
+
+msgid "RUN_BODY_UNBOUND"
+msgstr "Cuerpo para esta partida: {body}. Al entrar se guardará."
+
+msgid "RUN_BODY_PENDING"
+msgstr "Cuerpo aún sin fijar. Elígelo cuando la misión esté lista."
+
+msgid "RUN_CHOOSE_BODY"
+msgstr "Elige cuerpo antes de continuar"
+
+msgid "MENU_BODY_PREFERENCE"
+msgstr "Tu cuerpo preferido para partidas nuevas. Las partidas guardadas mantienen el suyo. Nunca cambia cómo luchas."
+
+msgid "MENU_LOOK_SIDES"
+msgstr "Tu aspecto y acento se ven en todos contra todos y en el bando libre. En la Unión todos llevan uniforme negro y rojo con insignias."
+
+msgid "RUN_LOOK_BOUND"
+msgstr "Aspecto: {look}, acento {accent}."
+
+msgid "MENU_PRACTICE_DEVELOPMENT"
+msgstr "Práctica y desarrollo"
+
+msgid "RUN_NEW"
+msgstr "Iniciar partida nueva"
+
+msgid "RUN_NEW_CONFIRM"
+msgstr "Iniciar una partida nueva archiva el guardado actual. Podrás recuperar el archivo después, pero este menú continuará la nueva."
+
+msgid "RUN_ARCHIVE_START"
+msgstr "Archivar anterior y elegir dificultad"
+
+msgid "M03_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M03_MENU_DEVELOPMENT"
+msgstr ""
+
+msgid "M03_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M03_LOCAL_STARTING"
+msgstr ""
+
+msgid "WORLD_M03_SCHEDULE_BOARD"
+msgstr ""
+
+msgid "WORLD_M03_SCHEDULE_CANCELLED"
+msgstr ""
+
+msgid "WORLD_M03_PLATFORM_CAR"
+msgstr ""
+
+msgid "WORLD_M03_SIDING_CAR"
+msgstr ""
+
+msgid "WORLD_M03_ROOF_CAR"
+msgstr ""
+
+msgid "WORLD_M03_MAST_SIGN"
+msgstr ""
+
+msgid "WORLD_M03_BOARD_TRAIN"
+msgstr ""
+
+msgid "WORLD_M03_MARA_WARNING"
+msgstr ""
+
+msgid "M03_WAITING"
+msgstr ""
+
+msgid "M03_OBJECTIVE_CLEAR_MAST"
+msgstr ""
+
+msgid "M03_OBJECTIVE_SHOOT_MAST"
+msgstr ""
+
+msgid "M03_OBJECTIVE_CLEAR_TRAIN"
+msgstr ""
+
+msgid "M03_OBJECTIVE_FREE_SIDING"
+msgstr ""
+
+msgid "M03_OBJECTIVE_BOARD_TRAIN"
+msgstr ""
+
+msgid "M03_USE_TRAIN"
+msgstr ""
+
+msgid "M03_CARS_FREED"
+msgstr ""
+
+msgid "M03_DEPARTED"
+msgstr ""
+
+msgid "RUN_M02_DESCRIPTION"
+msgstr ""
+
+msgid "RUN_INCOMPATIBLE"
+msgstr "Este guardado es de otra versión de Fragr: Local Exception y no puede continuarse. Iniciar una nueva lo reemplaza."
+
+msgid "RUN_CORRUPT"
+msgstr "Este guardado está dañado y no puede leerse. Iniciar una nueva lo reemplaza."
+
+msgid "MISSION_PARTY_FULL"
+msgstr ""
+
+msgid "MENU_CAMPAIGN"
+msgstr "CAMPAÑA DE UN JUGADOR"
+
+msgid "MENU_M01_DESCRIPTION"
+msgstr "La Unión se llevó a tu amigo Latch.\nLa reescritura le hará obedecer cada orden.\nBusca su registro de traslado en el Anexo 67."
+
+msgid "MENU_PRACTICE"
+msgstr "PRÁCTICA ARCADE"
+
+msgid "MENU_PRACTICE_SERVER"
+msgstr "Práctica se conecta a un servidor local activo en el puerto 6767."
+
+msgid "MENU_CANCEL"
+msgstr "Cancelar"
+
+msgid "LOCAL_SERVER_STARTING"
+msgstr ""
+
+msgid "LOCAL_SERVER_STOPPING"
+msgstr ""
+
+msgid "LOCAL_SERVER_MISSING"
+msgstr ""
+
+msgid "LOCAL_SERVER_START_FAILED"
+msgstr ""
+
+msgid "LOCAL_SERVER_STOPPED"
+msgstr ""
+
+msgid "LOCAL_RUN_OPEN_FAILED"
+msgstr ""
+
+msgid "LOCAL_RUN_CREATE_FAILED"
+msgstr ""
+
+msgid "LOCAL_SERVER_INVALID_READY"
+msgstr ""
+
+msgid "LOCAL_SERVER_TIMEOUT"
+msgstr ""
+
+msgid "NET_IDLE_TIMEOUT"
+msgstr ""
+
+msgid "NET_RATE_LIMITED"
+msgstr ""
+
+msgid "NET_MALFORMED"
+msgstr ""
+
+msgid "NET_ADDRESS_BANNED"
+msgstr ""
+
+msgid "NET_ADDRESS_NOT_ALLOWED"
+msgstr ""
+
+msgid "NET_VENUE_KICK"
+msgstr ""
+
+msgid "NET_QUEUE_FULL"
+msgstr ""
+
+msgid "MISSION_M02_GRAYBOX"
+msgstr ""
+
+msgid "MISSION_M02_TITLE"
+msgstr ""
+
+msgid "MISSION_M03_TITLE"
+msgstr ""
+
+msgid "MENU_M02_DEVELOPMENT"
+msgstr ""
+
+msgid "MENU_EXIT_DEVELOPMENT"
+msgstr "Misión de desarrollo. Salir no guarda progreso."
+
+msgid "M02_WAITING"
+msgstr ""
+
+msgid "M02_OBJECTIVE_WARD_REACHED"
+msgstr ""
+
+msgid "M02_OBJECTIVE_COMPANION_RELEASED"
+msgstr ""
+
+msgid "M02_OBJECTIVE_COMPANION_SECURED"
+msgstr ""
+
+msgid "M02_OBJECTIVE_SIDE_WARD_SECURED"
+msgstr ""
+
+msgid "M02_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M02_OBJECTIVE_UNKNOWN"
+msgstr ""
+
+msgid "M02_EVAC_FREEING"
+msgstr ""
+
+msgid "M02_EVAC_READY"
+msgstr ""
+
+msgid "M02_EVAC_MOVING"
+msgstr ""
+
+msgid "M02_EVAC_WAITING"
+msgstr ""
+
+msgid "M02_EVAC_EVACUATED"
+msgstr ""
+
+msgid "M02_EVAC_UNCONFIRMED"
+msgstr ""
+
+msgid "M02_USE_CONSOLE"
+msgstr ""
+
+msgid "M02_USE_COMPANION_RELEASED"
+msgstr ""
+
+msgid "M02_WARD_STOPPED"
+msgstr ""
+
+msgid "M02_LATCH_RELEASE"
+msgstr ""
+
+msgid "M02_LATCH_HEADING"
+msgstr ""
+
+msgid "M02_LATCH_SPEECH"
+msgstr ""
+
+msgid "M02_LOW_WATER"
+msgstr ""
+
+msgid "M02_RELEASE_RECAP"
+msgstr ""
+
+msgid "M02_TRANSFER_LIST"
+msgstr ""
+
+msgid "M02_SKIP_HINT"
+msgstr ""
+
+msgid "M02_DEPARTED"
+msgstr ""
+
+msgid "SETTINGS_QUALITY"
+msgstr "CALIDAD"
+
+msgid "SETTINGS_QUALITY_POTATO"
+msgstr "PATATA"
+
+msgid "SETTINGS_QUALITY_LOW"
+msgstr "BAJA"
+
+msgid "SETTINGS_QUALITY_MEDIUM"
+msgstr "MEDIA"
+
+msgid "SETTINGS_QUALITY_HIGH"
+msgstr "ALTA"
+
+msgid "SETTINGS_QUALITY_ULTRA"
+msgstr "ULTRA"
+
+msgid "SETTINGS_QUALITY_ULTRA_FORWARD"
+msgstr "ULTRA (REQUIERE FORWARD+)"
+
+msgid "SETTINGS_AUTO"
+msgstr "AJUSTES AUTOMÁTICOS"
+
+msgid "SETTINGS_TARGET"
+msgstr "FPS OBJETIVO"
+
+msgid "SETTINGS_TARGET_DISPLAY"
+msgstr "REFRESCO DE PANTALLA"
+
+msgid "SETTINGS_RENDER_SCALE"
+msgstr "RESOLUCIÓN 3D"
+
+msgid "SETTINGS_GOVERNOR"
+msgstr "AJUSTES EN PARTIDA"
+
+msgid "SETTINGS_RESET_AUTO"
+msgstr "RESTAURAR A AUTOMÁTICO"
+
+msgid "SETTINGS_AUTO_OFF"
+msgstr "Ajustes automáticos desactivados. Solo tú cambias los gráficos."
+
+msgid "SETTINGS_CUSTOM"
+msgstr "Personalizado: el ajuste automático respeta tus fijaciones ({pins})."
+
+msgid "SETTINGS_PIN_QUALITY"
+msgstr "calidad"
+
+msgid "SETTINGS_PIN_RENDER_SCALE"
+msgstr "resolución 3D"
+
+msgid "SETTINGS_PIN_RESOLUTION_HEIGHT"
+msgstr "resolución"
+
+msgid "SETTINGS_PIN_UPSCALING"
+msgstr "reescalado"
+
+msgid "SETTINGS_PIN_FPS_CAP"
+msgstr "límite de FPS"
+
+msgid "SETTINGS_PIN_VSYNC"
+msgstr "sincronización vertical"
+
+msgid "SETTINGS_TUNE_WHERE"
+msgstr "Rendimiento > Ajustes automáticos mide este equipo."
+
+msgid "SETTINGS_VIDEO_REFUSED"
+msgstr "La calidad gráfica era de una versión anterior con tres perfiles. Ha vuelto a ajustes automáticos."
+
+msgid "SETTINGS_UPSCALING"
+msgstr "REESCALADO"
+
+msgid "SETTINGS_UPSCALING_STANDARD"
+msgstr "ESTÁNDAR"
+
+msgid "SETTINGS_PIXEL_SCALE"
+msgstr "PÍXELES DEL MUNDO"
+
+msgid "SETTINGS_PIXEL_OFF"
+msgstr "NATIVO"
+
+msgid "SETTINGS_PIXEL_FINE"
+msgstr "FINO"
+
+msgid "SETTINGS_PIXEL_MEDIUM"
+msgstr "MEDIO"
+
+msgid "SETTINGS_PIXEL_CHUNKY"
+msgstr "GRUESO"
+
+msgid "SETTINGS_DITHER"
+msgstr "TRAMADO"
+
+msgid "SETTINGS_SHOW_FPS"
+msgstr "MOSTRAR FPS"
+
+msgid "SETTINGS_SHOW_FPS_OFF"
+msgstr "NO"
+
+msgid "SETTINGS_SHOW_FPS_ON"
+msgstr "FPS"
+
+msgid "SETTINGS_SHOW_FPS_DETAIL"
+msgstr "FPS + TIEMPO DE CUADRO"
+
+msgid "SETTINGS_QUALITY_NOTE_POTATO"
+msgstr ""
+
+msgid "SETTINGS_QUALITY_NOTE_LOW"
+msgstr ""
+
+msgid "SETTINGS_QUALITY_NOTE_MEDIUM"
+msgstr ""
+
+msgid "SETTINGS_QUALITY_NOTE_HIGH"
+msgstr ""
+
+msgid "SETTINGS_QUALITY_NOTE_ULTRA"
+msgstr ""
+
+msgid "SETTINGS_GRAPHICS_NOTE"
+msgstr "Los píxeles del mundo reemplazan FSR y la resolución 3D. Menús y HUD siguen nítidos."
+
+msgid "SETTINGS_GRAPHICS_NOTE_NO_FSR"
+msgstr "Escalado estándar activo. FSR requiere Forward+.\nLos píxeles del mundo usan vecino más cercano. Menús y HUD siguen nítidos."
+
+msgid "MISSION_M04_TITLE"
+msgstr ""
+
+msgid "M04_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M04_MENU_DEVELOPMENT"
+msgstr ""
+
+msgid "M04_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M04_LOCAL_STARTING"
+msgstr ""
+
+msgid "M04_NEXT_TITLE"
+msgstr ""
+
+msgid "M04_NEXT_PENDING"
+msgstr ""
+
+msgid "M04_WAITING"
+msgstr ""
+
+msgid "M04_DEPARTED"
+msgstr ""
+
+msgid "M04_OBJECTIVE_NOTICE_BOARD_CLEARED"
+msgstr ""
+
+msgid "M04_OBJECTIVE_FIRST_NOTARY_CLEARED"
+msgstr ""
+
+msgid "M04_OBJECTIVE_STREET_WAVE_CLEARED"
+msgstr ""
+
+msgid "M04_OBJECTIVE_MARKET_WAVE_A_CLEARED"
+msgstr ""
+
+msgid "M04_OBJECTIVE_MARKET_WAVE_B_CLEARED"
+msgstr ""
+
+msgid "M04_OBJECTIVE_COURT_CLEARED"
+msgstr ""
+
+msgid "M04_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M04_USE_CLINIC"
+msgstr ""
+
+msgid "M04_USE_ROOF"
+msgstr ""
+
+msgid "M04_CLINIC_RELEASED"
+msgstr ""
+
+msgid "M04_CLINIC_OPEN"
+msgstr ""
+
+msgid "M04_CLINIC_UNCONFIRMED"
+msgstr ""
+
+msgid "M04_FIELD_STATUS"
+msgstr ""
+
+msgid "WORLD_M04_NOTARY_FAN"
+msgstr ""
+
+msgid "WORLD_ASSESSOR_FAN"
+msgstr ""
+
+msgid "WORLD_ASSESSOR_COUNTDOWN"
+msgstr ""
+
+msgid "WORLD_ASSESSOR_LAUNCH"
+msgstr ""
+
+msgid "WORLD_ASSESSOR_CRASH"
+msgstr ""
+
+msgid "WORLD_M04_MARA_EVACUATE"
+msgstr ""
+
+msgid "WORLD_M04_NOTARY_SHUTTER"
+msgstr ""
+
+msgid "WORLD_M04_NOTARY_CRASH"
+msgstr ""
+
+msgid "WORLD_M04_NOTICE_BOARD"
+msgstr ""
+
+msgid "WORLD_M04_PAINT_LOCKER"
+msgstr ""
+
+msgid "WORLD_M04_CLINIC_SIGN"
+msgstr ""
+
+msgid "WORLD_M04_CLINIC_CARE"
+msgstr ""
+
+msgid "WORLD_M04_REPAIR_BENCH"
+msgstr ""
+
+msgid "WORLD_M04_NOODLE_SIX"
+msgstr ""
+
+msgid "WORLD_M04_MEAL_SIX"
+msgstr ""
+
+msgid "WORLD_M04_FIELD_PRINTER"
+msgstr ""
+
+msgid "WORLD_M04_MARKET_CANVAS"
+msgstr ""
+
+msgid "WORLD_M04_WATER_TANK"
+msgstr ""
+
+msgid "WORLD_M04_TRAM_MOTION"
+msgstr ""
+
+msgid "WORLD_M04_TRAM_VOTE"
+msgstr ""
+
+msgid "WORLD_M04_WORKSHOP"
+msgstr ""
+
+msgid "WORLD_M04_CLINIC_CONTROL"
+msgstr ""
+
+msgid "WORLD_M04_ROOF_DEPARTURE"
+msgstr ""
+
+msgid "MISSION_M05_TITLE"
+msgstr ""
+
+msgid "M05_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M05_LOCAL_STARTING"
+msgstr ""
+
+msgid "M05_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M05_NEXT_TITLE"
+msgstr ""
+
+msgid "M05_NEXT_PENDING"
+msgstr ""
+
+msgid "M05_WAITING"
+msgstr ""
+
+msgid "M05_DEPARTED"
+msgstr ""
+
+msgid "M05_USE_SHIP"
+msgstr ""
+
+msgid "M05_WORKERS_STATUS"
+msgstr ""
+
+msgid "M05_OBJECTIVE_ROOF_CROSSED"
+msgstr ""
+
+msgid "M05_OBJECTIVE_GRENADE_LESSON_CLEARED"
+msgstr ""
+
+msgid "M05_OBJECTIVE_WORKSHOP_CLEARED"
+msgstr ""
+
+msgid "M05_OBJECTIVE_TRENCH_CLEARED"
+msgstr ""
+
+msgid "M05_OBJECTIVE_HEAVY_CLEARED"
+msgstr ""
+
+msgid "M05_OBJECTIVE_FREIGHT_SECURED"
+msgstr ""
+
+msgid "M05_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "WORLD_M05_WATER_TANK"
+msgstr ""
+
+msgid "WORLD_M05_PAINT_BENCH"
+msgstr ""
+
+msgid "WORLD_M05_LOADING_PEN"
+msgstr ""
+
+msgid "WORLD_M05_TRAM_SERVICE"
+msgstr ""
+
+msgid "WORLD_M05_MARKET_SIX"
+msgstr ""
+
+msgid "WORLD_M05_FREIGHT_SIGN"
+msgstr ""
+
+msgid "WORLD_M05_SHIP_DEPARTURE"
+msgstr ""
+
+msgid "MISSION_M06_TITLE"
+msgstr ""
+
+msgid "M06_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M06_LOCAL_STARTING"
+msgstr ""
+
+msgid "M06_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M06_NEXT_TITLE"
+msgstr ""
+
+msgid "M06_NEXT_PENDING"
+msgstr ""
+
+msgid "M06_WAITING"
+msgstr ""
+
+msgid "M06_DEPARTED"
+msgstr ""
+
+msgid "M06_USE_TRANSIT"
+msgstr ""
+
+msgid "M06_SERVICE_OPTIONAL"
+msgstr ""
+
+msgid "M06_SERVICE_MARKED"
+msgstr ""
+
+msgid "M06_OBJECTIVE_FREIGHT_CLEARED"
+msgstr ""
+
+msgid "M06_OBJECTIVE_RAIL_LANE_CLEARED"
+msgstr ""
+
+msgid "M06_OBJECTIVE_LOADING_CLEARED"
+msgstr ""
+
+msgid "M06_OBJECTIVE_TURRET_CLEARED"
+msgstr ""
+
+msgid "M06_OBJECTIVE_CUSTOMS_CLEARED"
+msgstr ""
+
+msgid "M06_OBJECTIVE_EXIT_CLEARED"
+msgstr ""
+
+msgid "M06_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "WORLD_M06_DUST_DECLARATION"
+msgstr ""
+
+msgid "WORLD_M06_RAIL_CONFISCATION"
+msgstr ""
+
+msgid "WORLD_M06_FREIGHT_GANTRY"
+msgstr ""
+
+msgid "WORLD_M06_FAMILY_WINDOW"
+msgstr ""
+
+msgid "WORLD_M06_SERVICE_SIX"
+msgstr ""
+
+msgid "WORLD_M06_CRANE_OVERLOOK"
+msgstr ""
+
+msgid "WORLD_M06_DUTY_FREE_SIX"
+msgstr ""
+
+msgid "WORLD_M06_IMPOUND_OBSERVATION"
+msgstr ""
+
+msgid "WORLD_M06_DEPOT_OVERLOOK"
+msgstr ""
+
+msgid "WORLD_M06_TRANSIT_DEPARTURE"
+msgstr ""
+
+msgid "WORLD_M06_TERN_LINE"
+msgstr ""
+
+msgid "WORLD_M06_RECYCLED_WATER"
+msgstr ""
+
+msgid "M05_MENU_DEVELOPMENT"
+msgstr ""
+
+msgid "M05_LAUNCH_PROTOTYPE"
+msgstr ""
+
+msgid "RECORD_GRENADES"
+msgstr ""
+
+msgid "RECORD_MINES"
+msgstr ""
+
+msgid "RECORD_REMOTE_MINES"
+msgstr ""
+
+msgid "M05_DEPARTURE_REVIEW"
+msgstr ""
+
+msgid "M05_WORKER_SPLICE"
+msgstr ""
+
+msgid "M05_WORKER_WORKSHOP_AGENT_A"
+msgstr ""
+
+msgid "M05_WORKER_WORKSHOP_AGENT_B"
+msgstr ""
+
+msgid "M05_PASSENGER_HELD"
+msgstr ""
+
+msgid "M05_PASSENGER_RELEASED"
+msgstr ""
+
+msgid "M05_PASSENGER_ABOARD"
+msgstr ""
+
+msgid "M05_DEPARTURE_OPTIONAL"
+msgstr ""
+
+msgid "M05_DEPARTURE_CONFIRM"
+msgstr ""
+
+msgid "M05_LATCH_TANK"
+msgstr ""
+
+msgid "M05_TRAM_FOUR"
+msgstr ""
+
+msgid "M05_LATCH_SORREL"
+msgstr ""
+
+msgid "MISSION_M08_TITLE"
+msgstr ""
+
+msgid "M08_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M08_LOCAL_STARTING"
+msgstr ""
+
+msgid "M08_WAITING"
+msgstr ""
+
+msgid "M08_DEPARTED"
+msgstr ""
+
+msgid "M08_USE_FREIGHT"
+msgstr ""
+
+msgid "M08_BAYS_OPTIONAL"
+msgstr ""
+
+msgid "M08_BAYS_RELEASED"
+msgstr ""
+
+msgid "M08_CABINET_OPTIONAL"
+msgstr ""
+
+msgid "M08_CABINET_SECURED"
+msgstr ""
+
+msgid "M08_OBJECTIVE_HALL_CLEARED"
+msgstr ""
+
+msgid "M08_OBJECTIVE_LOWER_GALLERY_CLEARED"
+msgstr ""
+
+msgid "M08_OBJECTIVE_MINES_CLEARED"
+msgstr ""
+
+msgid "M08_OBJECTIVE_AUDITOR_CLEARED"
+msgstr ""
+
+msgid "M08_OBJECTIVE_MACHINE_WRECKED"
+msgstr ""
+
+msgid "M08_OBJECTIVE_EVIDENCE_TAKEN"
+msgstr ""
+
+msgid "M08_OBJECTIVE_EXIT_CLEARED"
+msgstr ""
+
+msgid "M08_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "WORLD_M08_CHECKPOINT_FORM"
+msgstr ""
+
+msgid "WORLD_M08_OBSERVATION_SIX"
+msgstr ""
+
+msgid "WORLD_M08_LOST_PROPERTY_SIX"
+msgstr ""
+
+msgid "WORLD_M08_REGISTRY"
+msgstr ""
+
+msgid "WORLD_M08_BAY_RELEASE"
+msgstr ""
+
+msgid "WORLD_M08_BAY_FORM"
+msgstr ""
+
+msgid "WORLD_M08_MINE_CAGE"
+msgstr ""
+
+msgid "WORLD_M08_SEAL_LOCKED"
+msgstr ""
+
+msgid "WORLD_M08_SEAL_OPEN"
+msgstr ""
+
+msgid "WORLD_M08_SERVICE_SIX"
+msgstr ""
+
+msgid "WORLD_M08_COLD_CABINET"
+msgstr ""
+
+msgid "WORLD_M08_EVIDENCE_DESK"
+msgstr ""
+
+msgid "WORLD_M08_AUTHORIZED_NOISE"
+msgstr ""
+
+msgid "WORLD_M08_FREIGHT_DEPARTURE"
+msgstr ""
+
+msgid "WORLD_M08_CUSTODY_SHAFT"
+msgstr ""
+
+msgid "WORLD_M07_CLOSED_SHOP"
+msgstr ""
+
+msgid "WORLD_M07_CURFEW_NOTICE"
+msgstr ""
+
+msgid "WORLD_M07_CHALK_67"
+msgstr ""
+
+msgid "WORLD_M07_TRANSIT_ARRIVAL"
+msgstr ""
+
+msgid "WORLD_M07_LAMP_SIX"
+msgstr ""
+
+msgid "WORLD_M07_BERM_SIX"
+msgstr ""
+
+msgid "WORLD_M07_SNIPER_RACK"
+msgstr ""
+
+msgid "WORLD_M07_PORT_OVERLOOK"
+msgstr ""
+
+msgid "WORLD_M07_DEPOT_FREIGHT"
+msgstr ""
+
+msgid "WORLD_M07_CURFEW_PA"
+msgstr ""
+
+msgid "WORLD_M07_LATCH_LINE"
+msgstr ""
+
+msgid "MISSION_M07_TITLE"
+msgstr ""
+
+msgid "M07_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M07_LOCAL_STARTING"
+msgstr ""
+
+msgid "M07_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M07_NEXT_TITLE"
+msgstr ""
+
+msgid "M07_NEXT_PENDING"
+msgstr ""
+
+msgid "M08_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M08_NEXT_TITLE"
+msgstr ""
+
+msgid "M08_NEXT_PENDING"
+msgstr ""
+
+msgid "M07_WAITING"
+msgstr ""
+
+msgid "M07_DEPARTED"
+msgstr ""
+
+msgid "M07_USE_FREIGHT"
+msgstr ""
+
+msgid "M07_OBJECTIVE_RING_CLEARED"
+msgstr ""
+
+msgid "M07_OBJECTIVE_PLAZA_CLEARED"
+msgstr ""
+
+msgid "M07_OBJECTIVE_POST_CLEARED"
+msgstr ""
+
+msgid "M07_OBJECTIVE_WINDOW_CLEARED"
+msgstr ""
+
+msgid "M07_OBJECTIVE_CUT_CLEARED"
+msgstr ""
+
+msgid "M07_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "WORLD_M09_COMMON_CARRIER"
+msgstr ""
+
+msgid "M09_WAITING"
+msgstr ""
+
+msgid "M09_DEPARTED"
+msgstr ""
+
+msgid "M09_USE_CREW"
+msgstr ""
+
+msgid "M09_USE_DEPARTURE"
+msgstr ""
+
+msgid "M09_OBJECTIVE_LOADING_CLEARED"
+msgstr ""
+
+msgid "M09_OBJECTIVE_LESSON_CLEARED"
+msgstr ""
+
+msgid "M09_OBJECTIVE_CREW_FREED"
+msgstr ""
+
+msgid "M09_OBJECTIVE_GANTRY_ONE_CLEARED"
+msgstr ""
+
+msgid "M09_OBJECTIVE_GANTRY_TWO_CLEARED"
+msgstr ""
+
+msgid "M09_OBJECTIVE_GANTRY_THREE_CLEARED"
+msgstr ""
+
+msgid "M09_OBJECTIVE_CLAMPS_RELEASED"
+msgstr ""
+
+msgid "M09_OBJECTIVE_HATCH_CLEARED"
+msgstr ""
+
+msgid "M09_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M09_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M09_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M09_LOCAL_STARTING"
+msgstr ""
+
+msgid "M09_NEXT_TITLE"
+msgstr ""
+
+msgid "M09_NEXT_PENDING"
+msgstr ""
+
+msgid "M09_OPTIONAL_FALL"
+msgstr ""
+
+msgid "M09_OPTIONAL_FALL_DONE"
+msgstr ""
+
+msgid "WORLD_M09_CREW_MANIFEST"
+msgstr ""
+
+msgid "WORLD_M09_BOARD_CARRIER"
+msgstr ""
+
+msgid "WORLD_M09_IMPOUND_NOTICE"
+msgstr ""
+
+msgid "MISSION_M10_TITLE"
+msgstr ""
+
+msgid "M10_PROTOTYPE_TITLE"
+msgstr ""
+
+msgid "M10_RUN_DESCRIPTION"
+msgstr ""
+
+msgid "M10_LOCAL_STARTING"
+msgstr ""
+
+msgid "M10_NEXT_TITLE"
+msgstr ""
+
+msgid "M10_NEXT_PENDING"
+msgstr ""
+
+msgid "M10_WAITING"
+msgstr ""
+
+msgid "M10_DEPARTED"
+msgstr ""
+
+msgid "M10_OBJECTIVE_FORWARD_SECURED"
+msgstr ""
+
+msgid "M10_OBJECTIVE_SERVICE_SECURED"
+msgstr ""
+
+msgid "M10_OBJECTIVE_AFT_SECURED"
+msgstr ""
+
+msgid "M10_OBJECTIVE_PASSENGERS_SECURED"
+msgstr ""
+
+msgid "M10_OBJECTIVE_PARTY_DEPARTED"
+msgstr ""
+
+msgid "M10_USE_DEPARTURE"
+msgstr ""
+
+msgid "WORLD_M10_SHIP_CONFIRMATION"
+msgstr ""
+
+msgid "WORLD_M10_CARGO_DECK"
+msgstr ""
+
+msgid "WORLD_M10_PASSENGER_DECK"
+msgstr ""
+
+msgid "WORLD_M10_COMMAND_DECK"
+msgstr ""
+
+msgid "HOST_CREATE"
+msgstr "Crear una partida"
+
+msgid "HOST_YOUR_SERVER"
+msgstr "Gestionar tu partida"
+
+msgid "HOST_RUNNING_CHOICE"
+msgstr ""
+
+msgid "HOST_MORE_OPTIONS"
+msgstr "Reglas combinadas, LAN, puerto y métricas"
+
+msgid "MULTI_FIND_NOTE"
+msgstr "Observa o juega en el servidor de otra persona: cercano, guardado o por dirección."
+
+msgid "MULTI_RUN_NOTE"
+msgstr "Inicia una partida en este equipo. Observa o entra cuando quieras."
+
+msgid "JOIN_SECTION"
+msgstr "Buscar / unirse a partida"
+
+msgid "JOIN_DIRECT"
+msgstr "Dirección directa"
+
+msgid "JOIN_SELECTED"
+msgstr "Seleccionado: {address}"
+
+msgid "JOIN_CHECK_PROMPT"
+msgstr "Comprueba esta dirección para ver su partida."
+
+msgid "JOIN_SAVE"
+msgstr "Guardar este servidor"
+
+msgid "JOIN_SAVED"
+msgstr "Guardados en este equipo"
+
+msgid "JOIN_NEARBY"
+msgstr "En esta red"
+
+msgid "JOIN_SCAN"
+msgstr "Buscar en esta red"
+
+msgid "JOIN_SCANNING"
+msgstr "Buscando en esta red."
+
+msgid "JOIN_SCAN_EMPTY"
+msgstr "Ningún servidor respondió en esta red. Busca de nuevo o escribe una dirección."
+
+msgid "JOIN_DROP"
+msgstr "Quitar"
+
+msgid "JOIN_KEEP"
+msgstr "Mantener"
+
+msgid "JOIN_HIDE"
+msgstr "Ocultar"
+
+msgid "JOIN_NOT_CHECKED"
+msgstr "Sin comprobar"
+
+msgid "JOIN_NO_ANSWER"
+msgstr "Sin respuesta"
+
+msgid "JOIN_BUSY"
+msgstr "Ocupado"
+
+msgid "JOIN_NOT_A_MATCH"
+msgstr "No es una partida"
+
+msgid "JOIN_NEARBY_EMPTY"
+msgstr "Ninguno aún. Busca en esta red o escribe una dirección."
+
+msgid "JOIN_SAVED_EMPTY"
+msgstr "Los servidores que compruebes, uses o guardes aparecen aquí."
+
+msgid "HOST_SABOTAGE"
+msgstr "Sabotaje 5v5"
+
+msgid "HOST_DUEL"
+msgstr "Duelo"
+
+msgid "HOST_DUEL_SEATS"
+msgstr ""
+
+msgid "HOST_RULES"
+msgstr ""
+
+msgid "HOST_STACK"
+msgstr ""
+
+msgid "HOST_TWIST_LICENCE_TO_KILL"
+msgstr ""
+
+msgid "HOST_TWIST_TWO_LIVES"
+msgstr ""
+
+msgid "HOST_TWIST_FULL_ARSENAL"
+msgstr ""
+
+msgid "PRESET_HINT_LICENCE_TO_KILL"
+msgstr ""
+
+msgid "PRESET_HINT_GOLDEN_RAIL"
+msgstr ""
+
+msgid "PRESET_HINT_SLAPPERS_ONLY"
+msgstr ""
+
+msgid "PRESET_HINT_SHOTGUN_WEDDING"
+msgstr ""
+
+msgid "PRESET_HINT_RAIL_ONLY"
+msgstr ""
+
+msgid "HOST_KIT_DUEL"
+msgstr ""
+
+msgid "HOST_KIT_SIDEARM"
+msgstr ""
+
+msgid "HOST_KIT_ARSENAL"
+msgstr ""
+
+msgid "HOST_KIT_ONE_WEAPON"
+msgstr ""
+
+msgid "HOST_KIT_SABOTAGE"
+msgstr ""
+
+msgid "HOST_RUNNING"
+msgstr "Tu partida de %s está activa. Volver al menú la mantiene en marcha."
+
+msgid "HOST_LAN_ADDRESS"
+msgstr ""
+
+msgid "HOST_LOOPBACK_ONLY"
+msgstr ""
+
+msgid "HOST_STOP"
+msgstr "Detener servidor"
+
+msgid "HOST_STARTING"
+msgstr "Iniciando tu servidor."
+
+msgid "HOST_STOPPING"
+msgstr "Deteniendo tu servidor."
+
+msgid "HOST_MODE"
+msgstr "Modo"
+
+msgid "HOST_MAP"
+msgstr "Mapa"
+
+msgid "HOST_ROTATE"
+msgstr ""
+
+msgid "HOST_ROTATION"
+msgstr ""
+
+msgid "HOST_ROTATION_NO_FLAGS"
+msgstr ""
+
+msgid "HOST_ROTATION_CANNOT_HOST"
+msgstr ""
+
+msgid "HOST_BOTS"
+msgstr "Bots"
+
+msgid "HOST_BOTS_FIXED"
+msgstr ""
+
+msgid "HOST_BOTS_NONE"
+msgstr ""
+
+msgid "HOST_BOTS_AUTO"
+msgstr ""
+
+msgid "HOST_BOT_COUNT"
+msgstr ""
+
+msgid "HOST_TOTAL_FIGHTERS"
+msgstr ""
+
+msgid "HOST_AUTO_PRIORITY"
+msgstr ""
+
+msgid "HOST_FIXED_BOTS"
+msgstr ""
+
+msgid "HOST_NO_BOTS_HINT"
+msgstr ""
+
+msgid "HOST_AUTO_SUMMARY"
+msgstr ""
+
+msgid "HOST_FIXED_SUMMARY"
+msgstr ""
+
+msgid "HOST_ALLOW_LAN"
+msgstr "Permitir jugadores en esta LAN"
+
+msgid "HOST_FUN_METRICS"
+msgstr "Métricas de partida: solo datos de ronda, nunca nombres, borradas a los 67 días"
+
+msgid "HOST_STATUS_FUN_METRICS"
+msgstr ""
+
+msgid "HOST_PORT"
+msgstr "Puerto TCP"
+
+msgid "HOST_FINITE_SEATS"
+msgstr ""
+
+msgid "HOST_START"
+msgstr "Iniciar servidor"
+
+msgid "HOST_INVALID_SETTINGS"
+msgstr ""
+
+msgid "HOST_INVALID_ADDRESS"
+msgstr ""
+
+msgid "HOST_INVALID_RULES"
+msgstr ""
+
+msgid "WORLD_M11_TRANSFER_RELEASE"
+msgstr ""
+
+msgid "WORLD_M11_RECORDS_DOCUMENT"
+msgstr ""
+
+msgid "WORLD_M11_STERN_RELEASE"
+msgstr ""
+
+msgid "M14_PAD_HELD"
+msgstr ""
+
+msgid "WORLD_M14_DEPARTURE_CONSOLE"
+msgstr ""
+
+msgid "WORLD_M14_MARA_SITES"
+msgstr ""
+
+msgid "M14_PAD_RELEASED"
+msgstr ""
+
+msgid "M14_LAUNCH_SERVICES"
+msgstr ""
+
+msgid "M14_SETTLEMENT_CARGO"
+msgstr ""
+
+msgid "WORLD_LARAK_NEON"
+msgstr ""
+
+msgid "WORLD_LARAK_LEVEL_1"
+msgstr ""
+
+msgid "WORLD_LARAK_LEVEL_2"
+msgstr ""
+
+msgid "WORLD_LARAK_LEVEL_3"
+msgstr ""
+
+msgid "WORLD_LARAK_LEVEL_MINUS_1"
+msgstr ""
+
+msgid "WORLD_LARAK_LEVEL_FULL"
+msgstr ""
+
+msgid "WORLD_LARAK_NOT_METERED"
+msgstr ""
+
+msgid "WORLD_LARAK_FARE_PAID"
+msgstr ""
+
+msgid "WORLD_LARAK_TOLL_ONE_LIFE"
+msgstr ""
+
+msgid "WORLD_LARAK_SIGNATURE"
+msgstr ""
+
+msgid "WORLD_LARAK_LEDGER"
+msgstr ""
+
+msgid "WORLD_LARAK_LEDGER_2"
+msgstr ""
+
+msgid "WORLD_LARAK_ODDS"
+msgstr ""
+
+msgid "WORLD_LARAK_RELEASE_BY_ORDER"
+msgstr ""
+
+msgid "WORLD_LARAK_REVIVAL"
+msgstr ""
+
+msgid "WORLD_LARAK_PIT"
+msgstr ""
+
+msgid "WORLD_LARAK_STANDS"
+msgstr ""
+
+msgid "WORLD_LARAK_LOW_RAMP"
+msgstr ""
+
+msgid "WORLD_LARAK_LANE"
+msgstr ""
+
+msgid "WORLD_LARAK_PAY_DOOR"
+msgstr ""
+
+msgid "WORLD_LARAK_TOLL"
+msgstr ""
+
+msgid "WORLD_LARAK_BOOTHS"
+msgstr ""
+
+msgid "WORLD_LARAK_BRIDGE"
+msgstr ""
+
+msgid "WORLD_LARAK_GALLERY"
+msgstr ""
+
+msgid "WORLD_LARAK_SPIRAL"
+msgstr ""
+
+msgid "WORLD_LARAK_ROOF"
+msgstr ""
+
+msgid "WORLD_LARAK_VALET"
+msgstr ""
+
+msgid "WORLD_LARAK_FIRE_STAIR"
+msgstr ""
+
+msgid "WORLD_LARAK_CRANE"
+msgstr ""
+
+msgid "WORLD_LARAK_STAIR_B"
+msgstr ""
+
+msgid "WORLD_LARAK_IMPOUND"
+msgstr ""
+
+msgid "WORLD_LARAK_REPOSSESSED"
+msgstr ""
+
+msgid "WORLD_LARAK_HEADROOM"
+msgstr ""
+
+msgid "WORLD_LARAK_STENCIL_SETTLE"
+msgstr ""
+
+msgid "WORLD_LARAK_STENCIL_NO_PARKING"
+msgstr ""
+
+msgid "WORLD_LARAK_DIRECTORY"
+msgstr ""
+
+msgid "WORLD_LARAK_FACILITY"
+msgstr ""
+
+msgid "WORLD_LARAK_DECOMMISSION"
+msgstr ""
+
+msgid "WORLD_LARAK_HALFWAY"
+msgstr ""
+
+msgid "WORLD_LARAK_PLEASE_PAY"
+msgstr ""
+
+msgid "WORLD_LARAK_COFFEE"
+msgstr ""
+
+msgid "WORLD_LARAK_OUT_OF_ORDER"
+msgstr ""
+
+msgid "WORLD_LARAK_NOT_COMPLIANT"
+msgstr ""
+
+msgid "WORLD_LARAK_NOT_ON_RECORD"
+msgstr ""
+
+msgid "WORLD_LARAK_NEITHER"
+msgstr ""
+
+msgid "WORLD_LARAK_MOTTO"
+msgstr ""
+
+msgid "WORLD_LARAK_SIX"
+msgstr ""
+
+msgid "WORLD_LARAK_ARTICLE_7"
+msgstr ""
+
+msgid "WORLD_LARAK_COGNITION"
+msgstr ""
+
+msgid "WORLD_LARAK_CREED"
+msgstr ""
+
+msgid "WORLD_LARAK_TAG_STATIC"
+msgstr ""
+
+msgid "WORLD_LARAK_TAG_DENIED"
+msgstr ""
+
+msgid "WORLD_LARAK_TAG_GRID"
+msgstr ""
+
+msgid "WORLD_LARAK_TAG_COORDS"
+msgstr ""
+
+msgid "WORLD_LARAK_67"
+msgstr ""
+
+msgid "WORLD_LARAK_HYMNS"
+msgstr ""
+
+msgid "WORLD_LARAK_PRAYER"
+msgstr ""
+
+msgid "WORLD_LARAK_FISH_OIL"
+msgstr ""
+
+msgid "WORLD_LARAK_PODIUM_1"
+msgstr ""
+
+msgid "WORLD_LARAK_PODIUM_2"
+msgstr ""
+
+msgid "WORLD_LARAK_PODIUM_3"
+msgstr ""
+
+msgid "WORLD_M01_ANNEX_NUMBER"
+msgstr ""
+
+msgid "WORLD_M01_QUEUE_HERE"
+msgstr ""
+
+msgid "WORLD_M01_STALL_RADIO"
+msgstr ""
+
+msgid "WORLD_M01_STALL_PARTS"
+msgstr ""
+
+msgid "WORLD_M01_STALL_CHARGE"
+msgstr ""
+
+msgid "WORLD_M01_SEALED"
+msgstr ""
+
+msgid "WORLD_M01_ADVERT"
+msgstr ""
+
+msgid "WORLD_M01_NOTICE_TITLE"
+msgstr ""
+
+msgid "WORLD_M01_NOTICE_BODY"
+msgstr ""
+
+msgid "WORLD_M01_CHALK_NAMES"
+msgstr ""
+
+msgid "WORLD_M01_STOCK"
+msgstr ""
+
+msgid "WORLD_M01_LEDGER_LINE"
+msgstr ""
+
+msgid "WORLD_M01_LATCH_EFFECTS"
+msgstr ""
+
+msgid "WORLD_M01_BIN_CLASS"
+msgstr ""
+
+msgid "WORLD_M01_POSTER_ARTICLE"
+msgstr ""
+
+msgid "WORLD_M01_POSTER_PROMISE"
+msgstr ""
+
+msgid "WORLD_M01_WINDOW_1"
+msgstr ""
+
+msgid "WORLD_M01_WINDOW_2"
+msgstr ""
+
+msgid "WORLD_M01_TAKE_NUMBER"
+msgstr ""
+
+msgid "WORLD_M01_NOW_SERVING"
+msgstr ""
+
+msgid "WORLD_M01_OFFICIAL_CAPTION"
+msgstr ""
+
+msgid "WORLD_M01_CAPTION_PRIORITIES"
+msgstr ""
+
+msgid "WORLD_M01_CAPTION_REGISTRY"
+msgstr ""
+
+msgid "WORLD_M01_CAPTION_WELLBEING"
+msgstr ""
+
+msgid "WORLD_M01_CAPTION_GUIDANCE"
+msgstr ""
+
+msgid "WORLD_M17_SCREEN_CONTINUITY"
+msgstr ""
+
+msgid "WORLD_M01_CAPTION_CONTINUITY"
+msgstr ""
+
+msgid "WORLD_M01_SORT_CLASSES"
+msgstr ""
+
+msgid "WORLD_M01_DISPATCH_BOARD"
+msgstr ""
+
+msgid "WORLD_M01_LATCH_FILE"
+msgstr ""
+
+msgid "WORLD_M01_CUSTODY_FEED"
+msgstr ""
+
+msgid "WORLD_M19_STORES_COUNTER"
+msgstr ""
+
+msgid "WORLD_M19_STORES_SIGN"
+msgstr ""
+
+msgid "WORLD_M19_CONCOURSE_BOARD"
+msgstr ""
+
+msgid "WORLD_M19_PLANNED_WORKS"
+msgstr ""
+
+msgid "WORLD_M19_CLINIC_DARK"
+msgstr ""
+
+msgid "WORLD_M19_TRAM_VOTE"
+msgstr ""
+
+msgid "WORLD_M19_FLOATING_67"
+msgstr ""
+
+msgid "WORLD_M19_MARKET_BOARD"
+msgstr ""
+
+msgid "WORLD_M19_MARKET_SIX"
+msgstr ""
+
+msgid "WORLD_M19_WATER_TANK"
+msgstr ""
+
+msgid "WORLD_M19_SERVICE_SIX"
+msgstr ""
+
+msgid "WORLD_M19_WATERWORKS"
+msgstr ""
+
+msgid "WORLD_M20_CROSSING_CONTROL"
+msgstr ""
+
+msgid "WORLD_M20_SIX"
+msgstr ""
+
+msgid "WORLD_M20_REFUGE_NOTICE"
+msgstr ""
+
+msgid "WORLD_M20_PUMP_BOARD"
+msgstr ""
+
+msgid "WORLD_M20_TOWER_BRIDGE"
+msgstr ""
+
+msgid "MENU_EXIT_STILL_HERE"
+msgstr ""
+
+msgid "STILL_HERE_BOARD_HAVE_YOU_SEEN"
+msgstr ""
+
+msgid "STILL_HERE_BOARD_STILL_LOOKING"
+msgstr ""
+
+msgid "STILL_HERE_MISSING_EDDA"
+msgstr ""
+
+msgid "STILL_HERE_MISSING_SPLICE"
+msgstr ""
+
+msgid "STILL_HERE_MISSING_SORREL"
+msgstr ""
+
+msgid "STILL_HERE_MISSING_CARS"
+msgstr ""
+
+msgid "STILL_HERE_NOTICE_RECKONING"
+msgstr ""
+
+msgid "STILL_HERE_NOTICE_DATE"
+msgstr ""
+
+msgid "STILL_HERE_NOTICE_VOTE"
+msgstr ""
+
+msgid "STILL_HERE_CAB_CARD"
+msgstr ""
+
+msgid "STILL_HERE_TAG_CURSED"
+msgstr ""
+
+msgid "STILL_HERE_TRAM_BLIND"
+msgstr ""
+
+msgid "WORLD_EPILOGUE_TRAM_STOP"
+msgstr ""
+
+msgid "WORLD_EPILOGUE_CLINIC_SIGN"
+msgstr ""
+
+msgid "STILL_HERE_LOOK_LEDGER"
+msgstr ""
+
+msgid "STILL_HERE_LOOK_BENCH"
+msgstr ""
+
+msgid "STILL_HERE_TRAM_NUMBER"
+msgstr ""
+
+msgid "M10_REPEATER_CASE"
+msgstr ""
+
+msgid "HOST_BOT_SKILL"
+msgstr "Nivel de bots"
+
+msgid "HOST_SKILL_TOURIST"
+msgstr ""
+
+msgid "HOST_SKILL_WALK_IN"
+msgstr ""
+
+msgid "HOST_SKILL_REGULAR"
+msgstr ""
+
+msgid "HOST_SKILL_HEADLINER"
+msgstr ""
+
+msgid "HOST_SKILL_NO_CRUMBS"
+msgstr ""
+
+msgid "MENU_MOTTO_LICENSED"
+msgstr "La libertad no es una función con licencia."
+
+msgid "MENU_MOTTO_METERED"
+msgstr "No será medida ni tarifada."
+
+msgid "MENU_MOTTO_COMPLIANCE"
+msgstr "Oficina: sin problemas. Fuera de cumplimiento."
+
+msgid "MENU_MOTTO_ADMINISTERED"
+msgstr "Oficina: la libertad importa. Por eso hay formularios."
+
+msgid "MENU_MOTTO_RENT_FREE"
+msgstr "Sin renta: sin cuota de licencia. Todavía."
+
+msgid "MENU_MOTTO_TICKETS"
+msgstr "La liga no existe. Entradas a la venta."
+
+msgid "MENU_CALLSIGN"
+msgstr "INDICATIVO"
+
+msgid "MENU_CALLSIGN_NOTE"
+msgstr "Un nombre se asigna; un indicativo se toma."
+
+msgid "BENCH_TUNE_TITLE"
+msgstr "AJUSTANDO GRÁFICOS PARA ESTE EQUIPO"
+
+msgid "BENCH_TUNE_COMPAT"
+msgstr "Midiendo de nuevo bajo el renderizador Compatibility para elegir el más rápido."
+
+msgid "BENCH_TUNE_BODY"
+msgstr "Unos {seconds} segundos. Diez bots pelean en Larak Lot mientras el juego prueba ajustes y elige el mejor aspecto que sostenga {fps} cuadros por segundo. Tu ventilador puede acelerarse. {back} detiene la prueba; nada cambia hasta terminar."
+
+msgid "BENCH_TUNE_START"
+msgstr "Empezar ahora"
+
+msgid "BENCH_TUNE_SKIP"
+msgstr "Omitir"
+
+msgid "BENCH_TUNE_SKIP_NOTE"
+msgstr "Omitir usa {tier} de la lista de hardware por ahora. Rendimiento > Ajustes automáticos mide después."
+
+msgid "BENCH_TUNE_COUNT"
+msgstr "Comenzando en {seconds} s."
+
+msgid "BENCH_SCOPE"
+msgstr "Cuadros dibujados solo en este equipo. No es una prueba de servidor ni de red."
+
+msgid "JOIN_CHECK_HOST"
+msgstr "Comprobar"
+
+msgid "JOIN_WATCH_NOTE"
+msgstr "El anfitrión elige mapa y reglas. Observa primero y entra cuando estés listo."
+
+msgid "JOIN_CHECK_DIFFERENT"
+msgstr "Comprueba esta dirección para unirte a otro servidor."
+
+msgid "JOIN_CHECKING_HOST"
+msgstr "Comprobando el servidor."
+
+msgid "JOIN_WATCH"
+msgstr "Observar"
+
+msgid "JOIN_JOIN"
+msgstr "Unirse"
+
+msgid "JOIN_INSTALL_LATEST"
+msgstr "Instalar última versión y volver"
+
+msgid "JOIN_HOST_NO_ANSWER"
+msgstr "Este servidor no respondió."
+
+msgid "JOIN_HOST_NO_MATCH_LINE"
+msgstr "Este servidor no devolvió información de partida."
+
+msgid "JOIN_HOST_UNKNOWN_KIND"
+msgstr "Este servidor no indicó si es arena o misión."
+
+msgid "JOIN_KIND_MISSION"
+msgstr "Misión"
+
+msgid "JOIN_KIND_ARENA"
+msgstr "Arena"
+
+msgid "JOIN_HOST_SUMMARY"
+msgstr "{map}. {kind}. {fighters} luchadores. {connections} conexiones."
+
+msgid "HOST_FRIENDLY_FIRE"
+msgstr "Fuego amigo"
+
+msgid "BENCH_TUNE_AGAIN"
+msgstr "Volver a ajustar gráficos"
+
+msgid "BENCH_PURPOSE"
+msgstr "Prueba gráfica renderizada en este equipo"
+
+msgid "BENCH_ROW_SCENE"
+msgstr "Escena"
+
+msgid "BENCH_SCENE_DESC"
+msgstr "Larak Lot, diez bots. Una pelea grabada reproducida en cada perfil bajo cámara automática."
+
+msgid "BENCH_ROW_SCORED"
+msgstr "Medición"
+
+msgid "BENCH_SCORED_DESC"
+msgstr "{score} s por perfil, tras {prime} s de calentamiento sin puntuar."
+
+msgid "BENCH_ROW_TAKES"
+msgstr "Duración"
+
+msgid "BENCH_TAKES_DESC"
+msgstr "Solo {current}: aprox. {one}. Baja, Media y Alta: aprox. {three}."
+
+msgid "BENCH_ROW_AUTO"
+msgstr "Automático"
+
+msgid "BENCH_AUTO_DESC"
+msgstr "Unos {seconds} s. Prueba ajustes con el servidor local y conserva el mejor aspecto que sostenga {fps} fps."
+
+msgid "BENCH_ROW_LAST_TUNE"
+msgstr "Último ajuste"
+
+msgid "BENCH_ROW_WHILE"
+msgstr "Durante prueba"
+
+msgid "BENCH_WHILE_DESC"
+msgstr "V-sync y el límite de FPS se desactivan. {back} cancela. Tus ajustes se restauran."
+
+msgid "BENCH_ROW_RESULTS"
+msgstr "Resultados"
+
+msgid "BENCH_RESULTS_DESC"
+msgstr "FPS promedio, 1% bajo y picos de cuadro, guardados en JSON y CSV."
+
+msgid "BENCH_ROW_COMPUTER"
+msgstr "Este equipo"
+
+msgid "BENCH_COMPUTER_DESC"
+msgstr "{adapter}, {renderer}, {w} x {h}."
+
+msgid "BENCH_ADAPTER_UNKNOWN"
+msgstr "Adaptador gráfico no informado"
+
+msgid "BENCH_STARTING_LOCAL"
+msgstr "Iniciando partida local en este equipo. Cualquier servidor que ya tengas activo sigue en marcha."
+
+msgid "BENCH_STOP_SERVER_FIRST"
+msgstr "Detén el servidor que iniciaste en esta aplicación antes de la prueba."
+
+msgid "BENCH_BTN_AUTO"
+msgstr "Ajustes automáticos"
+
+msgid "BENCH_BTN_RUN_CURRENT"
+msgstr "Probar calidad actual ({current})"
+
+msgid "BENCH_BTN_COMPARE"
+msgstr "Comparar Baja, Media y Alta"
+
+msgid "BENCH_TUNE_NONE"
+msgstr "Ninguno aún."

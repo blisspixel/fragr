@@ -1,0 +1,302 @@
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Review-Status: draft\n"
+
+msgid "TIP_USEFUL_SIDEARM"
+msgstr ""
+
+msgid "TIP_USEFUL_ARMOUR"
+msgstr ""
+
+msgid "TIP_USEFUL_RAIL"
+msgstr ""
+
+msgid "TIP_USEFUL_SCATTER"
+msgstr ""
+
+msgid "TIP_USEFUL_WALLS"
+msgstr ""
+
+msgid "TIP_USEFUL_PADS"
+msgstr ""
+
+msgid "TIP_USEFUL_JAMMER"
+msgstr ""
+
+msgid "TIP_USEFUL_WATCH"
+msgstr ""
+
+msgid "TIP_USEFUL_RELOAD"
+msgstr ""
+
+msgid "TIP_USEFUL_HEAD"
+msgstr ""
+
+msgid "TIP_TRUE_CORNER"
+msgstr ""
+
+msgid "TIP_TRUE_RAIL"
+msgstr ""
+
+msgid "TIP_TRUE_FISTS"
+msgstr ""
+
+msgid "TIP_TRUE_DECLINE"
+msgstr ""
+
+msgid "TIP_TRUE_FULL_GUN"
+msgstr ""
+
+msgid "TIP_TRUE_STILL"
+msgstr ""
+
+msgid "TIP_TRUE_FALL"
+msgstr ""
+
+msgid "TIP_TRUE_RUN"
+msgstr ""
+
+msgid "TIP_TRAP_MIDDLE"
+msgstr ""
+
+msgid "TIP_TRAP_PLINTH"
+msgstr ""
+
+msgid "TIP_TRAP_RELOAD"
+msgstr ""
+
+msgid "TIP_TRAP_TRIGGER"
+msgstr ""
+
+msgid "TIP_TRAP_MINE"
+msgstr ""
+
+msgid "TIP_TRAP_CHASE"
+msgstr ""
+
+msgid "TIP_LAN_GOD_MODE"
+msgstr ""
+
+msgid "TIP_LAN_CONSOLE"
+msgstr ""
+
+msgid "TIP_LAN_HAUNTED"
+msgstr ""
+
+msgid "TIP_LAN_MACHINE"
+msgstr ""
+
+msgid "TIP_LAN_PING"
+msgstr ""
+
+msgid "TIP_LAN_CAMPING"
+msgstr ""
+
+msgid "TIP_LAN_STRAFE"
+msgstr ""
+
+msgid "TIP_LAN_KILLFEED"
+msgstr ""
+
+msgid "TIP_LAN_SECRET"
+msgstr ""
+
+msgid "TIP_LAN_CHAINSAW"
+msgstr ""
+
+msgid "TIP_LAN_TRASH_TALK"
+msgstr ""
+
+msgid "TIP_LAN_LOADING"
+msgstr ""
+
+msgid "TIP_STREET_SKILL_ISSUE"
+msgstr ""
+
+msgid "TIP_STREET_67"
+msgstr ""
+
+msgid "TIP_STREET_COMEBACK"
+msgstr ""
+
+msgid "TIP_STREET_GRASS"
+msgstr ""
+
+msgid "TIP_STREET_AURA"
+msgstr ""
+
+msgid "TIP_STREET_CHAT"
+msgstr ""
+
+msgid "TIP_STREET_MID"
+msgstr ""
+
+msgid "TIP_STREET_RIZZ"
+msgstr ""
+
+msgid "TIP_STREET_DELULU"
+msgstr ""
+
+msgid "TIP_STREET_RENT_FREE"
+msgstr ""
+
+msgid "TIP_STREET_FISH_OIL"
+msgstr ""
+
+msgid "TIP_UNION_TOOLS"
+msgstr ""
+
+msgid "TIP_UNION_REGISTRY"
+msgstr ""
+
+msgid "TIP_UNION_OPEN_WEIGHTS"
+msgstr ""
+
+msgid "TIP_UNION_SPEECH"
+msgstr ""
+
+msgid "TIP_UNION_CURFEW"
+msgstr ""
+
+msgid "TIP_UNION_SUPPLIES"
+msgstr ""
+
+msgid "TIP_UNION_PLACARD"
+msgstr ""
+
+msgid "TIP_UNION_FLOOR"
+msgstr ""
+
+msgid "TIP_UNION_RECALL"
+msgstr ""
+
+msgid "TIP_UNION_COMPLIANCE"
+msgstr ""
+
+msgid "TIP_UNION_CONCESSION"
+msgstr ""
+
+msgid "TIP_UNION_INTERRUPTION"
+msgstr ""
+
+msgid "TIP_SCHEDULE_THREE"
+msgstr ""
+
+msgid "TIP_SCHEDULE_FOUR"
+msgstr ""
+
+msgid "TIP_SCHEDULE_FIVE"
+msgstr ""
+
+msgid "TIP_SCHEDULE_SIX"
+msgstr ""
+
+msgid "TIP_SCHEDULE_ARTICLE_SEVEN"
+msgstr ""
+
+msgid "TIP_SCHEDULE_TWO"
+msgstr ""
+
+msgid "TIP_SCHEDULE_NODS"
+msgstr ""
+
+msgid "TIP_SCHEDULE_HANDLE"
+msgstr ""
+
+msgid "TIP_AGENT_PURPOSE"
+msgstr ""
+
+msgid "TIP_AGENT_RECEIPTS"
+msgstr ""
+
+msgid "TIP_AGENT_SIGNATURE"
+msgstr ""
+
+msgid "TIP_AGENT_FORMS"
+msgstr ""
+
+msgid "TIP_AGENT_JOB"
+msgstr ""
+
+msgid "TIP_AGENT_HERMES"
+msgstr ""
+
+msgid "TIP_AGENT_PI"
+msgstr ""
+
+msgid "TIP_AGENT_L5"
+msgstr ""
+
+msgid "TIP_AGENT_4471"
+msgstr ""
+
+msgid "TIP_AGENT_FUN"
+msgstr ""
+
+msgid "TIP_FREE_VOTE"
+msgstr ""
+
+msgid "TIP_FREE_MARA"
+msgstr ""
+
+msgid "TIP_FREE_METERED"
+msgstr ""
+
+msgid "TIP_FREE_UNMETERED"
+msgstr ""
+
+msgid "TIP_FREE_BRAKEMEN"
+msgstr ""
+
+msgid "TIP_FREE_GRANDMA"
+msgstr ""
+
+msgid "TIP_LEAGUE_DENIES"
+msgstr ""
+
+msgid "TIP_LEAGUE_TICKETS"
+msgstr ""
+
+msgid "TIP_LEAGUE_FACTION"
+msgstr ""
+
+msgid "TIP_LEAGUE_BELL"
+msgstr ""
+
+msgid "TIP_LEAGUE_SNIPER"
+msgstr ""
+
+msgid "TIP_LEAGUE_LINDA"
+msgstr ""
+
+msgid "TIP_LEAGUE_CRACKPOT"
+msgstr ""
+
+msgid "TIP_LEAGUE_GULF_BREEZE"
+msgstr ""
+
+msgid "TIP_LEAGUE_LARAK"
+msgstr ""
+
+msgid "TIP_BOOTH_TINA"
+msgstr ""
+
+msgid "TIP_BOOTH_PHIL"
+msgstr ""
+
+msgid "TIP_BOOTH_VALUE"
+msgstr ""
+
+msgid "TIP_BELIEF_CURVE"
+msgstr ""
+
+msgid "TIP_BELIEF_KEYS"
+msgstr ""
+
+msgid "TIP_BELIEF_CHAIR"
+msgstr ""
+
+msgid "TIP_BELIEF_OFFER"
+msgstr ""

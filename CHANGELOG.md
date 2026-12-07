@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.37 - 2026-12-07
+
+- Added a **Language** setting under **Settings > Accessibility** (defaulting to **System** with full region and script resolution, such as `pt_BR` and `zh_CN`), plus a `--locale` command-line override.
+- Switching languages refreshes the boot menu, Settings panel, match menu and HUD immediately without restarting.
+- Shipped draft Spanish (`es`), Brazilian Portuguese (`pt_BR`) and Simplified Chinese (`zh_CN`) catalogs covering core menus, settings, controls, HUD and match screens, with clean English fallback for unreviewed entries and automated POT, key-parity, placeholder and pseudolocalization checks.
+
 ## v0.99.36 - 2026-12-05
 
 - A wall-mounted surveillance camera looks down the entry queue in *Custodian of Record*. Its red lens faces the approaching player.

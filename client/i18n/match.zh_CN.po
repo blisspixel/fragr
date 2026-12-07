@@ -1,0 +1,1148 @@
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Review-Status: draft\n"
+
+msgid "MODE_FFA"
+msgstr "自由混战"
+
+msgid "MODE_DUEL"
+msgstr "决斗"
+
+msgid "HUD_AGAIN_PROMPT"
+msgstr "{fire} 再来一局  //  {ready}/{voters} 已就绪"
+
+msgid "HUD_AGAIN_READY"
+msgstr "已就绪  //  等待 {waiting}"
+
+msgid "HUD_AGAIN_GO"
+msgstr "已就绪  //  正在加载下一回合"
+
+msgid "HUD_DUEL_SERIES"
+msgstr "系列赛  {a} {a_wins} : {b_wins} {b}"
+
+msgid "PODIUM_NEMESIS"
+msgstr ""
+
+msgid "PODIUM_NEMESIS_A"
+msgstr ""
+
+msgid "PODIUM_NEMESIS_B"
+msgstr ""
+
+msgid "PODIUM_NEMESIS_C"
+msgstr ""
+
+msgid "PODIUM_NEMESIS_D"
+msgstr ""
+
+msgid "PODIUM_NO_NEMESIS"
+msgstr ""
+
+msgid "PODIUM_BOOK"
+msgstr ""
+
+msgid "PODIUM_UP"
+msgstr ""
+
+msgid "PODIUM_DOWN"
+msgstr ""
+
+msgid "PODIUM_LEVEL"
+msgstr ""
+
+msgid "PODIUM_ROOM_OWNS"
+msgstr ""
+
+msgid "PODIUM_BEST_HEAD"
+msgstr ""
+
+msgid "PODIUM_BEST"
+msgstr ""
+
+msgid "PODIUM_STAT_FRAGS"
+msgstr ""
+
+msgid "PODIUM_STAT_DAMAGE"
+msgstr ""
+
+msgid "PODIUM_STAT_HEADS"
+msgstr ""
+
+msgid "PODIUM_VOTE_HEAD"
+msgstr ""
+
+msgid "PODIUM_VOTE_KEYS"
+msgstr ""
+
+msgid "PODIUM_VOTE_PAD"
+msgstr ""
+
+msgid "PODIUM_VOTE_BOTS"
+msgstr ""
+
+msgid "PODIUM_VOTES"
+msgstr ""
+
+msgid "PODIUM_VOTE_ONE"
+msgstr ""
+
+msgid "PODIUM_YOUR_VOTE"
+msgstr ""
+
+msgid "HUD_DUEL_NEXT_UP"
+msgstr "下一场  {names}"
+
+msgid "HUD_DUEL_NEXT_MORE"
+msgstr "  +{more}"
+
+msgid "HUD_DUEL_IN_LINE"
+msgstr "{join} 退出排队  //  第 {place}/{count} 位"
+
+msgid "HUD_DUEL_QUEUE_PROMPT"
+msgstr "{join} 排队候补  //  胜者留场"
+
+msgid "MODE_CONQUEST"
+msgstr "征服"
+
+msgid "CONQUEST_TICKETS_UNION"
+msgstr ""
+
+msgid "CONQUEST_TICKETS_COALITION"
+msgstr ""
+
+msgid "CONQUEST_HOLD_MAJORITY"
+msgstr ""
+
+msgid "CONQUEST_SITE_HARBOUR"
+msgstr ""
+
+msgid "CONQUEST_SITE_VILLAGE"
+msgstr ""
+
+msgid "CONQUEST_SITE_AIRFIELD"
+msgstr ""
+
+msgid "CONQUEST_SITE_SERVER_HALLS"
+msgstr ""
+
+msgid "CONQUEST_SITE_LIGHTHOUSE"
+msgstr ""
+
+msgid "CONQUEST_CONTESTED"
+msgstr ""
+
+msgid "CONQUEST_CAPTURING"
+msgstr ""
+
+msgid "CONQUEST_NEUTRALIZING"
+msgstr ""
+
+msgid "CONQUEST_NEUTRAL"
+msgstr ""
+
+msgid "HOLDFAST_HARBOUR"
+msgstr ""
+
+msgid "HOLDFAST_VILLAGE"
+msgstr ""
+
+msgid "HOLDFAST_SERVER_HALLS"
+msgstr ""
+
+msgid "HOLDFAST_LIGHTHOUSE"
+msgstr ""
+
+msgid "HOLDFAST_REPAIR_NOTE"
+msgstr ""
+
+msgid "HOLDFAST_LAUNDRY_NOTE"
+msgstr ""
+
+msgid "VEHICLE_JEEP"
+msgstr ""
+
+msgid "VEHICLE_BOAT"
+msgstr ""
+
+msgid "VEHICLE_LIGHT_AIRCRAFT"
+msgstr ""
+
+msgid "VEHICLE_FLY"
+msgstr ""
+
+msgid "VEHICLE_FLIGHT_FACTS"
+msgstr ""
+
+msgid "VEHICLE_SEAT_DRIVER"
+msgstr ""
+
+msgid "VEHICLE_SEAT_GUNNER"
+msgstr ""
+
+msgid "VEHICLE_HULL"
+msgstr ""
+
+msgid "VEHICLE_HULL_HEAT"
+msgstr ""
+
+msgid "VEHICLE_ENTER"
+msgstr ""
+
+msgid "VEHICLE_EXIT"
+msgstr ""
+
+msgid "VEHICLE_STOP_EXIT"
+msgstr ""
+
+msgid "VEHICLE_LAND_EXIT"
+msgstr ""
+
+msgid "VEHICLE_MOUNT_FIRE"
+msgstr ""
+
+msgid "VEHICLE_DRIVE"
+msgstr ""
+
+msgid "VEHICLE_BURNING"
+msgstr ""
+
+msgid "VEHICLE_HOT"
+msgstr ""
+
+msgid "VEHICLE_SWITCHING"
+msgstr ""
+
+msgid "MODE_TDM"
+msgstr "团队死斗"
+
+msgid "MODE_CTF"
+msgstr "夺旗模式"
+
+msgid "MODE_SABOTAGE"
+msgstr "破坏模式"
+
+msgid "FLAG_CAPTURE_SCORE_LINE"
+msgstr ""
+
+msgid "FLAG_FRAGS_BOARD_LABEL"
+msgstr ""
+
+msgid "FLAG_ROUND_WINNER"
+msgstr ""
+
+msgid "FLAG_ROUND_DRAW"
+msgstr ""
+
+msgid "FLAG_ROUND_FINAL_SCORE"
+msgstr ""
+
+msgid "FLAG_STATUS_LINE"
+msgstr ""
+
+msgid "FLAG_HOME"
+msgstr ""
+
+msgid "FLAG_HOME_BEARING"
+msgstr ""
+
+msgid "FLAG_CARRIED"
+msgstr ""
+
+msgid "FLAG_CARRIED_BEARING"
+msgstr ""
+
+msgid "FLAG_DROPPED"
+msgstr ""
+
+msgid "FLAG_DROPPED_BEARING"
+msgstr ""
+
+msgid "FLAG_BEARING_N"
+msgstr ""
+
+msgid "FLAG_BEARING_NE"
+msgstr ""
+
+msgid "FLAG_BEARING_E"
+msgstr ""
+
+msgid "FLAG_BEARING_SE"
+msgstr ""
+
+msgid "FLAG_BEARING_S"
+msgstr ""
+
+msgid "FLAG_BEARING_SW"
+msgstr ""
+
+msgid "FLAG_BEARING_W"
+msgstr ""
+
+msgid "FLAG_BEARING_NW"
+msgstr ""
+
+msgid "FLAG_WORLD_UNION"
+msgstr ""
+
+msgid "FLAG_WORLD_COALITION"
+msgstr ""
+
+msgid "FLAG_WORLD_UNION_DOWN"
+msgstr ""
+
+msgid "FLAG_WORLD_COALITION_DOWN"
+msgstr ""
+
+msgid "FLAG_WORLD_UNION_CARRIED"
+msgstr ""
+
+msgid "FLAG_WORLD_COALITION_CARRIED"
+msgstr ""
+
+msgid "FLAG_EVENT_TAKEN"
+msgstr ""
+
+msgid "FLAG_EVENT_DROPPED"
+msgstr ""
+
+msgid "FLAG_EVENT_RETURNED"
+msgstr ""
+
+msgid "FLAG_EVENT_CAPTURED"
+msgstr ""
+
+msgid "PRESET_STANDARD"
+msgstr ""
+
+msgid "PRESET_LICENCE_TO_KILL"
+msgstr ""
+
+msgid "PRESET_GOLDEN_RAIL"
+msgstr ""
+
+msgid "PRESET_SLAPPERS_ONLY"
+msgstr ""
+
+msgid "PRESET_SHOTGUN_WEDDING"
+msgstr ""
+
+msgid "PRESET_RAIL_ONLY"
+msgstr ""
+
+msgid "MUTATOR_RAIL_ONLY"
+msgstr ""
+
+msgid "MUTATOR_SHOTGUN_ONLY"
+msgstr ""
+
+msgid "MUTATOR_FISTS_ONLY"
+msgstr ""
+
+msgid "MUTATOR_LICENCE_TO_KILL"
+msgstr ""
+
+msgid "MUTATOR_GOLDEN_RAIL"
+msgstr ""
+
+msgid "MUTATOR_TWO_LIVES"
+msgstr ""
+
+msgid "MUTATOR_FULL_ARSENAL"
+msgstr ""
+
+msgid "RULES_FRIENDLY_FIRE"
+msgstr ""
+
+msgid "TEAM_UNION"
+msgstr "联盟"
+
+msgid "TEAM_COALITION"
+msgstr "自由联军"
+
+msgid "TEAM_UNION_SHORT"
+msgstr "联盟"
+
+msgid "TEAM_COALITION_SHORT"
+msgstr "自由"
+
+msgid "TEAM_OURS"
+msgstr "我方"
+
+msgid "TEAM_THEIRS"
+msgstr "敌方"
+
+msgid "TEAM_SCORE_LINE"
+msgstr "联盟 {union} : {coalition} 自由联军"
+
+msgid "HUD_LIVES"
+msgstr "生命 {count}"
+
+msgid "HUD_OUT_OF_LIVES"
+msgstr "生命耗尽，观战至本回合结束。"
+
+msgid "HUD_LEADERS"
+msgstr "领先者"
+
+msgid "HUD_BOARD_HOLD"
+msgstr "按住 {scores} 计分板"
+
+msgid "HUD_BOARD_PAGE"
+msgstr "{weapon_prev} {weapon_next} 第 {at}/{pages} 页"
+
+msgid "HUD_BOARD_PLANTS"
+msgstr "安放"
+
+msgid "HUD_BOARD_DEFUSES"
+msgstr "拆除"
+
+msgid "HUD_BOARD_CAPTURES"
+msgstr "夺旗"
+
+msgid "HUD_BOARD_RETURNS"
+msgstr "夺回"
+
+msgid "HUD_BOARD_MVP"
+msgstr "MVP"
+
+msgid "HUD_BOARD_NEMESIS"
+msgstr "宿敌 {won}-{lost}"
+
+msgid "HUD_BOARD_NEMESIS_PLAIN"
+msgstr "宿敌"
+
+msgid "HUD_BOARD_UP"
+msgstr "领先 {won}-{lost}"
+
+msgid "HUD_BOARD_DOWN"
+msgstr "落后 {won}-{lost}"
+
+msgid "HUD_BOARD_LEVEL"
+msgstr "平局 {won}-{lost}"
+
+msgid "HUD_BOARD_ROUNDS"
+msgstr "回合 {rounds}"
+
+msgid "HUD_BOARD_UNIT_FRAGS"
+msgstr "击杀"
+
+msgid "HUD_BOARD_UNIT_TICKETS"
+msgstr "兵力"
+
+msgid "HUD_BOARD_UNIT_CAPTURES"
+msgstr "夺旗"
+
+msgid "HUD_BOARD_UNIT_ROUNDS"
+msgstr "胜场"
+
+msgid "HUD_BOARD_EMPTY"
+msgstr "（等待开战）"
+
+msgid "HUD_BOARD_RANK"
+msgstr "#"
+
+msgid "HUD_BOARD_CALLSIGN"
+msgstr "代号"
+
+msgid "HUD_BOARD_FRAGS"
+msgstr "击杀"
+
+msgid "HUD_BOARD_DEATHS"
+msgstr "阵亡"
+
+msgid "HUD_BOARD_PING"
+msgstr "延迟"
+
+msgid "BOOTH_UP"
+msgstr ""
+
+msgid "BOOTH_PAD_PLATE"
+msgstr ""
+
+msgid "BOOTH_PAD_ARMOR"
+msgstr ""
+
+msgid "BOOTH_PAD_RAIL"
+msgstr ""
+
+msgid "BOOTH_PAD_ROCKET"
+msgstr ""
+
+msgid "BOOTH_PAD_SCATTER"
+msgstr ""
+
+msgid "BOOTH_PAD_SNIPER"
+msgstr ""
+
+msgid "BOOTH_PAD_ARC"
+msgstr ""
+
+msgid "BOOTH_PAD_REPEATER"
+msgstr ""
+
+msgid "BOOTH_PAD_ARTICLE_BLADE"
+msgstr ""
+
+msgid "BOOTH_PAD_FLECHETTE"
+msgstr ""
+
+msgid "BOOTH_PAD_TACK"
+msgstr ""
+
+msgid "BOOTH_PAD_HEALTH"
+msgstr ""
+
+msgid "BOOTH_HEADING"
+msgstr ""
+
+msgid "BOOTH_HEADING_ALL"
+msgstr ""
+
+msgid "BOOTH_PLATE_WORN"
+msgstr ""
+
+msgid "BOOTH_RUNS"
+msgstr ""
+
+msgid "BOOTH_RAMPAGE"
+msgstr ""
+
+msgid "BOOTH_RIOT"
+msgstr ""
+
+msgid "BOOTH_UNTOUCHABLE"
+msgstr ""
+
+msgid "BOOTH_CHAIN_2"
+msgstr ""
+
+msgid "BOOTH_CHAIN_3"
+msgstr ""
+
+msgid "BOOTH_CHAIN_4"
+msgstr ""
+
+msgid "BOOTH_CHAIN_5"
+msgstr ""
+
+msgid "PICKUP_GOLDEN_RAIL"
+msgstr ""
+
+msgid "PICKUP_AMMO"
+msgstr ""
+
+msgid "PICKUP_MEDKIT"
+msgstr ""
+
+msgid "PICKUP_HEALTH"
+msgstr ""
+
+msgid "PICKUP_ARMOR"
+msgstr ""
+
+msgid "PICKUP_PLATE"
+msgstr ""
+
+msgid "PICKUP_ARMOR_AMOUNT"
+msgstr ""
+
+msgid "PICKUP_GRENADES"
+msgstr ""
+
+msgid "PICKUP_MINES"
+msgstr ""
+
+msgid "PICKUP_REMOTES"
+msgstr ""
+
+msgid "PICKUP_SUPPLY"
+msgstr ""
+
+msgid "HOST_REACTION_FIRST_BLOOD_0"
+msgstr ""
+
+msgid "HOST_REACTION_FIRST_BLOOD_1"
+msgstr ""
+
+msgid "HOST_REACTION_FIRST_BLOOD_2"
+msgstr ""
+
+msgid "HOST_REACTION_STREAK_ENDED_0"
+msgstr ""
+
+msgid "HOST_REACTION_STREAK_ENDED_1"
+msgstr ""
+
+msgid "HOST_REACTION_STREAK_ENDED_2"
+msgstr ""
+
+msgid "HOST_REACTION_LAST_STANDING_0"
+msgstr ""
+
+msgid "HOST_REACTION_LAST_STANDING_1"
+msgstr ""
+
+msgid "HOST_REACTION_LAST_STANDING_2"
+msgstr ""
+
+msgid "HOST_REACTION_COMEBACK_0"
+msgstr ""
+
+msgid "HOST_REACTION_COMEBACK_1"
+msgstr ""
+
+msgid "HOST_REACTION_COMEBACK_2"
+msgstr ""
+
+msgid "HOST_REACTION_GOLDEN_RAIL_0"
+msgstr ""
+
+msgid "HOST_REACTION_GOLDEN_RAIL_1"
+msgstr ""
+
+msgid "HOST_REACTION_GOLDEN_RAIL_2"
+msgstr ""
+
+msgid "HOST_REACTION_DOUBLE_FRAG_0"
+msgstr ""
+
+msgid "HOST_REACTION_DOUBLE_FRAG_1"
+msgstr ""
+
+msgid "HOST_REACTION_DOUBLE_FRAG_2"
+msgstr ""
+
+msgid "HOST_REACTION_TRIPLE_FRAG_0"
+msgstr ""
+
+msgid "HOST_REACTION_TRIPLE_FRAG_1"
+msgstr ""
+
+msgid "HOST_REACTION_TRIPLE_FRAG_2"
+msgstr ""
+
+msgid "HOST_REACTION_QUAD_FRAG_0"
+msgstr ""
+
+msgid "HOST_REACTION_QUAD_FRAG_1"
+msgstr ""
+
+msgid "HOST_REACTION_QUAD_FRAG_2"
+msgstr ""
+
+msgid "HOST_REACTION_FRAG_STORM_0"
+msgstr ""
+
+msgid "HOST_REACTION_FRAG_STORM_1"
+msgstr ""
+
+msgid "HOST_REACTION_FRAG_STORM_2"
+msgstr ""
+
+msgid "HOST_REACTION_RAMPAGE_0"
+msgstr ""
+
+msgid "HOST_REACTION_RAMPAGE_1"
+msgstr ""
+
+msgid "HOST_REACTION_RAMPAGE_2"
+msgstr ""
+
+msgid "HOST_REACTION_RIOT_0"
+msgstr ""
+
+msgid "HOST_REACTION_RIOT_1"
+msgstr ""
+
+msgid "HOST_REACTION_RIOT_2"
+msgstr ""
+
+msgid "HOST_REACTION_UNTOUCHABLE_0"
+msgstr ""
+
+msgid "HOST_REACTION_UNTOUCHABLE_1"
+msgstr ""
+
+msgid "HOST_REACTION_UNTOUCHABLE_2"
+msgstr ""
+
+msgid "HOST_REACTION_LEAD_CHANGE_0"
+msgstr ""
+
+msgid "HOST_REACTION_LEAD_CHANGE_1"
+msgstr ""
+
+msgid "HOST_REACTION_LEAD_CHANGE_2"
+msgstr ""
+
+msgid "HOST_REACTION_LEAD_CHANGE_SIDE_0"
+msgstr ""
+
+msgid "HOST_REACTION_LEAD_CHANGE_SIDE_1"
+msgstr ""
+
+msgid "HOST_REACTION_LEAD_CHANGE_SIDE_2"
+msgstr ""
+
+msgid "HOST_REACTION_FLAG_TAKEN_0"
+msgstr ""
+
+msgid "HOST_REACTION_FLAG_TAKEN_1"
+msgstr ""
+
+msgid "HOST_REACTION_FLAG_TAKEN_2"
+msgstr ""
+
+msgid "HOST_REACTION_FLAG_CAPTURED_0"
+msgstr ""
+
+msgid "HOST_REACTION_FLAG_CAPTURED_1"
+msgstr ""
+
+msgid "HOST_REACTION_FLAG_CAPTURED_2"
+msgstr ""
+
+msgid "HOST_REACTION_CHARGE_PLANTED_0"
+msgstr ""
+
+msgid "HOST_REACTION_CHARGE_PLANTED_1"
+msgstr ""
+
+msgid "HOST_REACTION_CHARGE_PLANTED_2"
+msgstr ""
+
+msgid "HOST_REACTION_MATCH_POINT_0"
+msgstr ""
+
+msgid "HOST_REACTION_MATCH_POINT_1"
+msgstr ""
+
+msgid "HOST_REACTION_MATCH_POINT_2"
+msgstr ""
+
+msgid "HOST_REACTION_MATCH_POINT_SIDE_0"
+msgstr ""
+
+msgid "HOST_REACTION_MATCH_POINT_SIDE_1"
+msgstr ""
+
+msgid "HOST_REACTION_MATCH_POINT_SIDE_2"
+msgstr ""
+
+msgid "HOST_REACTION_SUDDEN_DEATH_0"
+msgstr ""
+
+msgid "HOST_REACTION_SUDDEN_DEATH_1"
+msgstr ""
+
+msgid "HOST_REACTION_SUDDEN_DEATH_2"
+msgstr ""
+
+msgid "HUD_SUDDEN_DEATH"
+msgstr "突然死亡：下一分定胜负"
+
+msgid "HUD_SUDDEN_DEATH_ROUND"
+msgstr "突然死亡：本回合定胜负"
+
+msgid "HOST_REACTION_NEXT_UP_0"
+msgstr ""
+
+msgid "HOST_REACTION_NEXT_UP_1"
+msgstr ""
+
+msgid "HOST_REACTION_NEXT_UP_2"
+msgstr ""
+
+msgid "HOST_REACTION_NEXT_UP_OPEN_0"
+msgstr ""
+
+msgid "HOST_REACTION_NEXT_UP_OPEN_1"
+msgstr ""
+
+msgid "HOST_REACTION_NEXT_UP_OPEN_2"
+msgstr ""
+
+msgid "HOST_REACTION_TICKETS_LOW_0"
+msgstr ""
+
+msgid "HOST_REACTION_TICKETS_LOW_1"
+msgstr ""
+
+msgid "HOST_REACTION_TICKETS_LOW_2"
+msgstr ""
+
+msgid "HOST_REACTION_TICKETS_LOW_SIDE_0"
+msgstr ""
+
+msgid "HOST_REACTION_TICKETS_LOW_SIDE_1"
+msgstr ""
+
+msgid "HOST_REACTION_TICKETS_LOW_SIDE_2"
+msgstr ""
+
+msgid "HOST_REACTION_LARAK_LOT_SPECIAL_0"
+msgstr ""
+
+msgid "HOST_REACTION_LARAK_LOT_SPECIAL_1"
+msgstr ""
+
+msgid "HOST_REACTION_LARAK_LOT_SPECIAL_2"
+msgstr ""
+
+msgid "SABOTAGE_JOB_ATTACK"
+msgstr ""
+
+msgid "SABOTAGE_JOB_DEFEND"
+msgstr ""
+
+msgid "SABOTAGE_LINE_MUSTER"
+msgstr ""
+
+msgid "SABOTAGE_LINE_LIVE"
+msgstr ""
+
+msgid "SABOTAGE_LINE_PLANTED"
+msgstr ""
+
+msgid "SABOTAGE_LINE_OVER"
+msgstr ""
+
+msgid "SABOTAGE_LINE_MUSTER_WATCH"
+msgstr ""
+
+msgid "SABOTAGE_LINE_LIVE_WATCH"
+msgstr ""
+
+msgid "SABOTAGE_LINE_PLANTED_WATCH"
+msgstr ""
+
+msgid "SABOTAGE_LINE_PROMPT"
+msgstr ""
+
+msgid "SABOTAGE_PROMPT_PLANT"
+msgstr ""
+
+msgid "SABOTAGE_PROMPT_DEFUSE"
+msgstr ""
+
+msgid "SABOTAGE_LINE_OVER_WATCH"
+msgstr ""
+
+msgid "SABOTAGE_RESUPPLY_UNION"
+msgstr ""
+
+msgid "SABOTAGE_RESUPPLY_COALITION"
+msgstr ""
+
+msgid "SABOTAGE_RESUPPLY_KIT_1"
+msgstr ""
+
+msgid "SABOTAGE_RESUPPLY_KIT_2"
+msgstr ""
+
+msgid "SABOTAGE_RESUPPLY_KIT_3"
+msgstr ""
+
+msgid "SABOTAGE_CLUTCH_SELF"
+msgstr ""
+
+msgid "SABOTAGE_CLUTCH_SIDE"
+msgstr ""
+
+msgid "SABOTAGE_CLUTCH_ENEMY"
+msgstr ""
+
+msgid "SABOTAGE_CLUTCH_ODDS"
+msgstr ""
+
+msgid "SABOTAGE_SITE_A"
+msgstr ""
+
+msgid "SABOTAGE_SITE_B"
+msgstr ""
+
+msgid "SABOTAGE_SITE_CLINIC_STEPS"
+msgstr ""
+
+msgid "SABOTAGE_SITE_TRAM_STOP"
+msgstr ""
+
+msgid "SABOTAGE_EVENT_LIVE"
+msgstr ""
+
+msgid "SABOTAGE_EVENT_CHARGE_TAKEN"
+msgstr ""
+
+msgid "SABOTAGE_EVENT_CHARGE_DROPPED"
+msgstr ""
+
+msgid "SABOTAGE_EVENT_PLANT_STARTED"
+msgstr ""
+
+msgid "SABOTAGE_EVENT_PLANTED"
+msgstr ""
+
+msgid "SABOTAGE_EVENT_DEFUSE_STARTED"
+msgstr ""
+
+msgid "SABOTAGE_EVENT_DEFUSED"
+msgstr ""
+
+msgid "SABOTAGE_EVENT_DETONATED"
+msgstr ""
+
+msgid "SABOTAGE_ROUND_WINNER"
+msgstr ""
+
+msgid "SABOTAGE_REASON_ELIMINATION"
+msgstr ""
+
+msgid "SABOTAGE_REASON_DETONATION"
+msgstr ""
+
+msgid "SABOTAGE_REASON_DEFUSED"
+msgstr ""
+
+msgid "SABOTAGE_REASON_TIME"
+msgstr ""
+
+msgid "SABOTAGE_ROUND_SCORE"
+msgstr ""
+
+msgid "SABOTAGE_MATCH_WINNER"
+msgstr ""
+
+msgid "SABOTAGE_SWAP_NEXT"
+msgstr ""
+
+msgid "SABOTAGE_YOU_WON"
+msgstr ""
+
+msgid "SABOTAGE_YOU_LOST"
+msgstr ""
+
+msgid "SABOTAGE_SWAPPED"
+msgstr ""
+
+msgid "SABOTAGE_SWAPPED_JOB"
+msgstr ""
+
+msgid "SABOTAGE_MATCH_FULL"
+msgstr ""
+
+msgid "BOT_FILL_NEXT_ROUND"
+msgstr ""
+
+msgid "BOT_FILL_CANCELLED"
+msgstr ""
+
+msgid "WALKER_STOMP_WARNING"
+msgstr ""
+
+msgid "WALKER_ARTILLERY_WARNING"
+msgstr ""
+
+msgid "WALKER_RECOVERY"
+msgstr ""
+
+msgid "WALKER_DISABLED"
+msgstr ""
+
+msgid "WALKER_INTEGRITY"
+msgstr ""
+
+msgid "WALKER_INTEGRITY_OFFLINE"
+msgstr ""
+
+msgid "HUD_AMMO_EMPTY"
+msgstr "空弹匣"
+
+msgid "HUD_DEATH_BY"
+msgstr "被 {killer} 击败"
+
+msgid "HUD_DEATH_SOMEONE"
+msgstr "无名战士"
+
+msgid "HUD_DEATH_SELF"
+msgstr "误伤自己"
+
+msgid "HUD_DEATH_DOWN"
+msgstr "你已倒下"
+
+msgid "HUD_DEATH_WATCHING"
+msgstr "正在观战 {name}"
+
+msgid "HUD_DEATH_WATCHING_MATE"
+msgstr "正在观战 {name}   {cycle}：切换队友"
+
+msgid "HUD_DEATH_HOLDING"
+msgstr "最后视角"
+
+msgid "HUD_DEATH_RESPAWN_IN"
+msgstr "{seconds} 秒后复活"
+
+msgid "HUD_DEATH_RESPAWNING"
+msgstr "正在复活"
+
+msgid "HUD_DEATH_OUT"
+msgstr "本回合已出局"
+
+msgid "HUD_DEATH_LOST"
+msgstr "掉落 {weapons}"
+
+msgid "HUD_RECAP_RANGE"
+msgstr "{metres} 米 {bearing}"
+
+msgid "HUD_RECAP_AHEAD"
+msgstr "正前方"
+
+msgid "HUD_RECAP_AHEAD_RIGHT"
+msgstr "右前方"
+
+msgid "HUD_RECAP_RIGHT"
+msgstr "右侧"
+
+msgid "HUD_RECAP_BEHIND_RIGHT"
+msgstr "右后方"
+
+msgid "HUD_RECAP_BEHIND"
+msgstr "身后"
+
+msgid "HUD_RECAP_BEHIND_LEFT"
+msgstr "左后方"
+
+msgid "HUD_RECAP_LEFT"
+msgstr "左侧"
+
+msgid "HUD_RECAP_AHEAD_LEFT"
+msgstr "左前方"
+
+msgid "HUD_RECAP_ZONE_HEAD"
+msgstr "命中头部"
+
+msgid "HUD_RECAP_ZONE_TORSO"
+msgstr "命中躯干"
+
+msgid "HUD_RECAP_ZONE_LEGS"
+msgstr "命中腿部"
+
+msgid "HUD_RECAP_ZONE_PLATE"
+msgstr "击穿护板"
+
+msgid "HUD_RECAP_ZONE_WEAK"
+msgstr "命中弱点"
+
+msgid "HUD_RECAP_ABOVE"
+msgstr "上方"
+
+msgid "HUD_RECAP_BELOW"
+msgstr "下方"
+
+msgid "HUD_RECAP_KILLER_HP"
+msgstr "对手剩余 {hp} 生命"
+
+msgid "HUD_RECAP_KILLER_HP_ARMOR"
+msgstr "对手剩余 {hp} 生命 {armor} 护甲"
+
+msgid "HUD_RECAP_TAKEN"
+msgstr "承受 {total} 伤害：{from}"
+
+msgid "HUD_RECAP_MORE"
+msgstr "另有 {count} 项"
+
+msgid "HUD_RELOAD_PENDING"
+msgstr "请求装弹"
+
+msgid "HUD_RELOAD_ACTIVE"
+msgstr "装弹中"
+
+msgid "HUD_RELOAD_COMPLETE"
+msgstr "装弹完成"
+
+msgid "HUD_RELOAD_CANCELLED"
+msgstr "装弹取消"
+
+msgid "HUD_RELOAD_FULL"
+msgstr "弹匣已满"
+
+msgid "HUD_RELOAD_NO_RESERVE"
+msgstr "无备弹可装"
+
+msgid "HUD_RELOAD_NO_MAGAZINE"
+msgstr "无需装弹"
+
+msgid "HUD_RELOAD_UNSUPPORTED"
+msgstr "当前无弹匣"
+
+msgid "HUD_RELOAD_NOT_ACCEPTED"
+msgstr "装弹未生效"
+
+msgid "FLAG_STATUS_ROWS"
+msgstr ""
+
+msgid "HUD_CHECKPOINT"
+msgstr "检查点已保存"
+
+msgid "HUD_CHECKPOINT_RESUMED"
+msgstr "已回到检查点"
+
+msgid "HUD_FUN_METRICS"
+msgstr "对局统计：仅记录对局，不记录个人，67 天后粉碎。"
+
+msgid "HUD_FIRST_TO"
+msgstr "先达 {target} 分"
+
+msgid "HUD_PRESSURE_DRONE"
+msgstr "第七条执法压制"
+
+msgid "HUD_PRESSURE_LANES"
+msgstr "仅限核准通道"
+
+msgid "HUD_MODE_CAMPAIGN"
+msgstr "战役"
+
+msgid "HUD_MODE_SOLO_BROADCAST"
+msgstr "单人播报"
+
+msgid "HUD_GOES_LIVE_IN"
+msgstr "{seconds} 秒后开赛"
+
+msgid "HUD_GOES_LIVE"
+msgstr "正式开赛"
+
+msgid "HUD_ROSTER_FILLING"
+msgstr "正在集结阵容"
+
+msgid "HUD_FIGHT_CALL"
+msgstr "开战！"
+
+msgid "HUD_MVP_SUBJECT"
+msgstr "MVP：{name} // {frags}"
+
+msgid "HUD_ROUND_OVER"
+msgstr "回合结束"
+
+msgid "HUD_ROUND_MVP_FALLBACK"
+msgstr "主持人：本回合 MVP {name}，{frags} 次击杀。"
+
+msgid "HUD_ROUND_CLOSED_FALLBACK"
+msgstr "主持人：回合结束，无 MVP。"
+
+msgid "HUD_PODIUM_PREFIX"
+msgstr "领奖台："
+
+msgid "HUD_CLIENT_PLAYING"
+msgstr "战斗中"
+
+msgid "HUD_CLIENT_SPECTATING"
+msgstr "观战中"
+
+msgid "HUD_STATE_WARMUP"
+msgstr "热身"
+
+msgid "HUD_STATE_ACTIVE"
+msgstr "进行中"
+
+msgid "HUD_STATE_ROUND_END"
+msgstr "回合结束"

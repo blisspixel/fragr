@@ -20,6 +20,7 @@ var _rows: VBoxContainer
 var _scroll: ScrollContainer
 var _note: Label
 var _tabs: HBoxContainer
+var _actions: HBoxContainer
 var _page: String = "CONTROLS"
 ## Binding capture: the action and slot waiting for input, or "" when idle.
 var _capture_action: String = ""
@@ -65,16 +66,27 @@ func _ready() -> void:
 	_note.custom_minimum_size.y = 40
 	add_child(_note)
 	var actions: HBoxContainer = HBoxContainer.new()
+	_actions = actions
 	add_child(actions)
 	for action: String in ["SAVE", "CANCEL"]:
 		var button: Button = Button.new()
 		button.name = action.capitalize()
+		button.set_meta("action_key", "SETTINGS_" + action)
 		button.text = tr("SETTINGS_" + action)
 		button.custom_minimum_size.y = 46
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(save if action == "SAVE" else cancel)
 		actions.add_child(button)
 	show_page("CONTROLS")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _tabs != null and _rows != null:
+		for tab: Button in _tabs.get_children():
+			tab.text = tr("SETTINGS_TAB_" + str(tab.get_meta("page")))
+		if _actions != null:
+			for button: Button in _actions.get_children():
+				button.text = tr(str(button.get_meta("action_key")))
+		show_page(_page)
 
 func show_page(page: String) -> void:
 	_page = page
@@ -106,18 +118,21 @@ func show_page(page: String) -> void:
 			_toggle(tr("LOOK_WEAPON_BOB"), "gameplay", "head_bob")
 			_update_look_note()
 		"DISPLAY":
-			var window_mode: OptionButton = _option("WINDOW", "video", "display_mode", ["WINDOWED", "FULLSCREEN"], [0, 2])
+			var window_mode: OptionButton = _option(tr("SETTINGS_WINDOW"), "video", "display_mode", [tr("SETTINGS_WINDOWED"), tr("SETTINGS_FULLSCREEN")], [0, 2])
 			window_mode.item_selected.connect(func(_index: int) -> void: show_page.call_deferred("DISPLAY"))
 			_resolution()
-			_slider("VERTICAL FOV", "video", "vertical_fov", 60.0, 110.0, 1.0)
+			_slider(tr("SETTINGS_VERTICAL_FOV"), "video", "vertical_fov", 60.0, 110.0, 1.0)
 			_frame_cap()
-			_toggle("VERTICAL SYNC", "video", "vsync")
+			_toggle(tr("SETTINGS_VSYNC"), "video", "vsync")
 			_option(tr("SETTINGS_SHOW_FPS"), "video", "show_fps",
 				[tr("SETTINGS_SHOW_FPS_OFF"), tr("SETTINGS_SHOW_FPS_ON"), tr("SETTINGS_SHOW_FPS_DETAIL")], [0, 1, 2])
 			_update_display_note()
 		"GRAPHICS":
 			_graphics_page()
 		"ACCESSIBILITY":
+			var language: OptionButton = _option_string(tr("SETTINGS_LANGUAGE"), "accessibility", "language",
+				LocalExceptionLocalization.option_labels(), LocalExceptionLocalization.option_codes())
+			language.item_selected.connect(func(_index: int) -> void: _update_accessibility_note())
 			_option(tr("SETTINGS_SCREEN_FLASHES"), "accessibility", "screen_flashes",
 				[tr("SETTINGS_FLASHES_FULL"), tr("SETTINGS_FLASHES_REDUCED"), tr("SETTINGS_FLASHES_OFF")],
 				[LocalExceptionSettings.FLASHES_FULL, LocalExceptionSettings.FLASHES_REDUCED, LocalExceptionSettings.FLASHES_OFF])
@@ -130,10 +145,10 @@ func show_page(page: String) -> void:
 				[tr("SETTINGS_TEAM_STANDARD"), tr("SETTINGS_TEAM_HIGH_CONTRAST"), tr("SETTINGS_TEAM_COLOUR_BLIND")],
 				[LocalExceptionSettings.TEAM_STANDARD, LocalExceptionSettings.TEAM_HIGH_CONTRAST, LocalExceptionSettings.TEAM_COLOUR_BLIND])
 			_toggle(tr("SETTINGS_BLOOD"), "accessibility", "blood")
-			_note.text = tr("SETTINGS_ACCESSIBILITY_NOTE")
+			_update_accessibility_note()
 		"AUDIO":
-			_slider("MASTER", "audio", "master", 0.0, 1.0, 0.05)
-			_slider("EFFECTS", "audio", "effects", 0.0, 1.0, 0.05)
+			_slider(tr("SETTINGS_MASTER"), "audio", "master", 0.0, 1.0, 0.05)
+			_slider(tr("SETTINGS_EFFECTS"), "audio", "effects", 0.0, 1.0, 0.05)
 			_slider(tr("MENU_MUSIC_HEADER"), "audio", "music", 0.0, 1.0, 0.05)
 			_option(tr("SETTINGS_ANNOUNCER"), "audio", "announcer", LocalExceptionSettings.announcer_labels(), LocalExceptionSettings.ANNOUNCER_MODES)
 			_slider(tr("SETTINGS_ANNOUNCER_VOLUME"), "audio", "announcer_volume", 0.0, 1.0, 0.05)
@@ -517,6 +532,26 @@ func _option(title: String, section: String, key: String, labels: Array[String],
 	row.add_child(control)
 	return control
 
+func _option_string(title: String, section: String, key: String, labels: Array[String], values: Array[String]) -> OptionButton:
+	var row: HBoxContainer = _row(title)
+	var control: OptionButton = OptionButton.new()
+	control.name = key
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for label: String in labels:
+		control.add_item(label)
+	control.select(maxi(0, values.find(str(_draft.get_value(section, key)))))
+	control.item_selected.connect(func(index: int) -> void: _draft.set_value(section, key, values[index]))
+	row.add_child(control)
+	return control
+
+func _update_accessibility_note() -> void:
+	var chosen: String = str(_draft.get_value("accessibility", "language"))
+	var resolved: String = LocalExceptionLocalization.resolve_locale(chosen, OS.get_locale())
+	if LocalExceptionLocalization.is_draft(resolved):
+		_note.text = tr("SETTINGS_LANGUAGE_DRAFT_NOTE") + "\n" + tr("SETTINGS_ACCESSIBILITY_NOTE")
+	else:
+		_note.text = tr("SETTINGS_ACCESSIBILITY_NOTE")
+
 func _update_look_note() -> void:
 	var cm: float = LookInput.cm_per_360(float(_draft.get_value("controls", "mouse_sensitivity")), 800.0)
 	_note.text = tr("LOOK_NOTE").format({"cm": "%.1f" % cm})
@@ -529,10 +564,10 @@ func _resolution() -> void:
 	var labels: Array[String] = []
 	for height: int in RenderQuality.RESOLUTION_HEIGHTS:
 		if height == 0:
-			labels.append("NATIVE" if fullscreen else "AUTOMATIC")
+			labels.append(tr("SETTINGS_RES_NATIVE") if fullscreen else tr("SETTINGS_RES_AUTO"))
 		else:
 			labels.append("%d x %d" % [roundi(float(height) * aspect.x / maxi(1, aspect.y)), height])
-	var control: OptionButton = _option("RESOLUTION", "video", "resolution_height", labels, RenderQuality.RESOLUTION_HEIGHTS)
+	var control: OptionButton = _option(tr("SETTINGS_RESOLUTION"), "video", "resolution_height", labels, RenderQuality.RESOLUTION_HEIGHTS)
 	control.item_selected.connect(func(_index: int) -> void: _update_display_note())
 
 func _update_display_note() -> void:
@@ -546,9 +581,9 @@ func _update_display_note() -> void:
 	if not fullscreen and height == 0 and DisplayServer.get_name() != "headless" and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		world = DisplayServer.window_get_size()
 	if fullscreen:
-		_note.text = "Fullscreen uses desktop output. Menus stay sharp.\nEffective world: %d x %d. Resolution preserves screen shape." % [world.x, world.y]
+		_note.text = tr("SETTINGS_DISPLAY_NOTE_FULLSCREEN").format({"w": world.x, "h": world.y})
 	else:
-		_note.text = "Window: %d x %d, bounded to your display.\nAutomatic preserves manual resizing. VSync depends on your driver." % [world.x, world.y]
+		_note.text = tr("SETTINGS_DISPLAY_NOTE_WINDOWED").format({"w": world.x, "h": world.y})
 
 func _frame_cap() -> void:
 	var caps: Array[int] = [0, 30, 60, 90, 120, 144, 165, 240, 360]
@@ -558,15 +593,15 @@ func _frame_cap() -> void:
 		caps.sort()
 	var labels: Array[String] = []
 	for cap: int in caps:
-		labels.append("UNLIMITED" if cap == 0 else "%d FPS" % cap)
-	_option("FRAME CAP", "video", "fps_cap", labels, caps)
+		labels.append(tr("SETTINGS_FRAME_CAP_UNLIMITED") if cap == 0 else "%d FPS" % cap)
+	_option(tr("SETTINGS_FRAME_CAP"), "video", "fps_cap", labels, caps)
 
 func save() -> void:
 	_cancel_capture()
 	_draft.pin_changes(_pin_base if _pin_base != null else preferences)
 	var result: Error = preferences.commit(_draft)
 	if result != OK:
-		_note.text = "SAVE FAILED (%d). Check disk space and write access." % result
+		_note.text = tr("SETTINGS_SAVE_FAILED").format({"code": result})
 		return
 	closed.emit()
 

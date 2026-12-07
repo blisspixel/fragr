@@ -476,6 +476,13 @@ bob, and story pan/zoom. Enabling it restores resting poses immediately. Aim,
 scope, accepted firing/reloading frames, actors and machinery keep their normal
 behavior. The held gun's reload dip stops; the corner's reload line and bar stay. Your separate weapon-bob choice remains saved.
 
+Settings > Accessibility > Language defaults to **System** (matching your OS
+locale including region and script, such as `pt_BR` and `zh_CN`), and offers
+English alongside draft Spanish, Brazilian Portuguese and Simplified Chinese
+catalogs. Changing the language updates menus and HUD immediately without a
+restart; unreviewed entries fall back to English. You can also override the
+locale for a session with `--locale <code>`.
+
 Settings > Accessibility > Blood is On by default. Off turns a hit on a human
 body into a grey dust and lint puff and makes your own damage edge flash bone
 instead of red; Screen Flashes still decides whether that edge shows at all.

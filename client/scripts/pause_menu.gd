@@ -12,9 +12,20 @@ signal stop_server_requested
 var _open: bool = false
 var _panel: Panel = null
 var _column: VBoxContainer = null
+var _title: Label = null
 var _note: Label = null
+var _resume_button: Button = null
 var _watch_button: Button
+var _settings_button: Button = null
+var _audio_button: Button = null
 var _leave_button: Button = null
+var _stop_server_button: Button = null
+var _quit_button: Button = null
+var _music_header: Label = null
+var _music_volume_label: Label = null
+var _score_label: Label = null
+var _announcer_label: Label = null
+var _announcer_volume_label: Label = null
 ## True only for the owned local campaign. Arena and joined servers keep the live-match note.
 var local_campaign: bool = false
 ## A development mission keeps no run, so leaving never promises a save.
@@ -90,7 +101,8 @@ func _build() -> void:
 	_panel.add_child(_column)
 
 	var title: Label = Label.new()
-	title.text = "MATCH MENU"
+	_title = title
+	title.text = tr("MENU_MATCH_TITLE")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", MenuTheme.BODY)
 	_column.add_child(title)
@@ -103,7 +115,7 @@ func _build() -> void:
 	_note.add_theme_color_override("font_color", MenuTheme.EMBER)
 	_column.add_child(_note)
 
-	_add_button("Resume", func() -> void: close())
+	_resume_button = _add_button(tr("MENU_RESUME"), func() -> void: close())
 	_watch_button = _add_button(tr("MENU_RETURN_TO_WATCHING"), func() -> void:
 		close()
 		watch_requested.emit()
@@ -113,18 +125,19 @@ func _build() -> void:
 	var settings_row: HBoxContainer = HBoxContainer.new()
 	settings_row.add_theme_constant_override("separation", 8)
 	_column.add_child(settings_row)
-	_add_button("Settings", show_settings, settings_row)
+	_settings_button = _add_button(tr("MENU_SETTINGS"), show_settings, settings_row)
 	var audio_button: Button = _add_button(tr("SETTINGS_TAB_AUDIO"), show_settings.bind("AUDIO"), settings_row)
+	_audio_button = audio_button
 	audio_button.name = "AudioSettings"
-	_leave_button = _add_button("Leave match", func() -> void:
+	_leave_button = _add_button(tr("MENU_LEAVE_MATCH"), func() -> void:
 		close()
 		leave_requested.emit()
 	)
 	if hosting_server:
-		_add_button(tr("HOST_STOP"), func() -> void:
+		_stop_server_button = _add_button(tr("HOST_STOP"), func() -> void:
 			close()
 			stop_server_requested.emit())
-	_add_button("Quit to desktop", func() -> void: ClientRetirement.for_tree(get_tree()).request_quit())
+	_quit_button = _add_button(tr("MENU_QUIT_DESKTOP"), func() -> void: ClientRetirement.for_tree(get_tree()).request_quit())
 	_build_music()
 
 	var hint: Label = Label.new()
@@ -166,6 +179,7 @@ func _build_music() -> void:
 	_music_box.add_theme_constant_override("separation", 6)
 	_column.add_child(_music_box)
 	var header: Label = Label.new()
+	_music_header = header
 	header.text = tr("MENU_MUSIC_HEADER")
 	header.add_theme_font_size_override("font_size", MenuTheme.BODY)
 	header.add_theme_color_override("font_color", MenuTheme.EMBER)
@@ -189,6 +203,7 @@ func _build_music() -> void:
 	volume_row.add_theme_constant_override("separation", 12)
 	_music_box.add_child(volume_row)
 	var volume_label: Label = Label.new()
+	_music_volume_label = volume_label
 	volume_label.text = tr("MENU_MUSIC_VOLUME")
 	volume_label.add_theme_font_size_override("font_size", MenuTheme.BODY)
 	volume_row.add_child(volume_label)
@@ -215,6 +230,7 @@ func _build_announcer() -> void:
 	row.add_theme_constant_override("separation", 12)
 	_column.add_child(row)
 	var label: Label = Label.new()
+	_announcer_label = label
 	label.text = tr("SETTINGS_ANNOUNCER")
 	label.add_theme_font_size_override("font_size", MenuTheme.BODY)
 	row.add_child(label)
@@ -229,6 +245,7 @@ func _build_announcer() -> void:
 	row.add_child(_announcer_mode)
 	# Name the slider: without it the row reads as a second music control.
 	var volume_label: Label = Label.new()
+	_announcer_volume_label = volume_label
 	volume_label.name = "AnnouncerVolumeLabel"
 	volume_label.text = tr("MENU_ANNOUNCER_VOLUME")
 	volume_label.add_theme_font_size_override("font_size", MenuTheme.BODY)
@@ -263,6 +280,7 @@ func _build_score() -> void:
 	_score_row.visible = false
 	_music_box.add_child(_score_row)
 	var label: Label = Label.new()
+	_score_label = label
 	label.text = tr("MENU_SCORE")
 	label.add_theme_font_size_override("font_size", MenuTheme.BODY)
 	_score_row.add_child(label)
@@ -499,8 +517,44 @@ func _local_campaign_run() -> bool:
 	return false
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSLATION_CHANGED and _open and _note != null:
-		_refresh_note()
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _note != null:
+		_refresh_translations()
+
+func _refresh_translations() -> void:
+	if _title != null:
+		_title.text = tr("MENU_MATCH_TITLE")
+	if _resume_button != null:
+		_resume_button.text = tr("MENU_RESUME")
+	if _watch_button != null:
+		_watch_button.text = tr("MENU_RETURN_TO_WATCHING")
+	if _settings_button != null:
+		_settings_button.text = tr("MENU_SETTINGS")
+	if _audio_button != null:
+		_audio_button.text = tr("SETTINGS_TAB_AUDIO")
+	if _stop_server_button != null:
+		_stop_server_button.text = tr("HOST_STOP")
+	if _quit_button != null:
+		_quit_button.text = tr("MENU_QUIT_DESKTOP")
+	if _music_header != null:
+		_music_header.text = tr("MENU_MUSIC_HEADER")
+	if _music_volume_label != null:
+		_music_volume_label.text = tr("MENU_MUSIC_VOLUME")
+	if _score_label != null:
+		_score_label.text = tr("MENU_SCORE")
+	if _announcer_label != null:
+		_announcer_label.text = tr("SETTINGS_ANNOUNCER")
+	if _announcer_volume_label != null:
+		_announcer_volume_label.text = tr("MENU_ANNOUNCER_VOLUME")
+	if _announcer_mode != null:
+		var labels: Array[String] = LocalExceptionSettings.announcer_labels()
+		for index: int in range(mini(_announcer_mode.item_count, labels.size())):
+			_announcer_mode.set_item_text(index, labels[index])
+	_refresh_note()
+	refresh_music()
+	refresh_score()
+	refresh_footsteps()
+	if _open:
+		_fit_panel()
 
 func _refresh_note() -> void:
 	if epilogue:
@@ -509,7 +563,7 @@ func _refresh_note() -> void:
 		_note.text = tr("MENU_EXIT_DEVELOPMENT")
 	else:
 		_note.text = tr("MENU_EXIT_SAVES_RUN" if _local_campaign_run() else "MENU_LIVE_MATCH")
-	_leave_button.text = tr("RUN_EXIT_MENU") if _local_campaign_run() else "Leave match"
+	_leave_button.text = tr("RUN_EXIT_MENU") if _local_campaign_run() else tr("MENU_LEAVE_MATCH")
 	_hint.text = InputGlyphs.plain(tr("MENU_PAUSE_HINT"))
 
 func open() -> void:
