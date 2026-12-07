@@ -83,8 +83,11 @@ evidence.
 
 ## Build an export from source
 
-Install Godot 4.7.2-stable with matching export templates. From the
-repository root:
+Install Godot 4.7.2-stable with matching export templates (verify the official
+4.7.2-stable archive with `tools/check_godot_archive.sh` against
+`tools/godot/SHA512-SUMS.txt`; `tools/solo_scrap.sh` resolves `GODOT_BIN`, then
+`godot` or `Godot_v4.7.2-stable_linux.x86_64` on `PATH`). From the repository
+root:
 
 ```bash
 cargo build -p localexception-server -p localexception-agent-adapter --release --locked
