@@ -530,8 +530,13 @@ mod tests {
                 K::DoubleFrag,
                 K::LeadChange,
                 K::FlagTaken,
-                K::NextUp
+                K::NextUp,
+                K::FilingIncident,
             ]
+        );
+        assert_eq!(
+            serde_json::to_string(&K::FilingIncident).unwrap(),
+            "\"filing_incident\""
         );
         assert!(K::TicketsLow.big() && !K::TicketsLow.always());
         assert!(K::NextUp.always());
