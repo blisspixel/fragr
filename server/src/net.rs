@@ -863,6 +863,7 @@ async fn close_with_error(
         stream,
         rejection,
         tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode::Policy,
+        Duration::from_secs(2),
     )
     .await
 }
@@ -872,6 +873,7 @@ async fn close_with_error_code(
     mut stream: futures_util::stream::SplitStream<ServerSocket>,
     rejection: ServerMessage,
     code: tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode,
+    echo_wait: Duration,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let reason = match &rejection {
         ServerMessage::Error { code, .. } => code.clone(),
@@ -888,7 +890,7 @@ async fn close_with_error_code(
         },
     )))
     .await?;
-    let _ = tokio::time::timeout(std::time::Duration::from_secs(2), async {
+    let _ = tokio::time::timeout(echo_wait, async {
         while let Some(Ok(message)) = stream.next().await {
             if message.is_close() {
                 break;
@@ -2934,9 +2936,14 @@ async fn handle_connection(
                 code: kick.code().into(),
                 message: kick.message().into(),
             };
+            let (echo_wait, outer_wait) = if matches!(kick, Kick::Shutdown) {
+                (Duration::from_millis(250), Duration::from_millis(500))
+            } else {
+                (Duration::from_secs(2), Duration::from_secs(3))
+            };
             let _ = tokio::time::timeout(
-                Duration::from_secs(3),
-                close_with_error_code(sink, ws_stream, reason, kick.close_code()),
+                outer_wait,
+                close_with_error_code(sink, ws_stream, reason, kick.close_code(), echo_wait),
             )
             .await;
         }
