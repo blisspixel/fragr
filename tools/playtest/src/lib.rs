@@ -2694,6 +2694,8 @@ pub async fn run(config: Config) -> Result<(Report, Observation), Error> {
         tick_trace: None,
         head_to_head: None,
         fun_metrics: config.fun_metrics.clone(),
+        idle_exit_seconds: None,
+        trusted_proxies: Vec::new(),
     };
     let server = tokio::spawn(async move {
         run_server(

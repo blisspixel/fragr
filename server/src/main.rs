@@ -264,6 +264,29 @@ struct Args {
     #[arg(long, help_heading = "Hosting and access", conflicts_with_all = ["local_mission", "local_run_preview", "bench", "bench_verify_trace"])]
     allow_list: Option<PathBuf>,
 
+    /// Reverse proxy IP or CIDR range allowed to supply `CF-Connecting-IP` or
+    /// `X-Forwarded-For` for client IP bans, allow lists and connection caps.
+    /// Repeatable. Empty (default) trusts only the TCP peer address.
+    #[arg(
+        long = "trust-proxy",
+        value_name = "CIDR",
+        value_parser = localexception_server::access::Network::parse,
+        help_heading = "Hosting and access",
+        conflicts_with_all = ["local_mission", "local_run_preview", "bench", "bench_verify_trace"]
+    )]
+    trust_proxy: Vec<localexception_server::access::Network>,
+
+    /// Drain open sockets and exit cleanly after this many seconds with no
+    /// connected human fighters (for scale-to-zero containers). Off by default.
+    #[arg(
+        long,
+        value_name = "SECONDS",
+        value_parser = clap::value_parser!(u64).range(1..=86400),
+        help_heading = "Hosting and access",
+        conflicts_with_all = ["desktop_host", "ready_line", "local_mission", "local_run_preview", "bench", "bench_verify_trace"]
+    )]
+    idle_exit_seconds: Option<u64>,
+
     /// Local venue desk on this terminal: status, who, kick, ban, say, stats,
     /// shows, next, map and rotation. Type help. Closing the input leaves the match running.
     #[arg(
@@ -516,6 +539,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         },
         head_to_head,
         fun_metrics,
+        idle_exit_seconds: args.idle_exit_seconds,
+        trusted_proxies: args.trust_proxy,
     };
     let started = if args.ready_line {
         localexception_server::local::serve_ready_line(options, std::io::stdin(), std::io::stdout())
@@ -1632,6 +1657,8 @@ mod tests {
                     tick_trace: None,
                     head_to_head: None,
                     fun_metrics: None,
+                    idle_exit_seconds: None,
+                    trusted_proxies: Vec::new(),
                 },
                 async move {
                     let _ = shutdown_rx.await;
@@ -1830,5 +1857,36 @@ mod tests {
         assert_eq!(args.bench, Some(16));
         assert!(args.bench_check && args.bench_assert);
         assert_eq!(args.bench_trace, Some(PathBuf::from("match.ndjson")));
+    }
+
+    #[test]
+    fn hosting_flags_parse_trust_proxy_and_idle_exit_seconds() {
+        let args = Args::try_parse_from([
+            "localexception-server",
+            "--trust-proxy",
+            "127.0.0.1/32",
+            "--trust-proxy",
+            "10.0.0.0/8",
+            "--idle-exit-seconds",
+            "600",
+        ])
+        .unwrap();
+        assert_eq!(args.trust_proxy.len(), 2);
+        assert_eq!(args.idle_exit_seconds, Some(600));
+        assert!(
+            Args::try_parse_from(["localexception-server", "--trust-proxy", "not-a-cidr"]).is_err()
+        );
+        assert!(
+            Args::try_parse_from(["localexception-server", "--idle-exit-seconds", "0"]).is_err()
+        );
+        assert!(Args::try_parse_from([
+            "localexception-server",
+            "--desktop-host",
+            "--bind",
+            "127.0.0.1:0",
+            "--idle-exit-seconds",
+            "60",
+        ])
+        .is_err());
     }
 }

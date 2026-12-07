@@ -3409,3 +3409,271 @@ async fn a_reader_moving_between_its_view_and_the_world_rebuilds_every_world() {
     assert!(read[2].contains(r#""sense":"hidden""#));
     assert!(!read[3].contains(r#""sense""#));
 }
+
+#[test]
+fn forwarded_ip_requires_trusted_proxy_and_resists_spoofing() {
+    let trusted = vec![
+        crate::access::Network::parse("127.0.0.1/32").unwrap(),
+        crate::access::Network::parse("10.0.0.0/8").unwrap(),
+    ];
+    let peer_trusted: IpAddr = "127.0.0.1".parse().unwrap();
+    let peer_untrusted: IpAddr = "198.51.100.7".parse().unwrap();
+
+    // Untrusted peer spoofing CF-Connecting-IP and X-Forwarded-For is ignored.
+    let spoof = b"GET / HTTP/1.1\r\nHost: x\r\nCF-Connecting-IP: 203.0.113.5\r\nX-Forwarded-For: 203.0.113.6\r\n\r\n";
+    assert_eq!(
+        resolve_forwarded_ip(spoof, peer_untrusted, &trusted),
+        peer_untrusted
+    );
+    assert_eq!(resolve_forwarded_ip(spoof, peer_trusted, &[]), peer_trusted);
+
+    // Trusted proxy honors CF-Connecting-IP first.
+    assert_eq!(
+        resolve_forwarded_ip(spoof, peer_trusted, &trusted),
+        "203.0.113.5".parse::<IpAddr>().unwrap()
+    );
+
+    // Multi-hop X-Forwarded-For walks right-to-left and picks the first untrusted hop,
+    // ignoring any client-prepended spoofed leftmost address.
+    let multi_hop =
+        b"GET / HTTP/1.1\r\nHost: x\r\nX-Forwarded-For: 1.2.3.4, 203.0.113.9, 10.1.2.3\r\n\r\n";
+    assert_eq!(
+        resolve_forwarded_ip(multi_hop, peer_trusted, &trusted),
+        "203.0.113.9".parse::<IpAddr>().unwrap()
+    );
+
+    // When every hop is trusted, the leftmost valid hop is returned.
+    let all_trusted = b"GET / HTTP/1.1\r\nHost: x\r\nX-Forwarded-For: 10.0.0.2, 127.0.0.1\r\n\r\n";
+    assert_eq!(
+        resolve_forwarded_ip(all_trusted, peer_trusted, &trusted),
+        "10.0.0.2".parse::<IpAddr>().unwrap()
+    );
+
+    // Malformed X-Forwarded-For falls back safely to the socket peer.
+    let bad = b"GET / HTTP/1.1\r\nHost: x\r\nX-Forwarded-For: not-an-ip, 203.0.113.9\r\n\r\n";
+    assert_eq!(
+        resolve_forwarded_ip(bad, peer_trusted, &trusted),
+        peer_trusted
+    );
+}
+
+async fn hello_with_header(
+    address: std::net::SocketAddr,
+    header_name: &'static str,
+    header_value: &str,
+    hello_json: &str,
+) -> tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>> {
+    use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+    let mut req = format!("ws://{address}/").into_client_request().unwrap();
+    req.headers_mut()
+        .insert(header_name, header_value.parse().unwrap());
+    let (mut ws, _) = tokio_tungstenite::connect_async(req).await.unwrap();
+    ws.send(Message::Text(hello_json.to_string().into()))
+        .await
+        .unwrap();
+    ws
+}
+
+#[tokio::test]
+async fn trusted_proxy_enforces_bans_against_forwarded_client_ip() {
+    let (tx, _commands) = game_channel();
+    let mut server = NetServer::bind("127.0.0.1:0", tx).await.unwrap();
+    let (_policy_tx, policy_rx) = watch::channel(policy_from("203.0.113.5 reason=abuser\n", None));
+    server.set_access(policy_rx);
+    server.set_trusted_proxies(vec![crate::access::Network::parse("127.0.0.1/32").unwrap()]);
+    let address = server.local_addr().unwrap();
+    let accept = tokio::spawn(server.accept_loop());
+
+    let hello_msg = r#"{"type":"hello","role":"spectator","name":"Watch","gameplay_version":1,"geometry_version":1}"#;
+    let mut banned = hello_with_header(address, "cf-connecting-ip", "203.0.113.5", hello_msg).await;
+    let (code, _) = closing_code(&mut banned).await;
+    assert_eq!(code, "address_banned");
+
+    let mut clean = hello_with_header(address, "cf-connecting-ip", "203.0.113.6", hello_msg).await;
+    let reply = timeout(Duration::from_secs(2), clean.next())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert!(matches!(
+        serde_json::from_str::<ServerMessage>(reply.to_text().unwrap()).unwrap(),
+        ServerMessage::Welcome { .. }
+    ));
+    accept.abort();
+}
+
+#[tokio::test]
+async fn server_shutdown_drains_connected_clients_with_server_shutdown_code() {
+    let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
+    let (stop_tx, stop_rx) = tokio::sync::oneshot::channel::<()>();
+    let server_task = tokio::spawn(async move {
+        let options = crate::run::ServerOptions {
+            bind: "127.0.0.1:0".into(),
+            bots: 0,
+            status_every_s: 0,
+            ..Default::default()
+        };
+        crate::run::run_server(
+            options,
+            async move {
+                let _ = stop_rx.await;
+            },
+            Some(ready_tx),
+        )
+        .await
+        .unwrap();
+    });
+    let address = timeout(Duration::from_secs(5), ready_rx)
+        .await
+        .unwrap()
+        .unwrap();
+
+    let spectator_hello = format!(
+        r#"{{"type":"hello","role":"spectator","name":"Watch","gameplay_version":{},"geometry_version":{}}}"#,
+        crate::protocol::GAMEPLAY_VERSION,
+        crate::protocol::GEOMETRY_VERSION
+    );
+    let mut watcher = hello(address, &spectator_hello).await;
+    let first_w = timeout(Duration::from_secs(2), watcher.next())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert!(matches!(
+        serde_json::from_str::<ServerMessage>(first_w.to_text().unwrap()).unwrap(),
+        ServerMessage::Welcome {
+            player_id: None,
+            ..
+        }
+    ));
+    let mut fighter = hello(
+        address,
+        &format!(
+            r#"{{"type":"hello","role":"human","name":"DrainTest","gameplay_version":{},"geometry_version":{}}}"#,
+            crate::protocol::GAMEPLAY_VERSION,
+            crate::protocol::GEOMETRY_VERSION
+        ),
+    )
+    .await;
+    // Wait for fighter welcome before triggering shutdown.
+    let first = timeout(Duration::from_secs(2), fighter.next())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert!(matches!(
+        serde_json::from_str::<ServerMessage>(first.to_text().unwrap()).unwrap(),
+        ServerMessage::Welcome { .. }
+    ));
+
+    let _ = stop_tx.send(());
+
+    let read_shutdown = |mut ws: tokio_tungstenite::WebSocketStream<
+        tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>,
+    >| async move {
+        let mut saw_error = false;
+        let mut saw_away = false;
+        let _ = timeout(Duration::from_secs(3), async {
+            while let Some(Ok(frame)) = ws.next().await {
+                match frame {
+                    Message::Text(text) => {
+                        if let Ok(ServerMessage::Error { code, .. }) = serde_json::from_str(&text) {
+                            if code == "server_shutdown" {
+                                saw_error = true;
+                            }
+                        }
+                    }
+                    Message::Close(Some(close)) => {
+                        if close.code
+                            == tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode::Away
+                            && close.reason == "server_shutdown"
+                        {
+                            saw_away = true;
+                        }
+                        break;
+                    }
+                    Message::Close(None) => break,
+                    _ => {}
+                }
+            }
+        })
+        .await;
+        (saw_error, saw_away)
+    };
+    let (w_res, f_res) = tokio::join!(read_shutdown(watcher), read_shutdown(fighter));
+    assert_eq!(
+        w_res,
+        (true, true),
+        "spectator must receive server_shutdown + Away close"
+    );
+    assert_eq!(
+        f_res,
+        (true, true),
+        "fighter must receive server_shutdown + Away close"
+    );
+    timeout(Duration::from_secs(5), server_task)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+#[tokio::test]
+async fn idle_exit_seconds_drains_spectator_and_stops_when_no_humans_present() {
+    let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
+    let server_task = tokio::spawn(async move {
+        let options = crate::run::ServerOptions {
+            bind: "127.0.0.1:0".into(),
+            bots: 2,
+            status_every_s: 0,
+            idle_exit_seconds: Some(1),
+            ..Default::default()
+        };
+        crate::run::run_server(options, std::future::pending::<()>(), Some(ready_tx))
+            .await
+            .unwrap();
+    });
+    let address = timeout(Duration::from_secs(5), ready_rx)
+        .await
+        .unwrap()
+        .unwrap();
+    let spectator_hello = format!(
+        r#"{{"type":"hello","role":"spectator","name":"Watch","gameplay_version":{},"geometry_version":{}}}"#,
+        crate::protocol::GAMEPLAY_VERSION,
+        crate::protocol::GEOMETRY_VERSION
+    );
+    let mut watcher = hello(address, &spectator_hello).await;
+    let first_w = timeout(Duration::from_secs(2), watcher.next())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert!(matches!(
+        serde_json::from_str::<ServerMessage>(first_w.to_text().unwrap()).unwrap(),
+        ServerMessage::Welcome {
+            player_id: None,
+            ..
+        }
+    ));
+    let mut saw_shutdown = false;
+    let _ = timeout(Duration::from_secs(5), async {
+        while let Some(Ok(frame)) = watcher.next().await {
+            if let Message::Text(text) = frame {
+                if let Ok(ServerMessage::Error { code, .. }) = serde_json::from_str(&text) {
+                    if code == "server_shutdown" {
+                        saw_shutdown = true;
+                        break;
+                    }
+                }
+            }
+        }
+    })
+    .await;
+    assert!(
+        saw_shutdown,
+        "idle exit must drain spectator with server_shutdown"
+    );
+    timeout(Duration::from_secs(5), server_task)
+        .await
+        .unwrap()
+        .unwrap();
+}
