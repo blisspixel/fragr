@@ -220,8 +220,12 @@ struct Cli {
     #[arg(long, default_value_t = 4)]
     traffic_bots: usize,
     /// The `localexception-server` binary to stress. Defaults to the one beside this tool.
-    #[arg(long)]
+    #[arg(long, conflicts_with = "traffic_target")]
     traffic_server: Option<PathBuf>,
+    /// Connect `--traffic` to an already-running server (`ws://host:port` or
+    /// `host:port`) instead of spawning a local process.
+    #[arg(long, requires = "traffic", conflicts_with = "traffic_server")]
+    traffic_target: Option<String>,
     /// Deterministic lag-compensation matrix: in-process, no sockets. A still
     /// shooter fires at a strafer it drew where the client's interpolation
     /// would, at 0, 50, 100 and 150 ms round trips, with and without the
@@ -478,11 +482,23 @@ fn soak_config(cli: &Cli) -> Result<localexception_playtest::soak::SoakConfig, S
 fn traffic_config(cli: &Cli) -> Result<localexception_playtest::traffic::TrafficConfig, String> {
     let map = localexception_server::sim::MapKind::from_cli(&cli.map)
         .ok_or_else(|| format!("invalid --map {:?}", cli.map))?;
-    let binary = cli
-        .traffic_server
-        .clone()
-        .or_else(localexception_playtest::soak::default_server_binary)
-        .ok_or("no localexception-server beside this tool; build it or pass --traffic-server")?;
+    let target = cli
+        .traffic_target
+        .as_deref()
+        .map(localexception_playtest::traffic::parse_target_addr)
+        .transpose()?;
+    let launch = if target.is_some() {
+        localexception_playtest::soak::Launch::InProcess
+    } else {
+        let binary = cli
+            .traffic_server
+            .clone()
+            .or_else(localexception_playtest::soak::default_server_binary)
+            .ok_or(
+                "no localexception-server beside this tool; build it or pass --traffic-server",
+            )?;
+        localexception_playtest::soak::Launch::Binary(binary)
+    };
     let report = if cli.report.as_path() == Path::new(".agents/playtest/report.json") {
         PathBuf::from(".agents/traffic/report.json")
     } else {
@@ -497,7 +513,8 @@ fn traffic_config(cli: &Cli) -> Result<localexception_playtest::traffic::Traffic
         burst: cli.traffic_burst,
         map,
         seed: cli.seed,
-        launch: localexception_playtest::soak::Launch::Binary(binary),
+        launch,
+        target,
         report,
     })
 }
@@ -2086,5 +2103,25 @@ mod tests {
         let bad =
             Cli::try_parse_from(["localexception-playtest", "--traffic", "--map", "moon"]).unwrap();
         assert!(traffic_config(&bad).is_err());
+        let remote = Cli::try_parse_from([
+            "localexception-playtest",
+            "--traffic",
+            "--traffic-target",
+            "ws://127.0.0.1:6767",
+        ])
+        .unwrap();
+        assert_eq!(
+            traffic_config(&remote).unwrap().target,
+            Some("127.0.0.1:6767".parse().unwrap())
+        );
+        assert!(Cli::try_parse_from([
+            "localexception-playtest",
+            "--traffic",
+            "--traffic-target",
+            "ws://127.0.0.1:6767",
+            "--traffic-server",
+            "server-under-test",
+        ])
+        .is_err());
     }
 }

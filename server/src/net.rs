@@ -390,6 +390,8 @@ enum StopSignal {
     SeatPassed,
     /// The writer saw a ping go unanswered too long: `idle_timeout`.
     Idle,
+    /// The server is shutting down cleanly (`SIGTERM`, `Ctrl+C`, or idle exit).
+    Shutdown,
 }
 
 /// One text frame is a hello, an action, or a short spoken line. 64 KiB is
@@ -543,6 +545,8 @@ enum Kick {
     },
     /// Duel winner-stays: this fighter lost and passed the seat to the line.
     SeatPassed,
+    /// The server is shutting down cleanly.
+    Shutdown,
 }
 
 impl Kick {
@@ -555,6 +559,7 @@ impl Kick {
             Kick::Venue { banned: true } => "address_banned",
             Kick::Venue { banned: false } => "venue_kick",
             Kick::SeatPassed => "duel_seat_passed",
+            Kick::Shutdown => "server_shutdown",
         }
     }
 
@@ -567,6 +572,7 @@ impl Kick {
             Kick::Venue { banned: true } => refusal_message("address_banned"),
             Kick::Venue { banned: false } => "The venue asked you to step outside.",
             Kick::SeatPassed => "Winner stays. You are back in the line.",
+            Kick::Shutdown => "Server is shutting down.",
         }
     }
 
@@ -581,7 +587,16 @@ impl Kick {
                 "ban"
             }
             Kick::SeatPassed => "seat_passed",
+            Kick::Shutdown => "server_shutdown",
             _ => "kick",
+        }
+    }
+
+    fn close_code(&self) -> tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode {
+        use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
+        match self {
+            Kick::Shutdown => CloseCode::Away,
+            _ => CloseCode::Policy,
         }
     }
 }
@@ -839,9 +854,24 @@ async fn reject_connection(
 /// Complete the close handshake before dropping TCP, so a client polling less
 /// often than the server can still read its admission error. Bound silent peers.
 async fn close_with_error(
+    sink: futures_util::stream::SplitSink<ServerSocket, Message>,
+    stream: futures_util::stream::SplitStream<ServerSocket>,
+    rejection: ServerMessage,
+) -> Result<(), Box<dyn std::error::Error>> {
+    close_with_error_code(
+        sink,
+        stream,
+        rejection,
+        tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode::Policy,
+    )
+    .await
+}
+
+async fn close_with_error_code(
     mut sink: futures_util::stream::SplitSink<ServerSocket, Message>,
     mut stream: futures_util::stream::SplitStream<ServerSocket>,
     rejection: ServerMessage,
+    code: tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let reason = match &rejection {
         ServerMessage::Error { code, .. } => code.clone(),
@@ -853,7 +883,7 @@ async fn close_with_error(
     // The stable code also survives in the protocol's bounded close reason.
     sink.send(Message::Close(Some(
         tokio_tungstenite::tungstenite::protocol::CloseFrame {
-            code: tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode::Policy,
+            code,
             reason: reason.into(),
         },
     )))
@@ -936,6 +966,11 @@ impl ClientSession {
     /// This fighter lost a Duel round and passes the seat to the line.
     pub(crate) fn seat_passed(&self) {
         self.shutdown.send_replace(StopSignal::SeatPassed);
+    }
+
+    /// Ask this live client to close cleanly during server shutdown or idle exit.
+    pub(crate) fn shutdown_close(&self) {
+        self.shutdown.send_replace(StopSignal::Shutdown);
     }
 
     pub(crate) fn queue_depth(&self) -> usize {
@@ -1027,6 +1062,23 @@ pub struct NetServer {
     join_audience: Option<String>,
     spectator_tickets: bool,
     nonces: Arc<std::sync::Mutex<crate::join_ticket::NonceCache>>,
+    trusted_proxies: Arc<Vec<crate::access::Network>>,
+    active_sessions: Arc<std::sync::atomic::AtomicUsize>,
+}
+
+struct SessionCountGuard(Arc<std::sync::atomic::AtomicUsize>);
+
+impl SessionCountGuard {
+    fn enter(counter: Arc<std::sync::atomic::AtomicUsize>) -> Self {
+        counter.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+        Self(counter)
+    }
+}
+
+impl Drop for SessionCountGuard {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, std::sync::atomic::Ordering::AcqRel);
+    }
 }
 
 type AccessWatch = watch::Receiver<Arc<crate::access::AccessPolicy>>;
@@ -1345,7 +1397,19 @@ impl NetServer {
             nonces: Arc::new(std::sync::Mutex::new(
                 crate::join_ticket::NonceCache::default(),
             )),
+            trusted_proxies: Arc::new(Vec::new()),
+            active_sessions: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
         })
+    }
+
+    /// Trust `CF-Connecting-IP` and `X-Forwarded-For` headers only from these proxy networks.
+    pub fn set_trusted_proxies(&mut self, proxies: Vec<crate::access::Network>) {
+        self.trusted_proxies = Arc::new(proxies);
+    }
+
+    /// Live socket tasks still draining (including their shutdown close frames).
+    pub(crate) fn active_sessions(&self) -> Arc<std::sync::atomic::AtomicUsize> {
+        Arc::clone(&self.active_sessions)
     }
 
     pub(crate) fn share_population(&mut self, population: crate::admission_bounds::Population) {
@@ -1546,8 +1610,13 @@ impl NetServer {
                     let join_audience = self.join_audience.clone();
                     let spectator_tickets = self.spectator_tickets;
                     let nonces = Arc::clone(&self.nonces);
+                    let trusted_proxies = Arc::clone(&self.trusted_proxies);
+                    let active_sessions = Arc::clone(&self.active_sessions);
 
                     tokio::spawn(async move {
+                        let effective_ip =
+                            peek_forwarded_ip(&stream, addr.ip(), &trusted_proxies).await;
+                        let addr = std::net::SocketAddr::new(effective_ip, addr.port());
                         let verdict =
                             access
                                 .as_ref()
@@ -1607,6 +1676,7 @@ impl NetServer {
                             }
                         };
                         let limits = admission.limits;
+                        let _session_guard = SessionCountGuard::enter(active_sessions);
                         if let Err(e) = handle_connection(
                             stream,
                             game_tx,
@@ -1652,6 +1722,108 @@ impl NetServer {
             }
         }
     }
+}
+
+/// Maximum HTTP header bytes peeked when resolving a trusted proxy's forwarded IP.
+const PROXY_HEADER_PEEK_BYTES: usize = 4096;
+
+/// Resolve the real client IP from HTTP request headers when the TCP peer is a
+/// configured trusted reverse proxy. Untrusted peers always keep their socket IP.
+///
+/// Header precedence:
+/// 1. `CF-Connecting-IP` (single client address set by Cloudflare).
+/// 2. `X-Forwarded-For` (right-most hop not in `trusted`, or left-most valid IP
+///    when every hop is in `trusted`). Any unparseable hop falls back to `peer`.
+pub(crate) fn resolve_forwarded_ip(
+    headers_bytes: &[u8],
+    peer: IpAddr,
+    trusted: &[crate::access::Network],
+) -> IpAddr {
+    let canonical_peer = peer.to_canonical();
+    if trusted.is_empty() || !trusted.iter().any(|net| net.contains(canonical_peer)) {
+        return canonical_peer;
+    }
+    let header_end = headers_bytes
+        .windows(4)
+        .position(|w| w == b"\r\n\r\n")
+        .unwrap_or(headers_bytes.len());
+    let Ok(text) = std::str::from_utf8(&headers_bytes[..header_end]) else {
+        return canonical_peer;
+    };
+    let mut cf_ip: Option<IpAddr> = None;
+    let mut xff_hops: Vec<IpAddr> = Vec::new();
+    let mut xff_invalid = false;
+    for line in text.split("\r\n").skip(1) {
+        let Some((name, value)) = line.split_once(':') else {
+            continue;
+        };
+        let name = name.trim();
+        let value = value.trim();
+        if name.eq_ignore_ascii_case("cf-connecting-ip") {
+            if let Ok(ip) = value.parse::<IpAddr>() {
+                cf_ip = Some(ip.to_canonical());
+            }
+        } else if name.eq_ignore_ascii_case("x-forwarded-for") {
+            for raw in value.split(',') {
+                let token = raw.trim();
+                if token.is_empty() {
+                    continue;
+                }
+                match token.parse::<IpAddr>() {
+                    Ok(ip) => xff_hops.push(ip.to_canonical()),
+                    Err(_) => {
+                        xff_invalid = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if let Some(ip) = cf_ip {
+        return ip;
+    }
+    if xff_invalid || xff_hops.is_empty() {
+        return canonical_peer;
+    }
+    for &hop in xff_hops.iter().rev() {
+        if !trusted.iter().any(|net| net.contains(hop)) {
+            return hop;
+        }
+    }
+    xff_hops[0]
+}
+
+async fn peek_forwarded_ip(
+    stream: &TcpStream,
+    peer: IpAddr,
+    trusted: &[crate::access::Network],
+) -> IpAddr {
+    let canonical_peer = peer.to_canonical();
+    if trusted.is_empty() || !trusted.iter().any(|net| net.contains(canonical_peer)) {
+        return canonical_peer;
+    }
+    let mut buf = [0u8; PROXY_HEADER_PEEK_BYTES];
+    let mut seen = 0usize;
+    let deadline = tokio::time::Instant::now() + STATUS_CLASSIFY_BUDGET;
+    while tokio::time::Instant::now() < deadline {
+        let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
+        if remaining.is_zero() {
+            break;
+        }
+        match tokio::time::timeout(remaining, stream.peek(&mut buf)).await {
+            Ok(Ok(n)) if n > seen => {
+                seen = n;
+                if seen >= PROXY_HEADER_PEEK_BYTES
+                    || buf[..seen].windows(4).any(|w| w == b"\r\n\r\n")
+                {
+                    break;
+                }
+            }
+            Ok(Ok(_)) => break,
+            Ok(Err(_)) | Err(_) => break,
+        }
+    }
+    resolve_forwarded_ip(&buf[..seen], canonical_peer, trusted)
 }
 
 /// How long a new socket may sit before its first bytes decide status or a
@@ -1936,6 +2108,7 @@ async fn read_session(
                     StopSignal::Venue { banned } => break Some(Kick::Venue { banned }),
                     StopSignal::SeatPassed => break Some(Kick::SeatPassed),
                     StopSignal::Idle => break Some(Kick::Idle),
+                    StopSignal::Shutdown => break Some(Kick::Shutdown),
                 }
             }
             changed = async {
@@ -2763,7 +2936,7 @@ async fn handle_connection(
             };
             let _ = tokio::time::timeout(
                 Duration::from_secs(3),
-                close_with_error(sink, ws_stream, reason),
+                close_with_error_code(sink, ws_stream, reason, kick.close_code()),
             )
             .await;
         }
