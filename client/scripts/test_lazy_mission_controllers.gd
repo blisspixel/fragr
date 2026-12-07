@@ -3,6 +3,8 @@ extends SceneTree
 var _failures: int = 0
 
 func _initialize() -> void:
+	set_meta("fragr_automated", true)
+	set_meta("localexception_settings_path", "")
 	call_deferred("_run")
 
 func _check(condition: bool, message: String) -> void:
@@ -47,8 +49,10 @@ func _run() -> void:
 	game._ensure_mission_controllers(MissionState.STILL_HERE_ID)
 	_check(game.get("still_here") != null, "epilogue must allocate still_here")
 
+	var retirement: ClientRetirement = ClientRetirement.for_tree(self)
 	game.queue_free()
 	await process_frame
+	await retirement.drain()
 	if _failures == 0:
 		print("test_lazy_mission_controllers: PASS (main.tscn ready %d us)" % ready_us)
 		quit(0)
