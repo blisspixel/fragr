@@ -4,6 +4,13 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.38 - 2026-12-07
+
+- Eliminated redundant per-snapshot 3D nameplate mesh rebuilds (`Label3D.text`) in `player_pawn.gd`, increasing measured 1280x720 Vulkan Forward+ frame rates on RTX 4090 by 39% to 86% across Low, Medium and High presets and cutting p99 frame times by 31% to 44%.
+- Balanced Low Water 5v5 Sabotage Site A defender holds off the exposed ambulance-gate line of fire, bringing Site A from 64.1% to 52.6% and overall attacker wins to 49.2% across 96 seeded matches (4,492 rounds; Site B 46.0%).
+- Added opt-in friendly-fire night playlist support (`--playlist --friendly-fire`, applying friendly fire to team-mode shows while leaving free-for-all unchanged) and a `filing_incident` Host caption when a teammate falls to friendly fire (English plus draft `es`, `pt_BR` and `zh_CN` catalogs).
+- Added `cap_drop: [ALL]` to `compose.yaml` for container hardening and updated `docs/ROADMAP.md` 1.0 bar status.
+
 ## v0.99.37 - 2026-12-07
 
 - Added a **Language** setting under **Settings > Accessibility** (defaulting to **System** with full region and script resolution, such as `pt_BR` and `zh_CN`), plus a `--locale` command-line override.

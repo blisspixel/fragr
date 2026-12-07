@@ -1869,6 +1869,7 @@ mod tests {
             map_rotate: false,
             map_off: Vec::new(),
             playlist: false,
+            playlist_friendly_fire: false,
             solo_broadcast: false,
             match_config: Some(MatchConfig {
                 rules: localexception_server::rules::RuleSet::new(mode, &[], false).unwrap(),

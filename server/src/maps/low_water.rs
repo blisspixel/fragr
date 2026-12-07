@@ -512,8 +512,8 @@ pub(super) fn sabotage() -> SabotageLayout {
         ],
         holds: [
             vec![
-                point(-21.0, 14.0),
-                point(-18.0, 18.0),
+                point(-24.0, 16.0),
+                point(-16.0, 17.0),
                 point(-22.0, 24.0),
                 point(-26.0, 24.0),
                 point(-17.0, 23.0),

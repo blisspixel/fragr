@@ -1522,17 +1522,32 @@ fn friendly_fire_is_off_by_default_and_a_team_kill_scores_nothing() {
     assert_eq!(shoot(&mut ff, a, c), WeaponType::Flechette.damage());
     ff.take_events();
     kill(&mut ff, a, c);
-    let frags: Vec<GameEvent> = events(&mut ff)
-        .into_iter()
+    let killed = events(&mut ff);
+    let frags: Vec<&GameEvent> = killed
+        .iter()
         .filter(|e| matches!(e, GameEvent::Frag { .. }))
         .collect();
     assert_eq!(frags.len(), 1);
     assert!(matches!(
-        &frags[0],
+        frags[0],
         GameEvent::Frag { killer_score: 0, killer_team: Some(k), victim_team: Some(v), .. } if k == v
     ));
     assert!(
-        matches!(&frags[0], GameEvent::Frag { killer_id: Some(k), victim_id: Some(v), weapon: Some(WeaponType::Flechette), .. } if *k == a && *v == c)
+        matches!(frags[0], GameEvent::Frag { killer_id: Some(k), victim_id: Some(v), weapon: Some(WeaponType::Flechette), .. } if *k == a && *v == c)
+    );
+    assert!(
+        killed.iter().any(|e| matches!(
+            e,
+            GameEvent::HostReaction {
+                kind: HostReactionKind::FilingIncident,
+                player: Some(k),
+                other: Some(v),
+                team: Some(_),
+                big: false,
+                ..
+            } if k == "F1" && v == "F3"
+        )),
+        "team kill should trigger a Host filing incident reaction: {killed:?}"
     );
     assert_eq!(ff.scores[&a], 0);
     assert_eq!(ff.team_scores.max(), 0);

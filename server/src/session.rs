@@ -119,9 +119,14 @@ impl GameSession {
     /// Night list: every arena's navigation is ready, and the first show is
     /// Larak Lot free-for-all. Map rotation stays off.
     pub fn with_playlist() -> Self {
+        Self::with_playlist_friendly_fire(false)
+    }
+
+    /// Night list with opt-in friendly fire applied to team-mode shows.
+    pub fn with_playlist_friendly_fire(friendly_fire: bool) -> Self {
         crate::maps::prepare_navigation(MapKind::ArenaDuel, true);
         let mut state = GameState::with_map(MapKind::ArenaDuel, false);
-        state.arm_night_playlist();
+        state.arm_night_playlist_with_friendly_fire(friendly_fire);
         Self::with_state(state)
     }
 

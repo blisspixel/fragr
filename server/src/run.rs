@@ -166,6 +166,8 @@ pub struct ServerOptions {
     pub map_off: Vec<MapKind>,
     /// Built-in night list. The process stays up and changes map and mode.
     pub playlist: bool,
+    /// Opt-in friendly fire across every team-mode show in `--playlist`.
+    pub playlist_friendly_fire: bool,
     /// Match rules override (frag limit, timers). `None` keeps the defaults.
     pub match_config: Option<MatchConfig>,
     /// Seed for the simulation's random stream, so a session can be reproduced.
@@ -226,6 +228,7 @@ impl Default for ServerOptions {
             map_rotate: false,
             map_off: Vec::new(),
             playlist: false,
+            playlist_friendly_fire: false,
             match_config: None,
             solo_broadcast: false,
             seed: 1,
@@ -331,6 +334,9 @@ async fn run_server_impl(
             "the night playlist owns the map and the mode for the life of the process".into(),
         );
     }
+    if !playlist && options.playlist_friendly_fire {
+        return Err("playlist friendly fire requires --playlist".into());
+    }
     if playlist {
         crate::sim::GameState::validate_night_playlist().map_err(std::io::Error::other)?;
     }
@@ -409,10 +415,13 @@ async fn run_server_impl(
         Some(crate::access::AccessControl::load(options.access.clone())?)
     };
     let authored = options.authored.clone();
+    let playlist_friendly_fire = options.playlist_friendly_fire;
     let mut session = tokio::task::spawn_blocking(move || -> std::io::Result<GameSession> {
         match authored {
             Some(source) => Ok(GameSession::with_authored_map(source.load()?)),
-            None if playlist => Ok(GameSession::with_playlist()),
+            None if playlist => Ok(GameSession::with_playlist_friendly_fire(
+                playlist_friendly_fire,
+            )),
             None => Ok(GameSession::with_map(map, rotate)),
         }
     })

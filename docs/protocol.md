@@ -3022,6 +3022,7 @@ in Sabotage.
 | `larak_lot_special` | yes | Larak Lot (map 1) only: four frags land across the lot within four seconds; at most once every 45 seconds of a round. Four by one fighter are a multikill instead | `player` the fighter whose frag tipped it, `team` their side |
 | `next_up` | no | Gameplay 59, Duel: the head of the line is called to a seat. Never held back | `player` the watcher called, `other` the winner who stays when a round passed the seat (absent for a free seat, which keys `HOST_REACTION_NEXT_UP_OPEN_<VARIANT>`) |
 | `tickets_low` | yes | Gameplay 59, Conquest: a side falls under `CONQUEST_BLEED_TICKETS` (25), once per side per round; a call held back by the spacing is made when the spacing allows | `team` the side (keys `_SIDE`) |
+| `filing_incident` | no | Friendly fire team kill: a fighter drops a teammate when `friendly_fire` is enabled | `player` the shooter, `other` the teammate, `team` their side |
 
 ## Implementation Notes
 

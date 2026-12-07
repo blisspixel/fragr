@@ -522,7 +522,8 @@ func update_state(state: Dictionary, snapshot_tick: int = 0):
 	
 	if label:
 		if is_campaign_companion:
-			label.text = "LATCH"
+			if label.text != "LATCH":
+				label.text = "LATCH"
 			label.modulate = LatchView.CYAN
 		else:
 			var score = int(state.get("score", 0))
@@ -1097,22 +1098,29 @@ func set_team_relation(relation: String) -> void:
 func _apply_plate() -> void:
 	if label == null:
 		return
+	var had_edge: bool = _plate_edge != null
 	_apply_plate_edge()
 	var bar: Sprite3D = NameplateLayout.vitals_bar(label)
-	NameplateLayout.style_plate(label)
+	if not had_edge or not label.no_depth_test or label.render_priority != NameplateLayout.PLATE_PRIORITY:
+		NameplateLayout.style_plate(label)
 	var mark: String = MatchRules.relation_mark(team_relation)
 	if mark != "":
-		label.text = mark
-		bar.visible = false
+		if label.text != mark:
+			label.text = mark
+		if bar.visible:
+			bar.visible = false
 		# The words carry the relation; the colour stays the fighter's own
 		# side, so Union red never marks a free foe.
 		label.modulate = MatchRules.team_label_color(team)
 		return
-	bar.visible = true
+	if not bar.visible:
+		bar.visible = true
 	NameplateLayout.paint_vitals(bar, hp, armor)
-	label.text = NameplateLayout.plate_text(player_name, behavior, _score_chip)
+	var next_text: String = NameplateLayout.plate_text(player_name, behavior, _score_chip)
 	if team != "":
-		label.text = "[" + MatchRules.team_short(team) + "] " + label.text
+		next_text = "[" + MatchRules.team_short(team) + "] " + next_text
+	if label.text != next_text:
+		label.text = next_text
 	if golden:
 		label.modulate = MatchRules.GOLD
 	elif team != "":

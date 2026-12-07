@@ -94,8 +94,9 @@ struct Args {
 
     /// Stay up and rotate the built-in night list of maps and modes.
     /// Sabotage plays its short match, including the half-time swap, before
-    /// the list moves. A fixed map, mode, mutator, or limit cannot combine.
-    #[arg(long, default_value_t = false, help_heading = "Match", conflicts_with_all = ["map", "map_rotate", "map_file", "local_mission", "desktop_host", "solo_broadcast", "mode", "mutators", "preset", "friendly_fire", "frag_limit", "capture_limit", "sabotage_format", "sabotage_five_v_five", "no_round_events", "bench", "bench_verify_trace", "campaign_run", "difficulty", "run_mode", "local_run_preview"])]
+    /// the list moves. Combines with `--friendly-fire` for an opt-in
+    /// friendly-fire night; a fixed map, mode, mutator, or limit cannot combine.
+    #[arg(long, default_value_t = false, help_heading = "Match", conflicts_with_all = ["map", "map_rotate", "map_file", "local_mission", "desktop_host", "solo_broadcast", "mode", "mutators", "preset", "frag_limit", "capture_limit", "sabotage_format", "sabotage_five_v_five", "no_round_events", "bench", "bench_verify_trace", "campaign_run", "difficulty", "run_mode", "local_run_preview"])]
     playlist: bool,
 
     /// Scrap League Solo Broadcast Episode 0 (Calibration / Larak Lot).
@@ -456,7 +457,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let rules = match localexception_server::rules::RuleSet::new(
         args.mode,
         &args.preset.stack(&args.mutators),
-        args.friendly_fire,
+        !args.playlist && args.friendly_fire,
     ) {
         Ok(rules) => rules,
         Err(error) => {
@@ -519,6 +520,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         map_rotate: args.map_rotate,
         map_off,
         playlist: args.playlist,
+        playlist_friendly_fire: args.playlist && args.friendly_fire,
         match_config,
         solo_broadcast: args.solo_broadcast,
         seed: args.seed,
@@ -1022,7 +1024,12 @@ mod tests {
     fn playlist_is_a_night_list_not_a_fixed_mode() {
         let args = Args::try_parse_from(["localexception-server", "--playlist"]).unwrap();
         assert!(args.playlist);
+        assert!(!args.friendly_fire);
         assert!(!args.map_rotate);
+        let ff_playlist =
+            Args::try_parse_from(["localexception-server", "--playlist", "--friendly-fire"])
+                .unwrap();
+        assert!(ff_playlist.playlist && ff_playlist.friendly_fire);
         for rejected in [
             &["localexception-server", "--playlist", "--map", "2"][..],
             &["localexception-server", "--playlist", "--mode", "tdm"][..],
@@ -1642,6 +1649,7 @@ mod tests {
                     map_rotate: false,
                     map_off: Vec::new(),
                     playlist: false,
+                    playlist_friendly_fire: false,
                     match_config: None,
                     solo_broadcast: false,
                     seed: 1,

@@ -2678,6 +2678,7 @@ pub async fn run(config: Config) -> Result<(Report, Observation), Error> {
         map_rotate: false,
         map_off: Vec::new(),
         playlist: false,
+        playlist_friendly_fire: false,
         match_config: Some(match_config),
         // A harness run is reproducible and quiet: the report is the output.
         seed: config.seed,
