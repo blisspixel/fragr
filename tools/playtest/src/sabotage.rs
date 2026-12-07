@@ -123,6 +123,18 @@ pub struct SurveyReport {
     pub deficit3_rate: Option<f64>,
     pub mean_round_seconds: f64,
     pub longest_round_seconds: f64,
+    /// Per-match simulation time limit in seconds.
+    #[serde(default)]
+    pub max_seconds: f64,
+    /// Matches that hit `max_ticks` without finishing.
+    #[serde(default)]
+    pub time_capped_matches: u32,
+    /// Unfinished matches where a group stood three rounds behind at any score.
+    #[serde(default)]
+    pub time_capped_deficit3: u32,
+    /// Rounds played targeting each site, as "a" or "b".
+    #[serde(default)]
+    pub rounds_by_site: BTreeMap<String, u32>,
 }
 
 fn reason_id(reason: SabotageReason) -> &'static str {
@@ -139,9 +151,25 @@ fn site_id(site: Option<SiteId>) -> String {
 
 /// Run every seed and fold the facts into one report.
 pub fn run_survey(config: &SurveyConfig) -> SurveyReport {
-    let mut report = SurveyReport::default();
-    for &seed in &config.seeds {
-        survey_seed(config, seed, &mut report);
+    let mut report = SurveyReport {
+        max_seconds: config.max_ticks as f64 / 20.0,
+        ..SurveyReport::default()
+    };
+    let workers = std::thread::available_parallelism().map_or(1, usize::from);
+    let mut parts: Vec<Option<SurveyReport>> = vec![None; config.seeds.len()];
+    for (chunk, slots) in config.seeds.chunks(workers).zip(parts.chunks_mut(workers)) {
+        std::thread::scope(|scope| {
+            for (&seed, slot) in chunk.iter().zip(slots.iter_mut()) {
+                scope.spawn(move || {
+                    let mut single = SurveyReport::default();
+                    survey_seed(config, seed, &mut single);
+                    *slot = Some(single);
+                });
+            }
+        });
+    }
+    for part in parts.into_iter().flatten() {
+        report.merge_seed(part);
     }
     let attacker = report
         .rounds
@@ -153,6 +181,9 @@ pub fn run_survey(config: &SurveyConfig) -> SurveyReport {
     for site in ["a", "b"] {
         let played: Vec<&RoundRecord> = report.rounds.iter().filter(|r| r.site == site).collect();
         if !played.is_empty() {
+            report
+                .rounds_by_site
+                .insert(site.to_string(), played.len() as u32);
             let won = played
                 .iter()
                 .filter(|r| r.winner == Some(Team::Coalition))
@@ -162,6 +193,12 @@ pub fn run_survey(config: &SurveyConfig) -> SurveyReport {
                 .insert(site.to_string(), won as f64 / played.len() as f64);
         }
     }
+    report.time_capped_matches = report.matches.iter().filter(|m| !m.finished).count() as u32;
+    report.time_capped_deficit3 = report
+        .matches
+        .iter()
+        .filter(|m| !m.finished && m.fell_behind_3)
+        .count() as u32;
     report.finish_comeback_counts();
     report.mean_round_seconds = report.rounds.iter().map(|r| r.seconds).sum::<f64>() / total as f64;
     report.longest_round_seconds = report.rounds.iter().map(|r| r.seconds).fold(0.0, f64::max);
@@ -169,6 +206,33 @@ pub fn run_survey(config: &SurveyConfig) -> SurveyReport {
 }
 
 impl SurveyReport {
+    fn merge_seed(&mut self, other: SurveyReport) {
+        let add_map = |dst: &mut BTreeMap<String, u32>, src: BTreeMap<String, u32>| {
+            for (k, v) in src {
+                *dst.entry(k).or_default() += v;
+            }
+        };
+        self.matches.extend(other.matches);
+        self.rounds.extend(other.rounds);
+        self.plants_started += other.plants_started;
+        self.plants += other.plants;
+        self.plants_interrupted += other.plants_interrupted;
+        self.defuses_started += other.defuses_started;
+        self.defuses += other.defuses;
+        self.detonations += other.detonations;
+        self.charge_drops += other.charge_drops;
+        self.charge_pickups += other.charge_pickups;
+        self.swaps += other.swaps;
+        add_map(&mut self.wins, other.wins);
+        add_map(&mut self.deaths, other.deaths);
+        add_map(&mut self.drop_callouts, other.drop_callouts);
+        add_map(&mut self.death_grid, other.death_grid);
+        add_map(&mut self.first_deaths_by_site, other.first_deaths_by_site);
+        add_map(&mut self.unarmed_at_live, other.unarmed_at_live);
+        add_map(&mut self.plants_by_site, other.plants_by_site);
+        add_map(&mut self.detonations_by_site, other.detonations_by_site);
+        add_map(&mut self.defuses_by_site, other.defuses_by_site);
+    }
     fn finish_comeback_counts(&mut self) {
         let completed = self.matches.iter().filter(|record| record.finished);
         let chances = |opening_only: bool| {
@@ -605,5 +669,22 @@ mod tests {
             ..SurveyConfig::default()
         });
         assert!(report.matches.is_empty() && report.rounds.is_empty());
+    }
+
+    #[test]
+    fn parallel_multi_seed_survey_preserves_seed_order_and_tracks_site_rounds() {
+        let report = run_survey(&SurveyConfig {
+            map: MapKind::Sector9,
+            seeds: vec![40, 41],
+            bots: 4,
+            max_ticks: 20 * 60 * 40,
+            ..SurveyConfig::default()
+        });
+        assert_eq!(report.max_seconds, 2400.0);
+        let seeds: Vec<u64> = report.matches.iter().map(|m| m.seed).collect();
+        assert_eq!(seeds, vec![40, 41]);
+        assert_eq!(report.time_capped_matches, 0);
+        let site_rounds: u32 = report.rounds_by_site.values().sum();
+        assert_eq!(site_rounds as usize, report.rounds.len());
     }
 }

@@ -190,6 +190,15 @@ pub(super) struct BotSenses {
     errand: Option<(usize, u64)>,
 }
 
+impl BotSenses {
+    /// Horizontal distance to the fighter's currently visible sensed target,
+    /// using the exact target observation available to the bot controller.
+    pub(crate) fn visible_target_distance(&self, bot_x: f32, bot_z: f32) -> Option<f32> {
+        let target = self.target.filter(|t| t.visible)?;
+        Some((target.feet[0] - bot_x).hypot(target.feet[2] - bot_z))
+    }
+}
+
 fn angle_difference(to: f32, from: f32) -> f32 {
     (to - from + PI).rem_euclid(TAU) - PI
 }
@@ -311,6 +320,10 @@ fn feet_of(player: &Player) -> [f32; 3] {
 }
 
 /// Whether `distance` sits in the band where `weapon` is the right gun.
+pub(crate) fn in_effective_band(weapon: WeaponType, distance: f32) -> bool {
+    in_band(weapon, distance)
+}
+
 fn in_band(weapon: WeaponType, distance: f32) -> bool {
     match weapon {
         WeaponType::Scatter => distance < 8.0,

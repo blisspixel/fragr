@@ -102,6 +102,9 @@ pub struct BotSurveyConfig {
     pub round_ticks: u32,
     /// The rung every surveyed bot plays at.
     pub skill: BotSkill,
+    /// Classify every Pistol shot and living tick by pre-shot primary
+    /// availability and target range (`docs/plans/agent-playtest-loop.md`).
+    pub pistol_audit: bool,
 }
 
 impl Default for BotSurveyConfig {
@@ -111,6 +114,7 @@ impl Default for BotSurveyConfig {
             seeds: (1..5).collect(),
             round_ticks: 20 * 150,
             skill: BotSkill::Regular,
+            pistol_audit: false,
         }
     }
 }
@@ -226,6 +230,248 @@ pub fn check_lot_targets(row: &ScenarioReport) -> Vec<String> {
     problems
 }
 
+/// Combat firearms other than the Pistol and melee: what counts as an owned primary.
+const PRIMARY_WEAPONS: [WeaponType; 7] = [
+    WeaponType::Flechette,
+    WeaponType::Repeater,
+    WeaponType::Rail,
+    WeaponType::Sniper,
+    WeaponType::Scatter,
+    WeaponType::Rocket,
+    WeaponType::Arc,
+];
+
+/// Shots, damage, kills and living fighter time attributed to one Pistol-audit case.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct PistolCaseMetrics {
+    pub shots: u64,
+    pub damage: u64,
+    pub kills: u64,
+    pub state_ticks: u64,
+    pub state_seconds: f64,
+}
+
+impl PistolCaseMetrics {
+    fn finalize(&mut self) {
+        self.state_seconds = self.state_ticks as f64 / 20.0;
+    }
+}
+
+/// Subdivision of `primary_unable` by why no owned primary could fire.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct PistolUnableSubdivision {
+    pub no_ammo: PistolCaseMetrics,
+    pub reloading: PistolCaseMetrics,
+    pub raising: PistolCaseMetrics,
+}
+
+/// Read-only Pistol-shot diagnosis for one scenario (`docs/plans/agent-playtest-loop.md`).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+pub struct PistolAuditRow {
+    pub pistol_shots: u64,
+    pub pistol_damage: u64,
+    pub pistol_kills: u64,
+    pub living_ticks: u64,
+    pub no_primary_owned: PistolCaseMetrics,
+    pub primary_unable: PistolCaseMetrics,
+    pub primary_unable_detail: PistolUnableSubdivision,
+    pub primary_out_of_band: PistolCaseMetrics,
+    pub suitable_primary_ready: PistolCaseMetrics,
+    pub insufficient_evidence: PistolCaseMetrics,
+    /// Usable primary weapons carried during out-of-band Pistol shots.
+    pub out_of_band_weapons: BTreeMap<String, u64>,
+    /// Usable primary weapons in band during suitable-primary-ready Pistol shots.
+    pub suitable_ready_weapons: BTreeMap<String, u64>,
+    /// Life-level accounting so one long-lived shooter cannot hide repeated early deaths.
+    pub lives_started: u64,
+    pub lives_died: u64,
+    pub lives_acquired_primary: u64,
+    pub lives_ended_before_primary: u64,
+    pub lives_ended_before_pickup: u64,
+    pub lives_ended_before_first_hit: u64,
+    pub lives_alive_at_horn: u64,
+    pub lives_with_pistol_shots: u64,
+    pub pistol_shots_per_life_max: u64,
+    pub pistol_shots_per_life_mean: f64,
+}
+
+impl PistolAuditRow {
+    fn case_mut(&mut self, case: PistolCase) -> &mut PistolCaseMetrics {
+        match case {
+            PistolCase::NoPrimaryOwned => &mut self.no_primary_owned,
+            PistolCase::PrimaryUnableNoAmmo => &mut self.primary_unable_detail.no_ammo,
+            PistolCase::PrimaryUnableReloading => &mut self.primary_unable_detail.reloading,
+            PistolCase::PrimaryUnableRaising => &mut self.primary_unable_detail.raising,
+            PistolCase::PrimaryOutOfBand => &mut self.primary_out_of_band,
+            PistolCase::SuitablePrimaryReady => &mut self.suitable_primary_ready,
+            PistolCase::InsufficientEvidence => &mut self.insufficient_evidence,
+        }
+    }
+
+    fn record_tick(&mut self, case: PistolCase) {
+        self.living_ticks += 1;
+        self.case_mut(case).state_ticks += 1;
+        if case.is_unable() {
+            self.primary_unable.state_ticks += 1;
+        }
+    }
+
+    fn record_shot(&mut self, case: PistolCase, weapons: &[WeaponType], damage: u64, killed: bool) {
+        self.pistol_shots += 1;
+        self.pistol_damage += damage;
+        self.pistol_kills += u64::from(killed);
+        let bucket = self.case_mut(case);
+        bucket.shots += 1;
+        bucket.damage += damage;
+        bucket.kills += u64::from(killed);
+        if case.is_unable() {
+            self.primary_unable.shots += 1;
+            self.primary_unable.damage += damage;
+            self.primary_unable.kills += u64::from(killed);
+        }
+        match case {
+            PistolCase::PrimaryOutOfBand => {
+                for weapon in weapons {
+                    *self
+                        .out_of_band_weapons
+                        .entry(weapon.name().to_string())
+                        .or_default() += 1;
+                }
+            }
+            PistolCase::SuitablePrimaryReady => {
+                for weapon in weapons {
+                    *self
+                        .suitable_ready_weapons
+                        .entry(weapon.name().to_string())
+                        .or_default() += 1;
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn finalize(&mut self) {
+        self.no_primary_owned.finalize();
+        self.primary_unable.finalize();
+        self.primary_unable_detail.no_ammo.finalize();
+        self.primary_unable_detail.reloading.finalize();
+        self.primary_unable_detail.raising.finalize();
+        self.primary_out_of_band.finalize();
+        self.suitable_primary_ready.finalize();
+        self.insufficient_evidence.finalize();
+        self.pistol_shots_per_life_mean = if self.lives_with_pistol_shots == 0 {
+            0.0
+        } else {
+            self.pistol_shots as f64 / self.lives_with_pistol_shots as f64
+        };
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PistolCase {
+    NoPrimaryOwned,
+    PrimaryUnableNoAmmo,
+    PrimaryUnableReloading,
+    PrimaryUnableRaising,
+    PrimaryOutOfBand,
+    SuitablePrimaryReady,
+    InsufficientEvidence,
+}
+
+impl PistolCase {
+    fn is_unable(self) -> bool {
+        matches!(
+            self,
+            Self::PrimaryUnableNoAmmo | Self::PrimaryUnableReloading | Self::PrimaryUnableRaising
+        )
+    }
+}
+
+#[derive(Debug, Clone)]
+struct PreTickWeaponState {
+    owned_primaries: Vec<WeaponType>,
+    usable_primaries: Vec<WeaponType>,
+    primary_raising: bool,
+    primary_reloading: bool,
+    pre_sensed_distance: Option<f32>,
+}
+
+impl PreTickWeaponState {
+    fn capture(player: &localexception_server::sim::Player, next_tick: u64) -> Self {
+        let mut owned_primaries = Vec::new();
+        let mut usable_primaries = Vec::new();
+        let mut primary_reloading = false;
+        let reloading_weapon = player.inventory.reloading_weapon();
+        let reload_finishes = player
+            .inventory
+            .reload_ready_at()
+            .is_some_and(|ready| next_tick >= ready);
+        for weapon in PRIMARY_WEAPONS {
+            if !player.inventory.owns(weapon) {
+                continue;
+            }
+            owned_primaries.push(weapon);
+            let finishes_now = reloading_weapon == Some(weapon) && reload_finishes;
+            if player.inventory.usable(weapon) || finishes_now {
+                usable_primaries.push(weapon);
+            } else if reloading_weapon == Some(weapon) || player.inventory.can_reload(weapon) {
+                primary_reloading = true;
+            }
+        }
+        let primary_raising = PRIMARY_WEAPONS.contains(&player.weapon)
+            && player
+                .weapon_ready_at()
+                .is_some_and(|ready| next_tick < ready);
+        Self {
+            owned_primaries,
+            usable_primaries,
+            primary_raising,
+            primary_reloading,
+            pre_sensed_distance: player.sensed_target_distance(),
+        }
+    }
+}
+
+fn classify_pistol_state(
+    state: &PreTickWeaponState,
+    target_distance: Option<f32>,
+) -> (PistolCase, Vec<WeaponType>) {
+    if state.owned_primaries.is_empty() {
+        return (PistolCase::NoPrimaryOwned, Vec::new());
+    }
+    if state.primary_raising {
+        return (PistolCase::PrimaryUnableRaising, Vec::new());
+    }
+    if state.usable_primaries.is_empty() {
+        if state.primary_reloading {
+            return (PistolCase::PrimaryUnableReloading, Vec::new());
+        }
+        return (PistolCase::PrimaryUnableNoAmmo, Vec::new());
+    }
+    let Some(distance) = target_distance else {
+        return (PistolCase::InsufficientEvidence, Vec::new());
+    };
+    let suitable: Vec<WeaponType> = state
+        .usable_primaries
+        .iter()
+        .copied()
+        .filter(|&weapon| localexception_server::sim::bot_weapon_in_band(weapon, distance))
+        .collect();
+    if !suitable.is_empty() {
+        (PistolCase::SuitablePrimaryReady, suitable)
+    } else {
+        (PistolCase::PrimaryOutOfBand, state.usable_primaries.clone())
+    }
+}
+
+#[derive(Default)]
+struct ActiveLife {
+    acquired_primary: bool,
+    claimed_pickup: bool,
+    landed_hit: bool,
+    pistol_shots: u64,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 pub struct BotSurveyReport {
     pub seeds: Vec<u64>,
@@ -234,6 +480,9 @@ pub struct BotSurveyReport {
     pub skill: String,
     pub round_seconds: f64,
     pub scenarios: Vec<ScenarioReport>,
+    /// Optional per-scenario Pistol-shot diagnosis (`--pistol-audit`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pistol_audit: Option<BTreeMap<String, PistolAuditRow>>,
 }
 
 /// The survey's own counts beside the shared match tally. Everything a
@@ -276,6 +525,7 @@ struct Tally {
     vehicle_ticks: u64,
     moving_windows: u64,
     dither_windows: u64,
+    pistol_audit: Option<PistolAuditRow>,
 }
 
 fn angle_difference(to: f32, from: f32) -> f32 {
@@ -381,11 +631,13 @@ pub fn run_bot_survey(config: &BotSurveyConfig) -> BotSurveyReport {
         round_seconds: f64::from(config.round_ticks) / 20.0,
         skill: config.skill.id().to_string(),
         scenarios: Vec::new(),
+        pistol_audit: None,
     };
     // Scenarios share nothing, so each folds on its own thread; the report
     // keeps the configured order and every row is the one a serial run gives.
     let workers = std::thread::available_parallelism().map_or(1, usize::from);
-    let mut rows: Vec<Option<ScenarioReport>> = vec![None; config.scenarios.len()];
+    let mut rows: Vec<Option<(ScenarioReport, Option<PistolAuditRow>)>> =
+        vec![None; config.scenarios.len()];
     for (chunk, slots) in config
         .scenarios
         .chunks(workers)
@@ -394,7 +646,10 @@ pub fn run_bot_survey(config: &BotSurveyConfig) -> BotSurveyReport {
         std::thread::scope(|scope| {
             for (scenario, slot) in chunk.iter().zip(slots.iter_mut()) {
                 scope.spawn(move || {
-                    let mut tally = Tally::default();
+                    let mut tally = Tally {
+                        pistol_audit: config.pistol_audit.then(PistolAuditRow::default),
+                        ..Tally::default()
+                    };
                     for &seed in &config.seeds {
                         survey_match(
                             *scenario,
@@ -404,12 +659,25 @@ pub fn run_bot_survey(config: &BotSurveyConfig) -> BotSurveyReport {
                             &mut tally,
                         );
                     }
-                    *slot = Some(fold(scenario, &tally));
+                    let audit = tally.pistol_audit.take().map(|mut row| {
+                        row.finalize();
+                        row
+                    });
+                    *slot = Some((fold(scenario, &tally), audit));
                 });
             }
         });
     }
-    report.scenarios = rows.into_iter().flatten().collect();
+    let mut audits = BTreeMap::new();
+    for (row, audit) in rows.into_iter().flatten() {
+        if let Some(audit_row) = audit {
+            audits.insert(row.scenario.clone(), audit_row);
+        }
+        report.scenarios.push(row);
+    }
+    if config.pistol_audit {
+        report.pistol_audit = Some(audits);
+    }
     report
 }
 
@@ -577,7 +845,42 @@ fn survey_match(
     let half = map.half_extent();
     let mut ended = false;
     let limit = u64::from(round_ticks) + 20 * 30;
+    let mut active_lives: HashMap<Uuid, ActiveLife> = HashMap::new();
+    let mut pre_states: HashMap<Uuid, PreTickWeaponState> = HashMap::new();
+    let finish_life = |audit: &mut PistolAuditRow, life: ActiveLife, died: bool| {
+        if died {
+            audit.lives_died += 1;
+            if !life.acquired_primary {
+                audit.lives_ended_before_primary += 1;
+            }
+            if !life.claimed_pickup {
+                audit.lives_ended_before_pickup += 1;
+            }
+            if !life.landed_hit {
+                audit.lives_ended_before_first_hit += 1;
+            }
+        } else {
+            audit.lives_alive_at_horn += 1;
+        }
+        if life.acquired_primary {
+            audit.lives_acquired_primary += 1;
+        }
+        if life.pistol_shots > 0 {
+            audit.lives_with_pistol_shots += 1;
+            audit.pistol_shots_per_life_max =
+                audit.pistol_shots_per_life_max.max(life.pistol_shots);
+        }
+    };
     while session.state.tick < limit && !ended {
+        if tally.pistol_audit.is_some() {
+            pre_states.clear();
+            let next_tick = session.state.tick + 1;
+            for player in &session.state.players {
+                if player.hp > 0 && player.respawn_timer.is_none() && !player.eliminated {
+                    pre_states.insert(player.id, PreTickWeaponState::capture(player, next_tick));
+                }
+            }
+        }
         let mut messages = session.tick_messages(0.05);
         messages.extend(
             session
@@ -609,6 +912,26 @@ fn survey_match(
                             *tally.owned_ticks.entry(gun.name().to_string()).or_default() += 1;
                         }
                     }
+                    if let Some(audit) = tally.pistol_audit.as_mut() {
+                        let life = active_lives.entry(player.id).or_insert_with(|| {
+                            audit.lives_started += 1;
+                            ActiveLife::default()
+                        });
+                        if PRIMARY_WEAPONS
+                            .iter()
+                            .any(|&gun| player.inventory.owns(gun))
+                        {
+                            life.acquired_primary = true;
+                        }
+                        if let Some(pre) = pre_states.get(&player.id) {
+                            let distance =
+                                player.sensed_target_distance().or(pre.pre_sensed_distance);
+                            let (case, _) = classify_pistol_state(pre, distance);
+                            audit.record_tick(case);
+                        } else {
+                            audit.record_tick(PistolCase::NoPrimaryOwned);
+                        }
+                    }
                 }
                 let armed = alive
                     && player.inventory.owns(WeaponType::Rocket)
@@ -638,18 +961,43 @@ fn survey_match(
             observer.message(&session, message);
             let live = observer.live();
             if let ServerMessage::Snapshot(snapshot) = message {
-                for shot in snapshot
-                    .shot_results
-                    .iter()
-                    .filter(|shot| live && shot.killed)
-                {
-                    if let (Some(trace), Some(zone)) = (&shot.trace, shot.zone) {
-                        *tally
-                            .weapon_kill_zones
-                            .entry(trace.weapon.name().to_string())
-                            .or_default()
-                            .entry(zone_name(zone).to_string())
-                            .or_default() += 1;
+                for shot in snapshot.shot_results.iter().filter(|_| live) {
+                    if let Some(trace) = &shot.trace {
+                        if shot.killed {
+                            if let Some(zone) = shot.zone {
+                                *tally
+                                    .weapon_kill_zones
+                                    .entry(trace.weapon.name().to_string())
+                                    .or_default()
+                                    .entry(zone_name(zone).to_string())
+                                    .or_default() += 1;
+                            }
+                        }
+                        if trace.weapon == WeaponType::Tack {
+                            if let Some(audit) = tally.pistol_audit.as_mut() {
+                                let (case, weapons) = pre_states
+                                    .get(&shot.shooter_id)
+                                    .map(|pre| {
+                                        let distance = session
+                                            .state
+                                            .players
+                                            .iter()
+                                            .find(|p| p.id == shot.shooter_id)
+                                            .and_then(|p| p.sensed_target_distance())
+                                            .or(pre.pre_sensed_distance);
+                                        classify_pistol_state(pre, distance)
+                                    })
+                                    .unwrap_or((PistolCase::InsufficientEvidence, Vec::new()));
+                                let damage = u64::try_from(shot.damage.max(0)).unwrap_or(0);
+                                audit.record_shot(case, &weapons, damage, shot.killed);
+                                let life =
+                                    active_lives.entry(shot.shooter_id).or_insert_with(|| {
+                                        audit.lives_started += 1;
+                                        ActiveLife::default()
+                                    });
+                                life.pistol_shots += 1;
+                            }
+                        }
                     }
                 }
             }
@@ -663,6 +1011,9 @@ fn survey_match(
                     ..
                 } if live && shooter_id != target_id => {
                     let (shooter_id, target_id) = (*shooter_id, *target_id);
+                    if let Some(life) = active_lives.get_mut(&shooter_id) {
+                        life.landed_hit = true;
+                    }
                     let shooters = last_hit.entry(target_id).or_default();
                     let fresh = shooters
                         .get(&shooter_id)
@@ -714,10 +1065,21 @@ fn survey_match(
                             tally.focus_frags += 1;
                         }
                     }
+                    if let (Some(audit), Some(life)) =
+                        (tally.pistol_audit.as_mut(), active_lives.remove(&victim_id))
+                    {
+                        finish_life(audit, life, true);
+                    }
                 }
                 GameEvent::Pickup {
-                    pickup_id, weapon, ..
+                    player_id,
+                    pickup_id,
+                    weapon,
+                    ..
                 } if live => {
+                    if let Some(life) = active_lives.get_mut(player_id) {
+                        life.claimed_pickup = true;
+                    }
                     if let Some(claims) = tally.pad_claims.get_mut(pickup_id.as_str()) {
                         *claims += 1;
                     }
@@ -725,6 +1087,13 @@ fn survey_match(
                         && weapon == WeaponType::Rocket.name()
                     {
                         tally.rocket_drop_claims += 1;
+                    }
+                }
+                GameEvent::RoundEnd { .. } => {
+                    if let Some(audit) = tally.pistol_audit.as_mut() {
+                        for (_, life) in active_lives.drain() {
+                            finish_life(audit, life, false);
+                        }
                     }
                 }
                 GameEvent::Speak { team: Some(_), .. } if live => {
@@ -737,6 +1106,11 @@ fn survey_match(
         // mode is one round, over when it ends.
         if !rounds && observer.finished() {
             ended = true;
+        }
+    }
+    if let Some(audit) = tally.pistol_audit.as_mut() {
+        for (_, life) in active_lives.drain() {
+            finish_life(audit, life, false);
         }
     }
     tally.moving_windows += dither.moving;
@@ -1099,5 +1473,164 @@ mod tests {
             ..good
         };
         assert_eq!(check_map_targets(&quick, GameMode::Tdm).len(), 1);
+    }
+
+    #[test]
+    fn pistol_audit_classifies_all_five_cases_and_unable_subdivisions() {
+        let base = PreTickWeaponState {
+            owned_primaries: Vec::new(),
+            usable_primaries: Vec::new(),
+            primary_raising: false,
+            primary_reloading: false,
+            pre_sensed_distance: None,
+        };
+        assert_eq!(
+            classify_pistol_state(&base, Some(10.0)),
+            (PistolCase::NoPrimaryOwned, Vec::new())
+        );
+
+        let raising = PreTickWeaponState {
+            owned_primaries: vec![WeaponType::Flechette],
+            usable_primaries: vec![WeaponType::Flechette],
+            primary_raising: true,
+            primary_reloading: false,
+            pre_sensed_distance: Some(12.0),
+        };
+        assert_eq!(
+            classify_pistol_state(&raising, Some(12.0)),
+            (PistolCase::PrimaryUnableRaising, Vec::new())
+        );
+
+        let reloading = PreTickWeaponState {
+            owned_primaries: vec![WeaponType::Flechette],
+            usable_primaries: Vec::new(),
+            primary_raising: false,
+            primary_reloading: true,
+            pre_sensed_distance: Some(12.0),
+        };
+        assert_eq!(
+            classify_pistol_state(&reloading, Some(12.0)),
+            (PistolCase::PrimaryUnableReloading, Vec::new())
+        );
+
+        let no_ammo = PreTickWeaponState {
+            owned_primaries: vec![WeaponType::Flechette],
+            usable_primaries: Vec::new(),
+            primary_raising: false,
+            primary_reloading: false,
+            pre_sensed_distance: Some(12.0),
+        };
+        assert_eq!(
+            classify_pistol_state(&no_ammo, Some(12.0)),
+            (PistolCase::PrimaryUnableNoAmmo, Vec::new())
+        );
+
+        let out_of_band = PreTickWeaponState {
+            owned_primaries: vec![WeaponType::Scatter],
+            usable_primaries: vec![WeaponType::Scatter],
+            primary_raising: false,
+            primary_reloading: false,
+            pre_sensed_distance: Some(18.0),
+        };
+        assert_eq!(
+            classify_pistol_state(&out_of_band, Some(18.0)),
+            (PistolCase::PrimaryOutOfBand, vec![WeaponType::Scatter])
+        );
+
+        let suitable = PreTickWeaponState {
+            owned_primaries: vec![WeaponType::Scatter, WeaponType::Flechette],
+            usable_primaries: vec![WeaponType::Scatter, WeaponType::Flechette],
+            primary_raising: false,
+            primary_reloading: false,
+            pre_sensed_distance: Some(14.0),
+        };
+        assert_eq!(
+            classify_pistol_state(&suitable, Some(14.0)),
+            (
+                PistolCase::SuitablePrimaryReady,
+                vec![WeaponType::Flechette]
+            )
+        );
+
+        assert_eq!(
+            classify_pistol_state(&suitable, None),
+            (PistolCase::InsufficientEvidence, Vec::new())
+        );
+    }
+
+    #[test]
+    fn pistol_audit_reproduces_ordinary_report_and_sums_consistently() {
+        let base_cfg = BotSurveyConfig {
+            scenarios: vec![Scenario {
+                mode: GameMode::Ffa,
+                map: MapKind::ArenaDuel.id(),
+                bots: 6,
+            }],
+            seeds: vec![1],
+            round_ticks: 20 * 45,
+            skill: BotSkill::Regular,
+            pistol_audit: false,
+        };
+        let plain = run_bot_survey(&base_cfg);
+        assert!(plain.pistol_audit.is_none());
+        let plain_json = serde_json::to_string(&plain).unwrap();
+        assert!(!plain_json.contains("pistol_audit"));
+
+        let audited = run_bot_survey(&BotSurveyConfig {
+            pistol_audit: true,
+            ..base_cfg
+        });
+        assert_eq!(
+            audited.scenarios, plain.scenarios,
+            "instrumentation must not alter the ordinary survey report"
+        );
+        let audit = audited
+            .pistol_audit
+            .as_ref()
+            .and_then(|map| map.get(&lot_scenario().label()))
+            .expect("audit row present");
+        assert!(audit.pistol_shots > 0, "{audit:?}");
+        assert_eq!(
+            audit.primary_unable.shots,
+            audit.primary_unable_detail.no_ammo.shots
+                + audit.primary_unable_detail.reloading.shots
+                + audit.primary_unable_detail.raising.shots
+        );
+        assert_eq!(
+            audit.pistol_shots,
+            audit.no_primary_owned.shots
+                + audit.primary_unable.shots
+                + audit.primary_out_of_band.shots
+                + audit.suitable_primary_ready.shots
+                + audit.insufficient_evidence.shots
+        );
+        assert_eq!(
+            audit.pistol_damage,
+            audit.no_primary_owned.damage
+                + audit.primary_unable.damage
+                + audit.primary_out_of_band.damage
+                + audit.suitable_primary_ready.damage
+                + audit.insufficient_evidence.damage
+        );
+        assert_eq!(
+            audit.pistol_kills,
+            audit.no_primary_owned.kills
+                + audit.primary_unable.kills
+                + audit.primary_out_of_band.kills
+                + audit.suitable_primary_ready.kills
+                + audit.insufficient_evidence.kills
+        );
+        assert_eq!(
+            audit.living_ticks,
+            audit.no_primary_owned.state_ticks
+                + audit.primary_unable.state_ticks
+                + audit.primary_out_of_band.state_ticks
+                + audit.suitable_primary_ready.state_ticks
+                + audit.insufficient_evidence.state_ticks
+        );
+        assert_eq!(
+            audit.lives_started,
+            audit.lives_died + audit.lives_alive_at_horn
+        );
     }
 }
