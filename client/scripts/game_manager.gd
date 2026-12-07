@@ -862,8 +862,9 @@ func _on_map_info(info: Dictionary) -> void:
 	if m20_waterworks != null:
 		m20_waterworks.configure_map(info)
 	# The refuge is a walk: no weapon, no vitals, no radio.
-	hud.set_walk_only(mission_id == MissionState.STILL_HERE_ID)
-	if mission_id == MissionState.STILL_HERE_ID and hud.has_method("hide_radio"):
+	if hud != null and hud.has_method("set_walk_only"):
+		hud.set_walk_only(mission_id == MissionState.STILL_HERE_ID)
+	if mission_id == MissionState.STILL_HERE_ID and hud != null and hud.has_method("hide_radio"):
 		hud.hide_radio()
 	if still_here != null:
 		still_here.configure_map(info)
