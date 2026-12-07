@@ -260,7 +260,7 @@ func _build_chrome() -> void:
 	_root.add_theme_constant_override("separation", 8)
 	_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_child(_root)
-	_scroll_back = _styled_button("Back", func() -> void: _show(_parent_page(_page)))
+	_scroll_back = _styled_button(tr("MENU_BACK"), func() -> void: _show(_parent_page(_page)))
 	_scroll_back.name = "MultiplayerBack"
 	_scroll_back.visible = false
 	column.add_child(_scroll_back)
@@ -482,18 +482,27 @@ func _process(delta: float) -> void:
 		if _local_match == null or _local_match.error_key.is_empty():
 			_status.text = _nav_hint()
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _root != null:
+		if _scroll_back != null:
+			_scroll_back.text = tr("MENU_BACK").to_upper()
+		if _status != null and (_local_match == null or _local_match.error_key.is_empty()):
+			_status.text = _nav_hint()
+		if _page != "settings":
+			_show(_page)
+
 func _page_main() -> void:
-	_button("Single Player", func() -> void: _show("single")).name = "SinglePlayer"
+	_button(tr("MENU_SINGLE_PLAYER"), func() -> void: _show("single")).name = "SinglePlayer"
 	if _local_host.state == LocalHost.State.RUNNING:
-		_button("Your match is running - Rejoin", func() -> void: _show("host")).name = "RejoinHosted"
+		_button(tr("MENU_REJOIN_HOSTED"), func() -> void: _show("host")).name = "RejoinHosted"
 	else:
-		_button("Multiplayer", func() -> void: _show("multi")).name = "Multiplayer"
-	_button("Your callsign", func() -> void: _open_profile("main")).name = "CallsignButton"
+		_button(tr("MENU_MULTIPLAYER"), func() -> void: _show("multi")).name = "Multiplayer"
+	_button(tr("MENU_YOUR_CALLSIGN"), func() -> void: _open_profile("main")).name = "CallsignButton"
 	_button(tr("RECORD_TITLE"), func() -> void: _show("records")).name = "ServiceRecordButton"
-	_button("Settings", func() -> void: _show("settings")).name = "Settings"
-	_button("Benchmark", func() -> void: _show("benchmark")).name = "Benchmark"
+	_button(tr("MENU_SETTINGS"), func() -> void: _show("settings")).name = "Settings"
+	_button(tr("MENU_BENCHMARK"), func() -> void: _show("benchmark")).name = "Benchmark"
 	_retune_notice()
-	_button("Quit", func() -> void: ClientRetirement.for_tree(get_tree()).request_quit()).name = "Quit"
+	_button(tr("MENU_QUIT"), func() -> void: ClientRetirement.for_tree(get_tree()).request_quit()).name = "Quit"
 
 func _page_single() -> void:
 	_label(tr("MENU_CAMPAIGN"))
@@ -599,7 +608,7 @@ func _page_single() -> void:
 				description = "M09_RUN_DESCRIPTION"
 		_label(tr(description))
 	_button(tr("MENU_PRACTICE_DEVELOPMENT"), func() -> void: _show("practice"))
-	_button("Back", func() -> void: _show("main"))
+	_button(tr("MENU_BACK"), func() -> void: _show("main"))
 
 func _page_practice() -> void:
 	var can_start: bool = _local_match.state in [LocalMatch.State.IDLE, LocalMatch.State.FAILED]
@@ -621,11 +630,11 @@ func _page_practice() -> void:
 	launch.name = "LaunchDevelopmentMission"
 	launch.disabled = not can_start
 	_label(tr("MENU_PRACTICE"))
-	_button("Calibration challenge", func() -> void: _launch("solo", LOOPBACK))
-	_button("Arena against bots", func() -> void: _launch("join", LOOPBACK))
-	_button("Watch the bots", func() -> void: _launch("spectate", LOOPBACK))
+	_button(tr("MENU_PRACTICE_CALIBRATION"), func() -> void: _launch("solo", LOOPBACK))
+	_button(tr("MENU_PRACTICE_ARENA"), func() -> void: _launch("join", LOOPBACK))
+	_button(tr("MENU_PRACTICE_WATCH"), func() -> void: _launch("spectate", LOOPBACK))
 	_label(tr("MENU_PRACTICE_SERVER"))
-	_button("Back", func() -> void: _show("single"))
+	_button(tr("MENU_BACK"), func() -> void: _show("single"))
 
 func _on_run_preview_changed() -> void:
 	_try_onward()
@@ -939,7 +948,7 @@ func _page_multi() -> void:
 	if not running:
 		_button(tr("HOST_CREATE"), func() -> void: _show("host")).name = "RunServer"
 		_choice_note(tr("MULTI_RUN_NOTE"), "RunNote")
-	_button("Back", func() -> void: _show("main")).name = "MultiBack"
+	_button(tr("MENU_BACK"), func() -> void: _show("main")).name = "MultiBack"
 
 ## One line under a choice. Muted, so the choices read as the controls and
 ## the notes as their explanation.
@@ -974,7 +983,7 @@ func _page_join() -> void:
 	_host_edit.custom_minimum_size = Vector2(0.0, 62.0)
 	_host_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	address_row.add_child(_host_edit)
-	var check: Button = _styled_button("Check host", _probe_host)
+	var check: Button = _styled_button(tr("JOIN_CHECK_HOST"), _probe_host)
 	check.name = "CheckHost"
 	check.custom_minimum_size.x = 230.0
 	address_row.add_child(check)
@@ -993,7 +1002,7 @@ func _page_join() -> void:
 	_saved_box.name = "SavedList"
 	_root.add_child(_saved_box)
 	_fill_server_lists()
-	_label("The host chooses the arena and rules. Watch first; join when you are ready.")
+	_label(tr("JOIN_WATCH_NOTE"))
 	_ensure_lan_listen()
 	if _local_host.state != LocalHost.State.RUNNING:
 		_probe_host()
@@ -1024,21 +1033,21 @@ func _build_selected_card() -> void:
 	_match_line.name = "MatchLine"
 	_match_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_match_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_match_line.text = "Check this address to join a different server." if _local_host.state == LocalHost.State.RUNNING else "Checking the host."
+	_match_line.text = tr("JOIN_CHECK_DIFFERENT") if _local_host.state == LocalHost.State.RUNNING else tr("JOIN_CHECKING_HOST")
 	body.add_child(_match_line)
 	var actions: HBoxContainer = HBoxContainer.new()
 	actions.name = "ServerActions"
 	actions.add_theme_constant_override("separation", 8)
 	body.add_child(actions)
-	_watch_button = _styled_button("Watch", func() -> void: _launch("spectate", _host_address()))
-	_join_button = _styled_button("Join", func() -> void: _launch("join", _host_address()))
+	_watch_button = _styled_button(tr("JOIN_WATCH"), func() -> void: _launch("spectate", _host_address()))
+	_join_button = _styled_button(tr("JOIN_JOIN"), func() -> void: _launch("join", _host_address()))
 	_watch_button.name = "Watch"
 	_join_button.name = "Join"
 	for action: Button in [_watch_button, _join_button]:
 		action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		action.disabled = true
 		actions.add_child(action)
-	_install_button = _styled_button("Install the latest and rejoin", _offer_install)
+	_install_button = _styled_button(tr("JOIN_INSTALL_LATEST"), _offer_install)
 	_install_button.name = "InstallLatest"
 	_install_button.visible = false
 	body.add_child(_install_button)
@@ -1264,7 +1273,7 @@ func _retune_notice() -> void:
 	var line: Label = _label(reason)
 	line.name = "RetuneReason"
 	line.add_theme_color_override("font_color", _palette.muted)
-	_button("Tune graphics again", func() -> void:
+	_button(tr("BENCH_TUNE_AGAIN"), func() -> void:
 		_show("benchmark")
 		_start_benchmark(false, true)).name = "TuneAgain"
 
@@ -1273,7 +1282,7 @@ func _retune_notice() -> void:
 func _page_benchmark() -> void:
 	var current: String = BenchmarkRun.preset_label(int(_settings.get_value("video", "quality")))
 	var record: Dictionary = _settings.get_value("video", "tune")
-	_heading("Rendered graphics benchmark on this computer", "BenchmarkPurpose")
+	_heading(tr("BENCH_PURPOSE"), "BenchmarkPurpose")
 	if not _benchmark_notice.is_empty():
 		_label(_benchmark_notice).name = "BenchmarkNotice"
 	var card: PanelContainer = PanelContainer.new()
@@ -1293,14 +1302,14 @@ func _page_benchmark() -> void:
 	var size: Vector2i = get_window().size if is_inside_tree() else Vector2i.ZERO
 	var adapter: String = RenderingServer.get_video_adapter_name()
 	for row: Array in [
-			["Scene", "Larak Lot, ten bots. One recorded fight, replayed for each preset under an automated camera."],
-			["Scored", "%d s per preset, after %d s of warm-up that is not scored." % [int(BenchmarkRun.SCORE_SECONDS), int(BenchmarkRun.PRIME_SECONDS)]],
-			["Takes", "%s only: about %s. Low, Medium and High: about %s." % [current, _minutes(BenchmarkRun.nominal_seconds(1)), _minutes(BenchmarkRun.nominal_seconds(3))]],
-			["Auto settings", "About %d s. Tries settings with the local server running, keeps the best look that holds %d fps, and says why." % [roundi(BenchmarkRun.tune_seconds() / 10.0) * 10, _settings.target_fps()]],
-			["Last tune", _tune_summary(record)],
-			["While it runs", "V-sync and the frame cap are off. {back} cancels. Your settings come back."],
-			["Results", "Average FPS, 1% low and frame-time spikes, saved as JSON and CSV."],
-			["This computer", "%s, %s, %d x %d." % [adapter if not adapter.is_empty() else "Graphics adapter not reported", RenderQuality.renderer_name(RenderingServer.get_current_rendering_method()), size.x, size.y]]]:
+			[tr("BENCH_ROW_SCENE"), tr("BENCH_SCENE_DESC")],
+			[tr("BENCH_ROW_SCORED"), tr("BENCH_SCORED_DESC").format({"score": int(BenchmarkRun.SCORE_SECONDS), "prime": int(BenchmarkRun.PRIME_SECONDS)})],
+			[tr("BENCH_ROW_TAKES"), tr("BENCH_TAKES_DESC").format({"current": current, "one": _minutes(BenchmarkRun.nominal_seconds(1)), "three": _minutes(BenchmarkRun.nominal_seconds(3))})],
+			[tr("BENCH_ROW_AUTO"), tr("BENCH_AUTO_DESC").format({"seconds": roundi(BenchmarkRun.tune_seconds() / 10.0) * 10, "fps": _settings.target_fps()})],
+			[tr("BENCH_ROW_LAST_TUNE"), _tune_summary(record)],
+			[tr("BENCH_ROW_WHILE"), tr("BENCH_WHILE_DESC")],
+			[tr("BENCH_ROW_RESULTS"), tr("BENCH_RESULTS_DESC")],
+			[tr("BENCH_ROW_COMPUTER"), tr("BENCH_COMPUTER_DESC").format({"adapter": adapter if not adapter.is_empty() else tr("BENCH_ADAPTER_UNKNOWN"), "renderer": RenderQuality.renderer_name(RenderingServer.get_current_rendering_method()), "w": size.x, "h": size.y})]]:
 		var key: Label = Label.new()
 		key.text = str(row[0]).to_upper()
 		key.add_theme_font_size_override("font_size", MenuTheme.BODY)
@@ -1319,19 +1328,19 @@ func _page_benchmark() -> void:
 		value.add_theme_color_override("font_color", _palette.text)
 		grid.add_child(value)
 	if _benchmark_pending and _local_host.state == LocalHost.State.STARTING:
-		_label("Starting a local match on this computer. A server you already left running for other people stays up.")
-		_button("Cancel", _cancel_benchmark).name = "CancelBenchmark"
+		_label(tr("BENCH_STARTING_LOCAL"))
+		_button(tr("MENU_CANCEL"), _cancel_benchmark).name = "CancelBenchmark"
 		return
 	if _local_host.state == LocalHost.State.FAILED and not _local_host.error_key.is_empty():
 		_label(tr(_local_host.error_key))
 	if _local_host.state not in [LocalHost.State.IDLE, LocalHost.State.FAILED]:
-		_label("Stop the server you started in this app before a benchmark.")
-		_button("Back", func() -> void: _show("main"))
+		_label(tr("BENCH_STOP_SERVER_FIRST"))
+		_button(tr("MENU_BACK"), func() -> void: _show("main"))
 		return
-	_button("Auto settings", func() -> void: _start_benchmark(false, true)).name = "AutoSettings"
-	_button("Run current quality (%s)" % current, func() -> void: _start_benchmark(false)).name = "RunBenchmark"
-	_button("Compare Low, Medium and High", func() -> void: _start_benchmark(true)).name = "CompareBenchmark"
-	_button("Back", func() -> void: _show("main"))
+	_button(tr("BENCH_BTN_AUTO"), func() -> void: _start_benchmark(false, true)).name = "AutoSettings"
+	_button(tr("BENCH_BTN_RUN_CURRENT").format({"current": current}), func() -> void: _start_benchmark(false)).name = "RunBenchmark"
+	_button(tr("BENCH_BTN_COMPARE"), func() -> void: _start_benchmark(true)).name = "CompareBenchmark"
+	_button(tr("MENU_BACK"), func() -> void: _show("main"))
 	var scope: Label = _label(tr("BENCH_SCOPE"))
 	scope.name = "BenchmarkScope"
 	scope.add_theme_color_override("font_color", _palette.muted)
@@ -1339,7 +1348,7 @@ func _page_benchmark() -> void:
 ## The saved tune in one line for the setup card.
 func _tune_summary(record: Dictionary) -> String:
 	if record.is_empty():
-		return "None yet."
+		return tr("BENCH_TUNE_NONE")
 	var lines: Array = record.get("lines", [])
 	var first: String = str(lines[0]) if not lines.is_empty() else RenderQuality.tier_name(int(record.get("tier", 0)))
 	var stale: String = AutoTune.stale_reason(record, HardwareProfile.read()) if DisplayServer.get_name() != "headless" else ""
@@ -1426,16 +1435,16 @@ func _page_host() -> void:
 		else:
 			_label(tr("HOST_LOOPBACK_ONLY"))
 		_label(tr("HOST_RUNNING_CHOICE"))
-		_button("Watch", func() -> void: _launch("spectate", _local_host.url)).name = "WatchHosted"
-		_button("Join", func() -> void: _launch("join", _local_host.url)).name = "JoinHosted"
+		_button(tr("JOIN_WATCH"), func() -> void: _launch("spectate", _local_host.url)).name = "WatchHosted"
+		_button(tr("JOIN_JOIN"), func() -> void: _launch("join", _local_host.url)).name = "JoinHosted"
 		_button(tr("HOST_STOP"), _local_host.stop).name = "StopServer"
-		_button("Back", func() -> void: _show("multi")).name = "HostBack"
+		_button(tr("MENU_BACK"), func() -> void: _show("multi")).name = "HostBack"
 		return
 	if _local_host.state in [LocalHost.State.STARTING, LocalHost.State.STOPPING]:
 		_label(tr("HOST_STARTING" if _local_host.state == LocalHost.State.STARTING else "HOST_STOPPING"))
 		if _local_host.state == LocalHost.State.STARTING:
-			_button("Cancel", _local_host.stop).name = "CancelHost"
-		_button("Back", func() -> void: _show("multi")).name = "HostBack"
+			_button(tr("MENU_CANCEL"), _local_host.stop).name = "CancelHost"
+		_button(tr("MENU_BACK"), func() -> void: _show("multi")).name = "HostBack"
 		return
 	_heading(tr("HOST_CREATE"), "HostHeading")
 	if not _local_host.error_key.is_empty():
@@ -1497,7 +1506,7 @@ func _page_host() -> void:
 	_refresh_host_kit()
 	_host_friendly_fire = CheckButton.new()
 	_host_friendly_fire.name = "HostFriendlyFire"
-	_host_friendly_fire.text = "Friendly Fire"
+	_host_friendly_fire.text = tr("HOST_FRIENDLY_FIRE")
 	_host_friendly_fire.button_pressed = _host_settings.get("friendly_fire", false)
 	_host_friendly_fire.visible = _host_selected_mode not in ["ffa", "duel"]
 	_host_advanced.add_child(_host_friendly_fire)
@@ -1534,7 +1543,7 @@ func _page_host() -> void:
 		_host_more_open = enabled
 		_host_advanced.visible = enabled)
 	_button(tr("HOST_START"), _start_host).name = "StartServer"
-	_button("Back", func() -> void: _show("multi")).name = "HostBack"
+	_button(tr("MENU_BACK"), func() -> void: _show("multi")).name = "HostBack"
 
 func _change_host_mode(_index: int) -> void:
 	if _host_bot_selection == "auto":
@@ -1839,7 +1848,7 @@ func _probe_host() -> void:
 	if _join_button != null:
 		_join_button.disabled = true
 	if _match_line != null:
-		_match_line.text = "Checking the host."
+		_match_line.text = tr("JOIN_CHECKING_HOST")
 	if _probe == null:
 		_probe = HTTPRequest.new()
 		_probe.name = "StatusProbe"
@@ -1949,26 +1958,26 @@ func _apply_status(parsed: Variant) -> void:
 	_watch_button.disabled = true
 	_join_button.disabled = true
 	if typeof(parsed) != TYPE_DICTIONARY:
-		_match_line.text = "This host did not answer."
+		_match_line.text = tr("JOIN_HOST_NO_ANSWER")
 		return
 	var data: Dictionary = parsed
 	if not EquipmentState.integer(data.get("schema_version"), 2) or data["schema_version"] != 2:
-		_match_line.text = "This host did not return a match line."
+		_match_line.text = tr("JOIN_HOST_NO_MATCH_LINE")
 		return
 	if not data.get("kind") is String or not data.get("map") is String \
 		or not EquipmentState.integer(data.get("fighters"), 4294967295) \
 		or not EquipmentState.integer(data.get("connections"), 4294967295):
-		_match_line.text = "This host did not return a match line."
+		_match_line.text = tr("JOIN_HOST_NO_MATCH_LINE")
 		return
 	var kind: String = str(data.get("kind", ""))
 	var map_name: String = str(data.get("map", ""))
 	var fighters: int = int(data.get("fighters", -1))
 	var connections: int = int(data.get("connections", -1))
 	if (kind != "arena" and kind != "campaign") or map_name.is_empty() or fighters < 0 or connections < 0:
-		_match_line.text = "This host did not say whether this is an arena or a mission."
+		_match_line.text = tr("JOIN_HOST_UNKNOWN_KIND")
 		return
-	var kind_line: String = "Mission" if kind == "campaign" else "Arena"
-	_match_line.text = "%s. %s. %d fighters. %d connections." % [map_name, kind_line, fighters, connections]
+	var kind_line: String = tr("JOIN_KIND_MISSION") if kind == "campaign" else tr("JOIN_KIND_ARENA")
+	_match_line.text = tr("JOIN_HOST_SUMMARY").format({"map": map_name, "kind": kind_line, "fighters": fighters, "connections": connections})
 	if kind == "arena" and data.has("mode"):
 		var rules: Dictionary = MatchRules.parse({"mode": data.get("mode", "ffa"), "mutators": data.get("mutators", [])})
 		if rules.is_empty():
@@ -2068,20 +2077,20 @@ func _page_profile() -> void:
 	var taken: Label = _label(tr("MENU_CALLSIGN_NOTE"))
 	taken.name = "CallsignNote"
 	taken.add_theme_color_override("font_color", _palette.muted)
-	_label("RETICLE COLOUR")
+	_label(tr("PROFILE_RETICLE_COLOUR"))
 	var colour: OptionButton = OptionButton.new()
 	colour.name = "ReticleColour"
 	colour.custom_minimum_size.y = 50
 	colour.add_theme_font_size_override("font_size", MenuTheme.BODY)
 	var choices: Array[String] = ["bone", "amber", "cyan"]
 	for choice in choices:
-		colour.add_item(choice.to_upper())
+		colour.add_item(tr("PROFILE_RETICLE_" + choice.to_upper()))
 	colour.select(choices.find(str(_settings.get_value("profile", "reticle_colour"))))
 	colour.item_selected.connect(func(index: int) -> void:
 		_settings.set_value("profile", "reticle_colour", choices[index])
 	)
 	_root.add_child(colour)
-	_label("BODY")
+	_label(tr("PROFILE_BODY"))
 	var body_row: HBoxContainer = HBoxContainer.new()
 	body_row.name = "LookRow"
 	body_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -2094,18 +2103,18 @@ func _page_profile() -> void:
 	body.select(PlayerBody.KINDS.find(_settings.player_body()))
 	var look: OptionButton = _profile_option("Look")
 	var accent: OptionButton = _profile_option("Accent")
-	accent.add_item("ACCENT: " + FighterLooks.accent_label(FighterLooks.AUTO))
+	accent.add_item(tr("PROFILE_ACCENT_PREFIX").format({"name": FighterLooks.accent_label(FighterLooks.AUTO)}))
 	for index: int in range(FighterLooks.ACCENTS.size()):
-		accent.add_item("ACCENT: " + FighterLooks.accent_label(index))
+		accent.add_item(tr("PROFILE_ACCENT_PREFIX").format({"name": FighterLooks.accent_label(index)}))
 	accent.select(_settings.player_accent() + 1)
 	var preview: LookPreview = LookPreview.new()
 	var refresh: Callable = func() -> void:
 		preview.show_look(_settings.player_body(), _settings.player_look(), _settings.player_accent())
 	var fill_looks: Callable = func() -> void:
 		look.clear()
-		look.add_item("LOOK: AUTO")
+		look.add_item(tr("PROFILE_LOOK_AUTO"))
 		for index: int in range(FighterLooks.count(_settings.player_body())):
-			look.add_item("LOOK: " + FighterLooks.label(_settings.player_body(), index))
+			look.add_item(tr("PROFILE_LOOK_PREFIX").format({"name": FighterLooks.label(_settings.player_body(), index)}))
 		look.select(_settings.player_look() + 1)
 	fill_looks.call()
 	body.item_selected.connect(func(index: int) -> void:
@@ -2134,14 +2143,14 @@ func _page_profile() -> void:
 	_label(tr("MENU_LOOK_SIDES"))
 	var bob: CheckButton = CheckButton.new()
 	bob.name = "WeaponBob"
-	bob.text = "WEAPON BOB"
+	bob.text = tr("LOOK_WEAPON_BOB")
 	bob.add_theme_font_size_override("font_size", MenuTheme.BODY)
 	bob.button_pressed = bool(_settings.get_value("gameplay", "head_bob"))
 	bob.toggled.connect(func(on: bool) -> void: _settings.set_value("gameplay", "head_bob", on))
 	_root.add_child(bob)
 	_button(tr("REWARD_TITLE"), _open_rewards)
-	_button("Save and back", _save_profile)
-	_button("Cancel", func() -> void:
+	_button(tr("PROFILE_SAVE_BACK"), _save_profile)
+	_button(tr("MENU_CANCEL"), func() -> void:
 		_settings.load_from_disk()
 		_show(_profile_return)
 	)
@@ -2167,7 +2176,7 @@ func _save_profile() -> void:
 	_settings.set_value("profile", "name", _name_edit.text)
 	var result: Error = _settings.save_to_disk()
 	if result != OK:
-		_status.text = "Could not save callsign. Check available disk space."
+		_status.text = tr("PROFILE_SAVE_FAILED")
 		return
 	_show(_profile_return)
 

@@ -216,12 +216,6 @@ msgstr "THE TRAIN IS HEADING HOME\n{pause}: RETURN TO MENU"
 msgid "RUN_M02_DESCRIPTION"
 msgstr "The transfer route leads to Latch in the correction ward. Continue the same run."
 
-msgid "RUN_FAILED"
-msgstr "This run ended after its final continue. You can start a new run."
-
-msgid "RUN_ABANDONED"
-msgstr "This run was abandoned. You can start a new run."
-
 msgid "RUN_INCOMPATIBLE"
 msgstr "This save is from a different build of Fragr: Local Exception and can't be continued. Starting a new run replaces it."
 
@@ -1873,3 +1867,117 @@ msgstr "Starting in {seconds} s."
 
 msgid "BENCH_SCOPE"
 msgstr "Frames drawn on this computer only. Not a server, network or player-capacity test, and not a Union type-approval."
+
+msgid "JOIN_CHECK_HOST"
+msgstr "Check host"
+
+msgid "JOIN_WATCH_NOTE"
+msgstr "The host chooses the arena and rules. Watch first; join when you are ready."
+
+msgid "JOIN_CHECK_DIFFERENT"
+msgstr "Check this address to join a different server."
+
+msgid "JOIN_CHECKING_HOST"
+msgstr "Checking the host."
+
+msgid "JOIN_WATCH"
+msgstr "Watch"
+
+msgid "JOIN_JOIN"
+msgstr "Join"
+
+msgid "JOIN_INSTALL_LATEST"
+msgstr "Install the latest and rejoin"
+
+msgid "JOIN_HOST_NO_ANSWER"
+msgstr "This host did not answer."
+
+msgid "JOIN_HOST_NO_MATCH_LINE"
+msgstr "This host did not return a match line."
+
+msgid "JOIN_HOST_UNKNOWN_KIND"
+msgstr "This host did not say whether this is an arena or a mission."
+
+msgid "JOIN_KIND_MISSION"
+msgstr "Mission"
+
+msgid "JOIN_KIND_ARENA"
+msgstr "Arena"
+
+msgid "JOIN_HOST_SUMMARY"
+msgstr "{map}. {kind}. {fighters} fighters. {connections} connections."
+
+msgid "HOST_FRIENDLY_FIRE"
+msgstr "Friendly Fire"
+
+msgid "BENCH_TUNE_AGAIN"
+msgstr "Tune graphics again"
+
+msgid "BENCH_PURPOSE"
+msgstr "Rendered graphics benchmark on this computer"
+
+msgid "BENCH_ROW_SCENE"
+msgstr "Scene"
+
+msgid "BENCH_SCENE_DESC"
+msgstr "Larak Lot, ten bots. One recorded fight, replayed for each preset under an automated camera."
+
+msgid "BENCH_ROW_SCORED"
+msgstr "Scored"
+
+msgid "BENCH_SCORED_DESC"
+msgstr "{score} s per preset, after {prime} s of warm-up that is not scored."
+
+msgid "BENCH_ROW_TAKES"
+msgstr "Takes"
+
+msgid "BENCH_TAKES_DESC"
+msgstr "{current} only: about {one}. Low, Medium and High: about {three}."
+
+msgid "BENCH_ROW_AUTO"
+msgstr "Auto settings"
+
+msgid "BENCH_AUTO_DESC"
+msgstr "About {seconds} s. Tries settings with the local server running, keeps the best look that holds {fps} fps, and says why."
+
+msgid "BENCH_ROW_LAST_TUNE"
+msgstr "Last tune"
+
+msgid "BENCH_ROW_WHILE"
+msgstr "While it runs"
+
+msgid "BENCH_WHILE_DESC"
+msgstr "V-sync and the frame cap are off. {back} cancels. Your settings come back."
+
+msgid "BENCH_ROW_RESULTS"
+msgstr "Results"
+
+msgid "BENCH_RESULTS_DESC"
+msgstr "Average FPS, 1% low and frame-time spikes, saved as JSON and CSV."
+
+msgid "BENCH_ROW_COMPUTER"
+msgstr "This computer"
+
+msgid "BENCH_COMPUTER_DESC"
+msgstr "{adapter}, {renderer}, {w} x {h}."
+
+msgid "BENCH_ADAPTER_UNKNOWN"
+msgstr "Graphics adapter not reported"
+
+msgid "BENCH_STARTING_LOCAL"
+msgstr "Starting a local match on this computer. A server you already left running for other people stays up."
+
+msgid "BENCH_STOP_SERVER_FIRST"
+msgstr "Stop the server you started in this app before a benchmark."
+
+msgid "BENCH_BTN_AUTO"
+msgstr "Auto settings"
+
+msgid "BENCH_BTN_RUN_CURRENT"
+msgstr "Run current quality ({current})"
+
+msgid "BENCH_BTN_COMPARE"
+msgstr "Compare Low, Medium and High"
+
+msgid "BENCH_TUNE_NONE"
+msgstr "None yet."

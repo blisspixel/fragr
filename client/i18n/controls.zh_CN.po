@@ -1,0 +1,572 @@
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Review-Status: draft\n"
+
+msgid "SETTINGS_TAB_CONTROLS"
+msgstr "控制"
+
+msgid "SETTINGS_TAB_LOOK"
+msgstr "视角"
+
+msgid "SETTINGS_TAB_DISPLAY"
+msgstr "显示"
+
+msgid "SETTINGS_TAB_GRAPHICS"
+msgstr "画面"
+
+msgid "SETTINGS_TAB_AUDIO"
+msgstr "音频"
+
+msgid "SETTINGS_SAVE"
+msgstr "保存"
+
+msgid "SETTINGS_CANCEL"
+msgstr "取消"
+
+msgid "BIND_HEADER_ACTION"
+msgstr "操作"
+
+msgid "BIND_HEADER_KEY"
+msgstr "按键"
+
+msgid "BIND_HEADER_ALT"
+msgstr "备用键"
+
+msgid "BIND_HEADER_PAD"
+msgstr "手柄"
+
+msgid "BIND_WAITING"
+msgstr "请按键"
+
+msgid "BIND_NOTE"
+msgstr "选择一个槽位，然后按下键盘、鼠标或手柄按键/扳机。\nEsc 取消，退格键清除。摇杆始终用于移动和视角。"
+
+msgid "BIND_WAITING_NOTE"
+msgstr "正在等待 {action} 的 {slot} 输入。Esc 取消，退格键清除。"
+
+msgid "BIND_MOVED"
+msgstr "{input} 已从 {from} 移至 {to}。"
+
+msgid "BIND_SET"
+msgstr "{action}: {input}。"
+
+msgid "BIND_CONFLICT"
+msgstr "{input} 同时绑定了 {first} 和 {second}，请重新设置其中一项。"
+
+msgid "BIND_RESET"
+msgstr "恢复默认按键"
+
+msgid "BIND_RESET_DONE"
+msgstr "已恢复默认按键，保存以生效。"
+
+msgid "BIND_WRONG_SLOT_PAD"
+msgstr "该槽位需要手柄按键或扳机。"
+
+msgid "BIND_WRONG_SLOT_KEY"
+msgstr "该槽位需要键盘或鼠标按键。"
+
+msgid "ACTION_MOVE_FORWARD"
+msgstr "前进"
+
+msgid "ACTION_MOVE_BACK"
+msgstr "后退"
+
+msgid "ACTION_MOVE_LEFT"
+msgstr "向左平移"
+
+msgid "ACTION_MOVE_RIGHT"
+msgstr "向右平移"
+
+msgid "ACTION_STRAFE"
+msgstr "平移（按住）"
+
+msgid "ACTION_JUMP"
+msgstr "跳跃"
+
+msgid "ACTION_DUCK"
+msgstr "下蹲（按住）"
+
+msgid "ACTION_DODGE"
+msgstr "闪避"
+
+msgid "ACTION_TURN_LEFT"
+msgstr "向左转身"
+
+msgid "ACTION_TURN_RIGHT"
+msgstr "向右转身"
+
+msgid "ACTION_LOOK_UP"
+msgstr "向上看"
+
+msgid "ACTION_LOOK_DOWN"
+msgstr "向下看"
+
+msgid "ACTION_CENTER_VIEW"
+msgstr "视角回正"
+
+msgid "ACTION_FIRE"
+msgstr "开火"
+
+msgid "ACTION_INTERACT"
+msgstr "使用"
+
+msgid "ACTION_THROW_GRENADE"
+msgstr "投掷手雷"
+
+msgid "ACTION_PLACE_MINE"
+msgstr "放置地雷"
+
+msgid "ACTION_PLACE_REMOTE_MINE"
+msgstr "放置遥控炸药"
+
+msgid "ACTION_TRIGGER_REMOTE_MINES"
+msgstr "引爆遥控炸药"
+
+msgid "ACTION_WEAPON_NEXT"
+msgstr "下一武器"
+
+msgid "ACTION_WEAPON_PREV"
+msgstr "上一武器"
+
+msgid "ACTION_WEAPON_1"
+msgstr "武器 1"
+
+msgid "ACTION_WEAPON_2"
+msgstr "武器 2"
+
+msgid "ACTION_WEAPON_3"
+msgstr "武器 3"
+
+msgid "ACTION_WEAPON_4"
+msgstr "武器 4"
+
+msgid "ACTION_WEAPON_5"
+msgstr "武器 5"
+
+msgid "ACTION_WEAPON_6"
+msgstr "武器 6"
+
+msgid "ACTION_WEAPON_7"
+msgstr "火箭筒"
+
+msgid "ACTION_RELOAD"
+msgstr "装弹"
+
+msgid "ACTION_SCOPE"
+msgstr "瞄准镜"
+
+msgid "LOOK_SCOPE_MODE"
+msgstr "瞄准镜模式"
+
+msgid "LOOK_SCOPE_HOLD"
+msgstr "按住 4x"
+
+msgid "LOOK_SCOPE_TOGGLE"
+msgstr "切换 4x"
+
+msgid "LOOK_SCOPE_CYCLE"
+msgstr "循环 2x / 4x"
+
+msgid "ACTION_SCOREBOARD"
+msgstr "计分板（按住）"
+
+msgid "ACTION_SPEAK"
+msgstr "嘲讽"
+
+msgid "ACTION_PAUSE"
+msgstr "对局菜单"
+
+msgid "ACTION_LEAVE_MATCH"
+msgstr "返回观战"
+
+msgid "ACTION_JOIN_AS_HUMAN"
+msgstr "加入战斗（观战）"
+
+msgid "ACTION_CYCLE_CAM"
+msgstr "切换观战目标"
+
+msgid "ACTION_TOGGLE_FOLLOW"
+msgstr "切换视角模式"
+
+msgid "ACTION_RADIO_PREV_STATION"
+msgstr "电台：上一频道"
+
+msgid "ACTION_RADIO_NEXT_STATION"
+msgstr "电台：下一频道"
+
+msgid "ACTION_RADIO_NEXT_TRACK"
+msgstr "电台：切歌"
+
+msgid "ACTION_RADIO_TOGGLE"
+msgstr "电台：开关"
+
+msgid "BIND_RADIO_NOTE"
+msgstr "使用手柄时，长按下一频道可切歌，长按上一频道可开关电台，除非单独绑定按键。"
+
+msgid "RADIO_STATE_OFF"
+msgstr "电台已关闭"
+
+msgid "RADIO_STATE_OFF_AIR"
+msgstr "暂无信号，尚未有曲目。"
+
+msgid "RADIO_STATE_UNAVAILABLE"
+msgstr "曲目不可用，请切歌或换台。"
+
+msgid "RADIO_STATE_IDLE"
+msgstr "曲目切换中。"
+
+msgid "RADIO_STATE_HELD"
+msgstr "{title}（剧情暂停）"
+
+msgid "RADIO_STATE_NONE"
+msgstr "本局无电台。"
+
+msgid "MENU_MUSIC_HEADER"
+msgstr "音乐 / 电台"
+
+msgid "MENU_SCORE"
+msgstr "配乐"
+
+msgid "MENU_SCORE_ON"
+msgstr "配乐：开"
+
+msgid "MENU_SCORE_OFF"
+msgstr "配乐：关"
+
+msgid "MENU_SCORE_TAKE"
+msgstr "关卡版本：%s"
+
+msgid "MENU_SCORE_TAKE_NONE"
+msgstr "无关卡配乐"
+
+msgid "MENU_SCORE_CUE_TAKE"
+msgstr "剧情版本：%s"
+
+msgid "MENU_FOOTSTEPS_TAKE"
+msgstr "脚步声版本：%s"
+
+msgid "SETTINGS_CAMPAIGN_SCORE"
+msgstr "战役配乐"
+
+msgid "MENU_RADIO_NOW_PLAYING"
+msgstr "正在播放：{title}"
+
+msgid "MENU_RADIO_DUCKED"
+msgstr "（已为主持人降低音量）"
+
+msgid "MENU_RADIO_OFF_NOTE"
+msgstr "重新打开将从本频道新曲目开始播放。"
+
+msgid "MENU_RADIO_PREV"
+msgstr "上一频道"
+
+msgid "MENU_RADIO_NEXT"
+msgstr "下一频道"
+
+msgid "MENU_RADIO_SKIP"
+msgstr "切歌"
+
+msgid "MENU_RADIO_OFF"
+msgstr "电台关闭"
+
+msgid "MENU_RADIO_ON"
+msgstr "电台开启"
+
+msgid "MENU_RADIO_HOLD"
+msgstr "长按 {input}"
+
+msgid "MENU_MUSIC_VOLUME"
+msgstr "音乐音量"
+
+msgid "MENU_MUSIC_VOLUME_ZERO"
+msgstr "音乐音量为零：电台仍在静音播放。"
+
+msgid "LOOK_MOUSE_SENSITIVITY"
+msgstr "鼠标灵敏度"
+
+msgid "LOOK_INVERT"
+msgstr "反转垂直视角"
+
+msgid "LOOK_TURN_SPEED"
+msgstr "键盘转向速度"
+
+msgid "LOOK_AUTO_CENTRE"
+msgstr "键盘自动回中"
+
+msgid "LOOK_STICK_YAW"
+msgstr "摇杆水平速度"
+
+msgid "LOOK_STICK_PITCH"
+msgstr "摇杆垂直速度"
+
+msgid "LOOK_STICK_DEADZONE"
+msgstr "摇杆死区"
+
+msgid "LOOK_STICK_CURVE"
+msgstr "摇杆曲线"
+
+msgid "LOOK_STICK_ACCEL"
+msgstr "摇杆边缘加速"
+
+msgid "LOOK_AIM_ASSIST"
+msgstr "辅助瞄准"
+
+msgid "LOOK_ASSIST_OFF"
+msgstr "关"
+
+msgid "LOOK_ASSIST_LIGHT"
+msgstr "轻度"
+
+msgid "LOOK_ASSIST_STANDARD"
+msgstr "标准"
+
+msgid "LOOK_WEAPON_BOB"
+msgstr "武器晃动"
+
+msgid "LOOK_ON"
+msgstr "开"
+
+msgid "LOOK_OFF"
+msgstr "关"
+
+msgid "LOOK_NOTE"
+msgstr "鼠标为原始输入，无平滑或辅助瞄准。800 CPI 下每转身 360 度需 {cm} 厘米。\n辅助瞄准仅适用于键盘与手柄。速度单位为度/秒。"
+
+msgid "HUD_CONTROLS_PLAY"
+msgstr "{fire} 开火   {reload} 装弹   {interact} 使用   {jump} 跳跃   按住 {duck} 下蹲   {weapon_next} 换枪   按住 {scores} 计分板   {pause} 菜单"
+
+msgid "HUD_CONTROLS_WALK"
+msgstr "{interact} 使用   {jump} 跳跃   {pause} 菜单"
+
+msgid "HUD_CONTROLS_WATCH"
+msgstr "{join} 加入   {cycle} 切换目标   {view} 视角   按住 {scores} 计分板   {pause} 菜单"
+
+msgid "MENU_PAUSE_HINT"
+msgstr "按 {pause} 继续游戏。按波浪键打开控制台。"
+
+msgid "MENU_NAV_KEYS"
+msgstr "方向键 + {accept}   /   {back} 返回"
+
+msgid "MENU_NAV_PAD"
+msgstr "十字键 + {accept}   /   {back} 返回"
+
+msgid "LOADING_CONTROLS_KEYS"
+msgstr "{move_forward} {move_left} {move_back} {move_right} / 方向键：移动        鼠标 / {turn_left} {turn_right}：转向\n{fire}：开火        {interact}：使用面板        {jump}：跳跃        按住 {duck}：下蹲\n{strafe} + 方向键：平移        {look_up} {look_down}：视角        滚轮 / 1-7：武器\n{scope}：瞄准镜        {reload}：装弹        {pause}：菜单        波浪键：控制台\n{radio_prev} {radio_next}：切换电台        {skip}：切歌        {radio_power}：电台开关"
+
+msgid "LOADING_CONTROLS_PAD"
+msgstr "左摇杆移动        右摇杆视角        {fire} 开火        {scope} 瞄准镜        {jump} 跳跃        {duck} 下蹲\n{reload} 装弹        {interact} 使用        {weapon_prev} {weapon_next} 切换武器        {grenade} 手雷        {pause} 菜单\n{radio_prev} {radio_next} 换台，长按 {radio_next} 切歌，长按 {radio_prev} 开关电台"
+
+msgid "LOADING_BEGIN"
+msgstr "按任意键或按钮开始"
+
+msgid "LOADING_WAIT"
+msgstr "正在准备场景。拉拉克正在签收照明灯。"
+
+msgid "LOADING_RETURN"
+msgstr "返回菜单"
+
+msgid "LOADING_DISCONNECTED"
+msgstr "连接已关闭，请返回菜单重试。"
+
+msgid "SETTINGS_TAB_ACCESSIBILITY"
+msgstr "辅助功能"
+
+msgid "SETTINGS_REDUCED_MOTION"
+msgstr "减少动态效果"
+
+msgid "SETTINGS_REDUCED_MOTION_NOTE"
+msgstr "关闭装饰性镜头抖动、HUD 脉冲、武器晃动和过场缩放。瞄准、角色与机械动作保持正常。"
+
+msgid "SETTINGS_SCREEN_FLASHES"
+msgstr "屏幕闪烁"
+
+msgid "SETTINGS_FLASHES_FULL"
+msgstr "完整"
+
+msgid "SETTINGS_FLASHES_REDUCED"
+msgstr "减弱"
+
+msgid "SETTINGS_FLASHES_OFF"
+msgstr "关闭"
+
+msgid "SETTINGS_HUD_SCALE"
+msgstr "HUD 缩放"
+
+msgid "SETTINGS_TEXT_SIZE"
+msgstr "文字大小"
+
+msgid "SETTINGS_TEXT_STANDARD"
+msgstr "标准"
+
+msgid "SETTINGS_TEXT_LARGE"
+msgstr "大号"
+
+msgid "SETTINGS_TEAM_COLOURS"
+msgstr "阵营配色"
+
+msgid "SETTINGS_TEAM_STANDARD"
+msgstr "标准"
+
+msgid "SETTINGS_TEAM_HIGH_CONTRAST"
+msgstr "高对比度"
+
+msgid "SETTINGS_TEAM_COLOUR_BLIND"
+msgstr "红绿色弱友好"
+
+msgid "SETTINGS_ACCESSIBILITY_NOTE"
+msgstr "屏幕闪烁限制边缘闪光（减弱模式每秒最多 3 次，关闭则不闪）。减少动态关闭装饰性晃动。HUD 缩放与字号会自动重排。阵营配色：高对比度增强区分；红绿色弱模式保留联盟红色并将自由方改为蓝色。关闭血液会将命中效果改为尘雾，文书上仍登记为计划外退役。"
+
+msgid "SETTINGS_BLOOD"
+msgstr "血液效果"
+
+msgid "BIND_LAYOUT_REFUSED"
+msgstr "已保存的按键属于旧版默认方案，未予加载。当前为最新默认方案，保存以保留或重新绑定。"
+
+msgid "SETTINGS_ANNOUNCER"
+msgstr "播报员"
+
+msgid "SETTINGS_ANNOUNCER_VOLUME"
+msgstr "播报音量"
+
+msgid "MENU_ANNOUNCER_VOLUME"
+msgstr "音量"
+
+msgid "SETTINGS_ANNOUNCER_ON"
+msgstr "开"
+
+msgid "SETTINGS_ANNOUNCER_BIG"
+msgstr "仅关键时刻"
+
+msgid "SETTINGS_ANNOUNCER_OFF"
+msgstr "关"
+
+msgid "SETTINGS_AUDIO_NOTE"
+msgstr "仅关键时刻会在语音播报间保持至少 24 秒间隔。开启包含更多解说。关闭将静音主持人和性能认证播报，但击杀、目标与结算仍会显示。\n保存后应用混音，调至零将静音该声道。"
+
+msgid "SETTINGS_LANGUAGE"
+msgstr "语言"
+
+msgid "SETTINGS_LANGUAGE_SYSTEM"
+msgstr "跟随系统"
+
+msgid "SETTINGS_LANGUAGE_DRAFT_NOTE"
+msgstr "草稿译文；尚未审校的条目将回退显示英文。"
+
+msgid "SETTINGS_WINDOW"
+msgstr "窗口模式"
+
+msgid "SETTINGS_WINDOWED"
+msgstr "窗口"
+
+msgid "SETTINGS_FULLSCREEN"
+msgstr "全屏"
+
+msgid "SETTINGS_VERTICAL_FOV"
+msgstr "垂直视野"
+
+msgid "SETTINGS_VSYNC"
+msgstr "垂直同步"
+
+msgid "SETTINGS_RESOLUTION"
+msgstr "分辨率"
+
+msgid "SETTINGS_RES_NATIVE"
+msgstr "原生"
+
+msgid "SETTINGS_RES_AUTO"
+msgstr "自动"
+
+msgid "SETTINGS_DISPLAY_NOTE_FULLSCREEN"
+msgstr "全屏使用桌面输出，菜单保持清晰。\n实际渲染：{w} x {h}。分辨率保持屏幕比例。"
+
+msgid "SETTINGS_DISPLAY_NOTE_WINDOWED"
+msgstr "窗口：{w} x {h}，受限于显示器尺寸。\n自动模式保留手动缩放。垂直同步取决于驱动。"
+
+msgid "SETTINGS_FRAME_CAP"
+msgstr "帧率上限"
+
+msgid "SETTINGS_FRAME_CAP_UNLIMITED"
+msgstr "无上限"
+
+msgid "SETTINGS_MASTER"
+msgstr "主音量"
+
+msgid "SETTINGS_EFFECTS"
+msgstr "音效"
+
+msgid "SETTINGS_SAVE_FAILED"
+msgstr "保存失败（{code}）。请检查磁盘空间和写入权限。"
+
+msgid "MENU_MATCH_TITLE"
+msgstr "对局菜单"
+
+msgid "MENU_RESUME"
+msgstr "继续游戏"
+
+msgid "MENU_SETTINGS"
+msgstr "设置"
+
+msgid "MENU_LEAVE_MATCH"
+msgstr "离开对局"
+
+msgid "MENU_QUIT_DESKTOP"
+msgstr "退出到桌面"
+
+msgid "MENU_SINGLE_PLAYER"
+msgstr "单人模式"
+
+msgid "MENU_REJOIN_HOSTED"
+msgstr "对局进行中 - 重新进入"
+
+msgid "MENU_MULTIPLAYER"
+msgstr "多人模式"
+
+msgid "MENU_YOUR_CALLSIGN"
+msgstr "你的代号"
+
+msgid "MENU_BENCHMARK"
+msgstr "性能测试"
+
+msgid "MENU_QUIT"
+msgstr "退出"
+
+msgid "MENU_PRACTICE_CALIBRATION"
+msgstr "校准挑战"
+
+msgid "MENU_PRACTICE_ARENA"
+msgstr "人机对战竞技场"
+
+msgid "MENU_PRACTICE_WATCH"
+msgstr "观看人机对战"
+
+msgid "PROFILE_RETICLE_COLOUR"
+msgstr "准星颜色"
+
+msgid "PROFILE_RETICLE_BONE"
+msgstr "骨白"
+
+msgid "PROFILE_RETICLE_AMBER"
+msgstr "琥珀"
+
+msgid "PROFILE_RETICLE_CYAN"
+msgstr "青色"
+
+msgid "PROFILE_BODY"
+msgstr "躯体"
+
+msgid "PROFILE_ACCENT_PREFIX"
+msgstr "点缀：{name}"
+
+msgid "PROFILE_LOOK_AUTO"
+msgstr "外观：自动"
+
+msgid "PROFILE_LOOK_PREFIX"
+msgstr "外观：{name}"
+
+msgid "PROFILE_SAVE_BACK"
+msgstr "保存并返回"
+
+msgid "PROFILE_SAVE_FAILED"
+msgstr "无法保存代号，请检查可用磁盘空间。"

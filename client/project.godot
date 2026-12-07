@@ -232,7 +232,7 @@ radio_toggle={
 }
 [internationalization]
 
-locale/translations=PackedStringArray("res://i18n/world.en.po", "res://i18n/story.en.po", "res://i18n/controls.en.po", "res://i18n/match.en.po", "res://i18n/tips.en.po")
+locale/translations=PackedStringArray("res://i18n/world.en.po", "res://i18n/story.en.po", "res://i18n/controls.en.po", "res://i18n/match.en.po", "res://i18n/tips.en.po", "res://i18n/world.es.po", "res://i18n/story.es.po", "res://i18n/controls.es.po", "res://i18n/match.es.po", "res://i18n/tips.es.po", "res://i18n/world.pt_BR.po", "res://i18n/story.pt_BR.po", "res://i18n/controls.pt_BR.po", "res://i18n/match.pt_BR.po", "res://i18n/tips.pt_BR.po", "res://i18n/world.zh_CN.po", "res://i18n/story.zh_CN.po", "res://i18n/controls.zh_CN.po", "res://i18n/match.zh_CN.po", "res://i18n/tips.zh_CN.po")
 locale/fallback="en"
 
 [rendering]

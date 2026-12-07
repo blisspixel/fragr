@@ -453,3 +453,129 @@ msgstr "OFF"
 
 msgid "SETTINGS_AUDIO_NOTE"
 msgstr "Big moments only spaces voiced highlights at least 24 seconds apart. On includes more commentary. Off silences the Host and the benchmark certificate. Frags, objectives and results always show.\nSave applies your mix. Zero mutes that channel."
+
+msgid "SETTINGS_LANGUAGE"
+msgstr "LANGUAGE"
+
+msgid "SETTINGS_LANGUAGE_SYSTEM"
+msgstr "System"
+
+msgid "SETTINGS_LANGUAGE_DRAFT_NOTE"
+msgstr "Draft translation; unreviewed strings fall back to English."
+
+msgid "SETTINGS_WINDOW"
+msgstr "WINDOW"
+
+msgid "SETTINGS_WINDOWED"
+msgstr "WINDOWED"
+
+msgid "SETTINGS_FULLSCREEN"
+msgstr "FULLSCREEN"
+
+msgid "SETTINGS_VERTICAL_FOV"
+msgstr "VERTICAL FOV"
+
+msgid "SETTINGS_VSYNC"
+msgstr "VERTICAL SYNC"
+
+msgid "SETTINGS_RESOLUTION"
+msgstr "RESOLUTION"
+
+msgid "SETTINGS_RES_NATIVE"
+msgstr "NATIVE"
+
+msgid "SETTINGS_RES_AUTO"
+msgstr "AUTOMATIC"
+
+msgid "SETTINGS_DISPLAY_NOTE_FULLSCREEN"
+msgstr "Fullscreen uses desktop output. Menus stay sharp.\nEffective world: {w} x {h}. Resolution preserves screen shape."
+
+msgid "SETTINGS_DISPLAY_NOTE_WINDOWED"
+msgstr "Window: {w} x {h}, bounded to your display.\nAutomatic preserves manual resizing. VSync depends on your driver."
+
+msgid "SETTINGS_FRAME_CAP"
+msgstr "FRAME CAP"
+
+msgid "SETTINGS_FRAME_CAP_UNLIMITED"
+msgstr "UNLIMITED"
+
+msgid "SETTINGS_MASTER"
+msgstr "MASTER"
+
+msgid "SETTINGS_EFFECTS"
+msgstr "EFFECTS"
+
+msgid "SETTINGS_SAVE_FAILED"
+msgstr "SAVE FAILED ({code}). Check disk space and write access."
+
+msgid "MENU_MATCH_TITLE"
+msgstr "MATCH MENU"
+
+msgid "MENU_RESUME"
+msgstr "Resume"
+
+msgid "MENU_SETTINGS"
+msgstr "Settings"
+
+msgid "MENU_LEAVE_MATCH"
+msgstr "Leave match"
+
+msgid "MENU_QUIT_DESKTOP"
+msgstr "Quit to desktop"
+
+msgid "MENU_SINGLE_PLAYER"
+msgstr "Single Player"
+
+msgid "MENU_REJOIN_HOSTED"
+msgstr "Your match is running - Rejoin"
+
+msgid "MENU_MULTIPLAYER"
+msgstr "Multiplayer"
+
+msgid "MENU_YOUR_CALLSIGN"
+msgstr "Your callsign"
+
+msgid "MENU_BENCHMARK"
+msgstr "Benchmark"
+
+msgid "MENU_QUIT"
+msgstr "Quit"
+
+msgid "MENU_PRACTICE_CALIBRATION"
+msgstr "Calibration challenge"
+
+msgid "MENU_PRACTICE_ARENA"
+msgstr "Arena against bots"
+
+msgid "MENU_PRACTICE_WATCH"
+msgstr "Watch the bots"
+
+msgid "PROFILE_RETICLE_COLOUR"
+msgstr "RETICLE COLOUR"
+
+msgid "PROFILE_RETICLE_BONE"
+msgstr "BONE"
+
+msgid "PROFILE_RETICLE_AMBER"
+msgstr "AMBER"
+
+msgid "PROFILE_RETICLE_CYAN"
+msgstr "CYAN"
+
+msgid "PROFILE_BODY"
+msgstr "BODY"
+
+msgid "PROFILE_ACCENT_PREFIX"
+msgstr "ACCENT: {name}"
+
+msgid "PROFILE_LOOK_AUTO"
+msgstr "LOOK: AUTO"
+
+msgid "PROFILE_LOOK_PREFIX"
+msgstr "LOOK: {name}"
+
+msgid "PROFILE_SAVE_BACK"
+msgstr "Save and back"
+
+msgid "PROFILE_SAVE_FAILED"
+msgstr "Could not save callsign. Check available disk space."

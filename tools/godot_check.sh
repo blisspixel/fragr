@@ -67,6 +67,7 @@ for script in client/scripts/*.gd; do
 done
 check "campaign review parser" "" --check-only --script ../tools/review_campaign.gd
 check "campaign review behavior" "test_review_campaign: PASS" --verbose --script ../tools/test_review_campaign.gd
+check "pot generator parser" "" --check-only --script ../tools/update_pot.gd
 
 for script in client/scripts/test_*.gd; do
   harness=$(basename "$script" .gd)

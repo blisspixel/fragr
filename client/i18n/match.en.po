@@ -1092,3 +1092,60 @@ msgstr "BACK AT CHECKPOINT"
 
 msgid "HUD_FUN_METRICS"
 msgstr "FUN TALLY: MATCHES, NEVER PEOPLE. SHREDDED AT 67 DAYS. THE OFFICE WOULD NEVER."
+
+msgid "HUD_FIRST_TO"
+msgstr "FIRST TO {target}"
+
+msgid "HUD_PRESSURE_DRONE"
+msgstr "ARTICLE 7 ENFORCEMENT"
+
+msgid "HUD_PRESSURE_LANES"
+msgstr "APPROVED LANES ONLY"
+
+msgid "HUD_MODE_CAMPAIGN"
+msgstr "CAMPAIGN"
+
+msgid "HUD_MODE_SOLO_BROADCAST"
+msgstr "SOLO BROADCAST"
+
+msgid "HUD_GOES_LIVE_IN"
+msgstr "GOES LIVE IN {seconds}"
+
+msgid "HUD_GOES_LIVE"
+msgstr "GOES LIVE"
+
+msgid "HUD_ROSTER_FILLING"
+msgstr "SCRAP ROSTER FILLING"
+
+msgid "HUD_FIGHT_CALL"
+msgstr "FIGHT!"
+
+msgid "HUD_MVP_SUBJECT"
+msgstr "MVP: {name} // {frags}"
+
+msgid "HUD_ROUND_OVER"
+msgstr "ROUND OVER"
+
+msgid "HUD_ROUND_MVP_FALLBACK"
+msgstr "HOST: ROUND MVP. {name} WITH {frags} FRAGS. CONTINUANCE DENIES THE PODIUM."
+
+msgid "HUD_ROUND_CLOSED_FALLBACK"
+msgstr "HOST: ROUND CLOSED. NO MVP. LEAGUE DENIES THE SCRAP."
+
+msgid "HUD_PODIUM_PREFIX"
+msgstr "PODIUM:"
+
+msgid "HUD_CLIENT_PLAYING"
+msgstr "PLAYING"
+
+msgid "HUD_CLIENT_SPECTATING"
+msgstr "SPECTATING"
+
+msgid "HUD_STATE_WARMUP"
+msgstr "WARMUP"
+
+msgid "HUD_STATE_ACTIVE"
+msgstr "ACTIVE"
+
+msgid "HUD_STATE_ROUND_END"
+msgstr "ROUNDEND"
