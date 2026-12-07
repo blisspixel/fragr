@@ -503,6 +503,8 @@ LOCALEXCEPTION_RUN_DIR=/srv/localexception cargo run -p localexception-server --
 | `--output <MODE>` | `auto` (default), `overview` or `log`. See [the server terminal](#the-server-terminal). |
 | `--color <WHEN>` | `auto` (default), `always` or `never`. |
 | `--ban-list <PATH>` / `--allow-list <PATH>` | Address lists described above. |
+| `--trust-proxy <CIDR>` | Repeatable reverse proxy IP or CIDR range whose `CF-Connecting-IP` or `X-Forwarded-For` header is trusted for address lists and per-IP caps. Untrusted peers always use their TCP peer address. |
+| `--idle-exit-seconds <N>` | Drain open sockets cleanly and stop after N seconds with no connected human fighters (for scale-to-zero containers). Off by default. |
 | `--console` | Local venue desk on a dedicated arcade match, including `status`. End of input does not stop the process. |
 | `--head-to-head <PATH>` | Keep the head-to-head book (frags between callsigns, which rule bots hold grudges from and the Host reads before a Duel) in this file across restarts, saved at each round end. A desktop host keeps it as `head-to-head.json` beside its campaign runs; a dedicated server keeps it in memory unless this is set. One file version: any other is refused with a warning, the book starts fresh and the next save replaces the file. |
 | `--fun-metrics` | Keep fun metrics: match-level tallies, one file per match in `fun-metrics/` under the run directory (`LOCALEXCEPTION_RUN_DIR`), shredded after 67 days. Announced in every Welcome and `/status`. Arcade only; off by default. See [fun metrics](#fun-metrics). |

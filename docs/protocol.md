@@ -428,6 +428,7 @@ message and then a policy close whose reason is the same code:
 | `address_not_allowed` | allow list set and address not on it | removed |
 | `venue_kick` | the venue desk asked that seat to leave | removed |
 | `duel_seat_passed` | gameplay 59: a Duel fighter lost the round and the next watcher in line takes the seat | removed |
+| `server_shutdown` | server stopping cleanly on `SIGTERM`, `Ctrl+C`, or `--idle-exit-seconds` (uses WebSocket Going Away close code 1001) | removed |
 
 **Protocol version.** There is no single `protocol_version` in `Hello`.
 `gameplay_version` and `geometry_version` are the two contracts. A shared

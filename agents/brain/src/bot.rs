@@ -1890,6 +1890,8 @@ mod tests {
             tick_trace: None,
             head_to_head: None,
             fun_metrics: None,
+            idle_exit_seconds: None,
+            trusted_proxies: Vec::new(),
         };
         tokio::spawn(async move {
             let _ = run_server(

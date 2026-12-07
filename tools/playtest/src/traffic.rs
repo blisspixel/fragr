@@ -53,7 +53,36 @@ pub struct TrafficConfig {
     pub map: MapKind,
     pub seed: u64,
     pub launch: soak::Launch,
+    /// Optional already-running server address (`--traffic-target`). When set,
+    /// the harness connects to this server instead of spawning its own.
+    pub target: Option<SocketAddr>,
     pub report: PathBuf,
+}
+
+/// Parse a `--traffic-target` value: `host:port`, `ws://host:port[/]`, or
+/// `http://host:port[/]`. Resolves hostnames synchronously.
+pub fn parse_target_addr(raw: &str) -> Result<SocketAddr, String> {
+    use std::net::ToSocketAddrs;
+    let trimmed = raw.trim();
+    let stripped = trimmed
+        .strip_prefix("ws://")
+        .or_else(|| trimmed.strip_prefix("http://"))
+        .unwrap_or(trimmed);
+    if stripped.starts_with("wss://") || stripped.starts_with("https://") {
+        return Err(
+            "tls targets (wss://) are not supported by the plain TCP traffic generator yet"
+                .to_string(),
+        );
+    }
+    let host_port = stripped.split('/').next().unwrap_or(stripped);
+    if host_port.is_empty() {
+        return Err(format!("invalid --traffic-target {raw:?}"));
+    }
+    host_port
+        .to_socket_addrs()
+        .map_err(|error| format!("cannot resolve --traffic-target {raw:?}: {error}"))?
+        .next()
+        .ok_or_else(|| format!("--traffic-target {raw:?} resolved to no address"))
 }
 
 impl TrafficConfig {
@@ -228,6 +257,11 @@ pub(crate) fn action(index: usize, step: u32) -> ClientMessage {
 }
 
 async fn open_socket(server: SocketAddr, octet: u8) -> Result<TcpStream, Error> {
+    if !server.ip().is_loopback() || !server.is_ipv4() {
+        return TcpStream::connect(server)
+            .await
+            .map_err(|error| Error::Transport(format!("connect to {server}: {error}")));
+    }
     let socket = tokio::net::TcpSocket::new_v4()?;
     let local = SocketAddr::from(([127, 0, 0, octet], 0));
     socket.bind(local).map_err(|error| {
@@ -347,7 +381,7 @@ async fn seat_task(
                             result.worlds.whole += 1;
                             result.worlds.whole_bytes += bytes;
                         }
-                        if result.snapshots % SHAPE_EVERY == 1 {
+                        if result.snapshots >= 5 && result.snapshots % SHAPE_EVERY == 5 {
                             if let Some(shape) = result.shape.as_mut() {
                                 // The world as a full snapshot, whether it
                                 // arrived whole or as a delta.
@@ -378,9 +412,16 @@ async fn seat_task(
     Ok(result)
 }
 
+const REMOTE_EXIT_NOTE: &str = "remote target (not managed by harness)";
+
 fn problems_for(config: &TrafficConfig, report: &TrafficReport) -> Vec<String> {
     let mut problems = Vec::new();
-    if report.server_exit != "stopped by the harness" {
+    let expected_exit = if config.target.is_some() {
+        REMOTE_EXIT_NOTE
+    } else {
+        "stopped by the harness"
+    };
+    if report.server_exit != expected_exit {
         problems.push(format!("server {}", report.server_exit));
     }
     if report.connected_fighters != config.fighters {
@@ -404,18 +445,34 @@ fn problems_for(config: &TrafficConfig, report: &TrafficReport) -> Vec<String> {
     if report.tick_end <= report.tick_start {
         problems.push("the server tick did not advance".into());
     }
-    if report.humans_end != config.fighters {
-        problems.push(format!(
-            "status ended with {} humans, asked for {}",
-            report.humans_end, config.fighters
-        ));
-    }
-    if report.connections_end != config.fighters + config.spectators {
-        problems.push(format!(
-            "status ended with {} connections, asked for {}",
-            report.connections_end,
-            config.fighters + config.spectators
-        ));
+    if config.target.is_some() {
+        if report.humans_end < config.fighters {
+            problems.push(format!(
+                "status ended with {} humans, asked for at least {}",
+                report.humans_end, config.fighters
+            ));
+        }
+        if report.connections_end < config.fighters + config.spectators {
+            problems.push(format!(
+                "status ended with {} connections, asked for at least {}",
+                report.connections_end,
+                config.fighters + config.spectators
+            ));
+        }
+    } else {
+        if report.humans_end != config.fighters {
+            problems.push(format!(
+                "status ended with {} humans, asked for {}",
+                report.humans_end, config.fighters
+            ));
+        }
+        if report.connections_end != config.fighters + config.spectators {
+            problems.push(format!(
+                "status ended with {} connections, asked for {}",
+                report.connections_end,
+                config.fighters + config.spectators
+            ));
+        }
     }
     let expected = config.fighters as u64 * u64::from(config.hz) * config.seconds;
     if config.fighters > 0 && report.actions_sent * 2 < expected {
@@ -440,22 +497,27 @@ pub async fn run(config: TrafficConfig) -> Result<TrafficReport, Error> {
     {
         std::fs::create_dir_all(parent)?;
     }
-    let server_log = server_log_path(&config.report);
-    let tick_trace = sibling_path(&config.report, "ticks.ndjson");
-    let (server, address) = soak::start_server(
-        &soak::ServerSpec {
-            bots: config.bots,
-            map: config.map,
-            map_rotate: false,
-            seed: config.seed,
-            launch: config.launch.clone(),
-            tick_trace: Some(tick_trace.clone()),
-            fun_metrics: None,
-        },
-        &server_log,
-    )
-    .await?;
-    let outcome = drive(server, address, &config, &tick_trace).await;
+    let (server, address, tick_trace) = if let Some(target) = config.target {
+        (None, target, None)
+    } else {
+        let server_log = server_log_path(&config.report);
+        let tick_trace = sibling_path(&config.report, "ticks.ndjson");
+        let (server, address) = soak::start_server(
+            &soak::ServerSpec {
+                bots: config.bots,
+                map: config.map,
+                map_rotate: false,
+                seed: config.seed,
+                launch: config.launch.clone(),
+                tick_trace: Some(tick_trace.clone()),
+                fun_metrics: None,
+            },
+            &server_log,
+        )
+        .await?;
+        (Some(server), address, Some(tick_trace))
+    };
+    let outcome = drive(server, address, &config, tick_trace.as_deref()).await;
     let report = match outcome {
         Ok(report) => report,
         Err(error) => return Err(error),
@@ -466,7 +528,7 @@ pub async fn run(config: TrafficConfig) -> Result<TrafficReport, Error> {
 }
 
 async fn finish_early(
-    server: soak::Running,
+    server: Option<soak::Running>,
     stop_tx: watch::Sender<bool>,
     tasks: Vec<tokio::task::JoinHandle<Result<SeatResult, Error>>>,
     error: Error,
@@ -479,7 +541,10 @@ async fn finish_early(
             cause.get_or_insert(seat);
         }
     }
-    let exit = server.stop().await;
+    let exit = match server {
+        Some(server) => server.stop().await,
+        None => REMOTE_EXIT_NOTE.to_string(),
+    };
     match cause {
         Some(seat) => Error::Server(format!("{error}: {seat} (server {exit})")),
         None => Error::Server(format!("{error} (server {exit})")),
@@ -494,11 +559,17 @@ struct ProcessProbe {
 }
 
 impl ProcessProbe {
-    fn new(server: &soak::Running, launch: &soak::Launch) -> Self {
+    fn new(server: Option<&soak::Running>, launch: &soak::Launch) -> Self {
         let mut cost = ServerCost::default();
-        let pid = match launch {
-            soak::Launch::Binary(_) => server.pid(),
-            soak::Launch::InProcess => {
+        let pid = match (server, launch) {
+            (None, _) => {
+                cost.unavailable.push(
+                    "remote target; server memory, CPU and tick trace are on the host".into(),
+                );
+                None
+            }
+            (Some(server), soak::Launch::Binary(_)) => server.pid(),
+            (Some(_), soak::Launch::InProcess) => {
                 cost.unavailable
                     .push("in-process server shares the harness process; no memory or CPU".into());
                 None
@@ -535,12 +606,12 @@ impl ProcessProbe {
 
 #[allow(clippy::too_many_lines)] // Connect, hold, sample, leave: one ordered run.
 async fn drive(
-    mut server: soak::Running,
+    mut server: Option<soak::Running>,
     address: SocketAddr,
     config: &TrafficConfig,
-    tick_trace: &Path,
+    tick_trace: Option<&Path>,
 ) -> Result<TrafficReport, Error> {
-    let mut probe = ProcessProbe::new(&server, &config.launch);
+    let mut probe = ProcessProbe::new(server.as_ref(), &config.launch);
     probe.cost.rss_bytes.before_clients = probe.rss();
     let (stop_tx, stop_rx) = watch::channel(false);
     let mut tasks = Vec::new();
@@ -600,7 +671,7 @@ async fn drive(
         }
     }
     probe.cost.rss_bytes.end = probe.rss();
-    let end_status = if server.alive() {
+    let end_status = if server.as_mut().is_none_or(soak::Running::alive) {
         soak::fetch_status(address, "/status").await.ok()
     } else {
         None
@@ -611,17 +682,26 @@ async fn drive(
         match tokio::time::timeout(Duration::from_secs(10), task).await {
             Ok(Ok(Ok(result))) => results.push(result),
             Ok(Ok(Err(error))) => {
-                let exit = server.stop().await;
+                let exit = match server {
+                    Some(server) => server.stop().await,
+                    None => REMOTE_EXIT_NOTE.to_string(),
+                };
                 return Err(Error::Server(format!("{error} (server {exit})")));
             }
             Ok(Err(error)) => {
-                let exit = server.stop().await;
+                let exit = match server {
+                    Some(server) => server.stop().await,
+                    None => REMOTE_EXIT_NOTE.to_string(),
+                };
                 return Err(Error::Server(format!(
                     "client task failed: {error} (server {exit})"
                 )));
             }
             Err(_) => {
-                let exit = server.stop().await;
+                let exit = match server {
+                    Some(server) => server.stop().await,
+                    None => REMOTE_EXIT_NOTE.to_string(),
+                };
                 return Err(Error::Server(format!(
                     "a client did not finish after the stop (server {exit})"
                 )));
@@ -632,14 +712,19 @@ async fn drive(
         tokio::time::sleep(Duration::from_secs(2)).await;
         probe.cost.rss_bytes.after_leave = probe.rss();
     }
-    let server_exit = server.stop().await;
+    let server_exit = match server {
+        Some(server) => server.stop().await,
+        None => REMOTE_EXIT_NOTE.to_string(),
+    };
     let tick_end = end_status
         .as_ref()
         .map(|status| status.tick)
         .unwrap_or(tick_start);
-    match host::tick_window(tick_trace, tick_start, tick_end) {
-        Ok(window) => probe.cost.ticks = Some(window),
-        Err(error) => probe.cost.unavailable.push(format!("tick trace: {error}")),
+    if let Some(tick_trace) = tick_trace {
+        match host::tick_window(tick_trace, tick_start, tick_end) {
+            Ok(window) => probe.cost.ticks = Some(window),
+            Err(error) => probe.cost.unavailable.push(format!("tick trace: {error}")),
+        }
     }
     let mut snapshot = results
         .iter_mut()
@@ -764,6 +849,7 @@ mod tests {
             map: MapKind::ArenaDuel,
             seed: 1,
             launch: soak::Launch::InProcess,
+            target: None,
             report: PathBuf::from("traffic.json"),
         };
         ok.validate().unwrap();
@@ -840,6 +926,7 @@ mod tests {
             map: MapKind::ArenaDuel,
             seed: 3,
             launch: soak::Launch::InProcess,
+            target: None,
             report: report_path.clone(),
         })
         .await
@@ -878,5 +965,72 @@ mod tests {
         assert!(report.snapshot.mean_players >= 2.0);
         assert_eq!(saved["passed"], true);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[tokio::test]
+    async fn remote_target_mode_drives_an_existing_server() {
+        assert_eq!(
+            parse_target_addr("ws://127.0.0.1:6767/").unwrap(),
+            "127.0.0.1:6767".parse::<SocketAddr>().unwrap()
+        );
+        assert_eq!(
+            parse_target_addr("127.0.0.1:6767").unwrap(),
+            "127.0.0.1:6767".parse::<SocketAddr>().unwrap()
+        );
+        assert!(parse_target_addr("wss://example.com:443").is_err());
+        assert!(parse_target_addr("").is_err());
+
+        let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
+        let (stop_tx, stop_rx) = tokio::sync::oneshot::channel::<()>();
+        let server_task = tokio::spawn(async move {
+            let options = localexception_server::run::ServerOptions {
+                bind: "127.0.0.1:0".into(),
+                bots: 0,
+                seed: 5,
+                status_every_s: 0,
+                ..Default::default()
+            };
+            let _ = localexception_server::run::run_server(
+                options,
+                async move {
+                    let _ = stop_rx.await;
+                },
+                Some(ready_tx),
+            )
+            .await;
+        });
+        let addr = tokio::time::timeout(Duration::from_secs(5), ready_rx)
+            .await
+            .unwrap()
+            .unwrap();
+        let dir = std::env::temp_dir().join(format!(
+            "localexception-traffic-remote-{}",
+            std::process::id()
+        ));
+        let report_path = dir.join("remote.json");
+        let report = run(TrafficConfig {
+            seconds: 1,
+            fighters: 2,
+            spectators: 1,
+            bots: 0,
+            hz: 20,
+            burst: 1,
+            map: MapKind::ArenaDuel,
+            seed: 5,
+            launch: soak::Launch::InProcess,
+            target: Some(addr),
+            report: report_path,
+        })
+        .await
+        .unwrap();
+        let _ = stop_tx.send(());
+        let _ = server_task.await;
+        let _ = std::fs::remove_dir_all(dir);
+        assert!(report.passed, "{:?}", report.problems);
+        assert_eq!(report.server_exit, REMOTE_EXIT_NOTE);
+        assert_eq!(report.connected_fighters, 2);
+        assert_eq!(report.connected_spectators, 1);
+        assert!(report.tick_end > report.tick_start);
+        assert!(report.server.ticks.is_none());
     }
 }

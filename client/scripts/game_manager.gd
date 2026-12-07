@@ -436,125 +436,15 @@ func _ready():
 	if pause_menu != null and str(boot.get("mode", "")) == "campaign":
 		pause_menu.local_campaign = true
 
-	_apply_arena_sky()
-
 	# Cover is built from what the server sends, never from a second copy in
-	# the scene. See arena_cover.gd for why that matters.
+	# the scene. See arena_cover.gd for why that matters. Campaign mission
+	# controllers are created lazily in _ensure_mission_controllers() when a
+	# campaign MapInfo or Mission arrives so arena startup avoids 26 unused
+	# scene nodes and a duplicate pre-MapInfo sky build.
 	arena_cover = ArenaCover.new()
-	m01_intake = M01Intake.new()
-	m01_intake.name = "M01Intake"
-	add_child(m01_intake)
-	m02_correction = M02Correction.new()
-	m02_correction.name = "M02Correction"
-	add_child(m02_correction)
-	m03_dressing = M03Dressing.new()
-	m03_dressing.name = "M03Dressing"
-	add_child(m03_dressing)
-	m03_yard = M03Yard.new()
-	m03_yard.name = "M03Yard"
-	add_child(m03_yard)
-	m04_town = M04Town.new()
-	m04_town.name = "M04Town"
-	add_child(m04_town)
-	m04_dressing = M04Dressing.new()
-	m04_dressing.name = "M04Dressing"
-	add_child(m04_dressing)
-	m05_town = M05Town.new()
-	m05_town.name = "M05Town"
-	m05_town.notice_requested.connect(func(text: String) -> void:
-		hud.combat_feed.push(text, MenuTheme.BONE))
-	add_child(m05_town)
-	m05_dressing = M05Dressing.new()
-	m05_dressing.name = "M05Dressing"
-	add_child(m05_dressing)
-	m06_port = M06Port.new()
-	m06_port.name = "M06Port"
-	add_child(m06_port)
-	m08_archive = M08Archive.new()
-	m08_archive.name = "M08Archive"
-	add_child(m08_archive)
-	m07_town = M07Town.new()
-	m07_town.name = "M07Town"
-	m07_town.notice_requested.connect(func(text: String) -> void:
-		hud.combat_feed.push(text, MenuTheme.BONE))
-	add_child(m07_town)
-	m09_berth = M09Berth.new()
-	m09_berth.name = "M09Berth"
-	add_child(m09_berth)
-	m10_ship = M10Ship.new()
-	m10_ship.name = "M10Ship"
-	add_child(m10_ship)
-	m11_tender = M11Tender.new()
-	m11_tender.name = "M11Tender"
-	add_child(m11_tender)
-	m13_foundry = M13Foundry.new()
-	m13_foundry.name = "M13Foundry"
-	add_child(m13_foundry)
-	m14_launch = M14Launch.new()
-	m14_launch.name = "M14Launch"
-	m14_launch.notice_requested.connect(func(text: String) -> void:
-		hud.combat_feed.push(text, MenuTheme.BONE))
-	add_child(m14_launch)
-	m15_stadium = M15Stadium.new()
-	m15_stadium.name = "M15Stadium"
-	m15_stadium.notice_requested.connect(func(text: String) -> void:
-		hud.combat_feed.push(text, MenuTheme.BONE))
-	add_child(m15_stadium)
-	m16_avenue = M16Avenue.new()
-	m16_avenue.name = "M16Avenue"
-	m16_avenue.notice_requested.connect(func(text: String) -> void:
-		hud.combat_feed.push(text, MenuTheme.BONE))
-	add_child(m16_avenue)
-	m17_office = M17Office.new()
-	m17_office.name = "M17Office"
-	m17_office.notice_requested.connect(func(text: String) -> void:
-		hud.combat_feed.push(text, MenuTheme.BONE))
-	add_child(m17_office)
-	m18_transit = M18Transit.new()
-	m18_transit.name = "M18Transit"
-	m18_transit.notice_requested.connect(func(text: String) -> void:
-		hud.combat_feed.push(text, MenuTheme.BONE))
-	m18_transit.story_cue.connect(func(slot: String) -> void:
-		if campaign_score != null:
-			campaign_score.play_cue(slot))
-	m18_transit.hush.connect(_hush_for_story)
-	m18_transit.latch_expression.connect(func(expression: String) -> void:
-		for pawn: Variant in players.values():
-			if pawn is Node and is_instance_valid(pawn) and pawn.get("latch_view") is LatchView:
-				pawn.set("latch_hold", expression))
-	add_child(m18_transit)
-	m19_works = M19Works.new()
-	m19_works.name = "M19Works"
-	m19_works.players = players
-	m19_works.notice_requested.connect(func(text: String) -> void:
-		hud.combat_feed.push(text, MenuTheme.BONE))
-	m19_works.story_cue.connect(func(slot: String) -> void:
-		if campaign_score != null:
-			campaign_score.play_cue(slot))
-	add_child(m19_works)
-	m20_waterworks = M20Waterworks.new()
-	m20_waterworks.name = "M20Waterworks"
-	m20_waterworks.notice_requested.connect(func(text: String) -> void:
-		hud.combat_feed.push(text, MenuTheme.BONE))
-	add_child(m20_waterworks)
-	still_here = StillHereRefuge.new()
-	still_here.name = "StillHereRefuge"
-	still_here.solids_hidden.connect(func(indices: Array[int]) -> void:
-		if arena_cover != null:
-			arena_cover.hide_solid_views(indices))
-	add_child(still_here)
-	m12_habitat = M12Habitat.new()
-	m12_habitat.name = "M12Habitat"
-	add_child(m12_habitat)
-	latch_lines = LatchLines.new()
-	latch_lines.name = "LatchLines"
-	add_child(latch_lines)
 	var arena_root: Node = get_node_or_null("Arena")
 	if arena_root != null:
 		arena_root.add_child(arena_cover)
-		m02_ward = M02Ward.new()
-		m02_ward.pause_menu = pause_menu
-		arena_root.add_child(m02_ward)
 		arena_flags = ArenaFlags.new()
 		arena_flags.name = "ArenaFlags"
 		arena_root.add_child(arena_flags)
@@ -566,9 +456,6 @@ func _ready():
 		arena_root.add_child(traveling_shots)
 	else:
 		add_child(arena_cover)
-		m02_ward = M02Ward.new()
-		m02_ward.pause_menu = pause_menu
-		add_child(m02_ward)
 		arena_flags = ArenaFlags.new()
 		arena_flags.name = "ArenaFlags"
 		add_child(arena_flags)
@@ -578,7 +465,183 @@ func _ready():
 		traveling_shots = TravelingShots.new()
 		traveling_shots.name = "TravelingShots"
 		add_child(traveling_shots)
-	mission_hud.m02_ward = m02_ward
+
+## Instantiate only the mission controller(s) for `mission_id` on demand.
+## Arena matches pass an empty `mission_id` and pay none of this setup cost.
+func _ensure_mission_controllers(mission_id: String) -> void:
+	if mission_id.is_empty():
+		return
+	match mission_id:
+		MissionState.ID:
+			if m01_intake == null:
+				m01_intake = M01Intake.new()
+				m01_intake.name = "M01Intake"
+				add_child(m01_intake)
+		MissionState.M02_ID:
+			if m02_ward == null:
+				m02_ward = M02Ward.new()
+				m02_ward.pause_menu = pause_menu
+				var arena_root: Node = get_node_or_null("Arena")
+				if arena_root != null:
+					arena_root.add_child(m02_ward)
+				else:
+					add_child(m02_ward)
+				if mission_hud != null:
+					mission_hud.m02_ward = m02_ward
+			if m02_correction == null:
+				m02_correction = M02Correction.new()
+				m02_correction.name = "M02Correction"
+				add_child(m02_correction)
+		MissionState.M03_ID:
+			if m03_dressing == null:
+				m03_dressing = M03Dressing.new()
+				m03_dressing.name = "M03Dressing"
+				add_child(m03_dressing)
+			if m03_yard == null:
+				m03_yard = M03Yard.new()
+				m03_yard.name = "M03Yard"
+				add_child(m03_yard)
+		MissionState.M04_ID:
+			if m04_town == null:
+				m04_town = M04Town.new()
+				m04_town.name = "M04Town"
+				add_child(m04_town)
+			if m04_dressing == null:
+				m04_dressing = M04Dressing.new()
+				m04_dressing.name = "M04Dressing"
+				add_child(m04_dressing)
+		MissionState.M05_ID:
+			if m05_town == null:
+				m05_town = M05Town.new()
+				m05_town.name = "M05Town"
+				m05_town.notice_requested.connect(func(text: String) -> void:
+					hud.combat_feed.push(text, MenuTheme.BONE))
+				add_child(m05_town)
+			if m05_dressing == null:
+				m05_dressing = M05Dressing.new()
+				m05_dressing.name = "M05Dressing"
+				add_child(m05_dressing)
+		MissionState.M06_ID:
+			if m06_port == null:
+				m06_port = M06Port.new()
+				m06_port.name = "M06Port"
+				add_child(m06_port)
+		MissionState.M07_ID:
+			if m07_town == null:
+				m07_town = M07Town.new()
+				m07_town.name = "M07Town"
+				m07_town.notice_requested.connect(func(text: String) -> void:
+					hud.combat_feed.push(text, MenuTheme.BONE))
+				add_child(m07_town)
+		MissionState.M08_ID:
+			if m08_archive == null:
+				m08_archive = M08Archive.new()
+				m08_archive.name = "M08Archive"
+				add_child(m08_archive)
+		MissionState.M09_ID:
+			if m09_berth == null:
+				m09_berth = M09Berth.new()
+				m09_berth.name = "M09Berth"
+				add_child(m09_berth)
+		MissionState.M10_ID:
+			if m10_ship == null:
+				m10_ship = M10Ship.new()
+				m10_ship.name = "M10Ship"
+				add_child(m10_ship)
+		MissionState.M11_ID:
+			if m11_tender == null:
+				m11_tender = M11Tender.new()
+				m11_tender.name = "M11Tender"
+				add_child(m11_tender)
+		MissionState.M12_ID:
+			if m12_habitat == null:
+				m12_habitat = M12Habitat.new()
+				m12_habitat.name = "M12Habitat"
+				add_child(m12_habitat)
+			_ensure_latch_lines()
+		MissionState.M13_ID:
+			if m13_foundry == null:
+				m13_foundry = M13Foundry.new()
+				m13_foundry.name = "M13Foundry"
+				add_child(m13_foundry)
+			_ensure_latch_lines()
+		MissionState.M14_ID:
+			if m14_launch == null:
+				m14_launch = M14Launch.new()
+				m14_launch.name = "M14Launch"
+				m14_launch.notice_requested.connect(func(text: String) -> void:
+					hud.combat_feed.push(text, MenuTheme.BONE))
+				add_child(m14_launch)
+			_ensure_latch_lines()
+		MissionState.M15_ID:
+			if m15_stadium == null:
+				m15_stadium = M15Stadium.new()
+				m15_stadium.name = "M15Stadium"
+				m15_stadium.notice_requested.connect(func(text: String) -> void:
+					hud.combat_feed.push(text, MenuTheme.BONE))
+				add_child(m15_stadium)
+		MissionState.M16_ID:
+			if m16_avenue == null:
+				m16_avenue = M16Avenue.new()
+				m16_avenue.name = "M16Avenue"
+				m16_avenue.notice_requested.connect(func(text: String) -> void:
+					hud.combat_feed.push(text, MenuTheme.BONE))
+				add_child(m16_avenue)
+			_ensure_latch_lines()
+		MissionState.M17_ID:
+			if m17_office == null:
+				m17_office = M17Office.new()
+				m17_office.name = "M17Office"
+				m17_office.notice_requested.connect(func(text: String) -> void:
+					hud.combat_feed.push(text, MenuTheme.BONE))
+				add_child(m17_office)
+		MissionState.M18_ID:
+			if m18_transit == null:
+				m18_transit = M18Transit.new()
+				m18_transit.name = "M18Transit"
+				m18_transit.notice_requested.connect(func(text: String) -> void:
+					hud.combat_feed.push(text, MenuTheme.BONE))
+				m18_transit.story_cue.connect(func(slot: String) -> void:
+					if campaign_score != null:
+						campaign_score.play_cue(slot))
+				m18_transit.hush.connect(_hush_for_story)
+				m18_transit.latch_expression.connect(func(expression: String) -> void:
+					for pawn: Variant in players.values():
+						if pawn is Node and is_instance_valid(pawn) and pawn.get("latch_view") is LatchView:
+							pawn.set("latch_hold", expression))
+				add_child(m18_transit)
+		MissionState.M19_ID:
+			if m19_works == null:
+				m19_works = M19Works.new()
+				m19_works.name = "M19Works"
+				m19_works.players = players
+				m19_works.notice_requested.connect(func(text: String) -> void:
+					hud.combat_feed.push(text, MenuTheme.BONE))
+				m19_works.story_cue.connect(func(slot: String) -> void:
+					if campaign_score != null:
+						campaign_score.play_cue(slot))
+				add_child(m19_works)
+		MissionState.M20_ID:
+			if m20_waterworks == null:
+				m20_waterworks = M20Waterworks.new()
+				m20_waterworks.name = "M20Waterworks"
+				m20_waterworks.notice_requested.connect(func(text: String) -> void:
+					hud.combat_feed.push(text, MenuTheme.BONE))
+				add_child(m20_waterworks)
+		MissionState.STILL_HERE_ID:
+			if still_here == null:
+				still_here = StillHereRefuge.new()
+				still_here.name = "StillHereRefuge"
+				still_here.solids_hidden.connect(func(indices: Array[int]) -> void:
+					if arena_cover != null:
+						arena_cover.hide_solid_views(indices))
+				add_child(still_here)
+
+func _ensure_latch_lines() -> void:
+	if latch_lines == null:
+		latch_lines = LatchLines.new()
+		latch_lines.name = "LatchLines"
+		add_child(latch_lines)
 
 ## The opaque loading shell itself has cold GPU pipelines. Start consuming
 ## the host's handshake deadline only when the viewer can poll its socket.
@@ -749,6 +812,7 @@ func _on_map_info(info: Dictionary) -> void:
 	# The venue decides the sky, and the venue is only known once the server
 	# has said which one this is.
 	_apply_arena_sky(str(info.get("map_name", "")))
+	_ensure_mission_controllers(mission_id)
 	if m01_intake != null:
 		m01_intake.configure_map(info)
 		if _venue_quiets_radio() and hud != null and hud.has_method("hide_radio"):
@@ -797,12 +861,13 @@ func _on_map_info(info: Dictionary) -> void:
 		m19_works.configure_map(info)
 	if m20_waterworks != null:
 		m20_waterworks.configure_map(info)
+	# The refuge is a walk: no weapon, no vitals, no radio.
+	if hud != null and hud.has_method("set_walk_only"):
+		hud.set_walk_only(mission_id == MissionState.STILL_HERE_ID)
+	if mission_id == MissionState.STILL_HERE_ID and hud != null and hud.has_method("hide_radio"):
+		hud.hide_radio()
 	if still_here != null:
 		still_here.configure_map(info)
-		# The refuge is a walk: no weapon, no vitals, no radio.
-		hud.set_walk_only(mission_id == MissionState.STILL_HERE_ID)
-		if mission_id == MissionState.STILL_HERE_ID and hud.has_method("hide_radio"):
-			hud.hide_radio()
 		if is_instance_valid(still_here_turn) and info.get("epilogue") is Dictionary and info["epilogue"].get("later") == true:
 			still_here_turn.world_turned()
 	if m12_habitat != null:
@@ -2514,6 +2579,7 @@ func _on_mission_received(state: Dictionary) -> void:
 		mission_hud.boarding_region = net_client.mission_geometry.get("m05", {}).get("boarding", {})
 		mission_hud.geometry = net_client.mission_geometry
 		mission_hud.apply(state, str(net_client.player_id) if is_human_player else "")
+	_ensure_mission_controllers(str(state.get("id", "")))
 	if m01_intake != null:
 		m01_intake.apply_state(state)
 	if m20_hold != null:

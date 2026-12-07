@@ -201,6 +201,14 @@ pub struct ServerOptions {
     /// Fun metrics folder (`fun_metrics.rs`, `docs/PRIVACY.md`). `None`, the
     /// default, records nothing. Arcade only: a campaign keeps its run file.
     pub fun_metrics: Option<PathBuf>,
+    /// Optional idle-exit timeout in seconds for scale-to-zero hosting: when no
+    /// human fighter is connected for this long, drain open sockets cleanly and
+    /// stop the server. `None` (default) stays up indefinitely.
+    pub idle_exit_seconds: Option<u64>,
+    /// Reverse proxy CIDR ranges whose `CF-Connecting-IP` / `X-Forwarded-For`
+    /// headers are trusted for bans, allow lists and per-IP caps. Empty by
+    /// default (socket peer IP only).
+    pub trusted_proxies: Vec<crate::access::Network>,
 }
 
 impl Default for ServerOptions {
@@ -233,6 +241,8 @@ impl Default for ServerOptions {
             tick_trace: None,
             head_to_head: None,
             fun_metrics: None,
+            idle_exit_seconds: None,
+            trusted_proxies: Vec::new(),
         }
     }
 }
@@ -574,6 +584,9 @@ async fn run_server_impl(
         options.origin_allow.clone(),
         options.spectator_tickets,
     );
+    if !options.trusted_proxies.is_empty() {
+        net_server.set_trusted_proxies(options.trusted_proxies.clone());
+    }
     if options.campaign_run {
         net_server.reserve_solo_run()?;
         net_server.set_solo_bound_body(session.state.campaign_run_body());
@@ -591,6 +604,7 @@ async fn run_server_impl(
     });
     let bound = net_server.local_addr()?;
     let clients = net_server.clients.clone();
+    let active_sessions = net_server.active_sessions();
     crate::metrics::mark_process_start();
     let mut tracker = crate::metrics::StatusTracker::new(net_server.traffic_totals(), TICK);
 
@@ -765,6 +779,8 @@ async fn run_server_impl(
     tokio::pin!(shutdown);
     // The last world the tick encoded, so the next is also sent as a delta.
     let mut worlds = crate::protocol::delta::WorldEncoder::default();
+    let idle_exit = options.idle_exit_seconds.map(Duration::from_secs);
+    let mut idle_since: Option<std::time::Instant> = None;
 
     loop {
         tokio::select! {
@@ -890,6 +906,25 @@ async fn run_server_impl(
                     metrics.record_delivery(delivery);
                     metrics.record_delivery(unicast_delivery);
                 }
+                if let Some(limit) = idle_exit {
+                    let has_human = session
+                        .state
+                        .players
+                        .iter()
+                        .any(|p| p.role == crate::protocol::Role::Human);
+                    if has_human {
+                        idle_since = None;
+                    } else {
+                        let since = *idle_since.get_or_insert_with(std::time::Instant::now);
+                        if since.elapsed() >= limit {
+                            tracing::info!(
+                                idle_seconds = limit.as_secs(),
+                                "No human fighters connected; draining clients for idle exit"
+                            );
+                            break;
+                        }
+                    }
+                }
             }
 
             _ = async { status_interval.as_mut().expect("guarded").tick().await },
@@ -953,6 +988,29 @@ async fn run_server_impl(
             }
         }
     }
+    // Stop accepting new sockets first, then ask every live client to close
+    // cleanly (`server_shutdown` + CloseCode::Away) and wait briefly for their
+    // close handshakes before flushing persistence and returning.
+    accept_task.0.abort();
+    let _ = (&mut accept_task.0).await;
+    {
+        let clients_lock = clients.lock().await;
+        for client in clients_lock.iter() {
+            client.shutdown_close();
+        }
+    }
+    let drain_deadline = tokio::time::Instant::now() + Duration::from_secs(1);
+    while active_sessions.load(std::sync::atomic::Ordering::Acquire) > 0 {
+        if tokio::time::Instant::now() >= drain_deadline {
+            tracing::warn!(
+                remaining = active_sessions.load(std::sync::atomic::Ordering::Acquire),
+                "Shutdown drain timed out with sessions still closing"
+            );
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+
     save_head_to_head(
         &mut session.state,
         head_to_head.as_deref(),
@@ -975,10 +1033,6 @@ async fn run_server_impl(
     }
     drop(desk_task);
     drop(access_reload);
-    // The listener belongs to this runner. Normal shutdown observes its
-    // retirement; early returns still schedule abort through the owning guard.
-    accept_task.0.abort();
-    let _ = (&mut accept_task.0).await;
 
     Ok(())
 }

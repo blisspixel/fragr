@@ -9,6 +9,10 @@ Release history, newest first. Planned work stays in
 - Added a **Language** setting under **Settings > Accessibility** (defaulting to **System** with full region and script resolution, such as `pt_BR` and `zh_CN`), plus a `--locale` command-line override.
 - Switching languages refreshes the boot menu, Settings panel, match menu and HUD immediately without restarting.
 - Shipped draft Spanish (`es`), Brazilian Portuguese (`pt_BR`) and Simplified Chinese (`zh_CN`) catalogs covering core menus, settings, controls, HUD and match screens, with clean English fallback for unreviewed entries and automated POT, key-parity, placeholder and pseudolocalization checks.
+- Fixed the synthetic Union fighter's rank collar so it wraps cleanly outside the exposed neck cables on all sides instead of sitting inside the shoulder cowl.
+- Deferred campaign mission controller creation until a campaign map loads and removed a duplicate pre-`MapInfo` sky build, speeding up arena scene startup.
+- Added dedicated server hosting controls: graceful `SIGTERM` / `Ctrl+C` / idle client drain (`server_shutdown`, WebSocket close code 1001), `--idle-exit-seconds` for scale-to-zero hosting, repeatable `--trust-proxy <CIDR>` forwarded client IP extraction, and `--traffic-target` in the playtest traffic harness.
+- Added read-only `--pistol-audit` and `--survey-max-seconds` with parallel deterministic seed runs to the playtest harness, plus a frame-rate-independence regression test for fixed-step movement.
 
 ## v0.99.36 - 2026-12-05
 
