@@ -208,6 +208,19 @@ impl Inventory {
         self.reload_weapon.is_some()
     }
 
+    pub fn reloading_weapon(&self) -> Option<WeaponType> {
+        self.reload_weapon
+    }
+
+    pub fn reload_ready_at(&self) -> Option<u64> {
+        self.reload_ready_at
+    }
+
+    pub fn magazine_rounds(&self, weapon: WeaponType) -> Option<u16> {
+        let magazines = self.magazines?;
+        weapon.magazine_size().map(|_| magazines[weapon.index()])
+    }
+
     /// Give a fighter magazines. An arcade fighter also receives the finite spawn
     /// kit. A weapon-only mutator fills its one magazine and keeps no bag.
     /// A second call leaves the current magazines alone.
@@ -540,7 +553,7 @@ impl Inventory {
         false
     }
 
-    pub(crate) fn can_reload(&self, weapon: WeaponType) -> bool {
+    pub fn can_reload(&self, weapon: WeaponType) -> bool {
         if self.magazines.is_none() || self.reload_weapon.is_some() || !self.owns(weapon) {
             return false;
         }

@@ -114,11 +114,19 @@ struct Cli {
     /// comma-separated pieces (for example `duel-,conquest-`).
     #[arg(long, requires = "bot_survey", value_delimiter = ',')]
     survey_only: Vec<String>,
+    /// With --bot-survey: classify every Pistol shot and living tick by pre-shot
+    /// primary availability and target range (`docs/plans/agent-playtest-loop.md`).
+    #[arg(long, requires = "bot_survey")]
+    pistol_audit: bool,
     /// With --sabotage-survey: play the desktop five versus five profile
     /// (the server's --sabotage-five-v-five): ten seats, every life on the
     /// Pistol. Use with --survey-bots 10.
     #[arg(long, requires = "sabotage_survey")]
     survey_five_v_five: bool,
+    /// With --sabotage-survey: hard simulation limit per match in seconds
+    /// (default 2400 = 40 minutes; raise to separate long matches from stalls).
+    #[arg(long, requires = "sabotage_survey", default_value_t = 2400, value_parser = clap::value_parser!(u64).range(60..=86400))]
+    survey_max_seconds: u64,
     /// Sabotage match length for --mode sabotage and the survey: short or match.
     #[arg(long, value_enum, default_value_t = localexception_server::protocol::SabotageFormat::Short)]
     sabotage_format: localexception_server::protocol::SabotageFormat,
@@ -715,9 +723,12 @@ fn write_report<T: serde::Serialize>(path: &Path, value: &T) -> Result<(), Strin
 fn print_survey(report: &localexception_playtest::sabotage::SurveyReport) {
     let finished = report.matches.iter().filter(|m| m.finished).count();
     println!(
-        "sabotage survey: {} of {} matches finished, {} rounds, attackers won {:.0} percent, mean round {:.1} s, longest {:.1} s",
+        "sabotage survey: {} of {} matches finished ({} time-capped at {:.0} s, {} with 3-behind deficit), {} rounds, attackers won {:.1} percent, mean round {:.1} s, longest {:.1} s",
         finished,
         report.matches.len(),
+        report.time_capped_matches,
+        report.max_seconds,
+        report.time_capped_deficit3,
         report.rounds.len(),
         report.attacker_round_share * 100.0,
         report.mean_round_seconds,
@@ -790,7 +801,10 @@ fn print_survey(report: &localexception_playtest::sabotage::SurveyReport) {
     let shares: Vec<String> = report
         .attacker_share_by_site
         .iter()
-        .map(|(site, share)| format!("{site} {:.0} percent", share * 100.0))
+        .map(|(site, share)| {
+            let n = report.rounds_by_site.get(site).copied().unwrap_or(0);
+            format!("{site} {:.1} percent (n {n})", share * 100.0)
+        })
         .collect();
     println!("attackers won by site: {}", shares.join(", "));
 }
@@ -945,6 +959,67 @@ fn print_bot_survey(report: &localexception_playtest::bot_survey::BotSurveyRepor
                 if spot.in_vehicle { " in a vehicle" } else { "" },
                 if spot.pushing { " pushing" } else { "" }
             );
+        }
+        if let Some(audit) = report
+            .pistol_audit
+            .as_ref()
+            .and_then(|map| map.get(&row.scenario))
+        {
+            let pct = |n: u64, d: u64| {
+                if d == 0 {
+                    0.0
+                } else {
+                    n as f64 * 100.0 / d as f64
+                }
+            };
+            let shots = audit.pistol_shots;
+            println!(
+                "{}: pistol audit ({} shots, {} dmg, {} kills): no_primary {} ({:.1}%), unable {} ({:.1}%: no_ammo {}, reloading {}, raising {}), out_of_band {} ({:.1}%), suitable_ready {} ({:.1}%), insufficient {} ({:.1}%)",
+                row.scenario,
+                shots,
+                audit.pistol_damage,
+                audit.pistol_kills,
+                audit.no_primary_owned.shots,
+                pct(audit.no_primary_owned.shots, shots),
+                audit.primary_unable.shots,
+                pct(audit.primary_unable.shots, shots),
+                audit.primary_unable_detail.no_ammo.shots,
+                audit.primary_unable_detail.reloading.shots,
+                audit.primary_unable_detail.raising.shots,
+                audit.primary_out_of_band.shots,
+                pct(audit.primary_out_of_band.shots, shots),
+                audit.suitable_primary_ready.shots,
+                pct(audit.suitable_primary_ready.shots, shots),
+                audit.insufficient_evidence.shots,
+                pct(audit.insufficient_evidence.shots, shots),
+            );
+            println!(
+                "{}: pistol lives: {} started, {} acquired primary, {} ended before primary, {} ended before pickup, {} ended before first hit, {} alive at horn; {} fired pistol (mean {:.1}, max {})",
+                row.scenario,
+                audit.lives_started,
+                audit.lives_acquired_primary,
+                audit.lives_ended_before_primary,
+                audit.lives_ended_before_pickup,
+                audit.lives_ended_before_first_hit,
+                audit.lives_alive_at_horn,
+                audit.lives_with_pistol_shots,
+                audit.pistol_shots_per_life_mean,
+                audit.pistol_shots_per_life_max,
+            );
+            if !audit.out_of_band_weapons.is_empty() || !audit.suitable_ready_weapons.is_empty() {
+                let fmt_map = |map: &std::collections::BTreeMap<String, u64>| {
+                    map.iter()
+                        .map(|(w, c)| format!("{w} {c}"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                };
+                println!(
+                    "{}: pistol audit weapons: out_of_band [{}]; suitable_ready [{}]",
+                    row.scenario,
+                    fmt_map(&audit.out_of_band_weapons),
+                    fmt_map(&audit.suitable_ready_weapons),
+                );
+            }
         }
     }
 }
@@ -1123,6 +1198,7 @@ async fn main() {
             seeds: (cli.seed..cli.seed + cli.survey_seeds).collect(),
             round_ticks: cli.time_limit_seconds.saturating_mul(20),
             skill: cli.survey_skill,
+            pistol_audit: cli.pistol_audit,
             ..localexception_playtest::bot_survey::BotSurveyConfig::default()
         };
         if cli.survey_lot {
@@ -1205,7 +1281,7 @@ async fn main() {
             bots: cli.survey_bots as usize,
             format: cli.sabotage_format,
             five_vs_five: cli.survey_five_v_five,
-            ..localexception_playtest::sabotage::SurveyConfig::default()
+            max_ticks: cli.survey_max_seconds.saturating_mul(20),
         };
         let report = localexception_playtest::sabotage::run_survey(&config);
         if let Some(parent) = cli.report.parent() {
@@ -2086,5 +2162,61 @@ mod tests {
         let bad =
             Cli::try_parse_from(["localexception-playtest", "--traffic", "--map", "moon"]).unwrap();
         assert!(traffic_config(&bad).is_err());
+    }
+
+    #[test]
+    fn parses_pistol_audit_and_sabotage_max_seconds() {
+        let audit_cli =
+            Cli::try_parse_from(["localexception-playtest", "--bot-survey", "--pistol-audit"])
+                .unwrap();
+        assert!(audit_cli.pistol_audit);
+        assert!(
+            Cli::try_parse_from(["localexception-playtest", "--pistol-audit"]).is_err(),
+            "--pistol-audit requires --bot-survey"
+        );
+
+        let sab_cli = Cli::try_parse_from([
+            "localexception-playtest",
+            "--sabotage-survey",
+            "--survey-max-seconds",
+            "7200",
+        ])
+        .unwrap();
+        assert_eq!(sab_cli.survey_max_seconds, 7200);
+        assert!(
+            Cli::try_parse_from(["localexception-playtest", "--survey-max-seconds", "7200"])
+                .is_err(),
+            "--survey-max-seconds requires --sabotage-survey"
+        );
+
+        // Exercise the print helpers on audited and site-counted reports.
+        let mut audit = localexception_playtest::bot_survey::PistolAuditRow {
+            pistol_shots: 2,
+            ..Default::default()
+        };
+        audit.no_primary_owned.shots = 1;
+        audit.primary_out_of_band.shots = 1;
+        audit.out_of_band_weapons.insert("Scatter".into(), 1);
+        let report = localexception_playtest::bot_survey::BotSurveyReport {
+            scenarios: vec![localexception_playtest::bot_survey::ScenarioReport {
+                scenario: "ffa-larak-lot-6".into(),
+                ..Default::default()
+            }],
+            pistol_audit: Some(
+                [("ffa-larak-lot-6".to_string(), audit)]
+                    .into_iter()
+                    .collect(),
+            ),
+            ..Default::default()
+        };
+        print_bot_survey(&report);
+
+        let sab = localexception_playtest::sabotage::SurveyReport {
+            max_seconds: 7200.0,
+            rounds_by_site: [("a".to_string(), 10)].into_iter().collect(),
+            attacker_share_by_site: [("a".to_string(), 0.5)].into_iter().collect(),
+            ..Default::default()
+        };
+        print_survey(&sab);
     }
 }

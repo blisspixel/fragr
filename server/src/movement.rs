@@ -2502,4 +2502,59 @@ mod tests {
         let back: GoldenFile = serde_json::from_str(&json).unwrap();
         assert_eq!(back, file);
     }
+
+    #[test]
+    fn fixed_step_accumulator_is_frame_rate_independent() {
+        // Drive the live 20 Hz movement step through a fixed-step accumulator
+        // at 30, 60, 144 and 240 fps over 2.0 seconds (40 fixed ticks) across
+        // acceleration, jump, dodge and stair geometry. Every display rate must
+        // execute the same 40 ticks and reach the exact same state.
+        let arena = golden_terrace_arena();
+        let script = |tick: usize| -> MoveInput {
+            MoveInput {
+                forward: tick < 30,
+                right: (10..25).contains(&tick),
+                jump: tick == 6 || tick == 20,
+                dodge: tick == 14,
+                yaw: if tick >= 15 { 0.4 } else { 0.0 },
+                ..MoveInput::default()
+            }
+        };
+        let run_at_fps = |fps: u32| -> (usize, MoveState) {
+            let mut state = MoveState {
+                x: -4.0,
+                z: -2.0,
+                y: 0.0,
+                vx: 0.0,
+                vz: 0.0,
+                vy: 0.0,
+                yaw: 0.0,
+            };
+            let mut ticks = 0usize;
+            let mut accumulator = 0.0_f64;
+            let frame_dt = 1.0_f64 / f64::from(fps);
+            let step_dt = 1.0_f64 / 20.0_f64;
+            // Simulate 2.0 seconds of display frames (exact integer count for
+            // 30, 60, 144, 240 fps) plus a tiny epsilon for float rounding.
+            let frames = usize::try_from(fps * 2).unwrap();
+            for _ in 0..frames {
+                accumulator += frame_dt;
+                while accumulator + 1e-9 >= step_dt && ticks < 40 {
+                    let input = script(ticks);
+                    state = fighter_step(state, &input, TOP_SPEED, DT_LIVE, &arena);
+                    accumulator -= step_dt;
+                    ticks += 1;
+                }
+            }
+            (ticks, state)
+        };
+        let (base_ticks, base) = run_at_fps(60);
+        assert_eq!(base_ticks, 40);
+        assert!(base.x.hypot(base.z) > 1.0, "fighter must actually move");
+        for fps in [30_u32, 144, 240] {
+            let (ticks, state) = run_at_fps(fps);
+            assert_eq!(ticks, base_ticks, "tick count differed at {fps} fps");
+            assert_eq!(state, base, "movement state diverged at {fps} fps");
+        }
+    }
 }

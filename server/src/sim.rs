@@ -8,6 +8,10 @@ pub mod bot_skill;
 pub use bot_skill::BotSkill;
 mod callouts;
 pub(crate) use bot_senses::guard::{guard_reaction, guard_sees};
+/// Whether `distance` (metres) sits inside the rule bots' effective band for `weapon`.
+pub fn bot_weapon_in_band(weapon: WeaponType, distance: f32) -> bool {
+    bot_senses::in_effective_band(weapon, distance)
+}
 mod checkpoint;
 pub(crate) use checkpoint::WorldSave;
 mod conquest;
@@ -928,6 +932,17 @@ pub struct Player {
 }
 
 impl Player {
+    /// Tick when the currently raising weapon becomes ready to fire, if any.
+    pub fn weapon_ready_at(&self) -> Option<u64> {
+        self.weapon_ready_at
+    }
+
+    /// Horizontal distance to the currently visible opponent in this bot's
+    /// bounded senses, if any.
+    pub fn sensed_target_distance(&self) -> Option<f32> {
+        self.bot_senses.visible_target_distance(self.x, self.z)
+    }
+
     pub(crate) fn handling_event(
         &self,
         tick: u64,

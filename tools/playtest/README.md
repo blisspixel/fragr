@@ -460,8 +460,14 @@ cargo run -p localexception-playtest --release --locked -- --map-timing --report
 
 `--bot-survey` rows also report respawn to contact (sight either way, or a
 landed shot), respawn to the first landed shot, kill distance by weapon
-(median and quartiles) and dithering. With `--survey-maps` the deathmatch
-rows print a `target:` line when the median spawn to first landed shot leaves
-6 to 15 s, and any row that dithers in 5 percent or more of its windows. The
-Sabotage survey runs numbered fighters, so a seed always plays the same match,
-and splits the attack's round share by the site it went for.
+(median and quartiles) and dithering. With `--pistol-audit`, `--bot-survey`
+adds read-only per-scenario Pistol shot, damage, kill, state-time and life
+breakdowns (`no_primary_owned`, `primary_unable` split into `no_ammo`,
+`reloading` and `raising`, `primary_out_of_band`, `suitable_primary_ready`, and
+`insufficient_evidence`) without changing any ordinary survey row. With
+`--survey-maps` the deathmatch rows print a `target:` line when the median
+spawn to first landed shot leaves 6 to 15 s, and any row that dithers in 5
+percent or more of its windows. The Sabotage survey runs numbered fighters, so
+a seed always plays the same match, splits the attack's round share and round
+counts by the site it went for, and accepts `--survey-max-seconds` (default
+2400) to separate long matches from true stalls.
