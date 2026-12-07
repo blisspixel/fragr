@@ -12,6 +12,10 @@ const EYE_HEIGHT: float = 0.52
 const TAPE_EDGE: Color = Color("16120e")
 ## A Union rank collar stands out over the jacket or chassis collar.
 const COLLAR_FLARE: Vector3 = Vector3(1.5, 1.0, 1.5)
+## A dedicated neck bone can carry only an inner core while outer neck cables
+## or collars weight to the head bone. Measuring both clouds across the exposed
+## upper neck clears the shoulder cowl on every side with a modest flare.
+const NECK_COLLAR_FLARE: Vector3 = Vector3(1.22, 1.15, 1.22)
 
 ## Measured once per body kind from its own skinned vertices.
 static var _fittings: Dictionary = {}
@@ -92,12 +96,18 @@ static func fitting_for(view: SkinnedCharacter) -> Dictionary:
 		if cuff is Transform3D:
 			fitting["cuff"] = {"bone": "LeftForeArm", "transform": cuff}
 	var seals: Array = []
-	if clouds.has("neck"):
-		# Union rank, first grade: a red issued collar.
+	if clouds.has("neck") and (clouds["neck"] as PackedVector3Array).size() >= 12:
+		# Union rank, first grade: a red issued collar around the exposed neck.
+		# Include head-weighted vertices so outer neck cables and housings that
+		# follow the head bone are wrapped instead of burying the collar inside.
 		var neck_length: float = _bone_length(view.skeleton, "neck")
-		var collar: Variant = _tape_fit(clouds["neck"], poses["neck"], neck_length, 0.0, 0.6) if neck_length > 0.0 else null
+		var neck_cloud: PackedVector3Array = PackedVector3Array()
+		neck_cloud.append_array(clouds["neck"])
+		if clouds.has("Head"):
+			neck_cloud.append_array(clouds["Head"])
+		var collar: Variant = _tape_fit(neck_cloud, poses["neck"], neck_length, 0.72, 1.24) if neck_length > 0.0 else null
 		if collar is Transform3D:
-			seals.append({"bone": "neck", "transform": (collar as Transform3D).scaled_local(COLLAR_FLARE)})
+			seals.append({"bone": "neck", "transform": (collar as Transform3D).scaled_local(NECK_COLLAR_FLARE)})
 	if seals.is_empty() and clouds.has("Head"):
 		# A body whose neck rides on the head bone wears it just below the jaw.
 		var head_length: float = _bone_length(view.skeleton, "Head")

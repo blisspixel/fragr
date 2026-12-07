@@ -193,6 +193,16 @@ func _pawns() -> void:
 		var seals: int = view.find_children("RankSeal", "MeshInstance3D", true, false) \
 			.filter(func(seal: Node) -> bool: return (seal as MeshInstance3D).visible).size()
 		_expect((seals > 0) == (union and FighterLooks.union_rank(case["look"]) > 0), label + " rank marks only on Union rank")
+		if union and FighterLooks.union_rank(case["look"]) > 0:
+			var collar: Dictionary = BodyLivery.fitting_for(view)["seals"][0]
+			var collar_xform: Transform3D = collar["transform"]
+			var collar_scale: Vector3 = collar_xform.basis.get_scale()
+			if case["body"] == PlayerBody.SYNTHETIC:
+				_expect(collar["bone"] == "neck" and collar_scale.x >= 7.0 and collar_scale.z >= 7.0
+					and collar_xform.origin.y >= 6.0,
+					label + " synthetic rank collar wraps outside the exposed neck cables: " + str(collar))
+			else:
+				_expect(collar["bone"] == "Head", label + " human rank collar keeps the head-bone fit")
 		if case["team"] == "":
 			_expect(view.accent.is_equal_approx(FighterLooks.accent_color(case["accent"])), label + " tape in the chosen accent")
 		elif case["team"] == "coalition":
