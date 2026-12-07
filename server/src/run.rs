@@ -999,7 +999,7 @@ async fn run_server_impl(
             client.shutdown_close();
         }
     }
-    let drain_deadline = tokio::time::Instant::now() + Duration::from_secs(2);
+    let drain_deadline = tokio::time::Instant::now() + Duration::from_secs(1);
     while active_sessions.load(std::sync::atomic::Ordering::Acquire) > 0 {
         if tokio::time::Instant::now() >= drain_deadline {
             tracing::warn!(
