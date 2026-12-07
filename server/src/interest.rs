@@ -42,9 +42,9 @@
 //!
 //! **Heard** reuses the bots' ears (`sim::bot_senses::hunt`): running feet
 //! within `FOOTSTEP_REACH` and gunfire within `GUNFIRE_WALLED`. The row's
-//! place is off by up to `EAR_ERROR` of the distance, on a slowly turning
-//! bearing, so footsteps play near the right place and the place drifts
-//! smoothly instead of jumping.
+//! place is offset within `EAR_ERROR` of the distance using a per-round
+//! server secret and rounded vertically to a floor band, so footsteps play
+//! near the right place and drift smoothly without revealing exact positions.
 //!
 //! **The rest of the world follows the same senses** (gameplay 67). A shot
 //! result from a fighter the reader sees stays whole; from one it only
@@ -65,6 +65,7 @@ use crate::protocol::{
 };
 use crate::sim::bot_senses::hunt::{EAR_ERROR, FOOTSTEP_REACH, FOOTSTEP_SPEED, GUNFIRE_WALLED};
 use crate::sim::{GameState, Player, RoundState};
+use rand::TryRng;
 use std::collections::HashMap;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -91,8 +92,24 @@ pub const TARGET_LEAD_TICKS: f32 = 3.0;
 const TRACE_THREADS: usize = 8;
 /// Below this many questions a thread is not worth starting.
 const TRACES_PER_THREAD: usize = 128;
-/// The heard bearing turns once in this many ticks (8 s).
-const HEARD_TURN_TICKS: f32 = 160.0;
+/// Vertical floor-band quantization for heard cues, metres.
+const HEARD_FLOOR_BAND: f32 = 2.0;
+/// Base radial offset share of `EAR_ERROR`: in `[0.45, 0.85]`.
+const HEARD_RADIUS_MIN: f32 = 0.45;
+const HEARD_RADIUS_SPAN: f32 = 0.40;
+/// Secret angular wobble amplitude around the base bearing, radians.
+const HEARD_BEARING_AMP_MIN: f32 = 0.15;
+const HEARD_BEARING_AMP_SPAN: f32 = 0.20;
+/// Secret radial wobble amplitude as a share of `EAR_ERROR`.
+const HEARD_RADIUS_AMP_MIN: f32 = 0.05;
+const HEARD_RADIUS_AMP_SPAN: f32 = 0.07;
+/// Bearing and radial wobble periods, ticks.
+const HEARD_PERIOD_MIN: f32 = 140.0;
+const HEARD_PERIOD_SPAN: f32 = 60.0;
+const HEARD_RADIUS_PERIOD_MIN: f32 = 110.0;
+const HEARD_RADIUS_PERIOD_SPAN: f32 = 60.0;
+/// Low-frequency spatial phase term over reader position, radians per metre.
+const HEARD_SPATIAL_FREQ: f32 = 0.25;
 const TICK_SECONDS: f32 = 0.05;
 /// A shoulder probe sits this far above the feet.
 const SHOULDER: f32 = 1.4;
@@ -153,6 +170,18 @@ impl View {
         reader_id: Uuid,
         message: &ServerMessage,
     ) -> Option<ServerMessage> {
+        let secret = random_heard_secret();
+        self.handling_event_with_secret(state, snapshot, reader_id, message, &secret)
+    }
+
+    fn handling_event_with_secret(
+        &self,
+        state: &GameState,
+        snapshot: &Snapshot,
+        reader_id: Uuid,
+        message: &ServerMessage,
+        secret: &[u8; 32],
+    ) -> Option<ServerMessage> {
         let ServerMessage::Event(GameEvent::WeaponHandling {
             player_id,
             tick,
@@ -177,7 +206,18 @@ impl View {
             .min_by(|a, b| a.1.total_cmp(&b.1))?
             .0;
         let position = if self.withholds(snapshot, *player_id) {
-            let mut at = heard_at(ear, target, *tick);
+            let mut at = self
+                .rows
+                .iter()
+                .find_map(|(index, sense)| match sense {
+                    Sense::Heard(at)
+                        if snapshot.players.get(*index).map(|row| row.id) == Some(*player_id) =>
+                    {
+                        Some(*at)
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| heard_at(secret, ear, target, *tick));
             at[1] -= crate::sim::PLAYER_FLOOR_Y;
             at
         } else {
@@ -226,8 +266,8 @@ pub struct InterestCounts {
     pub withheld: u64,
 }
 
-/// Memory across ticks: sightings, sounds and killers.
-#[derive(Debug, Default)]
+/// Memory across ticks: sightings, sounds, killers and a per-round heard secret.
+#[derive(Debug)]
 pub struct Interest {
     sighted: HashMap<(Uuid, Uuid), u64>,
     heard: HashMap<(Uuid, Uuid), u64>,
@@ -242,6 +282,32 @@ pub struct Interest {
     moved: HashMap<Uuid, [f32; 3]>,
     /// Things in flight each reader last had a line to, by list and id.
     things_seen: HashMap<(Uuid, Thing, u32), u64>,
+    /// Server-private key rotated each round so heard offsets cannot be predicted.
+    heard_secret: [u8; 32],
+}
+
+impl Default for Interest {
+    fn default() -> Self {
+        Self {
+            sighted: HashMap::new(),
+            heard: HashMap::new(),
+            killers: HashMap::new(),
+            counts: InterestCounts::default(),
+            grid: None,
+            feet: HashMap::new(),
+            moved: HashMap::new(),
+            things_seen: HashMap::new(),
+            heard_secret: random_heard_secret(),
+        }
+    }
+}
+
+fn random_heard_secret() -> [u8; 32] {
+    let mut secret = [0u8; 32];
+    rand::rngs::SysRng
+        .try_fill_bytes(&mut secret)
+        .expect("OS randomness for interest secret");
+    secret
 }
 
 /// A thing in flight from the world being sent: list, index, id, owner,
@@ -407,17 +473,14 @@ fn ahead(point: [f32; 3], player: &Player, ticks: f32, moved: [f32; 3]) -> [f32;
         point[2] + step[1] * ticks,
     ]
 }
-fn mix(mut value: u64) -> u64 {
-    value ^= value >> 30;
-    value = value.wrapping_mul(0xbf58_476d_1ce4_e5b9);
-    value ^= value >> 27;
-    value = value.wrapping_mul(0x94d0_49bb_1331_11eb);
-    value ^ (value >> 31)
+fn unit_u32(bytes: &[u8], at: usize) -> f32 {
+    let raw = u32::from_le_bytes([bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]);
+    raw as f32 / (u32::MAX as f32 + 1.0)
 }
 
-fn salt(id: Uuid) -> u64 {
-    let value = id.as_u128();
-    value as u64 ^ (value >> 64) as u64
+fn unit_u16(bytes: &[u8], at: usize) -> f32 {
+    let raw = u16::from_le_bytes([bytes[at], bytes[at + 1]]);
+    f32::from(raw) / 65536.0
 }
 
 /// The reader's lead in ticks from its measured round trip. A world sent at
@@ -558,18 +621,44 @@ fn audible(reader: &Player, target: &Player) -> bool {
     (running && distance <= FOOTSTEP_REACH) || (target.just_fired && distance <= GUNFIRE_WALLED)
 }
 
-/// Where a heard target sounds to this reader: off by up to `EAR_ERROR` of
-/// the distance on a bearing that turns slowly, so it drifts, never jumps.
-fn heard_at(reader: &Player, target: &Player, tick: u64) -> [f32; 3] {
+/// Where a heard target sounds to this reader: keyed by the server's
+/// per-round secret so the offset stays within `EAR_ERROR` of the distance,
+/// drifts smoothly without orbiting the target, and rounds height to a floor
+/// band.
+fn heard_at(secret: &[u8; 32], reader: &Player, target: &Player, tick: u64) -> [f32; 3] {
     let distance = (target.x - reader.x).hypot(target.z - reader.z);
-    let phase = (mix(salt(reader.id) ^ salt(target.id).rotate_left(17)) & 0xffff) as f32 / 65536.0
-        * std::f32::consts::TAU;
-    let bearing =
-        phase + (tick as f32 % HEARD_TURN_TICKS) / HEARD_TURN_TICKS * std::f32::consts::TAU;
-    let off = distance * EAR_ERROR;
+    let mut material = [0u8; 32];
+    material[..16].copy_from_slice(reader.id.as_bytes());
+    material[16..].copy_from_slice(target.id.as_bytes());
+    let digest = crate::join_ticket::hmac_sha256(secret, &material);
+    let base_bearing = unit_u32(&digest, 0) * std::f32::consts::TAU;
+    let base_radius = HEARD_RADIUS_MIN + unit_u32(&digest, 4) * HEARD_RADIUS_SPAN;
+    let bearing_amp = HEARD_BEARING_AMP_MIN + unit_u32(&digest, 8) * HEARD_BEARING_AMP_SPAN;
+    let bearing_phase = unit_u32(&digest, 12) * std::f32::consts::TAU;
+    let radius_amp = HEARD_RADIUS_AMP_MIN + unit_u32(&digest, 16) * HEARD_RADIUS_AMP_SPAN;
+    let radius_phase = unit_u32(&digest, 20) * std::f32::consts::TAU;
+    let bearing_period = HEARD_PERIOD_MIN + unit_u16(&digest, 24) * HEARD_PERIOD_SPAN;
+    let radius_period = HEARD_RADIUS_PERIOD_MIN + unit_u16(&digest, 26) * HEARD_RADIUS_PERIOD_SPAN;
+    let spatial_angle = unit_u16(&digest, 28) * std::f32::consts::TAU;
+    let spatial_phase = unit_u16(&digest, 30) * std::f32::consts::TAU;
+    let reader_wave = (reader.x * spatial_angle.cos() + reader.z * spatial_angle.sin())
+        * HEARD_SPATIAL_FREQ
+        + spatial_phase;
+    let t = tick as f32;
+    let bearing = base_bearing
+        + bearing_amp
+            * (bearing_phase + (t / bearing_period) * std::f32::consts::TAU + reader_wave).sin();
+    let radius_frac = base_radius
+        + radius_amp
+            * (radius_phase + (t / radius_period) * std::f32::consts::TAU + reader_wave * 0.73)
+                .sin();
+    let off = distance * EAR_ERROR * radius_frac;
+    let feet_y = target.y - crate::sim::PLAYER_FLOOR_Y;
+    let quant_y =
+        (feet_y / HEARD_FLOOR_BAND).round() * HEARD_FLOOR_BAND + crate::sim::PLAYER_FLOOR_Y;
     [
         target.x + bearing.cos() * off,
-        target.y,
+        quant_y,
         target.z + bearing.sin() * off,
     ]
 }
@@ -656,12 +745,25 @@ impl Interest {
         self.counts
     }
 
-    /// Forget everything: a new round or a new map.
+    /// Forget everything and rotate the heard secret: a new round or a new map.
     pub fn clear(&mut self) {
         self.sighted.clear();
         self.heard.clear();
         self.killers.clear();
         self.things_seen.clear();
+        self.heard_secret = random_heard_secret();
+    }
+
+    /// Filter a weapon handling event using this round's heard secret.
+    pub fn handling_event(
+        &self,
+        view: &View,
+        state: &GameState,
+        snapshot: &Snapshot,
+        reader_id: Uuid,
+        message: &ServerMessage,
+    ) -> Option<ServerMessage> {
+        view.handling_event_with_secret(state, snapshot, reader_id, message, &self.heard_secret)
     }
 
     /// Note the tick's frags, so a reader that is down keeps its killer.
@@ -710,7 +812,7 @@ impl Interest {
                 .get(&key)
                 .is_some_and(|heard| tick.saturating_sub(*heard) <= HEARD_GRACE)
         {
-            return Sense::Heard(heard_at(reader, target, tick));
+            return Sense::Heard(heard_at(&self.heard_secret, reader, target, tick));
         }
         Sense::Hidden
     }
