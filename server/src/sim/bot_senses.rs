@@ -217,11 +217,22 @@ fn salt(id: Uuid) -> u64 {
     value as u64 ^ (value >> 64) as u64
 }
 
-/// Aim error per axis for `bound` radians, resampled every 0.3 s.
+/// Aim error per axis for `bound` radians, smoothly swaying between 0.3 s
+/// control points while preserving the full RMS variance across the window.
 fn aim_error_within(id: Uuid, tick: u64, bound: f32) -> [f32; 2] {
-    let sample = mix(salt(id) ^ (tick / 6).wrapping_mul(0x9e37_79b9_7f4a_7c15));
-    let unit = |value: u64| ((value & 0xffff) as f32 / 32767.5 - 1.0) * bound;
-    [unit(sample), unit(sample >> 32)]
+    let bucket = tick / 6;
+    let sample_at = |step: u64| {
+        let sample = mix(salt(id) ^ step.wrapping_mul(0x9e37_79b9_7f4a_7c15));
+        let unit = |value: u64| ((value & 0xffff) as f32 / 32767.5 - 1.0) * bound;
+        [unit(sample), unit(sample >> 32)]
+    };
+    let a = sample_at(bucket);
+    let b = sample_at(bucket.wrapping_add(1));
+    let u = (tick % 6) as f32 / 6.0;
+    let s = u * u * (3.0 - 2.0 * u);
+    let norm = ((1.0 - s) * (1.0 - s) + s * s).sqrt();
+    let blend = |x: f32, y: f32| ((x * (1.0 - s) + y * s) / norm).clamp(-bound, bound);
+    [blend(a[0], b[0]), blend(a[1], b[1])]
 }
 
 #[cfg(test)]
@@ -337,6 +348,22 @@ fn in_band(weapon: WeaponType, distance: f32) -> bool {
     }
 }
 
+/// Slightly wider band used for hysteresis so a fighter already holding a
+/// good gun does not thrash right on a range edge and eat raise lockouts,
+/// while still swapping promptly when a fight changes range band.
+fn in_band_hysteresis(weapon: WeaponType, distance: f32) -> bool {
+    match weapon {
+        WeaponType::Scatter => distance < 9.5,
+        WeaponType::Rocket => (ROCKET_BAND.0..=ROCKET_BAND.1 + 2.0).contains(&distance),
+        WeaponType::Rail => distance >= 18.0,
+        WeaponType::Sniper => distance >= 26.0,
+        WeaponType::Flechette => (4.0..=29.5).contains(&distance),
+        WeaponType::Repeater => (4.0..=27.5).contains(&distance),
+        WeaponType::Arc => (3.5..=19.5).contains(&distance),
+        _ => false,
+    }
+}
+
 /// The gun a personality wants for a fight at `distance`, among the guns it
 /// can actually fire. The callsign's favourite comes first inside its own
 /// band. New finds join each lane: the Sniper takes the longest sightlines,
@@ -347,6 +374,23 @@ fn preferred_weapon(
     habits: Habits,
     bot: &Player,
     distance: f32,
+) -> WeaponType {
+    preferred_weapon_inner(behavior, habits, bot, distance, false)
+}
+
+/// Between fights, also consider owned guns whose magazine is empty but that
+/// have reserve ammo (`can_reload`), so restocked primaries are pulled out and
+/// reloaded rather than leaving the fighter stuck on the Pistol.
+fn ready_weapon(behavior: BotBehavior, habits: Habits, bot: &Player, distance: f32) -> WeaponType {
+    preferred_weapon_inner(behavior, habits, bot, distance, true)
+}
+
+fn preferred_weapon_inner(
+    behavior: BotBehavior,
+    habits: Habits,
+    bot: &Player,
+    distance: f32,
+    allow_reload: bool,
 ) -> WeaponType {
     use WeaponType::{Flechette, Repeater, Rocket, Scatter, Sniper, Tack};
     let rail = WeaponType::Rail;
@@ -374,21 +418,32 @@ fn preferred_weapon(
         BotBehavior::Balanced if distance < 6.0 => &[Scatter, Flechette],
         BotBehavior::Balanced => &[Rocket, Flechette, Repeater],
     };
+    let ready = |weapon: &WeaponType| {
+        bot.inventory.usable(*weapon) || (allow_reload && bot.inventory.can_reload(*weapon))
+    };
     let fits = |weapon: &WeaponType| {
-        bot.inventory.usable(*weapon)
+        ready(weapon)
             && (*weapon != Rocket || in_band(Rocket, distance))
             && *weapon != Tack
+            && distance < weapon.range_units() * 0.95
+    };
+    let in_reach = |weapon: &WeaponType| {
+        ready(weapon)
+            && (*weapon != Rocket || distance >= ROCKET_BAND.0)
+            && distance < weapon.range_units() * 0.95
     };
     // A free-for-all life owns only the Pistol and what it took from the
-    // floor: past the lane's own picks it fights with the best gun it owns,
-    // the Pistol last, and never brings the Rocket inside its safe distance.
+    // floor: past the lane's own picks it fights with the best gun it owns
+    // that can actually reach the target, the Pistol last, and never brings
+    // the Rocket inside its safe distance.
     Some(habits.favourite)
         .filter(|weapon| !bot.golden && in_band(*weapon, distance) && fits(weapon))
         .or_else(|| order.iter().copied().find(fits))
+        .or_else(|| GUNS.into_iter().find(in_reach))
         .or_else(|| {
             GUNS.into_iter()
                 .filter(|weapon| *weapon != Rocket || distance >= ROCKET_BAND.0)
-                .find(|weapon| bot.inventory.usable(*weapon))
+                .find(ready)
         })
         .unwrap_or(bot.weapon)
 }
@@ -621,37 +676,6 @@ impl BotSenses {
                     .iter()
                     .any(|player| player.id == target.id && hostile(state, bot, player))
         });
-        // Keep a visible opponent until cover breaks contact. Changing targets
-        // every observation otherwise lets the nearest crossing body steal aim.
-        // Among new sightings the nearest wins, except the fighter this bot
-        // owes (`grudge.rs`), who counts as much closer than they stand.
-        let target = previous
-            .and_then(|old| state.players.iter().find(|player| player.id == old.id))
-            .filter(|target| visible(state, bot, target, profile.sight_range))
-            .or_else(|| {
-                let seen: Vec<&Player> = state
-                    .players
-                    .iter()
-                    .filter(|target| {
-                        hostile(state, bot, target)
-                            && visible(state, bot, target, profile.sight_range)
-                    })
-                    .collect();
-                // The book is read only when there is a choice to make.
-                let owed = (seen.len() > 1)
-                    .then(|| state.grudge_of(&bot.name))
-                    .flatten();
-                let reach = |target: &Player| {
-                    let distance = (target.x - bot.x).hypot(target.z - bot.z);
-                    if Some(target.id) == owed {
-                        distance * GRUDGE_PULL
-                    } else {
-                        distance
-                    }
-                };
-                seen.into_iter()
-                    .min_by(|a, b| reach(a).total_cmp(&reach(b)).then(a.id.cmp(&b.id)))
-            });
         let hurt = self.hurt.filter(|hurt| {
             state.tick.saturating_sub(hurt.at) <= HURT_MEMORY
                 && state
@@ -659,6 +683,66 @@ impl BotSenses {
                     .iter()
                     .any(|player| player.id == hurt.from && hostile(state, bot, player))
         });
+        // Keep a visible opponent until cover breaks contact, EXCEPT when a
+        // visible closer threat is actively shooting us or has closed inside
+        // critical range (< 10 m and nearly half the previous distance).
+        // Among new sightings the nearest wins, except the fighter this bot
+        // owes (`grudge.rs`), who counts as much closer than they stand.
+        let prev_visible = previous
+            .and_then(|old| state.players.iter().find(|player| player.id == old.id))
+            .filter(|target| visible(state, bot, target, profile.sight_range));
+        let target = if let Some(prev) = prev_visible {
+            let prev_dist = (prev.x - bot.x).hypot(prev.z - bot.z);
+            let fresh_attacker = hurt
+                .filter(|h| state.tick.saturating_sub(h.at) <= 12 && h.from != prev.id)
+                .and_then(|h| state.players.iter().find(|p| p.id == h.from))
+                .filter(|p| {
+                    hostile(state, bot, p)
+                        && visible(state, bot, p, profile.sight_range)
+                        && (p.x - bot.x).hypot(p.z - bot.z) < prev_dist
+                });
+            let urgent_close = if fresh_attacker.is_some() {
+                None
+            } else {
+                state
+                    .players
+                    .iter()
+                    .filter(|p| {
+                        p.id != prev.id
+                            && hostile(state, bot, p)
+                            && visible(state, bot, p, profile.sight_range)
+                    })
+                    .filter_map(|p| {
+                        let d = (p.x - bot.x).hypot(p.z - bot.z);
+                        (d < 10.0 && d < prev_dist * 0.55).then_some((d, p))
+                    })
+                    .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.id.cmp(&b.1.id)))
+                    .map(|(_, p)| p)
+            };
+            fresh_attacker.or(urgent_close).or(Some(prev))
+        } else {
+            let seen: Vec<&Player> = state
+                .players
+                .iter()
+                .filter(|target| {
+                    hostile(state, bot, target) && visible(state, bot, target, profile.sight_range)
+                })
+                .collect();
+            // The book is read only when there is a choice to make.
+            let owed = (seen.len() > 1)
+                .then(|| state.grudge_of(&bot.name))
+                .flatten();
+            let reach = |target: &Player| {
+                let distance = (target.x - bot.x).hypot(target.z - bot.z);
+                if Some(target.id) == owed {
+                    distance * GRUDGE_PULL
+                } else {
+                    distance
+                }
+            };
+            seen.into_iter()
+                .min_by(|a, b| reach(a).total_cmp(&reach(b)).then(a.id.cmp(&b.id)))
+        };
         let target = if let Some(target) = target {
             let watched = previous.filter(|old| old.id == target.id && old.visible);
             let ready_at = watched
@@ -796,8 +880,17 @@ impl GameState {
             bot.bot_senses = senses;
             if bot.contestant() && bot.inventory.policy() == EquipmentPolicy::FullArsenal {
                 bot.inventory.arm_magazines();
-                if !bot.inventory.usable(bot.weapon) && !bot.inventory.reloading() {
-                    bot.inventory.request_reload(bot.weapon, self.tick);
+                if !bot.inventory.reloading() {
+                    let empty = !bot.inventory.usable(bot.weapon);
+                    let top_off = !seen
+                        && bot.weapon.magazine_size().is_some_and(|cap| {
+                            bot.inventory
+                                .magazine_rounds(bot.weapon)
+                                .is_some_and(|loaded| loaded * 2 < cap)
+                        });
+                    if empty || top_off {
+                        bot.inventory.request_reload(bot.weapon, self.tick);
+                    }
                 }
             }
         }
@@ -1145,11 +1238,17 @@ impl BotController {
                 (target.feet[0] - bot.x).hypot(target.feet[2] - bot.z)
             });
         // Between fights a bot has the gun for the next one in hand, so a
-        // Rocket it walked to is up before the first body shows.
+        // Rocket or restocked primary is up and reloaded before the first body
+        // shows. Cancel a Pistol reload immediately once a primary is owned.
         let swap = swap.or_else(|| {
-            (observed_distance == f32::MAX && !bot.inventory.reloading())
-                .then(|| preferred_weapon(self.behavior, self.habits(bot), bot, READY_DISTANCE))
-                .filter(|weapon| *weapon != bot.weapon && bot.inventory.usable(*weapon))
+            let can_ready = observed_distance == f32::MAX
+                && (!bot.inventory.reloading() || bot.weapon == WeaponType::Tack);
+            can_ready
+                .then(|| ready_weapon(self.behavior, self.habits(bot), bot, READY_DISTANCE))
+                .filter(|weapon| {
+                    *weapon != bot.weapon
+                        && (bot.inventory.usable(*weapon) || bot.inventory.can_reload(*weapon))
+                })
         });
         if let Some(feet) = state.golden_rail_goal(bot, observed_distance) {
             let mut action = super::face_flag_goal(bot, feet);
@@ -1169,9 +1268,29 @@ impl BotController {
         // first real gun, also outranks a fight across the lot: a regular who
         // keeps time on the Plate walks away from a long trade to be there
         // when it lands, and a fresh life arms up before it duels with the
-        // Pistol; a Rocket somebody dropped close by is worth the same. It
-        // still shoots what it sees on the way.
-        let walk_off = !visible || (observed_distance > APPOINTMENT_FIGHT && bot.hp >= HURT_HP);
+        // Pistol; a Rocket somebody dropped close by is worth the same. A
+        // badly hurt fighter also disengages toward an available nearby health
+        // or armour pad. In every case it still shoots what it sees on the way.
+        let profile = self.skill.profile();
+        let hurt_low = profile.disengages
+            && state.config.rules.mode() != GameMode::Duel
+            && bot.hp < 45
+            && bot.hp + bot.armor < 60;
+        let heading_mend = bot.bot_senses.heading_for.is_some_and(|index| {
+            state.pickups.get(index).is_some_and(|pad| {
+                matches!(
+                    pad.kind,
+                    super::PickupKind::Health | super::PickupKind::Armor | super::PickupKind::Plate
+                )
+            })
+        });
+        // Hysteresis on hurt disengage: start retreating only from long trades
+        // (> 12 m) so fighters never turn away in a close duel, and keep going
+        // down to 6 m once committed to a nearby health/armour pad.
+        let hurt_disengage = hurt_low && observed_distance > if heading_mend { 6.0 } else { 12.0 };
+        let walk_off = !visible
+            || (observed_distance > APPOINTMENT_FIGHT && bot.hp >= HURT_HP)
+            || hurt_disengage;
         let hunting = supplied && bot.bot_senses.hunt.quiet(state.tick);
         let appointment = walk_off
             .then(|| {
@@ -1179,12 +1298,17 @@ impl BotController {
                 // the floor: only the pad the callsign times, a first real
                 // gun, or mending a worn body still comes first. The choice
                 // is made among those, never made and then refused.
-                self.pad_plan_admitting(state, bot, supplied, true, &|plan, _| {
-                    !hunting || plan.timed || plan.arms || plan.mend
+                self.pad_plan_admitting(state, bot, supplied, true, &|plan, distance| {
+                    if visible && hurt_low {
+                        let reach = if heading_mend { 18.0 } else { 14.0 };
+                        plan.mend && !plan.waiting && distance <= reach
+                    } else {
+                        !hunting || plan.timed || plan.arms || plan.mend
+                    }
                 })
             })
             .flatten()
-            .filter(|plan| !visible || plan.timed || plan.arms);
+            .filter(|plan| !visible || plan.timed || plan.arms || (hurt_disengage && plan.mend));
         if let Some(observed) = observation.filter(|_| supplied && appointment.is_none()) {
             if !observed.visible {
                 let mut action = super::face_flag_goal(bot, observed.feet);
@@ -1230,11 +1354,21 @@ impl BotController {
                 top_up().or_else(|| self.kept_errand(state, bot, supplied, visible))
             }
         });
-        if let Some(PadPlan { feet, waiting, .. }) = plan {
+        if let Some(PadPlan {
+            feet,
+            waiting,
+            arms,
+            ..
+        }) = plan
+        {
             // Walking to an appointment past a fight still shoots what it
-            // sees, the way an objective route does.
+            // sees, the way an objective route does. A fresh life on the
+            // Pistol only returns fire inside close self-defence range so it
+            // arms up instead of trading long-range Pistol volleys.
             let aim = observation
-                .filter(|observed| observed.visible && supplied)
+                .filter(|observed| {
+                    observed.visible && supplied && (!arms || observed_distance <= 14.0)
+                })
                 .map(|observed| {
                     self.observed_combat_intent(state, bot, observed, swap, true)
                         .action
@@ -1346,11 +1480,31 @@ impl BotController {
         prefer: bool,
     ) -> BotIntent {
         let distance = (observed.feet[0] - bot.x).hypot(observed.feet[2] - bot.z);
-        let prefer = prefer && self.skill.profile().picks_gun;
-        if prefer && !bot.inventory.reloading() && swap.is_none() {
+        let profile = self.skill.profile();
+        let prefer = prefer && profile.picks_gun;
+        if prefer
+            && (!bot.inventory.reloading() || bot.weapon == WeaponType::Tack)
+            && swap.is_none()
+        {
             let preferred = preferred_weapon(self.behavior, self.habits(bot), bot, distance);
             if preferred != bot.weapon && bot.inventory.usable(preferred) {
-                swap = Some(preferred);
+                // Hysteresis: avoid raise-time thrashing across range edges
+                // when the current gun is still comfortable, while still
+                // swapping immediately to a decisive upgrade (Rocket, Scatter
+                // close, Rail/Sniper far, or off Pistol).
+                let current_ok = bot.inventory.usable(bot.weapon)
+                    && !matches!(
+                        bot.weapon,
+                        WeaponType::Tack | WeaponType::Fists | WeaponType::Shiv
+                    )
+                    && in_band_hysteresis(bot.weapon, distance);
+                let decisive = (preferred == WeaponType::Rocket
+                    && in_band(WeaponType::Rocket, distance))
+                    || (preferred == WeaponType::Scatter && distance < 6.5)
+                    || (preferred == WeaponType::Sniper && distance > 30.0);
+                if !current_ok || decisive {
+                    swap = Some(preferred);
+                }
             }
         }
         let profile = self.skill.profile();
@@ -1367,6 +1521,21 @@ impl BotController {
             rocket_aim(state, bot, &observed, distance)
         });
         let eye = fighter_eye(bot);
+        // Smoothly track a moving visible opponent across the 1-tick gap
+        // between observations using only the velocity this bot already saw.
+        let dt = state
+            .tick
+            .saturating_sub(observed.seen_at)
+            .min(OBSERVE_EVERY) as f32
+            / 20.0;
+        let track = if observed.visible && profile.motion_track > 0.0 {
+            [
+                observed.velocity[0] * dt * profile.motion_track,
+                observed.velocity[1] * dt * profile.motion_track,
+            ]
+        } else {
+            [0.0, 0.0]
+        };
         let point = rocket.map_or_else(
             || {
                 let zone = aim_zone(
@@ -1378,17 +1547,26 @@ impl BotController {
                     observed.head,
                     bot.weapon,
                 );
-                match zone {
-                    AimZone::Head => observed.head,
-                    AimZone::CentreMass => observed.centre,
-                }
+                // Top-rung spray control: aim for the head on crisp low-bloom
+                // openings and single-shot precision guns, then pull down to
+                // centre mass once automatic bloom widens so bullets stay on
+                // body instead of sailing over the head.
+                let pull_down = profile.fire_discipline >= 3
+                    && bot.weapon.bloom_per_shot() > 0.0
+                    && bot.bloom > 0.25;
+                let base = match zone {
+                    AimZone::Head if !pull_down => observed.head,
+                    _ => observed.centre,
+                };
+                [base[0] + track[0], base[1], base[2] + track[1]]
             },
             |aim| aim.point,
         );
         let Some((yaw, pitch)) = crate::combat::aim_at(eye, point) else {
             return BotIntent::default();
         };
-        let [yaw_error, pitch_error] = aim_error_within(bot.id, state.tick, profile.aim_error);
+        let [yaw_error, pitch_error] =
+            aim_error_within(bot.id, observed.seen_at, profile.aim_error);
         // The Rocket's shin aim was tuned on the full error (`ROCKET_AIM_HEIGHT`).
         let pitch_error = if rocket.is_some() {
             pitch_error
@@ -1445,6 +1623,106 @@ impl BotController {
             intent.action.fire = false;
             intent.action.forward = true;
             intent.action.back = false;
+        }
+        // Crouch-strafing and bloom discipline for arena fighters:
+        // `DUCK_SPEED_SCALE` (0.34) sits below `ACCURATE_SPEED_SCALE` (0.40),
+        // so crouch-strafing collapses `movement_cone_share` to 0.0 and shrinks
+        // the fighter's hitbox while still moving laterally.
+        let precision_gun = matches!(bot.weapon, WeaponType::Rail | WeaponType::Sniper);
+        let auto_hitscan = matches!(
+            bot.weapon,
+            WeaponType::Flechette | WeaponType::Repeater | WeaponType::Tack | WeaponType::Arc
+        );
+        if (precision_gun || auto_hitscan)
+            && swap.is_none()
+            && bot.inventory.usable(bot.weapon)
+            && bot.fighter_model(state.arena_feel())
+        {
+            let pre_shot = state.tick.saturating_add(2) >= observed.ready_at;
+            match profile.fire_discipline {
+                3.. => {
+                    // NoCrumbs begins its crouch-brake 2 ticks before the shot
+                    // is ready (still respecting the 150 ms reaction floor) so
+                    // horizontal speed settles below `ACCURATE_SPEED_SCALE`
+                    // and `movement_cone_share` hits 0.0 on the very first shot
+                    // of precision guns and low-bloom openings.
+                    let want_laser = (precision_gun && distance > 6.0 && bot.fire_cooldown <= 2)
+                        || (auto_hitscan && distance > 8.0 && bot.bloom <= 0.35);
+                    if pre_shot && want_laser && difference.abs() <= profile.turn_per_tick + 0.12 {
+                        intent.action.duck = true;
+                    }
+                    if state.tick >= observed.ready_at
+                        && auto_hitscan
+                        && distance > 22.0
+                        && bot.bloom > 0.65
+                    {
+                        intent.action.fire = false;
+                    }
+                }
+                2 => {
+                    // Headliner crouch-strafes on long precision shots.
+                    if state.tick >= observed.ready_at
+                        && precision_gun
+                        && distance > 16.0
+                        && bot.fire_cooldown == 0
+                        && difference.abs() <= profile.turn_per_tick + 0.05
+                    {
+                        intent.action.duck = true;
+                    }
+                    if state.tick >= observed.ready_at
+                        && auto_hitscan
+                        && distance > 24.0
+                        && bot.bloom > 0.78
+                    {
+                        intent.action.fire = false;
+                    }
+                }
+                1 if state.tick >= observed.ready_at
+                    && auto_hitscan
+                    && distance > 28.0
+                    && bot.bloom > 0.85 =>
+                {
+                    intent.action.fire = false;
+                }
+                _ => {}
+            }
+        }
+        // Tactical ground dodge: dodging hops airborne for 0.3 s where
+        // `movement_cone_share` is 1.0, so skilled bots NEVER dodge while
+        // ready to fire a hitscan gun. They dodge strictly during slow-weapon
+        // cooldowns (`fire_cooldown >= 6`) or reloads (zero accuracy cost).
+        if profile.dodge_skill > 0
+            && !intent.action.duck
+            && bot.dodge_cooldown == 0
+            && !bot.pending_action.dodge
+            && bot.fighter_model(state.arena_feel())
+            && (intent.action.left || intent.action.right)
+        {
+            let feet = bot.y - super::PLAYER_FLOOR_Y;
+            let floor =
+                state
+                    .current_arena()
+                    .support_height(bot.x, bot.z, feet + crate::movement::STEP_UP);
+            let grounded = (feet - floor).abs() <= 0.12 && bot.vy.abs() <= 0.1;
+            let reloading = bot.inventory.reloading();
+            let between_shots = bot.fire_cooldown >= 8 && bot.weapon != WeaponType::Scatter;
+            let freshly_hit = state.tick < bot.bot_senses.flinch_until;
+            let want_dodge = match profile.dodge_skill {
+                1 => (reloading || (between_shots && freshly_hit)) && distance <= 24.0,
+                2 => (reloading || between_shots) && freshly_hit && distance <= 26.0,
+                _ => (reloading || between_shots) && distance <= 28.0,
+            };
+            if grounded && want_dodge {
+                let look = intent.action.yaw.unwrap_or(bot.yaw);
+                let side_angle = if intent.action.left {
+                    look - std::f32::consts::FRAC_PI_2
+                } else {
+                    look + std::f32::consts::FRAC_PI_2
+                };
+                if super::lateral_clear(state, bot, side_angle, 3.0) {
+                    intent.action.dodge = true;
+                }
+            }
         }
         intent
     }
