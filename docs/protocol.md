@@ -197,7 +197,7 @@ Initial handshake message. Must be sent immediately after connection.
   its owner wears and keeps it (see the run file). Additive: no gameplay
   version gates it.
 - `gameplay_version`: maximum understood gameplay contract. Updated Rust readers
-  and the Godot client send `67`; omission means `1`. Discovery-only maps first
+  and the Godot client send `70`; omission means `1`. Discovery-only maps first
   required 2, authored encounters 3, and mission sequences 6 for shared difficulty.
   Current admission follows the contract above. The allocations below preserve
   the feature's original boundary and do not lower a current room's floor.
@@ -4035,7 +4035,7 @@ into M15 with the Episode IV refill.
 All four missions reuse `mission_ready`, `mission_continue`, ordinary `Action`
 and `MissionState`. Humans, agents and spectators must meet the mission floor
 before Welcome or MapInfo. `MissionId::gameplay_version` also supplies local
-readiness. Shared arcade rooms require the aggregate capability 55. Rules stay 4.
+readiness. Shared arcade rooms require the aggregate capability 70. Rules stay 4.
 
 | Mission | Map | Floor | MapInfo block | Changed world facts |
 |---|---:|---:|---|---|

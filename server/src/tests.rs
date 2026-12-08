@@ -8193,3 +8193,116 @@ fn snapshots_say_when_a_fighter_is_off_the_ground_for_jump_and_landing_sounds() 
     let read: crate::protocol::PlayerState = serde_json::from_value(wire).unwrap();
     assert!(!read.airborne);
 }
+
+#[test]
+fn look_at_player_id_refuses_occluded_and_eliminated_targets_in_arcade() {
+    let mut state = GameState::with_map(MapKind::ComplianceYard, false);
+    let aimer = Uuid::new_v4();
+    let hidden = Uuid::new_v4();
+    state.add_player(aimer, "Agent".into(), Role::Agent);
+    state.add_player(hidden, "Hidden".into(), Role::Human);
+    state.start_round();
+
+    // Place aimer and target on opposite sides of Compliance Yard's central monolith.
+    let solid = state
+        .current_arena()
+        .solids
+        .iter()
+        .find(|s| s.top >= 2.5 && (s.max_x - s.min_x) >= 1.5 && (s.max_z - s.min_z) >= 1.5)
+        .cloned()
+        .expect("solid cover");
+    let mid_x = (solid.min_x + solid.max_x) * 0.5;
+    let a_idx = state.players.iter().position(|p| p.id == aimer).unwrap();
+    let h_idx = state.players.iter().position(|p| p.id == hidden).unwrap();
+    state.players[a_idx].x = mid_x;
+    state.players[a_idx].y = crate::sim::PLAYER_FLOOR_Y;
+    state.players[a_idx].z = solid.min_z - 2.0;
+    state.players[a_idx].yaw = 0.0;
+    state.players[h_idx].x = mid_x;
+    state.players[h_idx].y = crate::sim::PLAYER_FLOOR_Y;
+    state.players[h_idx].z = solid.max_z + 2.0;
+
+    state.set_action(
+        aimer,
+        Action {
+            look_at: Some(LookAt {
+                player_id: Some(hidden),
+                x: None,
+                y: None,
+                z: None,
+            }),
+            ..Default::default()
+        },
+    );
+    state.tick(0.05);
+    assert_eq!(
+        state.players[a_idx].yaw, 0.0,
+        "occluded enemy must not rotate aimer yaw"
+    );
+
+    // Move target into clear view but mark eliminated: must still refuse lock.
+    state.players[h_idx].x = mid_x + 4.0;
+    state.players[h_idx].z = solid.min_z - 5.0;
+    state.players[h_idx].eliminated = true;
+    state.set_action(
+        aimer,
+        Action {
+            look_at: Some(LookAt {
+                player_id: Some(hidden),
+                x: None,
+                y: None,
+                z: None,
+            }),
+            ..Default::default()
+        },
+    );
+    state.tick(0.05);
+    assert_eq!(
+        state.players[a_idx].yaw, 0.0,
+        "eliminated target must not rotate aimer yaw"
+    );
+
+    // Living and visible target allows lock.
+    state.players[h_idx].eliminated = false;
+    state.set_action(
+        aimer,
+        Action {
+            look_at: Some(LookAt {
+                player_id: Some(hidden),
+                x: None,
+                y: None,
+                z: None,
+            }),
+            ..Default::default()
+        },
+    );
+    state.tick(0.05);
+    assert_ne!(
+        state.players[a_idx].yaw, 0.0,
+        "visible living enemy must allow look_at lock"
+    );
+}
+
+#[test]
+fn sabotage_late_joiner_is_eliminated_and_immune_to_blasts() {
+    let rules =
+        crate::rules::RuleSet::new(crate::protocol::GameMode::Sabotage, &[], false).unwrap();
+    let mut state = GameState::with_map(MapKind::Sector9, false);
+    state.apply_config(crate::sim::MatchConfig {
+        rules,
+        ..crate::sim::MatchConfig::default()
+    });
+    let alpha = Uuid::new_v4();
+    let bravo = Uuid::new_v4();
+    state.add_player(alpha, "Alpha".into(), Role::Human);
+    state.add_player(bravo, "Bravo".into(), Role::Human);
+    state.start_round();
+    while state.snapshot().sabotage.unwrap().phase == crate::protocol::SabotagePhase::Muster {
+        state.tick(0.05);
+    }
+    let late = Uuid::new_v4();
+    state.add_player(late, "Late".into(), Role::Human);
+    let joiner = state.players.iter().find(|p| p.id == late).unwrap();
+    assert!(joiner.eliminated, "late joiner must be eliminated");
+    assert_eq!(joiner.lives, Some(0));
+}

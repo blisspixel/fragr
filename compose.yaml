@@ -11,6 +11,8 @@ services:
       - "6767:6767/tcp"
     init: true
     read_only: true
+    pids_limit: 128
+    mem_limit: 512m
     cap_drop:
       - ALL
     security_opt:

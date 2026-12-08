@@ -355,9 +355,12 @@ impl GameState {
     }
 
     fn remote_owner_alive(&self, owner: Uuid) -> bool {
-        self.players
-            .iter()
-            .any(|player| player.id == owner && player.hp > 0 && player.respawn_timer.is_none())
+        self.players.iter().any(|player| {
+            player.id == owner
+                && player.hp > 0
+                && !player.eliminated
+                && player.respawn_timer.is_none()
+        })
     }
 }
 

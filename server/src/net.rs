@@ -986,12 +986,14 @@ impl ClientSession {
 
 const GAME_COMMAND_CAPACITY: usize = 256;
 
-/// Bounded game commands. A full queue keeps the latest action for each player
-/// and drops anything else. The socket never waits on this send.
+/// Bounded game commands. A full queue keeps the latest action for each player,
+/// preserves session lifecycle commands in FIFO order so teardown never drops,
+/// and drops other transient chatter. The socket never waits on this send.
 #[derive(Clone)]
 pub struct GameSender {
     tx: mpsc::Sender<GameCommand>,
     pending: std::sync::Arc<std::sync::Mutex<HashMap<Uuid, crate::protocol::Action>>>,
+    lifecycle: std::sync::Arc<std::sync::Mutex<Vec<GameCommand>>>,
 }
 
 pub fn game_channel() -> (GameSender, mpsc::Receiver<GameCommand>) {
@@ -1000,6 +1002,7 @@ pub fn game_channel() -> (GameSender, mpsc::Receiver<GameCommand>) {
         GameSender {
             tx,
             pending: std::sync::Arc::new(std::sync::Mutex::new(HashMap::new())),
+            lifecycle: std::sync::Arc::new(std::sync::Mutex::new(Vec::new())),
         },
         rx,
     )
@@ -1007,6 +1010,27 @@ pub fn game_channel() -> (GameSender, mpsc::Receiver<GameCommand>) {
 
 impl GameSender {
     pub fn send(&self, command: GameCommand) -> Result<(), mpsc::error::SendError<()>> {
+        if command.is_lifecycle() {
+            let mut overflow = self
+                .lifecycle
+                .lock()
+                .unwrap_or_else(|error| error.into_inner());
+            if !overflow.is_empty() {
+                if self.tx.is_closed() {
+                    return Err(mpsc::error::SendError(()));
+                }
+                overflow.push(command);
+                return Ok(());
+            }
+            return match self.tx.try_send(command) {
+                Ok(()) => Ok(()),
+                Err(mpsc::error::TrySendError::Closed(_)) => Err(mpsc::error::SendError(())),
+                Err(mpsc::error::TrySendError::Full(cmd)) => {
+                    overflow.push(cmd);
+                    Ok(())
+                }
+            };
+        }
         match self.tx.try_send(command) {
             Ok(()) => Ok(()),
             Err(mpsc::error::TrySendError::Closed(_)) => Err(mpsc::error::SendError(())),
@@ -1027,6 +1051,14 @@ impl GameSender {
             .unwrap_or_else(|error| error.into_inner())
             .drain()
             .collect()
+    }
+
+    pub fn take_lifecycle_commands(&self) -> Vec<GameCommand> {
+        let mut overflow = self
+            .lifecycle
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        std::mem::take(&mut *overflow)
     }
 }
 
@@ -1276,6 +1308,26 @@ pub enum GameCommand {
     },
 }
 
+impl GameCommand {
+    /// Commands whose delivery owns a seat, pawn, or spectator slot. These
+    /// never drop when the bounded command channel fills under flood.
+    pub(crate) fn is_lifecycle(&self) -> bool {
+        matches!(
+            self,
+            Self::PrepareAutoJoin { .. }
+                | Self::CommitAutoJoin { .. }
+                | Self::CancelAutoJoin { .. }
+                | Self::NoteClientVersion { .. }
+                | Self::Connected { .. }
+                | Self::Disconnected { .. }
+                | Self::Detached { .. }
+                | Self::Resume { .. }
+                | Self::AbortResume { .. }
+                | Self::NoteSeat { .. }
+        )
+    }
+}
+
 /// Test readers of the command channel want the join, not the address note
 /// that travels ahead of it. Production applies both, in order.
 #[cfg(test)]
@@ -1404,7 +1456,7 @@ impl NetServer {
         })
     }
 
-    /// Trust `CF-Connecting-IP` and `X-Forwarded-For` headers only from these proxy networks.
+    /// Trust `X-Forwarded-For` headers only from these proxy networks.
     pub fn set_trusted_proxies(&mut self, proxies: Vec<crate::access::Network>) {
         self.trusted_proxies = Arc::new(proxies);
     }
@@ -1616,8 +1668,12 @@ impl NetServer {
                     let active_sessions = Arc::clone(&self.active_sessions);
 
                     tokio::spawn(async move {
+                        let Ok(probe) = Arc::clone(&admission.probes).try_acquire_owned() else {
+                            return;
+                        };
+                        let raw_peer_ip = addr.ip().to_canonical();
                         let effective_ip =
-                            peek_forwarded_ip(&stream, addr.ip(), &trusted_proxies).await;
+                            peek_forwarded_ip(&stream, raw_peer_ip, &trusted_proxies).await;
                         let addr = std::net::SocketAddr::new(effective_ip, addr.port());
                         let verdict =
                             access
@@ -1628,6 +1684,7 @@ impl NetServer {
                                         .check(addr.ip(), crate::join_ticket::unix_now())
                                 });
                         if let Some(code) = verdict.code() {
+                            drop(probe);
                             audit_refusal(addr, &verdict);
                             // Same bound as a full server: the explanation does not
                             // take a game slot. A banned or unlisted flood must not
@@ -1645,9 +1702,6 @@ impl NetServer {
                         else {
                             return;
                         };
-                        let Ok(probe) = Arc::clone(&admission.probes).try_acquire_owned() else {
-                            return;
-                        };
                         let status_slots = Arc::clone(&admission.status_slots);
                         let Some(probe) = serve_status_if_requested(
                             &mut stream,
@@ -1656,6 +1710,7 @@ impl NetServer {
                             probe,
                             &preclass_gate,
                             addr.ip(),
+                            raw_peer_ip,
                         )
                         .await
                         else {
@@ -1729,13 +1784,13 @@ impl NetServer {
 /// Maximum HTTP header bytes peeked when resolving a trusted proxy's forwarded IP.
 const PROXY_HEADER_PEEK_BYTES: usize = 4096;
 
-/// Resolve the real client IP from HTTP request headers when the TCP peer is a
+/// Resolve the real client IP from `X-Forwarded-For` when the TCP peer is a
 /// configured trusted reverse proxy. Untrusted peers always keep their socket IP.
 ///
-/// Header precedence:
-/// 1. `CF-Connecting-IP` (single client address set by Cloudflare).
-/// 2. `X-Forwarded-For` (right-most hop not in `trusted`, or left-most valid IP
-///    when every hop is in `trusted`). Any unparseable hop falls back to `peer`.
+/// Walks `X-Forwarded-For` hops strictly right-to-left and returns the first
+/// valid IP not in `trusted`. Client-prepended spoofed or malformed leftmost
+/// tokens are ignored once a valid untrusted hop is reached. If the rightmost
+/// hop itself is missing or unparseable, falls back to `peer`.
 pub(crate) fn resolve_forwarded_ip(
     headers_bytes: &[u8],
     peer: IpAddr,
@@ -1752,47 +1807,48 @@ pub(crate) fn resolve_forwarded_ip(
     let Ok(text) = std::str::from_utf8(&headers_bytes[..header_end]) else {
         return canonical_peer;
     };
-    let mut cf_ip: Option<IpAddr> = None;
-    let mut xff_hops: Vec<IpAddr> = Vec::new();
-    let mut xff_invalid = false;
+    let mut xff_tokens: Vec<&str> = Vec::new();
     for line in text.split("\r\n").skip(1) {
         let Some((name, value)) = line.split_once(':') else {
             continue;
         };
-        let name = name.trim();
-        let value = value.trim();
-        if name.eq_ignore_ascii_case("cf-connecting-ip") {
-            if let Ok(ip) = value.parse::<IpAddr>() {
-                cf_ip = Some(ip.to_canonical());
-            }
-        } else if name.eq_ignore_ascii_case("x-forwarded-for") {
+        if name.trim().eq_ignore_ascii_case("x-forwarded-for") {
             for raw in value.split(',') {
                 let token = raw.trim();
-                if token.is_empty() {
-                    continue;
-                }
-                match token.parse::<IpAddr>() {
-                    Ok(ip) => xff_hops.push(ip.to_canonical()),
-                    Err(_) => {
-                        xff_invalid = true;
-                        break;
-                    }
+                if !token.is_empty() {
+                    xff_tokens.push(token);
                 }
             }
         }
     }
-    if let Some(ip) = cf_ip {
-        return ip;
-    }
-    if xff_invalid || xff_hops.is_empty() {
-        return canonical_peer;
-    }
-    for &hop in xff_hops.iter().rev() {
-        if !trusted.iter().any(|net| net.contains(hop)) {
-            return hop;
+    let mut last_trusted: Option<IpAddr> = None;
+    for token in xff_tokens.into_iter().rev() {
+        let Ok(ip) = token.parse::<IpAddr>() else {
+            return last_trusted.unwrap_or(canonical_peer);
+        };
+        let ip = ip.to_canonical();
+        if !trusted.iter().any(|net| net.contains(ip)) {
+            return ip;
         }
+        last_trusted = Some(ip);
     }
-    xff_hops[0]
+    last_trusted.unwrap_or(canonical_peer)
+}
+
+fn has_forwarded_header(headers_bytes: &[u8]) -> bool {
+    let header_end = headers_bytes
+        .windows(4)
+        .position(|w| w == b"\r\n\r\n")
+        .unwrap_or(headers_bytes.len());
+    let Ok(text) = std::str::from_utf8(&headers_bytes[..header_end]) else {
+        return false;
+    };
+    text.split("\r\n").skip(1).any(|line| {
+        line.split_once(':').is_some_and(|(name, _)| {
+            let name = name.trim();
+            name.eq_ignore_ascii_case("x-forwarded-for") || name.eq_ignore_ascii_case("forwarded")
+        })
+    })
 }
 
 async fn peek_forwarded_ip(
@@ -1868,6 +1924,7 @@ async fn serve_status_if_requested(
     probe: OwnedSemaphorePermit,
     gate: &crate::admission_bounds::PreclassGate,
     ip: IpAddr,
+    raw_peer_ip: IpAddr,
 ) -> Option<OwnedSemaphorePermit> {
     let mut buf = [0u8; 24];
     let mut seen = 0usize;
@@ -1933,7 +1990,10 @@ async fn serve_status_if_requested(
             break;
         }
     }
-    let with_clients = crate::metrics::status_client_list(ip, &header);
+    let direct_loopback = raw_peer_ip.to_canonical().is_loopback()
+        && ip.to_canonical().is_loopback()
+        && !has_forwarded_header(&header);
+    let with_clients = direct_loopback && crate::metrics::status_client_list(raw_peer_ip, &header);
     let (code, reason, body) = status_http_body(status, with_clients).await;
     let response = http_json(code, reason, &body);
     let _ = stream.write_all(response.as_bytes()).await;
@@ -2223,7 +2283,7 @@ async fn read_session(
             } else {
                 1
             };
-            if posted && (bytes == 0 || bytes > crate::sim::SPEAK_MAX_CHARS) {
+            if posted && (bytes == 0 || bytes > crate::sim::SPEAK_MAX_CHARS * 4) {
                 continue;
             }
             if !policy.board_budget.allow(
@@ -2767,21 +2827,31 @@ async fn handle_connection(
                     let logged_name = audit_name(&name);
                     if let Some(guard) = auto_join.as_mut() {
                         let (reply, receiver) = tokio::sync::oneshot::channel();
-                        game_tx.send(GameCommand::NoteSeat { client_id, peer })?;
-                        game_tx.send(GameCommand::NoteClientVersion {
-                            client_id,
-                            gameplay_version,
-                        })?;
-                        game_tx.send(GameCommand::CommitAutoJoin {
-                            identity: JoinIdentity {
-                                client_id,
-                                player_id: player_id.expect("fighter admission"),
-                                role: r,
-                                name,
-                                body: accepted_body,
-                            },
-                            reply,
-                        })?;
+                        if game_tx
+                            .send(GameCommand::NoteSeat { client_id, peer })
+                            .is_err()
+                            || game_tx
+                                .send(GameCommand::NoteClientVersion {
+                                    client_id,
+                                    gameplay_version,
+                                })
+                                .is_err()
+                            || game_tx
+                                .send(GameCommand::CommitAutoJoin {
+                                    identity: JoinIdentity {
+                                        client_id,
+                                        player_id: player_id.expect("fighter admission"),
+                                        role: r,
+                                        name,
+                                        body: accepted_body,
+                                    },
+                                    reply,
+                                })
+                                .is_err()
+                        {
+                            clients.lock().await.retain(|c| c.id != client_id);
+                            return Ok(());
+                        }
                         let deadline = guard
                             .gate
                             .lock()
@@ -2799,15 +2869,16 @@ async fn handle_connection(
                             Ok(seat) => {
                                 _party_seat = Some(seat);
                                 if let Some(dress) = requested_dress {
-                                    game_tx.send(GameCommand::Dress {
+                                    let _ = game_tx.send(GameCommand::Dress {
                                         player_id: player_id.expect("fighter admission"),
                                         dress,
-                                    })?;
+                                    });
                                 }
                                 guard.armed = false;
                                 release_duel_seat(&policy, seat_token.as_deref(), seat_holder);
                             }
                             Err(reason) => {
+                                clients.lock().await.retain(|c| c.id != client_id);
                                 drop(auto_join);
                                 return reject_connection(
                                     ws_sink,
@@ -2819,20 +2890,30 @@ async fn handle_connection(
                             }
                         }
                     } else {
-                        game_tx.send(GameCommand::NoteSeat { client_id, peer })?;
-                        game_tx.send(GameCommand::NoteClientVersion {
-                            client_id,
-                            gameplay_version,
-                        })?;
-                        game_tx.send(GameCommand::Connected {
-                            id: client_id,
-                            role: r,
-                            name,
-                            player_id,
-                            body: accepted_body,
-                        })?;
+                        if game_tx
+                            .send(GameCommand::NoteSeat { client_id, peer })
+                            .is_err()
+                            || game_tx
+                                .send(GameCommand::NoteClientVersion {
+                                    client_id,
+                                    gameplay_version,
+                                })
+                                .is_err()
+                            || game_tx
+                                .send(GameCommand::Connected {
+                                    id: client_id,
+                                    role: r,
+                                    name,
+                                    player_id,
+                                    body: accepted_body,
+                                })
+                                .is_err()
+                        {
+                            clients.lock().await.retain(|c| c.id != client_id);
+                            return Ok(());
+                        }
                         if let (Some(player_id), Some(dress)) = (player_id, requested_dress) {
-                            game_tx.send(GameCommand::Dress { player_id, dress })?;
+                            let _ = game_tx.send(GameCommand::Dress { player_id, dress });
                         }
                     }
                     if policy.solo_run {

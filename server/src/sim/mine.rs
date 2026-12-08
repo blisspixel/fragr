@@ -144,9 +144,9 @@ impl GameState {
         // A mine is an owned device: it goes dark with an absent or dead owner.
         let players = &self.players;
         self.mines.retain(|mine| {
-            players
-                .iter()
-                .any(|p| p.id == mine.owner_id && p.hp > 0 && p.respawn_timer.is_none())
+            players.iter().any(|p| {
+                p.id == mine.owner_id && p.hp > 0 && !p.eliminated && p.respawn_timer.is_none()
+            })
         });
         if self.mines.is_empty() {
             return;
@@ -213,9 +213,9 @@ impl GameState {
         // The blast may have killed an owner; their other mines go dark too.
         let players = &self.players;
         live.retain(|mine| {
-            players
-                .iter()
-                .any(|p| p.id == mine.owner_id && p.hp > 0 && p.respawn_timer.is_none())
+            players.iter().any(|p| {
+                p.id == mine.owner_id && p.hp > 0 && !p.eliminated && p.respawn_timer.is_none()
+            })
         });
         self.mines = live;
     }
@@ -228,6 +228,7 @@ impl GameState {
         };
         self.players.iter().enumerate().any(|(index, player)| {
             if player.hp <= 0
+                || player.eliminated
                 || player.detached
                 || !crate::mission::actor_active(self.mission.as_ref(), player.id, player.campaign)
                 || (index != owner && !self.damage_lands(owner, index))

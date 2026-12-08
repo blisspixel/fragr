@@ -125,7 +125,14 @@ resource "google_compute_instance" "game_server" {
   }
 
   metadata = {
-    enable-oslogin = "TRUE"
+    enable-oslogin         = "TRUE"
+    block-project-ssh-keys = "TRUE"
+  }
+
+  shielded_instance_config {
+    enable_secure_boot          = true
+    enable_vtpm                 = true
+    enable_integrity_monitoring = true
   }
 
   metadata_startup_script = templatefile("${path.module}/cos-startup.sh.tftpl", {

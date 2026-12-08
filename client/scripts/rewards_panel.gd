@@ -19,8 +19,10 @@ func _ready() -> void:
 	draft = records.customization.duplicate()
 	_label(tr("REWARD_TITLE"), MenuTheme.BODY)
 	_label(tr("REWARD_LOCAL"), MenuTheme.BODY)
-	var awards: HBoxContainer = HBoxContainer.new()
-	awards.add_theme_constant_override("separation", 18)
+	var awards: GridContainer = GridContainer.new()
+	awards.columns = 3
+	awards.add_theme_constant_override("h_separation", 18)
+	awards.add_theme_constant_override("v_separation", 12)
 	add_child(awards)
 	for award: String in PlayerRewards.IDS:
 		var text: Label = Label.new()

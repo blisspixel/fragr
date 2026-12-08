@@ -747,6 +747,8 @@ func _on_map_info(info: Dictionary) -> void:
 	_reset_crawler_cues()
 	if jammer_audio != null:
 		jammer_audio.reset()
+	if notary_audio != null:
+		notary_audio.reset()
 	if marksman_audio != null:
 		marksman_audio.reset()
 	local_prediction.configure_map(info)
@@ -3063,6 +3065,13 @@ func _clear_world() -> void:
 		jammer_audio.reset()
 	if notary_audio != null:
 		notary_audio.reset()
+	if marksman_audio != null:
+		marksman_audio.reset()
+	podium_bests.clear()
+	pending_again = false
+	pending_vote = 0
+	if hud != null and hud.has_method("show_podium"):
+		hud.show_podium(null, "")
 	NotaryAnimation.configure_map({})
 	_adopt_local_spawn_snapshot = false
 	if is_instance_valid(opening):

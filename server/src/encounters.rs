@@ -38,9 +38,16 @@ enum Group {
     Complete,
 }
 
+/// Duration in ticks (3.5 s at 20 Hz) that surviving Union light troops lose
+/// composure after an Auditor or Heavy Sweeper in their group falls.
+pub(crate) const MORALE_BREAK_TICKS: u64 = 70;
+
 #[derive(Default)]
 pub(crate) struct Encounters {
     groups: Vec<Group>,
+    /// First tick each encounter group's Union morale recovers after losing an
+    /// officer or heavy. Never applies to Restoration or Absorbed machines.
+    morale_broken_until: Vec<u64>,
     enemies: Vec<(usize, EnemyController)>,
     waiting_for_party: bool,
     /// Ranged attack pacing per participant, kept for its stagger clock.
@@ -52,6 +59,31 @@ pub(crate) struct Encounters {
 }
 
 impl Encounters {
+    /// Gait multiplier for a body, including temporary GoldenEye-style limp
+    /// after a leg shot on walking flesh/humanoid campaign guards.
+    pub(crate) fn gait_for(&self, id: Uuid, identity: Option<CampaignActor>, tick: u64) -> f32 {
+        let base = gait(identity);
+        if base > 0.0
+            && self
+                .enemies
+                .iter()
+                .any(|(_, enemy)| enemy.id == id && enemy.limping(tick))
+        {
+            base * enemy::LIMP_GAIT_SCALE
+        } else {
+            base
+        }
+    }
+
+    /// Apply locational hit reactions after the hit zone is known on a
+    /// surviving campaign enemy (leg limp, head/weak stun bonus, armored optic
+    /// stagger threshold drop).
+    pub(crate) fn apply_hit_zone(&mut self, id: Uuid, zone: crate::protocol::HitZone, tick: u64) {
+        if let Some((_, enemy)) = self.enemies.iter_mut().find(|(_, enemy)| enemy.id == id) {
+            enemy.apply_hit_zone(zone, tick);
+        }
+    }
+
     pub(crate) fn registered_in_group(&self, id: Uuid, group: usize) -> bool {
         self.enemies
             .iter()
@@ -116,6 +148,7 @@ impl Encounters {
         state.players.retain(Player::is_participant);
         self.barks.reset();
         self.officers_down.clear();
+        self.morale_broken_until.clear();
         self.enemies.clear();
         self.groups
             .iter_mut()
@@ -1014,6 +1047,8 @@ impl Encounters {
                 })
                 .count()
                 == 1;
+            enemy.morale_broken =
+                state.tick < self.morale_broken_until.get(*group).copied().unwrap_or(0);
             if state.map.m12_objectives().is_some()
                 && *group == crate::maps::m12_authored::ASSESSOR_LESSON_GROUP
                 && enemy.kind() != EnemyKind::Assessor
@@ -1179,6 +1214,12 @@ impl Encounters {
         enemy.hit(tick, died);
         if died && enemy.kind() == EnemyKind::Auditor {
             self.officers_down.push((group, id));
+            if enemy.control() == crate::protocol::ControlDomain::Union {
+                if self.morale_broken_until.len() <= group {
+                    self.morale_broken_until.resize(group + 1, 0);
+                }
+                self.morale_broken_until[group] = tick.saturating_add(MORALE_BREAK_TICKS);
+            }
         }
         Some(enemy.identity())
     }
@@ -1393,6 +1434,7 @@ impl Encounters {
     pub(crate) fn restore_marks(&mut self, marks: &[GroupMark], state: &mut GameState) {
         self.barks.reset();
         self.officers_down.clear();
+        self.morale_broken_until.clear();
         self.enemies.clear();
         self.waiting_for_party = false;
         state
