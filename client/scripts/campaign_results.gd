@@ -50,12 +50,30 @@ func _ready() -> void:
 		for scope: String in ["attempt", "total"]:
 			grid.add_child(_label(str(result[scope][field]), MenuTheme.BODY))
 	column.add_child(_label(tr("RESULT_TIME") + ": " + CampaignResult.elapsed_text(result), MenuTheme.BODY))
+	var dossier_data: Dictionary = result.get("dossier", {}) if result.get("dossier") is Dictionary else {}
+	var marksmanship: String = CampaignResult.marksmanship_text(dossier_data)
+	if not marksmanship.is_empty():
+		column.add_child(_label(marksmanship, MenuTheme.BODY))
+	var stamps: PackedStringArray = CampaignResult.stamp_labels(dossier_data)
+	if not stamps.is_empty():
+		var stamp_row: HBoxContainer = HBoxContainer.new()
+		stamp_row.add_theme_constant_override("separation", 18)
+		for stamp_text: String in stamps:
+			var stamp: Label = _label("[" + stamp_text + "]", MenuTheme.BODY)
+			stamp.add_theme_color_override("font_color", MenuTheme.EMBER)
+			stamp_row.add_child(stamp)
+		column.add_child(stamp_row)
 	var comparison: String = CampaignResult.comparison_text(result.get("comparison", {}))
 	if not comparison.is_empty():
 		var best: Label = _label(comparison, MenuTheme.BODY)
+		best.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		best.custom_minimum_size.x = 540.0
 		best.add_theme_color_override("font_color", MenuTheme.EMBER)
 		column.add_child(best)
-		column.add_child(_label(tr("RESULT_BEST_SCOPE"), MenuTheme.BODY))
+		var scope_note: Label = _label(tr("RESULT_BEST_SCOPE"), MenuTheme.BODY)
+		scope_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		scope_note.custom_minimum_size.x = 540.0
+		column.add_child(scope_note)
 	_continue = Button.new()
 	_continue.text = tr("RESULT_CONTINUE")
 	_continue.disabled = true

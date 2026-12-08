@@ -53,16 +53,16 @@ test "$byte_count" -eq "$(printf '%s' "$secret" | wc -c)" || {
 printf '%s' "$secret" | LC_ALL=C grep -Eq '^[A-Za-z0-9_-]{16,256}$' || {
   echo 'Join secret must be a single ASCII token' >&2; exit 1;
 }
-printf 'LOCALEXCEPTION_JOIN_SECRET=%s\n' "$secret" > /run/localexception/server.env
-chmod 0600 /run/localexception/server.env
+export LOCALEXCEPTION_JOIN_SECRET="$secret"
 unset secret
-rm -f "$response_file" "$raw_file"
+rm -f "$response_file" "$raw_file" /run/localexception/server.env
 
 image='${image_ref}'
 docker pull "$image"
-exec docker run --rm --name localexception-server --network host \
+exec docker run --rm --init --name localexception-server --network host \
   --user 10001:10001 --read-only --cap-drop ALL \
-  --security-opt no-new-privileges --env-file /run/localexception/server.env \
+  --pids-limit 128 --memory 512m \
+  --security-opt no-new-privileges -e LOCALEXCEPTION_JOIN_SECRET \
   --health-cmd "curl -fsS http://127.0.0.1:6767/status | grep -Fq '\"health\":{\"status\":\"ok\"'" \
   --health-interval 15s --health-timeout 5s \
   --health-start-period 60s --health-retries 4 \

@@ -28,6 +28,18 @@ msgstr ""
 msgid "RESULT_TIME_UNAVAILABLE"
 msgstr ""
 
+msgid "RESULT_MARKSMANSHIP"
+msgstr "PRECISAO {accuracy}%  TIROS NA CABECA {headshots}%"
+
+msgid "RESULT_STAMP_CLEAN_SHEET"
+msgstr "FICHA LIMPA"
+
+msgid "RESULT_STAMP_FULL_MARGIN"
+msgstr "MARGEM COMPLETA"
+
+msgid "RESULT_STAMP_SHARPSHOOTER"
+msgstr "ATIRADOR DE ELITE"
+
 msgid "RESULT_FIRST_BEST"
 msgstr ""
 
@@ -556,6 +568,18 @@ msgstr ""
 msgid "REWARD_CRITERIA_LOCAL_EXCEPTION_COMPLETE"
 msgstr ""
 
+msgid "REWARD_SHARPSHOOTER_CLEAR"
+msgstr "LIMPEZA DE PRECISAO"
+
+msgid "REWARD_CRITERIA_SHARPSHOOTER_CLEAR"
+msgstr "Conclua qualquer missao na campanha salva com pelo menos 4 acertos e 25% na cabeca. Desbloqueia ATIRADOR DE ELITE, selo de mira e mira de latao."
+
+msgid "REWARD_CLEAN_SWEEP_CLEAR"
+msgstr "VARREDURA LIMPA"
+
+msgid "REWARD_CRITERIA_CLEAN_SWEEP_CLEAR"
+msgstr "Conclua qualquer missao na campanha salva com pelo menos 8 abates, 0 mortes e um segredo. Desbloqueia ouro de arquivo."
+
 msgid "REWARD_EARNED"
 msgstr ""
 
@@ -597,6 +621,18 @@ msgstr ""
 
 msgid "REWARD_CHOICE_HARBOUR_LAMP"
 msgstr ""
+
+msgid "REWARD_CHOICE_SHARPSHOOTER"
+msgstr "ATIRADOR DE ELITE"
+
+msgid "REWARD_CHOICE_SIGHT_STAMP"
+msgstr "SELO DE MIRA"
+
+msgid "REWARD_CHOICE_BRASS_SIGHT"
+msgstr "MIRA DE LATAO"
+
+msgid "REWARD_CHOICE_ARCHIVE_GOLD"
+msgstr "OURO DE ARQUIVO"
 
 msgid "REWARD_STAMP"
 msgstr ""

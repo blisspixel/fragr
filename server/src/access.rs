@@ -401,14 +401,16 @@ fn replace_text(path: &Path, text: &str) -> Result<(), String> {
 }
 
 fn read_limited(path: &Path) -> Result<String, String> {
+    use std::io::Read;
     let shown = path.display();
-    let size = std::fs::metadata(path)
-        .map_err(|error| format!("{shown}: {error}"))?
-        .len();
-    if size > MAX_FILE_BYTES {
+    let file = std::fs::File::open(path).map_err(|error| format!("{shown}: {error}"))?;
+    let mut bytes = Vec::new();
+    file.take(MAX_FILE_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("{shown}: {error}"))?;
+    if bytes.len() as u64 > MAX_FILE_BYTES {
         return Err(format!("{shown}: larger than {MAX_FILE_BYTES} bytes"));
     }
-    let bytes = std::fs::read(path).map_err(|error| format!("{shown}: {error}"))?;
     String::from_utf8(bytes).map_err(|_| format!("{shown}: not UTF-8 text"))
 }
 

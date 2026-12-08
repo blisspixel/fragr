@@ -285,6 +285,7 @@ impl GameState {
             }
             let player = &self.players[target];
             if player.hp <= 0
+                || player.eliminated
                 || blast.source == BlastSource::Walker
                     && (!player.is_participant() || !self.contact_eligible(player))
                 || !crate::mission::actor_active(self.mission.as_ref(), player.id, player.campaign)

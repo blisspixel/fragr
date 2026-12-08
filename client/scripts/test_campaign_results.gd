@@ -40,6 +40,18 @@ func _run() -> void:
 	_check(selected["attempt"] == {"kills": 1, "secrets": 0, "deaths": 0}, "successful attempt uses resolved columns")
 	_check(selected["total"] == {"kills": 1, "secrets": 1, "deaths": 1}, "retry effort retains distinct secrets and earlier deaths")
 	_check(CampaignResult.elapsed_text(selected) == "0:01.00" and not selected.has("par"), "server time retains tick precision without invented par")
+	_check(selected.has("dossier") and bool(selected["dossier"]["clean_sheet"]) and bool(selected["dossier"]["full_margin"]) and not bool(selected["dossier"]["sharpshooter"]), "dossier reports factual stamps from authoritative counts")
+	_check(CampaignResult.stamp_labels(selected["dossier"]).size() == 2, "clean sheet and full margin stamps are returned")
+	var sharp: Dictionary = record.duplicate(true)
+	for scope: String in ["total", "attempt"]:
+		sharp[scope]["weapons"][1]["attacks"] = 10
+		sharp[scope]["weapons"][1]["damaging_attacks"] = 8
+		sharp[scope]["weapons"][1]["connects"] = 8
+		sharp[scope]["weapons"][1]["heads"] = 4
+		sharp[scope]["weapons"][1]["kills"] = 4
+	var sharp_selected: Dictionary = CampaignResult.select(sharp, _state(), record["player_id"])
+	_check(bool(sharp_selected["dossier"]["sharpshooter"]) and CampaignResult.stamp_labels(sharp_selected["dossier"]).size() == 3, "sharpshooter stamp activates at >=25% headshots across >=4 hits")
+	_check(not CampaignResult.marksmanship_text(sharp_selected["dossier"]).is_empty(), "marksmanship line formats accuracy and headshot percentages")
 	var explosive: Dictionary = record.duplicate(true)
 	for scope: String in ["total", "attempt"]:
 		explosive[scope]["grenades"] = {"attacks": 1, "damaging_attacks": 1, "kills": 2, "hp_damage": 100, "armor_damage": 0}

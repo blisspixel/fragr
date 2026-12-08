@@ -747,6 +747,8 @@ func _on_map_info(info: Dictionary) -> void:
 	_reset_crawler_cues()
 	if jammer_audio != null:
 		jammer_audio.reset()
+	if notary_audio != null:
+		notary_audio.reset()
 	if marksman_audio != null:
 		marksman_audio.reset()
 	local_prediction.configure_map(info)
@@ -3006,6 +3008,11 @@ func _on_disconnected():
 	_clear_world()
 	if local_match != null and not role_transition and not _leaving:
 		_on_local_failure("LOCAL_SERVER_STOPPED")
+	elif local_match == null and not role_transition and not _leaving and is_inside_tree() and not is_queued_for_deletion():
+		show_loading_card(true)
+		var card: LoadingCard = get_node_or_null("LoadingCard") as LoadingCard
+		if card != null:
+			card.show_error(tr("LOADING_DISCONNECTED"))
 
 func _on_server_error(message: String) -> void:
 	hud.set_status(message)
@@ -3021,6 +3028,12 @@ func _clear_world() -> void:
 	_joined_ui_team = ""
 	if hud != null:
 		hud.reset_event_context(true)
+		if hud.has_method("hide_clutch"):
+			hud.hide_clutch()
+		if hud.has_method("set_followed_weapon"):
+			hud.set_followed_weapon("", "")
+		if hud.get("spectator_panel") != null:
+			hud.spectator_panel.clear()
 	if walker_view != null:
 		walker_view.clear_map()
 	_reset_local_fire()
@@ -3052,6 +3065,13 @@ func _clear_world() -> void:
 		jammer_audio.reset()
 	if notary_audio != null:
 		notary_audio.reset()
+	if marksman_audio != null:
+		marksman_audio.reset()
+	podium_bests.clear()
+	pending_again = false
+	pending_vote = 0
+	if hud != null and hud.has_method("show_podium"):
+		hud.show_podium(null, "")
 	NotaryAnimation.configure_map({})
 	_adopt_local_spawn_snapshot = false
 	if is_instance_valid(opening):

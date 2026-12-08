@@ -207,9 +207,8 @@ pub struct ServerOptions {
     /// human fighter is connected for this long, drain open sockets cleanly and
     /// stop the server. `None` (default) stays up indefinitely.
     pub idle_exit_seconds: Option<u64>,
-    /// Reverse proxy CIDR ranges whose `CF-Connecting-IP` / `X-Forwarded-For`
-    /// headers are trusted for bans, allow lists and per-IP caps. Empty by
-    /// default (socket peer IP only).
+    /// Reverse proxy CIDR ranges whose `X-Forwarded-For` header is trusted for
+    /// bans, allow lists and per-IP caps. Empty by default (socket peer IP only).
     pub trusted_proxies: Vec<crate::access::Network>,
 }
 
@@ -796,6 +795,26 @@ async fn run_server_impl(
             deadline = tick_interval.tick() => {
                 let started = std::time::Instant::now();
                 let started_unix = tick_trace.is_some().then(std::time::SystemTime::now);
+                let mut drained = 0usize;
+                while drained < 256 {
+                    let Ok(cmd) = game_rx.try_recv() else {
+                        break;
+                    };
+                    if let crate::net::GameCommand::CancelAutoJoin { client_id } = &cmd {
+                        clients.lock().await.retain(|client| client.id != *client_id);
+                    }
+                    session.apply_command(cmd);
+                    drained += 1;
+                }
+                for cmd in game_tx.take_lifecycle_commands() {
+                    if let crate::net::GameCommand::CancelAutoJoin { client_id } = &cmd {
+                        clients.lock().await.retain(|client| client.id != *client_id);
+                    }
+                    session.apply_command(cmd);
+                }
+                for (player_id, action) in game_tx.take_pending_actions() {
+                    session.apply_command(crate::net::GameCommand::Action { player_id, action });
+                }
                 let expired = session.resume.expire(session.state.tick);
                 for player_id in expired {
                     session.drop_expired_pawn(player_id);
@@ -979,6 +998,23 @@ async fn run_server_impl(
                     clients.lock().await.retain(|client| client.id != *client_id);
                 }
                 session.apply_command(cmd);
+                let mut drained = 0usize;
+                while drained < 256 {
+                    let Ok(more) = game_rx.try_recv() else {
+                        break;
+                    };
+                    if let crate::net::GameCommand::CancelAutoJoin { client_id } = &more {
+                        clients.lock().await.retain(|client| client.id != *client_id);
+                    }
+                    session.apply_command(more);
+                    drained += 1;
+                }
+                for cmd in game_tx.take_lifecycle_commands() {
+                    if let crate::net::GameCommand::CancelAutoJoin { client_id } = &cmd {
+                        clients.lock().await.retain(|client| client.id != *client_id);
+                    }
+                    session.apply_command(cmd);
+                }
                 for (player_id, action) in game_tx.take_pending_actions() {
                     session.apply_command(crate::net::GameCommand::Action { player_id, action });
                 }

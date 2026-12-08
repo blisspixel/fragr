@@ -19,8 +19,10 @@ func _ready() -> void:
 	draft = records.customization.duplicate()
 	_label(tr("REWARD_TITLE"), MenuTheme.BODY)
 	_label(tr("REWARD_LOCAL"), MenuTheme.BODY)
-	var awards: HBoxContainer = HBoxContainer.new()
-	awards.add_theme_constant_override("separation", 18)
+	var awards: GridContainer = GridContainer.new()
+	awards.columns = 3
+	awards.add_theme_constant_override("h_separation", 18)
+	awards.add_theme_constant_override("v_separation", 12)
 	add_child(awards)
 	for award: String in PlayerRewards.IDS:
 		var text: Label = Label.new()
@@ -32,7 +34,7 @@ func _ready() -> void:
 		text.text = tr("REWARD_" + award.to_upper()) + "\n" \
 			+ tr("REWARD_EARNED" if earned else "REWARD_LOCKED") + "\n" \
 			+ tr("REWARD_CRITERIA_" + award.to_upper())
-		text.add_theme_color_override("font_color", _palette.accent if earned else _palette.text)
+		text.add_theme_color_override("font_color", _palette.accent if earned else _palette.muted)
 		awards.add_child(text)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2

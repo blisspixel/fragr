@@ -68,6 +68,18 @@ func _run() -> void:
 	survived["map_name"] = "Local Exception"
 	survived["scope"]["mission"] = MissionState.M20_ID
 	_check(PlayerRewards.eligible(survived, "local", SERVER_HASH) == ["local_exception_complete"], "the held refuge earns STILL HERE")
+	# Mastery awards: sharpshooter (>=4 hits, >=25% headshots) and clean sweep (>=8 kills, 0 deaths, secret).
+	var sharp: Dictionary = _record(6, true, "complete")
+	for counts: String in ["total", "attempt"]:
+		sharp[counts]["weapons"][1]["attacks"] = 10
+		sharp[counts]["weapons"][1]["damaging_attacks"] = 8
+		sharp[counts]["weapons"][1]["connects"] = 8
+		sharp[counts]["weapons"][1]["heads"] = 3
+		sharp[counts]["weapons"][1]["kills"] = 8
+		sharp[counts]["weapons"][1]["hp_damage"] = 800
+	var sharp_awards: Array[String] = PlayerRewards.eligible(sharp, "local", SERVER_HASH)
+	_check(sharp_awards.has("sharpshooter_clear") and sharp_awards.has("clean_sweep_clear"), "mastery clear earns sharpshooter and clean sweep awards: " + str(sharp_awards))
+	_check(PlayerRewards.material("brass_sight") != null and PlayerRewards.material("archive_gold") != null, "mastery gun finishes produce valid shader materials")
 	for spoiled: String in ["failed", "development", "wrong_map"]:
 		var record: Dictionary = survived.duplicate(true)
 		match spoiled:

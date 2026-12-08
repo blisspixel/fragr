@@ -27,7 +27,7 @@ func _ready() -> void:
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.fit_content = true
 	_label.scroll_active = false
-	_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_label.add_theme_font_override("normal_font", MenuTheme.FONT)
 	_label.add_theme_font_size_override("normal_font_size", MenuTheme.BODY)
@@ -88,7 +88,8 @@ func _place() -> void:
 	reset_size()
 	var plate: Vector2 = get_combined_minimum_size()
 	size = plate
-	position = Vector2(roundf((viewport.x - plate.x) * 0.5), roundf(viewport.y * 0.5 + 24.0))
+	var top_y: float = clampf(roundf(viewport.y * 0.5 + 24.0), 16.0, maxf(16.0, viewport.y - plate.y - 16.0))
+	position = Vector2(roundf((viewport.x - plate.x) * 0.5), top_y)
 
 
 static func tag(kind: Variant) -> String:
