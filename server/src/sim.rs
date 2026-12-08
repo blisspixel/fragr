@@ -2719,7 +2719,9 @@ impl GameState {
                 move_speed
             } else {
                 move_speed * crate::movement::ACTOR_REFERENCE_SPEED / MOVE_SPEED
-                    * crate::encounters::gait(player.campaign)
+                    * self
+                        .encounters
+                        .gait_for(player.id, player.campaign, self.tick)
             };
             if crate::combat::is_flying(player.campaign) {
                 continue;
@@ -3296,9 +3298,17 @@ impl GameState {
                         let (hp, armor, died) =
                             self.resolve_fighter_hit(shooter_idx, victim_idx, damage, Some(trace));
                         let mut landed = false;
+                        let mut applied_zone = None;
                         if let Some(result) = self.shot_results.get_mut(reported) {
                             landed = result.damage > 0;
                             result.zone = shield.or(zone).filter(|_| landed);
+                            applied_zone = result.zone;
+                        }
+                        if landed && !died {
+                            if let Some(hit_zone) = applied_zone {
+                                let id = self.players[victim_idx].id;
+                                self.encounters.apply_hit_zone(id, hit_zone, self.tick);
+                            }
                         }
                         // A marksman's mast does not survive a landed hit.
                         if struck_mast && landed {

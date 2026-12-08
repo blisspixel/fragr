@@ -28,6 +28,18 @@ msgstr ""
 msgid "RESULT_TIME_UNAVAILABLE"
 msgstr ""
 
+msgid "RESULT_MARKSMANSHIP"
+msgstr "命中率 {accuracy}%  爆头率 {headshots}%"
+
+msgid "RESULT_STAMP_CLEAN_SHEET"
+msgstr "零阵亡"
+
+msgid "RESULT_STAMP_FULL_MARGIN"
+msgstr "发现秘密"
+
+msgid "RESULT_STAMP_SHARPSHOOTER"
+msgstr "神枪手"
+
 msgid "RESULT_FIRST_BEST"
 msgstr ""
 
@@ -556,6 +568,18 @@ msgstr ""
 msgid "REWARD_CRITERIA_LOCAL_EXCEPTION_COMPLETE"
 msgstr ""
 
+msgid "REWARD_SHARPSHOOTER_CLEAR"
+msgstr "精准通关"
+
+msgid "REWARD_CRITERIA_SHARPSHOOTER_CLEAR"
+msgstr "在单人存档中以至少4次有效命中且25%爆头率完成任意任务。解锁神枪手、准星徽章与黄铜准星涂装。"
+
+msgid "REWARD_CLEAN_SWEEP_CLEAR"
+msgstr "完美清场"
+
+msgid "REWARD_CRITERIA_CLEAN_SWEEP_CLEAR"
+msgstr "在单人存档中以至少8次击杀、0阵亡且发现秘密完成任意任务。解锁档案金涂装。"
+
 msgid "REWARD_EARNED"
 msgstr ""
 
@@ -597,6 +621,18 @@ msgstr ""
 
 msgid "REWARD_CHOICE_HARBOUR_LAMP"
 msgstr ""
+
+msgid "REWARD_CHOICE_SHARPSHOOTER"
+msgstr "神枪手"
+
+msgid "REWARD_CHOICE_SIGHT_STAMP"
+msgstr "准星徽章"
+
+msgid "REWARD_CHOICE_BRASS_SIGHT"
+msgstr "黄铜准星"
+
+msgid "REWARD_CHOICE_ARCHIVE_GOLD"
+msgstr "档案金"
 
 msgid "REWARD_STAMP"
 msgstr ""

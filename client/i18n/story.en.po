@@ -27,6 +27,18 @@ msgstr "ATTEMPT TIME"
 msgid "RESULT_TIME_UNAVAILABLE"
 msgstr "UNAVAILABLE"
 
+msgid "RESULT_MARKSMANSHIP"
+msgstr "ACCURACY {accuracy}%  HEADSHOTS {headshots}%"
+
+msgid "RESULT_STAMP_CLEAN_SHEET"
+msgstr "CLEAN SHEET"
+
+msgid "RESULT_STAMP_FULL_MARGIN"
+msgstr "FULL MARGIN"
+
+msgid "RESULT_STAMP_SHARPSHOOTER"
+msgstr "SHARPSHOOTER"
+
 msgid "RESULT_FIRST_BEST"
 msgstr "FIRST LOCAL BEST: {time}"
 
@@ -552,6 +564,18 @@ msgstr "THE REFUGE HELD"
 msgid "REWARD_CRITERIA_LOCAL_EXCEPTION_COMPLETE"
 msgstr "Survive Local Exception in your saved solo run. Unlocks STILL HERE and the harbour lamp finish."
 
+msgid "REWARD_SHARPSHOOTER_CLEAR"
+msgstr "SHARPSHOOTER CLEAR"
+
+msgid "REWARD_CRITERIA_SHARPSHOOTER_CLEAR"
+msgstr "Complete any mission in your saved solo run with at least 4 damaging hits and 25% headshots. Unlocks SHARPSHOOTER, the sight stamp and brass sight."
+
+msgid "REWARD_CLEAN_SWEEP_CLEAR"
+msgstr "CLEAN SWEEP"
+
+msgid "REWARD_CRITERIA_CLEAN_SWEEP_CLEAR"
+msgstr "Complete any mission in your saved solo run with at least 8 kills, 0 deaths and a secret found. Unlocks archive gold."
+
 msgid "REWARD_EARNED"
 msgstr "EARNED"
 
@@ -593,6 +617,18 @@ msgstr "STILL HERE"
 
 msgid "REWARD_CHOICE_HARBOUR_LAMP"
 msgstr "HARBOUR LAMP"
+
+msgid "REWARD_CHOICE_SHARPSHOOTER"
+msgstr "SHARPSHOOTER"
+
+msgid "REWARD_CHOICE_SIGHT_STAMP"
+msgstr "SIGHT STAMP"
+
+msgid "REWARD_CHOICE_BRASS_SIGHT"
+msgstr "BRASS SIGHT"
+
+msgid "REWARD_CHOICE_ARCHIVE_GOLD"
+msgstr "ARCHIVE GOLD"
 
 msgid "REWARD_STAMP"
 msgstr "TRANSFER\nCLEARED"
