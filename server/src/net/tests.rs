@@ -3427,10 +3427,10 @@ fn forwarded_ip_requires_trusted_proxy_and_resists_spoofing() {
     );
     assert_eq!(resolve_forwarded_ip(spoof, peer_trusted, &[]), peer_trusted);
 
-    // Trusted proxy honors CF-Connecting-IP first.
+    // Generic trusted proxy ignores client-spoofable CF-Connecting-IP and uses X-Forwarded-For.
     assert_eq!(
         resolve_forwarded_ip(spoof, peer_trusted, &trusted),
-        "203.0.113.5".parse::<IpAddr>().unwrap()
+        "203.0.113.6".parse::<IpAddr>().unwrap()
     );
 
     // Multi-hop X-Forwarded-For walks right-to-left and picks the first untrusted hop,
@@ -3449,10 +3449,17 @@ fn forwarded_ip_requires_trusted_proxy_and_resists_spoofing() {
         "10.0.0.2".parse::<IpAddr>().unwrap()
     );
 
-    // Malformed X-Forwarded-For falls back safely to the socket peer.
-    let bad = b"GET / HTTP/1.1\r\nHost: x\r\nX-Forwarded-For: not-an-ip, 203.0.113.9\r\n\r\n";
+    // Client-prepended garbage on the left cannot poison a valid rightmost untrusted hop.
+    let poisoned = b"GET / HTTP/1.1\r\nHost: x\r\nX-Forwarded-For: not-an-ip, 203.0.113.9\r\n\r\n";
     assert_eq!(
-        resolve_forwarded_ip(bad, peer_trusted, &trusted),
+        resolve_forwarded_ip(poisoned, peer_trusted, &trusted),
+        "203.0.113.9".parse::<IpAddr>().unwrap()
+    );
+
+    // Malformed rightmost hop falls back safely to the socket peer.
+    let bad_right = b"GET / HTTP/1.1\r\nHost: x\r\nX-Forwarded-For: 203.0.113.9, not-an-ip\r\n\r\n";
+    assert_eq!(
+        resolve_forwarded_ip(bad_right, peer_trusted, &trusted),
         peer_trusted
     );
 }
@@ -3485,11 +3492,17 @@ async fn trusted_proxy_enforces_bans_against_forwarded_client_ip() {
     let accept = tokio::spawn(server.accept_loop());
 
     let hello_msg = r#"{"type":"hello","role":"spectator","name":"Watch","gameplay_version":1,"geometry_version":1}"#;
-    let mut banned = hello_with_header(address, "cf-connecting-ip", "203.0.113.5", hello_msg).await;
+    let mut banned = hello_with_header(address, "x-forwarded-for", "203.0.113.5", hello_msg).await;
     let (code, _) = closing_code(&mut banned).await;
     assert_eq!(code, "address_banned");
 
-    let mut clean = hello_with_header(address, "cf-connecting-ip", "203.0.113.6", hello_msg).await;
+    // Client-prepended garbage before the proxy-appended banned IP cannot bypass the ban.
+    let mut poisoned =
+        hello_with_header(address, "x-forwarded-for", "spoof, 203.0.113.5", hello_msg).await;
+    let (code, _) = closing_code(&mut poisoned).await;
+    assert_eq!(code, "address_banned");
+
+    let mut clean = hello_with_header(address, "x-forwarded-for", "203.0.113.6", hello_msg).await;
     let reply = timeout(Duration::from_secs(2), clean.next())
         .await
         .unwrap()
@@ -3500,6 +3513,120 @@ async fn trusted_proxy_enforces_bans_against_forwarded_client_ip() {
         ServerMessage::Welcome { .. }
     ));
     accept.abort();
+}
+
+#[tokio::test]
+async fn proxied_status_clients_request_never_exposes_client_list() {
+    let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
+    let (stop_tx, stop_rx) = tokio::sync::oneshot::channel::<()>();
+    let server_task = tokio::spawn(async move {
+        let options = crate::run::ServerOptions {
+            bind: "127.0.0.1:0".into(),
+            bots: 0,
+            status_every_s: 0,
+            trusted_proxies: vec![crate::access::Network::parse("127.0.0.1/32").unwrap()],
+            ..Default::default()
+        };
+        crate::run::run_server(
+            options,
+            async move {
+                let _ = stop_rx.await;
+            },
+            Some(ready_tx),
+        )
+        .await
+        .unwrap();
+    });
+    let address = timeout(Duration::from_secs(5), ready_rx)
+        .await
+        .unwrap()
+        .unwrap();
+
+    // Wait briefly for the first ops snapshot to publish.
+    let mut direct = String::new();
+    for _ in 0..20 {
+        direct = raw_http(
+            address,
+            "GET /status?clients=1 HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        )
+        .await;
+        if direct.contains("\"clients\":") {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(75)).await;
+    }
+    assert!(direct.contains("\"clients\":"), "{direct}");
+
+    // Proxied request (even claiming 127.0.0.1 in X-Forwarded-For) never gets ops.clients.
+    let proxied = raw_http(
+        address,
+        "GET /status?clients=1 HTTP/1.1\r\nHost: localhost\r\nX-Forwarded-For: 127.0.0.1\r\n\r\n",
+    )
+    .await;
+    assert!(!proxied.contains("\"clients\":"), "{proxied}");
+
+    let remote_proxied = raw_http(
+        address,
+        "GET /status?clients=1 HTTP/1.1\r\nHost: localhost\r\nX-Forwarded-For: 203.0.113.5\r\n\r\n",
+    )
+    .await;
+    assert!(!remote_proxied.contains("\"clients\":"), "{remote_proxied}");
+
+    let _ = stop_tx.send(());
+    timeout(Duration::from_secs(5), server_task)
+        .await
+        .unwrap()
+        .unwrap();
+}
+
+async fn raw_http(address: std::net::SocketAddr, request: &str) -> String {
+    let mut stream = TcpStream::connect(address).await.unwrap();
+    stream.write_all(request.as_bytes()).await.unwrap();
+    let mut response = Vec::new();
+    timeout(Duration::from_secs(2), stream.read_to_end(&mut response))
+        .await
+        .unwrap()
+        .unwrap();
+    String::from_utf8(response).unwrap()
+}
+
+#[test]
+fn game_sender_preserves_lifecycle_commands_when_channel_is_full() {
+    let (tx, _rx) = game_channel();
+    let flooder = Uuid::new_v4();
+    for _ in 0..GAME_COMMAND_CAPACITY {
+        tx.send(GameCommand::Speak {
+            player_id: flooder,
+            text: "flood".into(),
+        })
+        .unwrap();
+    }
+    // Non-lifecycle transient commands drop when full.
+    assert!(tx
+        .send(GameCommand::Speak {
+            player_id: flooder,
+            text: "dropped".into(),
+        })
+        .is_err());
+
+    // Lifecycle commands overflow into the FIFO lifecycle queue and never drop.
+    let client_a = Uuid::new_v4();
+    let client_b = Uuid::new_v4();
+    tx.send(GameCommand::Disconnected { id: client_a }).unwrap();
+    tx.send(GameCommand::Detached { id: client_b }).unwrap();
+    tx.send(GameCommand::CancelAutoJoin {
+        client_id: client_a,
+    })
+    .unwrap();
+
+    let overflow = tx.take_lifecycle_commands();
+    assert_eq!(overflow.len(), 3);
+    assert!(matches!(overflow[0], GameCommand::Disconnected { id } if id == client_a));
+    assert!(matches!(overflow[1], GameCommand::Detached { id } if id == client_b));
+    assert!(
+        matches!(overflow[2], GameCommand::CancelAutoJoin { client_id } if client_id == client_a)
+    );
+    assert!(tx.take_lifecycle_commands().is_empty());
 }
 
 #[tokio::test]

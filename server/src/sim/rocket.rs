@@ -315,6 +315,7 @@ impl GameState {
             }
             let player = &self.players[target];
             if player.hp <= 0
+                || player.eliminated
                 || !crate::mission::actor_active(self.mission.as_ref(), player.id, player.campaign)
             {
                 continue;
@@ -372,7 +373,9 @@ impl GameState {
             }
             hp_total += hp;
             armor_total += armor;
-            kills += u64::from(died);
+            if target != owner {
+                kills += u64::from(died);
+            }
             if hp + armor > 0 {
                 let player = &self.players[target];
                 hits.push(ExplosionHit {

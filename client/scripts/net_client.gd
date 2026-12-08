@@ -270,7 +270,7 @@ func join_ticket(for_role: String, secret: String, exp: int) -> String:
 	return "v1.%d.%s.%s" % [exp, for_role, mac.hex_encode()]
 
 func join_ticket_v2(for_role: String, secret: String, exp: int, nonce: String, audience: String) -> String:
-	if for_role != "human" and for_role != "agent":
+	if for_role != "human" and for_role != "agent" and for_role != "spectator":
 		return ""
 	if nonce.length() != 32:
 		return ""
@@ -311,7 +311,7 @@ func presented_ticket(url: String, secret: String, exp: int, nonce: String) -> S
 	return join_ticket_v2("human", secret, exp, nonce, audience_for(url))
 
 func _b64url(text: String) -> String:
-	return Marshalls.raw_to_base64(text.to_utf8_buffer()).replace("+", "-").replace("/", "_").trim_suffix("=")
+	return Marshalls.raw_to_base64(text.to_utf8_buffer()).replace("+", "-").replace("/", "_").rstrip("=")
 
 func _private_host(host: String) -> bool:
 	var text: String = host.to_lower()
@@ -709,9 +709,11 @@ func _close_message(code: String) -> String:
 		"unsupported_geometry", "unsupported_gameplay":
 			return "This server speaks a different version. " + release_check()
 		"connection_limit": return "This server is not taking more connections."
+		"spectator_limit": return "This server is not taking more spectators."
 		"address_limit": return "Too many connections from this address."
 		"join_rejected": return "This server refused the join."
 		"resume_rejected": return "The previous pawn is gone."
+		"server_shutdown": return "This server is shutting down."
 		"idle_timeout": return tr("NET_IDLE_TIMEOUT")
 		"rate_limited": return tr("NET_RATE_LIMITED")
 		"malformed": return tr("NET_MALFORMED")

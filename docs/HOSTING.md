@@ -92,7 +92,7 @@ cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767 --bots 4 --mo
 cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767 --bots 4 --playlist
 ```
 
-Automatic fill is available for plain TDM, Sabotage and Duel (a target of one or two), without mutators. Its target is a desired
+Automatic fill is available for plain TDM, Sabotage, Duel (a target of one or two), and Conquest, without mutators. Its target is a desired
 population, not an additional admission limit. Spectators do not count, while
 reserved reconnect seats do. In a full active Sabotage round, replacement can
 wait until the next round if removing a bot would change the outcome or cancel
@@ -111,8 +111,8 @@ moves. Free-for-all is first to 10. Team deathmatch is first side to 25. Both
 keep the three-minute clock. Capture the flag is first to three captures.
 The list has no mutators. A playlist file is later. Two weapon mutators cannot
 combine; Golden Rail also cannot combine with Licence to Kill, Shotgun Only
-or Fists Only. Invalid combinations fail at startup. A night-list server,
-a fixed team server, and capture the flag speak gameplay 41 and geometry 2.
+or Fists Only. Invalid combinations fail at startup. A shared arcade server (night-list,
+fixed team, capture the flag, Sabotage, Duel, or Conquest) speaks gameplay 70 and geometry 2.
 An older or newer client is refused before Welcome. Campaign missions keep
 their own floors.
 [Multiplayer mode details](plans/multiplayer-modes.md) cover the rule contract.
@@ -126,7 +126,7 @@ the game looks for `localexception-server.exe` beside itself.
 | Program | What it starts | What you see | What ends it |
 |---|---|---|---|
 | `localexception.exe` | The game: menus, campaign, and Multiplayer (watch, join, **Run a match**). | The game window. | Quitting the game. A match started with **Run a match** ends with the game or with **Stop server**. |
-| `localexception-server.exe` | A dedicated server. With no options: Arena Duel free-for-all, four fixed rule bots, TCP 6767 on every network address. | A console window with the operator overview. There is no game view. | Ctrl-C in that window, or closing the window. |
+| `localexception-server.exe` | A dedicated server. With no options: Larak Lot free-for-all, four fixed rule bots, TCP 6767 on every network address. | A console window with the operator overview. There is no game view. | Ctrl-C in that window, or closing the window. |
 | `localexception-agent-adapter.exe` | The MCP bridge an agent host starts over stdio. | Nothing useful on its own. | Its agent host. Do not double-click it. |
 
 Double-clicking `localexception-server.exe` serves at once. The bots fight inside the
@@ -175,9 +175,9 @@ The overview prints the unchanged `ready ws://... Ctrl-C stops` line, then a
 card:
 
 ```text
-ready ws://192.168.1.20:6767 Arena Duel Free-for-all Ctrl-C stops
-localexception dedicated server v0.90.0. No game window: the match runs in this process, and bots fight whether or not anyone watches.
-  Match   Arena Duel, Free-for-all. Bots: 4 fixed rule bots (--bots). People join beside them.
+ready ws://192.168.1.20:6767 Larak Lot Free-for-all Ctrl-C stops
+localexception dedicated server v0.99.38. No game window: the match runs in this process, and bots fight whether or not anyone watches.
+  Match   Larak Lot, Free-for-all. Bots: 4 fixed rule bots (--bots). People join beside them.
   Join    LAN     ws://192.168.1.20:6767 answered here; computers on the same network
           overlay ws://100.64.0.7:6767   answered here; only computers on that private overlay
           local   ws://127.0.0.1:6767    answered here; this computer only
@@ -188,7 +188,7 @@ localexception dedicated server v0.90.0. No game window: the match runs in this 
   Desk    Off. Restart with --console to type status, who, kick, ban, say, stats, shows, next and map here.
   Stop    Ctrl-C, or close this window. Either ends the match for everyone connected.
   Output  Overview. A status line follows every 60 s and when the room changes. Bot frags, pickups and spawns are hidden; --output log prints every event.
-+00:00:01 running | Arena Duel, Free-for-all, before round 1 | 0 humans, 0 agents, 4 bots, 0 watching | tick warming up | ok
++00:00:01 running | Larak Lot, Free-for-all, before round 1 | 0 humans, 0 agents, 4 bots, 0 watching | tick warming up | ok
 ```
 
 Join addresses are grouped by scope: LAN (private 10/8, 172.16/12,
@@ -296,9 +296,10 @@ order that raises the fun:
 2. A fun bot hesitates, misses, and picks a different gun. The bots in
    this build take the shot they are allowed. That pass comes after the
    tick is measured.
-3. On a real network, a shot should meet the person where they were,
-   inside a hard cap. Grenades and mines stay in the present. That
-   waits on a two-machine session.
+3. On a real network, a shot meets the person where they were inside a
+   hard rewind cap (implemented in `server/src/rewind.rs`), while grenades
+   and mines stay in the present. That still waits on two-machine LAN
+   validation.
 4. A bigger room needs a smaller snapshot. Until that is measured, this
    is not a 64-fighter server.
 
@@ -352,7 +353,8 @@ followed by `expires=2026-10-01` or exactly
 allow entry. Lists apply to watchers too. The server reloads them every five
 seconds; a bad reload keeps the previous valid list and logs the error. A
 bad file at startup prevents the host from binding. Lists and per-address
-caps see a reverse proxy's address if the proxy hides real peer addresses.
+caps see a reverse proxy's address unless that proxy's CIDR is configured
+with `--trust-proxy <CIDR>` (which parses `X-Forwarded-For` right-to-left).
 
 A dedicated arcade server started with `--console` opens a venue desk on
 that terminal: `help`, `status`, `who`, `kick <name>`, `ban <name> [reason]`,
@@ -402,8 +404,9 @@ The line commands are `list`, `read floor`, `read notices`,
 `post <line>`, and `quit`. The wire contract is in
 [protocol.md](protocol.md) under Wire board.
 
-The host pings idle sessions and closes one that sends nothing, including no
-automatic pong, for 45 seconds. Flooding or repeated unreadable frames can
+The host pings live sessions every 2 seconds and closes one that stops
+answering for 4 seconds (with a 30 second load grace after each map change).
+Flooding or repeated unreadable frames can
 also close a connection. Audit logs for joins, refusals, kicks and bans use
 `RUST_LOG=localexception_server::audit=info` without logging tickets or resume tokens.
 `GET /status` on the game port is a host probe, not a web client. Implemented
@@ -478,7 +481,7 @@ LOCALEXCEPTION_RUN_DIR=/srv/localexception cargo run -p localexception-server --
 | `--bind <ADDR>` | Address, default `0.0.0.0:6767`. |
 | `--bots <N>` | Rule bots to stock, default 4. |
 | `--bot-policy <POLICY>` | `fixed` (default), `none` or `auto`. None and auto require `--bots 0`. |
-| `--fill-target <N>` | Auto's desired total fighters, 1 through 10; zero for fixed/none. Auto is limited to plain TDM and Sabotage, without mutators. |
+| `--fill-target <N>` | Auto's desired total fighters, 1 through 10; zero for fixed/none. Auto is limited to plain TDM, Sabotage, Duel (1 or 2), and Conquest, without mutators. |
 | `--bot-skill <RUNG>` | How good the rule bots are: `tourist`, `walk-in`, `regular` (default), `headliner` or `no-crumbs`. Every rung keeps the same 120 degree view, line of sight and a reaction of at least 150 ms; the rungs differ in reaction, aim error, turn speed, how far they see and how well they choose. The desktop host's Bot skill row sets it. |
 | `--map <ID>` | Arena ID or name; map 1 is Larak Lot (`larak`, `lot`; `arena` and `duel` still work). |
 | `--map-rotate` | Move map between rounds with a podium vote on the next three. The mode stays the one chosen at launch; only maps that can host it are visited, and Sabotage keeps its map for the whole match. |
@@ -490,7 +493,7 @@ LOCALEXCEPTION_RUN_DIR=/srv/localexception cargo run -p localexception-server --
 | `--local-run-preview` | Read-only campaign save compatibility for the menu. |
 | `--solo-broadcast` | Episode 0 Calibration in Larak Lot. |
 | `--playlist` | Stay up and rotate the built-in night list of maps and modes. Combines with `--friendly-fire` to enable friendly fire on every team-mode show; refuses a fixed map, mode, mutator, or limit. |
-| `--mode <MODE>` | `ffa`, `tdm`, `ctf`, or `sabotage`. CTF runs on Directive 17 or Sector 9. Sabotage runs on Sector 9. A fixed objective mode has no `--map-rotate`. |
+| `--mode <MODE>` | `ffa`, `tdm`, `ctf`, `sabotage`, `duel`, or `conquest`. CTF runs on Directive 17 or Sector 9. Sabotage runs on Sector 9 or Low Water. Conquest runs on Holdfast Atoll. A fixed objective mode has no `--map-rotate`. |
 | `--sabotage-five-v-five` | Optional Sabotage shared ten-seat profile, at most five per side, with pistol starts and map weapon upgrades. |
 | `--sabotage-format <FORMAT>` | Dedicated Sabotage format: `short` or `match`. Desktop hosting uses its fixed preset. |
 | `--mutator <ID>` | Repeatable: `rail-only`, `shotgun-only`, `fists-only`, `licence-to-kill`, `golden-rail`, `two-lives`, `full-arsenal`. Free-for-all starts every life with the Pistol and Fists and puts the stronger guns on timed pads; `full-arsenal` restores the Rifle, Shotgun and Railgun start for that mode only. |
@@ -503,7 +506,7 @@ LOCALEXCEPTION_RUN_DIR=/srv/localexception cargo run -p localexception-server --
 | `--output <MODE>` | `auto` (default), `overview` or `log`. See [the server terminal](#the-server-terminal). |
 | `--color <WHEN>` | `auto` (default), `always` or `never`. |
 | `--ban-list <PATH>` / `--allow-list <PATH>` | Address lists described above. |
-| `--trust-proxy <CIDR>` | Repeatable reverse proxy IP or CIDR range whose `CF-Connecting-IP` or `X-Forwarded-For` header is trusted for address lists and per-IP caps. Untrusted peers always use their TCP peer address. |
+| `--trust-proxy <CIDR>` | Repeatable reverse proxy IP or CIDR range whose `X-Forwarded-For` header is trusted (parsed right-to-left) for address lists and per-IP caps. Untrusted peers always use their TCP peer address, and `/status?clients=1` stays direct-loopback only. |
 | `--idle-exit-seconds <N>` | Drain open sockets cleanly and stop after N seconds with no connected human fighters (for scale-to-zero containers). Off by default. |
 | `--console` | Local venue desk on a dedicated arcade match, including `status`. End of input does not stop the process. |
 | `--head-to-head <PATH>` | Keep the head-to-head book (frags between callsigns, which rule bots hold grudges from and the Host reads before a Duel) in this file across restarts, saved at each round end. A desktop host keeps it as `head-to-head.json` beside its campaign runs; a dedicated server keeps it in memory unless this is set. One file version: any other is refused with a warning, the book starts fresh and the next save replaces the file. |
