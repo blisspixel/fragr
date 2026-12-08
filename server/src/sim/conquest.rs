@@ -17,8 +17,8 @@ pub(crate) const POINTS: [(&str, [f32; 3]); 5] = [
     ("lighthouse", [105.0, 3.0, 65.0]),
 ];
 
-/// A point's sides present this tick and the fighters standing on it.
-type Presence = ([bool; 2], Vec<(uuid::Uuid, Team)>);
+/// A point's side counts present this tick and the fighters standing on it.
+type Presence = ([u16; 2], Vec<(uuid::Uuid, Team)>);
 
 pub(super) fn initial() -> ConquestState {
     ConquestState {
@@ -51,15 +51,18 @@ fn debit(tickets: &mut TeamScores, team: Team, count: u32) {
     *value = value.saturating_sub(count);
 }
 
-fn advance(point: &mut CapturePoint, presence: [bool; 2]) {
-    point.contested = presence == [true, true];
+/// Maximum squad multiplier for uncontested Conquest captures.
+pub(crate) const MAX_SQUAD_CAPTURE_SPEED: u16 = 3;
+
+fn advance(point: &mut CapturePoint, presence: [u16; 2]) {
+    point.contested = presence[0] > 0 && presence[1] > 0;
     if point.contested {
         return;
     }
-    let side = match presence {
-        [true, false] => Some(Team::Union),
-        [false, true] => Some(Team::Coalition),
-        _ => None,
+    let (side, step) = match presence {
+        [u, 0] if u > 0 => (Some(Team::Union), u.min(MAX_SQUAD_CAPTURE_SPEED)),
+        [0, c] if c > 0 => (Some(Team::Coalition), c.min(MAX_SQUAD_CAPTURE_SPEED)),
+        _ => (None, 0),
     };
     if side.is_none() || side == point.owner {
         point.progress = point.progress.saturating_sub(1);
@@ -70,7 +73,7 @@ fn advance(point: &mut CapturePoint, presence: [bool; 2]) {
     }
     if point.capturing != side {
         if point.progress > 0 {
-            point.progress -= 1;
+            point.progress = point.progress.saturating_sub(step);
             if point.progress == 0 {
                 point.capturing = None;
             }
@@ -78,8 +81,8 @@ fn advance(point: &mut CapturePoint, presence: [bool; 2]) {
         }
         point.capturing = side;
     }
-    point.progress += 1;
-    if point.progress == CAPTURE_TICKS {
+    point.progress = point.progress.saturating_add(step).min(CAPTURE_TICKS);
+    if point.progress >= CAPTURE_TICKS {
         point.owner = if point.owner.is_some() { None } else { side };
         point.progress = 0;
         point.capturing = None;
@@ -138,7 +141,7 @@ impl GameState {
                     .points
                     .iter()
                     .map(|point| {
-                        let mut sides = [false; 2];
+                        let mut sides = [0_u16; 2];
                         let mut standing = Vec::new();
                         for player in &self.players {
                             if !self.contact_eligible(player)
@@ -153,7 +156,7 @@ impl GameState {
                                         .hypot(player.z - point.position[2])
                                         <= point.radius
                                 {
-                                    sides[team.index()] = true;
+                                    sides[team.index()] = sides[team.index()].saturating_add(1);
                                     standing.push((player.id, team));
                                 }
                             }
@@ -244,10 +247,16 @@ impl BotController {
             return self.drive_intent(state, index, seat, point, drive);
         }
         // A long way to go and an empty jeep close by: take it, unless a
-        // fight is already in view.
+        // fight is already in view. Otherwise hop into an open gunner seat on
+        // a nearby friendly-driven jeep (including human-driven jeeps).
         if self.sensed_enemy(state, bot, f32::MAX).is_none() {
             if let Some(index) = self.jeep_for(state, bot, point.position) {
                 return self.board_intent(state, bot, index);
+            }
+        }
+        if self.sensed_enemy(state, bot, 12.0).is_none() {
+            if let Some(index) = self.gunner_jeep_for(state, bot) {
+                return self.board_gunner_intent(state, bot, index);
             }
         }
         let feet = point.position;
@@ -281,31 +290,78 @@ mod tests {
     fn capture_contest_neutralize_and_decay() {
         let mut point = initial().points.remove(0);
         for _ in 0..80 {
-            advance(&mut point, [true, false]);
+            advance(&mut point, [1, 0]);
         }
-        advance(&mut point, [true, true]);
+        advance(&mut point, [1, 1]);
         assert_eq!(point.progress, 80);
         assert!(point.contested);
         for _ in 0..80 {
-            advance(&mut point, [true, false]);
+            advance(&mut point, [1, 0]);
         }
         assert_eq!(point.owner, Some(Team::Union));
         for _ in 0..160 {
-            advance(&mut point, [false, true]);
+            advance(&mut point, [0, 1]);
         }
         assert_eq!(point.owner, None);
         for _ in 0..159 {
-            advance(&mut point, [false, true]);
+            advance(&mut point, [0, 1]);
         }
         assert_eq!(point.owner, None);
-        advance(&mut point, [false, false]);
+        advance(&mut point, [0, 0]);
         assert_eq!(point.progress, 158);
-        advance(&mut point, [true, false]);
+        advance(&mut point, [1, 0]);
         assert_eq!(point.progress, 157, "switching side unwinds existing work");
         for _ in 0..157 {
-            advance(&mut point, [false, false]);
+            advance(&mut point, [0, 0]);
         }
         assert_eq!(point.capturing, None);
+    }
+
+    #[test]
+    fn squad_size_scales_capture_speed_up_to_three_fighters() {
+        let mut point = initial().points.remove(0);
+        // Two Union fighters cap at 2 ticks/tick (80 ticks total).
+        for _ in 0..79 {
+            advance(&mut point, [2, 0]);
+        }
+        assert_eq!(point.owner, None);
+        assert_eq!(point.progress, 158);
+        advance(&mut point, [2, 0]);
+        assert_eq!(point.owner, Some(Team::Union));
+        assert_eq!(point.progress, 0);
+
+        // Five Coalition fighters are capped at MAX_SQUAD_CAPTURE_SPEED (3/tick).
+        advance(&mut point, [0, 5]);
+        assert_eq!(point.progress, MAX_SQUAD_CAPTURE_SPEED);
+        for _ in 0..53 {
+            advance(&mut point, [0, 5]);
+        }
+        assert_eq!(point.owner, None, "neutralized in ceil(160/3)=54 ticks");
+    }
+
+    #[test]
+    fn frontline_conquest_flag_adds_forward_spawn_candidates_when_uncontested() {
+        let mut state = game();
+        let ally = uuid::Uuid::from_u128(10);
+        let foe = uuid::Uuid::from_u128(11);
+        state.add_player(ally, "Union".into(), crate::protocol::Role::Human);
+        state.add_player(foe, "Coalition".into(), crate::protocol::Role::Human);
+        state.players[0].team = Some(Team::Union);
+        state.players[1].team = Some(Team::Coalition);
+        // Place the Coalition foe near Union's coastal bays on the west so the
+        // safe scorer prefers Union's owned uncontested Airfield flag at (0, -70).
+        state.players[1].x = -120.0;
+        state.players[1].z = 0.0;
+        state.players[1].y = PLAYER_FLOOR_Y + 3.0;
+        state.conquest.as_mut().unwrap().points[2].owner = Some(Team::Union);
+        let spawn = state
+            .select_spawn(ally, Some(Team::Union), None)
+            .expect("frontline spawn");
+        let dist_to_airfield = (spawn.0 - POINTS[2].1[0]).hypot(spawn.1 - POINTS[2].1[2]);
+        assert!(
+            dist_to_airfield <= 12.0,
+            "expected frontline spawn near owned Airfield, got {spawn:?}"
+        );
     }
 
     #[test]
