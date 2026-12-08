@@ -136,6 +136,8 @@ func _check_reactions() -> void:
 		_check(open_seat.contains("STATIC KID") and not open_seat.contains("STAYS") and not open_seat.contains("  "), "an open seat names only the caller: " + open_seat)
 	var bleed: String = MatchRules.reaction_line({"kind": "tickets_low", "variant": 0, "team": "union"})
 	_check(bleed == "HOST: THE UNION IS BLEEDING OUT!", "the bleed names the side: " + bleed)
+	var filing: String = MatchRules.reaction_line({"kind": "filing_incident", "variant": 0, "player": "Dead Air Dan", "other": "Nightfall", "team": "union"})
+	_check(filing.contains("DEAD AIR DAN") and filing.contains("NIGHTFALL") and filing.contains("FILING INCIDENT"), "filing incident names both teammates: " + filing)
 	var triple: String = MatchRules.reaction_line({"kind": "triple_frag", "variant": 0, "player": "Nightfall", "big": true})
 	_check(triple == "HOST: TRIPLE FRAG! NIGHTFALL!", "triple frag caption keeps the name: " + triple)
 	_check(MatchRules.reaction_big({"big": true}) and not MatchRules.reaction_big({"big": 1}) and not MatchRules.reaction_big({}), "only a true flag is a big moment")

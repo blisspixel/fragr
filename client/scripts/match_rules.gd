@@ -27,7 +27,7 @@ const REACTIONS: Array[String] = [
 	"rampage", "riot", "untouchable",
 	"lead_change", "flag_taken", "flag_captured", "charge_planted",
 	"match_point", "sudden_death", "larak_lot_special",
-	"next_up", "tickets_low",
+	"next_up", "tickets_low", "filing_incident",
 ]
 ## Calls about a fighter or a side. A side call (no `player`) keys `_SIDE`.
 const SIDE_REACTIONS: Array[String] = ["lead_change", "match_point", "tickets_low"]

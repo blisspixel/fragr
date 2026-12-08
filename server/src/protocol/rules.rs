@@ -331,10 +331,13 @@ pub enum HostReactionKind {
     /// Conquest: a side falls under the bleed line
     /// (`rules::CONQUEST_BLEED_TICKETS`), once a round. `team` is that side.
     TicketsLow,
+    /// Friendly fire: a fighter kills a teammate when friendly fire is on.
+    /// Text only; `player` is the killer, `other` the teammate, `team` their side.
+    FilingIncident,
 }
 
 impl HostReactionKind {
-    pub const ALL: [Self; 21] = [
+    pub const ALL: [Self; 22] = [
         Self::FirstBlood,
         Self::StreakEnded,
         Self::LastStanding,
@@ -356,6 +359,7 @@ impl HostReactionKind {
         Self::LarakLotSpecial,
         Self::NextUp,
         Self::TicketsLow,
+        Self::FilingIncident,
     ];
 
     /// Information rather than drama: never held back by the reaction gap.
@@ -368,7 +372,12 @@ impl HostReactionKind {
     pub const fn big(self) -> bool {
         !matches!(
             self,
-            Self::GoldenRail | Self::DoubleFrag | Self::LeadChange | Self::FlagTaken | Self::NextUp
+            Self::GoldenRail
+                | Self::DoubleFrag
+                | Self::LeadChange
+                | Self::FlagTaken
+                | Self::NextUp
+                | Self::FilingIncident
         )
     }
 
@@ -521,8 +530,13 @@ mod tests {
                 K::DoubleFrag,
                 K::LeadChange,
                 K::FlagTaken,
-                K::NextUp
+                K::NextUp,
+                K::FilingIncident,
             ]
+        );
+        assert_eq!(
+            serde_json::to_string(&K::FilingIncident).unwrap(),
+            "\"filing_incident\""
         );
         assert!(K::TicketsLow.big() && !K::TicketsLow.always());
         assert!(K::NextUp.always());

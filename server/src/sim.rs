@@ -764,6 +764,7 @@ pub struct GameState {
     pub map_rotate: bool,
     /// Built-in night list. Owns map and mode changes, so `map_rotate` stays off.
     playlist: bool,
+    playlist_friendly_fire: bool,
     playlist_index: usize,
     /// A desk choice waits until the current show, including Sabotage, ends.
     queued_show: Option<playlist::PlaylistSlot>,
@@ -3984,6 +3985,12 @@ impl GameState {
                     killer_team: shooter_team,
                     victim_team,
                 });
+                self.react(
+                    crate::protocol::HostReactionKind::FilingIncident,
+                    Some(shooter_name.clone()),
+                    Some(target_name.clone()),
+                    shooter_team,
+                );
                 tracing::info!(target: crate::logging::FEED_TARGET, "TEAM KILL: {} -> {}", shooter_name, target_name);
                 return (hp_damage, armor_damage, died);
             }
@@ -5826,6 +5833,7 @@ impl Default for GameState {
             map: crate::maps::RuntimeMap::BuiltIn(MapKind::ArenaDuel),
             map_rotate: false,
             playlist: false,
+            playlist_friendly_fire: false,
             playlist_index: 0,
             queued_show: None,
             spawn_shields: HashMap::new(),

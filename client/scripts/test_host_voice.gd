@@ -153,7 +153,7 @@ func _tone() -> AudioStreamWAV:
 const VOICED: Array[String] = ["first_blood", "streak_ended", "last_standing", "comeback", "triple_frag",
 	"quad_frag", "frag_storm", "rampage", "riot", "untouchable", "flag_captured", "charge_planted",
 	"match_point", "sudden_death", "larak_lot_special", "tickets_low"]
-const CAPTIONS: Array[String] = ["golden_rail", "double_frag", "lead_change", "flag_taken", "next_up"]
+const CAPTIONS: Array[String] = ["golden_rail", "double_frag", "lead_change", "flag_taken", "next_up", "filing_incident"]
 
 
 ## Every voiced slot resolves to a recording the real loader plays, short

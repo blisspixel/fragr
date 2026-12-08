@@ -489,7 +489,7 @@ LOCALEXCEPTION_RUN_DIR=/srv/localexception cargo run -p localexception-server --
 | `--run-mode <MODE>` | `new` or `resume` for a local mission run. |
 | `--local-run-preview` | Read-only campaign save compatibility for the menu. |
 | `--solo-broadcast` | Episode 0 Calibration in Larak Lot. |
-| `--playlist` | Stay up and rotate the built-in night list of maps and modes. Refuses a fixed map, mode, mutator, or limit. |
+| `--playlist` | Stay up and rotate the built-in night list of maps and modes. Combines with `--friendly-fire` to enable friendly fire on every team-mode show; refuses a fixed map, mode, mutator, or limit. |
 | `--mode <MODE>` | `ffa`, `tdm`, `ctf`, or `sabotage`. CTF runs on Directive 17 or Sector 9. Sabotage runs on Sector 9. A fixed objective mode has no `--map-rotate`. |
 | `--sabotage-five-v-five` | Optional Sabotage shared ten-seat profile, at most five per side, with pistol starts and map weapon upgrades. |
 | `--sabotage-format <FORMAT>` | Dedicated Sabotage format: `short` or `match`. Desktop hosting uses its fixed preset. |

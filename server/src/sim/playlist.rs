@@ -70,8 +70,18 @@ pub(crate) fn slot_playable(map: MapKind, mode: GameMode) -> Result<(), &'static
 
 /// The clocks and limits of one plain show. Warmup and the result delay are
 /// the process's, so a host or a test that shortened them keeps them.
+#[cfg(test)]
 pub(crate) fn slot_config(mode: GameMode, warmup_ticks: u32, end_delay_ticks: u32) -> MatchConfig {
-    let rules = crate::rules::RuleSet::new(mode, &[], false)
+    slot_config_with_friendly_fire(mode, warmup_ticks, end_delay_ticks, false)
+}
+
+pub(crate) fn slot_config_with_friendly_fire(
+    mode: GameMode,
+    warmup_ticks: u32,
+    end_delay_ticks: u32,
+    friendly_fire: bool,
+) -> MatchConfig {
+    let rules = crate::rules::RuleSet::new(mode, &[], friendly_fire && mode.teams())
         .expect("a plain mode with no mutators is a valid rule set");
     let defaults = MatchConfig::default();
     let objective = mode.objective();
@@ -119,8 +129,16 @@ impl GameState {
 
     /// Start on the first show. Map rotation stays off so `next()` does not
     /// also walk the roster.
+    #[cfg(test)]
     pub(crate) fn arm_night_playlist(&mut self) {
+        self.arm_night_playlist_with_friendly_fire(false);
+    }
+
+    /// Start the built-in night list with opt-in friendly fire on every
+    /// team-mode show (free-for-all slots remain unchanged).
+    pub(crate) fn arm_night_playlist_with_friendly_fire(&mut self, friendly_fire: bool) {
         self.playlist = true;
+        self.playlist_friendly_fire = friendly_fire;
         self.map_rotate = false;
         self.install_slot(0);
     }
@@ -179,7 +197,12 @@ impl GameState {
         let warmup_ticks = self.config.warmup_ticks;
         let end_delay_ticks = self.config.end_delay_ticks;
         self.map = crate::maps::RuntimeMap::BuiltIn(slot.map);
-        self.apply_config(slot_config(slot.mode, warmup_ticks, end_delay_ticks));
+        self.apply_config(slot_config_with_friendly_fire(
+            slot.mode,
+            warmup_ticks,
+            end_delay_ticks,
+            self.playlist_friendly_fire,
+        ));
         // A team left on a free-for-all fighter blocks damage between them.
         if !slot.mode.teams() {
             for player in &mut self.players {
@@ -548,6 +571,28 @@ mod tests {
         assert_eq!(map_mode(&second), Some(GameMode::Tdm));
         let third = session.tick_messages(0.05);
         assert_eq!(map_mode(&third), None);
+    }
+
+    #[test]
+    fn friendly_fire_playlist_enables_team_damage_only_on_team_shows() {
+        let mut session = GameSession::with_playlist_friendly_fire(true);
+        let mut saw_ffa = false;
+        let mut saw_team = false;
+        for slot_index in 0..NIGHT.len() {
+            session.state.install_slot(slot_index);
+            let mode = session.state.config.rules.mode();
+            assert_eq!(
+                session.state.config.rules.friendly_fire(),
+                mode.teams(),
+                "slot {slot_index} ({mode:?})"
+            );
+            if mode.teams() {
+                saw_team = true;
+            } else {
+                saw_ffa = true;
+            }
+        }
+        assert!(saw_ffa && saw_team);
     }
 
     fn map_mode(messages: &[ServerMessage]) -> Option<GameMode> {
