@@ -6,6 +6,7 @@ var preferences: LocalExceptionSettings
 var _kind: String = "mission"
 var _summary: Label
 var _selection: OptionButton
+var _details_scroll: ScrollContainer
 var _details: Label
 var _quip: Label
 var _notice: Label
@@ -46,11 +47,11 @@ func _ready() -> void:
 	_selection.item_selected.connect(_show_record)
 	add_child(_selection)
 	_details = _label(MenuTheme.BODY)
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.custom_minimum_size.y = 180.0
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
-	_details.reparent(scroll)
+	_details_scroll = ScrollContainer.new()
+	_details_scroll.custom_minimum_size.y = 180.0
+	_details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_details_scroll)
+	_details.reparent(_details_scroll)
 	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_quip = _label(MenuTheme.BODY)
 	_quip.add_theme_color_override("font_color", _palette.accent)
@@ -79,6 +80,16 @@ func _ready() -> void:
 func focus_first() -> void:
 	_first_tab.grab_focus()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if _details_scroll == null or not is_visible_in_tree():
+		return
+	if event.is_action_pressed("ui_page_down"):
+		_details_scroll.scroll_vertical += 72
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_page_up"):
+		_details_scroll.scroll_vertical = maxi(0, _details_scroll.scroll_vertical - 72)
+		get_viewport().set_input_as_handled()
+
 func _label(size: int) -> Label:
 	var label: Label = Label.new()
 	label.add_theme_font_size_override("font_size", size)
@@ -102,8 +113,18 @@ func _select_kind(kind: String) -> void:
 			_filtered.append(entry)
 	for entry: Dictionary in _filtered:
 		var record: Dictionary = entry["record"]
-		_selection.add_item(record["map_name"])
-		_selection.set_item_tooltip(_selection.item_count - 1, record["map_name"])
+		var total: Dictionary = record["total"]
+		var kills: int = PlayerRecord.sum_combat(total, "kills")
+		var deaths: int = int(total["deaths"])
+		var label: String = "%s - %s (%d/%d, %s)" % [
+			str(record["map_name"]),
+			_status(record),
+			kills,
+			deaths,
+			_time(int(total["alive_ticks"])),
+		]
+		_selection.add_item(label)
+		_selection.set_item_tooltip(_selection.item_count - 1, label)
 	_selection.disabled = _filtered.is_empty()
 	var counts: Dictionary = records.totals(kind)
 	_summary.text = tr("RECORD_TOTALS").format({

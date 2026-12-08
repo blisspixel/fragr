@@ -554,6 +554,10 @@ func set_match_rules(rules: Dictionary, new_map: bool = true) -> void:
 		sabotage_hud.hide_all()
 	if grenade_warning != null:
 		grenade_warning.reset()
+	hide_clutch()
+	set_followed_weapon("", "")
+	if spectator_panel != null:
+		spectator_panel.clear()
 	_refresh_mode_label()
 	_refresh_mode_chip()
 	update_scoreboard()
@@ -1008,7 +1012,7 @@ func _round_state_label() -> String:
 			return tr("HUD_STATE_WARMUP")
 		"ACTIVE":
 			return tr("HUD_STATE_ACTIVE")
-		"ROUNDEND", "ROUND_END":
+		"ENDED", "ROUNDEND", "ROUND_END":
 			return tr("HUD_STATE_ROUND_END")
 		_:
 			return round_chrome_state.to_upper()
@@ -3114,8 +3118,8 @@ func _radio_line(colour: Color) -> Label:
 	line.clip_text = true
 	line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# Same body size as the rest of the HUD, so HUD scale and text size reach it.
-	line.add_theme_font_size_override("font_size", hud_style.body_font_size() if hud_style != null else MenuTheme.BODY)
-	line.add_theme_color_override("font_color", colour)
+	# Same body size and uppercase pixel treatment as the rest of the HUD.
+	var body_size: int = hud_style.body_font_size() if hud_style != null else MenuTheme.BODY
+	MenuTheme.pixel_text(line, body_size, colour, 0)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return line

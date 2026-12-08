@@ -61,5 +61,5 @@ static func follow_line(player_name: String, behavior: String = "", weapon_desc:
 ## Ember scrap accent when a stance is present (loud without neon).
 static func accent_color(has_stance: bool) -> Color:
 	if has_stance:
-		return Color(0.92, 0.58, 0.26, 1)
-	return Color(0.7, 0.7, 0.7, 1)
+		return MenuTheme.EMBER
+	return MenuTheme.MUTED

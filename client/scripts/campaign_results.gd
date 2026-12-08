@@ -66,9 +66,14 @@ func _ready() -> void:
 	var comparison: String = CampaignResult.comparison_text(result.get("comparison", {}))
 	if not comparison.is_empty():
 		var best: Label = _label(comparison, MenuTheme.BODY)
+		best.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		best.custom_minimum_size.x = 540.0
 		best.add_theme_color_override("font_color", MenuTheme.EMBER)
 		column.add_child(best)
-		column.add_child(_label(tr("RESULT_BEST_SCOPE"), MenuTheme.BODY))
+		var scope_note: Label = _label(tr("RESULT_BEST_SCOPE"), MenuTheme.BODY)
+		scope_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		scope_note.custom_minimum_size.x = 540.0
+		column.add_child(scope_note)
 	_continue = Button.new()
 	_continue.text = tr("RESULT_CONTINUE")
 	_continue.disabled = true

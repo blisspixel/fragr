@@ -119,7 +119,7 @@ func _ready() -> void:
 	_notes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_notes.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_notes.clip_text = true
-	_notes.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
+	_notes.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	MenuTheme.pixel_text(_notes, MenuTheme.BODY, MenuTheme.BONE, 0)
 	add_child(_notes)
 

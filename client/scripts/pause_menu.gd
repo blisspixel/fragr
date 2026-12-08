@@ -92,13 +92,21 @@ func _build() -> void:
 	_panel.custom_minimum_size = Vector2(700.0, 430.0)
 	centre.add_child(_panel)
 
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.anchor_right = 1.0
+	scroll.anchor_bottom = 1.0
+	scroll.offset_left = 24.0
+	scroll.offset_top = 24.0
+	scroll.offset_right = -24.0
+	scroll.offset_bottom = -24.0
+	_panel.add_child(scroll)
+
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", 10)
-	_column.anchor_right = 1.0
-	_column.offset_left = 24.0
-	_column.offset_top = 24.0
-	_column.offset_right = -24.0
-	_panel.add_child(_column)
+	_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_column)
 
 	var title: Label = Label.new()
 	_title = title
@@ -166,10 +174,15 @@ func _add_button(text: String, handler: Callable, row: Container = null) -> Butt
 	(row if row != null else _column).add_child(b)
 	return b
 
-## The panel is not a container, so grow it to the column it holds.
+## The panel is not a container, so grow it to the column it holds without overflowing 720p.
 func _fit_panel() -> void:
 	var content: Vector2 = _column.get_combined_minimum_size()
-	_panel.custom_minimum_size = Vector2(maxf(700.0, content.x + 48.0), maxf(430.0, content.y + 48.0))
+	var max_height: float = 672.0
+	if get_viewport() != null:
+		var view_y: float = get_viewport().get_visible_rect().size.y
+		if view_y > 0.0:
+			max_height = maxf(320.0, view_y - 48.0)
+	_panel.custom_minimum_size = Vector2(maxf(700.0, content.x + 48.0), minf(maxf(430.0, content.y + 48.0), max_height))
 
 ## --- Music / Radio ------------------------------------------------------------
 
@@ -578,8 +591,10 @@ func open() -> void:
 	_fit_panel()
 	MouseCapture.release()
 	await get_tree().process_frame
+	if not _open or not is_inside_tree():
+		return
 	for child in _column.get_children():
-		if child is Button:
+		if child is Button and (child as Button).visible and not (child as Button).disabled:
 			(child as Button).grab_focus()
 			break
 
