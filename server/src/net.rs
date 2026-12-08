@@ -646,12 +646,12 @@ fn refusal_message(code: &str) -> &'static str {
 /// message of a type this server does not know is ignored, not junk, so a
 /// newer client is never closed for it.
 fn is_junk(text: &str) -> bool {
-    match serde_json::from_str::<serde_json::Value>(text) {
-        Ok(serde_json::Value::Object(map)) => {
-            !matches!(map.get("type"), Some(serde_json::Value::String(_)))
-        }
-        _ => true,
+    #[derive(serde::Deserialize)]
+    struct Envelope {
+        #[serde(rename = "type")]
+        _kind: String,
     }
+    serde_json::from_str::<Envelope>(text).is_err()
 }
 
 /// Callsigns come from the client. Bound and escape them for the log.
@@ -1821,7 +1821,10 @@ async fn peek_forwarded_ip(
                     break;
                 }
             }
-            Ok(Ok(_)) => break,
+            Ok(Ok(0)) => break,
+            Ok(Ok(_)) => {
+                tokio::time::sleep(Duration::from_millis(10).min(remaining)).await;
+            }
             Ok(Err(_)) | Err(_) => break,
         }
     }
@@ -1930,10 +1933,7 @@ async fn serve_status_if_requested(
             break;
         }
     }
-    let with_clients = stream
-        .peer_addr()
-        .ok()
-        .is_some_and(|addr| crate::metrics::status_client_list(addr.ip(), &header));
+    let with_clients = crate::metrics::status_client_list(ip, &header);
     let (code, reason, body) = status_http_body(status, with_clients).await;
     let response = http_json(code, reason, &body);
     let _ = stream.write_all(response.as_bytes()).await;
@@ -2672,9 +2672,28 @@ async fn handle_connection(
                             }
                         }
                     };
+                    struct ResumeArmGuard {
+                        resume: Arc<crate::resume::ResumeTable>,
+                        player_id: Option<Uuid>,
+                    }
+                    impl Drop for ResumeArmGuard {
+                        fn drop(&mut self) {
+                            if let Some(id) = self.player_id.take() {
+                                self.resume.forget(id);
+                            }
+                        }
+                    }
+                    let mut resume_arm = ResumeArmGuard {
+                        resume: Arc::clone(&policy.resume),
+                        player_id: None,
+                    };
                     let issued = if r != Role::Spectator && resume.is_some() {
                         keep_pawn = true;
-                        player_id.map(|id| policy.resume.arm(id, r))
+                        player_id.map(|id| {
+                            let token = policy.resume.arm(id, r);
+                            resume_arm.player_id = Some(id);
+                            token
+                        })
                     } else {
                         None
                     };
@@ -2822,6 +2841,7 @@ async fn handle_connection(
                         }
                     }
                     seat_hold.armed = false;
+                    resume_arm.player_id = None;
 
                     tracing::info!(
                         target: AUDIT_TARGET,

@@ -4541,9 +4541,9 @@ could perceive. Owner: `server/src/interest.rs`; the Godot reader is
   row it does not see carries `sense`:
   - `heard`: out of sight but audible (running feet within 18 m, gunfire
     within 36 m, the same ears as the rule bots in `sim/bot_senses/hunt.rs`).
-    `x`, `y`, `z` are where it sounds: off by up to 15 percent of the
-    distance on a bearing that turns once in 8 s, so the place drifts and
-    never jumps.
+    `x`, `y`, `z` are where it sounds: horizontally offset within 15 percent
+    of the distance using a per-round server secret that drifts smoothly
+    without orbiting the fighter, with `y` rounded to a 2 m floor band.
   - `hidden`: neither seen nor heard. `x`, `y`, `z` are `0.0`.
   Either way the row keeps `id`, `name`, `score`, `deaths`, `attacks`,
   `connects`, `heads`, `damage`, `team`, `lives`, `golden`, `body`, `dress`
