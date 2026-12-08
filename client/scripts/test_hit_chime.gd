@@ -108,8 +108,12 @@ func _check_gap() -> void:
 	_check(chime.confirm(40, "head", false, 8080) == -1, "a second headshot inside the gap waits")
 	_check(chime.confirm(20, "", false, 8100) == -1, "a lower tier inside the gap waits")
 	_check(chime.confirm(60, "", true, 8110) == HitChime.Tier.KILL, "a kill always sounds")
+	_check(chime.last_layered_tier == -1, "a plain kill does not layer a critical accent")
 	_check(kill_player.playing and kill_player.volume_db > hit_player.volume_db - 6.0, "the kill has its own player")
 	_check(chime.confirm(60, "", true, 8120) == HitChime.Tier.KILL, "two frags in one blast both sound")
+	_check(chime.confirm(120, "head", true, 8200) == HitChime.Tier.KILL, "a fatal headshot confirms as a kill")
+	_check(chime.last_layered_tier == HitChime.Tier.HEAD and kill_player.playing and hit_player.playing, "a fatal headshot layers the head ping alongside the kill clang")
+	_check(chime.confirm(120, "weak", true, 8400) == HitChime.Tier.KILL and chime.last_layered_tier == HitChime.Tier.WEAK, "a fatal weak-spot kill layers the weak-spot ping")
 	_check(chime.confirm(10, "", false, 9000) == HitChime.Tier.BODY and is_equal_approx(chime.last_pitch, HitChime.pitch_for(HitChime.Tier.BODY, 10)),
 		"after the gap the pitch is the damage's: " + str(chime.last_pitch))
 	_check(chime.confirm(95, "", false, 9200) == HitChime.Tier.BODY and chime.last_pitch > HitChime.pitch_for(HitChime.Tier.BODY, 10),
@@ -155,6 +159,10 @@ func _check_hud() -> void:
 		_check(chime.played == before, "the marker alone does not chime; game_manager confirms once per shot")
 		_check(hud.confirm_hit(40, "head", false) == HitChime.Tier.HEAD, "the HUD seam plays the server's tier")
 		_check(chime.played == before + 1, "one confirm per call")
+		hud.show_kill_marker("head")
+		_check(hud.last_kill_zone == ShotZone.HEAD, "fatal headshot kill marker keeps its head zone")
+		hud.show_kill_marker("torso")
+		_check(hud.last_kill_zone == ShotZone.NONE, "non-critical kill marker uses standard shape")
 	# Retire the HUD's playbacks the way the match scene does on exit.
 	var retirement: ClientRetirement = ClientRetirement.for_tree(self)
 	retirement.track_audio(hud)

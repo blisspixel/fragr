@@ -17,6 +17,7 @@ class CaptureNetwork extends Node:
 			sent.append(action.duplicate(true))
 
 class PawnProbe extends Node3D:
+	var player_id: String = ""
 	var hp: int = 100
 	var weapon: String = "Flechette"
 	var fired: Array[String] = []
@@ -46,6 +47,7 @@ class HudProbe extends Node:
 		fired.append(weapon)
 	var confirms: Array[Dictionary] = []
 	var kill_markers: int = 0
+	var kill_marker_zones: Array[String] = []
 	var marker_zones: Array[String] = []
 	func show_hit_marker(damage: int, _weapon: String, zone: String = "") -> void:
 		hits.append(damage)
@@ -53,8 +55,9 @@ class HudProbe extends Node:
 	func confirm_hit(damage: int, zone: String, killed: bool) -> int:
 		confirms.append({"damage": damage, "zone": zone, "killed": killed})
 		return 0
-	func show_kill_marker() -> void:
+	func show_kill_marker(zone: String = "") -> void:
 		kill_markers += 1
+		kill_marker_zones.append(zone)
 	func cancel_fire_juice() -> void:
 		cancelled += 1
 
@@ -354,7 +357,18 @@ func _live_seams() -> void:
 	_check(hud.confirms.size() == confirms_before + 1 and hud.confirms.back() == {"damage": 75, "zone": "head", "killed": true},
 		"a blast folds into one confirm with its most telling zone and its frag: " + str(hud.confirms))
 	_check(hud.marker_zones.back() == "head", "the folded marker shows the most telling zone: " + str(hud.marker_zones))
-	_check(hud.kill_markers == 1, "the frag in a later blast result still shows the kill marker")
+	_check(hud.kill_markers == 1 and hud.kill_marker_zones.back() == "head", "the frag in a later blast result still shows the kill marker with its zone")
+	# First-person spectator following a fighter also receives kill confirm and marker.
+	var followed_pawn: PawnProbe = PawnProbe.new()
+	followed_pawn.player_id = "bot-1"
+	game.players["bot-1"] = followed_pawn
+	game.is_human_player = false
+	camera.fp_target = followed_pawn
+	var followed_shot: Array = [{"shooter_id": "bot-1", "hit": true, "damage": 120, "zone": "head", "killed": true, "trace": blast_trace}]
+	game._process_shot_results(followed_shot, 203)
+	_check(hud.kill_markers == 2 and hud.kill_marker_zones.back() == "head", "first-person followed spectator receives critical kill marker")
+	_check(hud.confirms.back() == {"damage": 120, "zone": "head", "killed": true}, "first-person followed spectator receives kill chime confirm")
+	followed_pawn.free()
 	Input.action_release("fire")
 	game.free()
 	network.free()
