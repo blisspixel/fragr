@@ -28,6 +28,18 @@ msgstr ""
 msgid "RESULT_TIME_UNAVAILABLE"
 msgstr ""
 
+msgid "RESULT_MARKSMANSHIP"
+msgstr "PRECISION {accuracy}%  TIROS A LA CABEZA {headshots}%"
+
+msgid "RESULT_STAMP_CLEAN_SHEET"
+msgstr "HOJA LIMPIA"
+
+msgid "RESULT_STAMP_FULL_MARGIN"
+msgstr "MARGEN COMPLETO"
+
+msgid "RESULT_STAMP_SHARPSHOOTER"
+msgstr "TIRADOR PRECISO"
+
 msgid "RESULT_FIRST_BEST"
 msgstr ""
 
@@ -556,6 +568,18 @@ msgstr ""
 msgid "REWARD_CRITERIA_LOCAL_EXCEPTION_COMPLETE"
 msgstr ""
 
+msgid "REWARD_SHARPSHOOTER_CLEAR"
+msgstr "DESPEJE DE PRECISION"
+
+msgid "REWARD_CRITERIA_SHARPSHOOTER_CLEAR"
+msgstr "Completa cualquier mision en tu partida guardada con al menos 4 impactos y 25% a la cabeza. Desbloquea TIRADOR PRECISO, sello de mira y mira de laton."
+
+msgid "REWARD_CLEAN_SWEEP_CLEAR"
+msgstr "BARRIDO LIMPIO"
+
+msgid "REWARD_CRITERIA_CLEAN_SWEEP_CLEAR"
+msgstr "Completa cualquier mision en tu partida guardada con al menos 8 bajas, 0 muertes y un secreto. Desbloquea oro de archivo."
+
 msgid "REWARD_EARNED"
 msgstr ""
 
@@ -597,6 +621,18 @@ msgstr ""
 
 msgid "REWARD_CHOICE_HARBOUR_LAMP"
 msgstr ""
+
+msgid "REWARD_CHOICE_SHARPSHOOTER"
+msgstr "TIRADOR PRECISO"
+
+msgid "REWARD_CHOICE_SIGHT_STAMP"
+msgstr "SELLO DE MIRA"
+
+msgid "REWARD_CHOICE_BRASS_SIGHT"
+msgstr "MIRA DE LATON"
+
+msgid "REWARD_CHOICE_ARCHIVE_GOLD"
+msgstr "ORO DE ARCHIVO"
 
 msgid "REWARD_STAMP"
 msgstr ""

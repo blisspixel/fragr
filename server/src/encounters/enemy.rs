@@ -129,6 +129,16 @@ impl AttackTokens {
 /// a close Scatter blast or several pellets landing together qualify; a single
 /// pistol, rifle or fist hit does not.
 pub(crate) const STAGGER_DAMAGE: i32 = 40;
+/// Lower stagger threshold for armored heavies struck directly in their optic
+/// or rear vent on the same combat tick.
+pub(crate) const OPTIC_STAGGER_DAMAGE: i32 = 24;
+/// Temporary limp duration (1.5 s at 20 Hz) after a leg hit on fast rushers.
+pub(crate) const LIMP_TICKS: u64 = 30;
+/// Gait multiplier while limping from a leg shot.
+pub(crate) const LIMP_GAIT_SCALE: f32 = 0.6;
+const GRENADE_SCATTER_RANGE: f32 = 5.5;
+const GRENADE_SCATTER_FUSE: u32 = 30;
+const GRENADE_FLEE_TICKS: u64 = 20;
 /// At the reprieve every machine stops where it stands for 2.5 s before it
 /// walks on to the next district.
 pub(crate) const STAND_DOWN_HOLD: u64 = 50;
@@ -330,6 +340,15 @@ pub(super) struct EnemyController {
     /// The encounter reports whether every other member of this guard's
     /// group has fallen.
     pub(super) last_standing: bool,
+    /// True while this guard's Union squad is reeling from losing an officer or
+    /// heavy. Only Union Clerks and Redactors break composure.
+    pub(super) morale_broken: bool,
+    /// First tick this guard recovers full gait after a leg shot.
+    limp_until: u64,
+    /// Tick of the last precision optic/weak-spot hit on an armored heavy.
+    critical_hit_tick: Option<u64>,
+    /// Active escape point and deadline when scattering from a live grenade.
+    grenade_flee: Option<([f32; 3], u64)>,
     aim: (f32, f32),
     next_shot: u64,
     shots_left: u8,
@@ -618,6 +637,10 @@ impl EnemyController {
             chased: false,
             alarmed: false,
             last_standing: false,
+            morale_broken: false,
+            limp_until: 0,
+            critical_hit_tick: None,
+            grenade_flee: None,
             // Dispatch can require a full stair route to another floor. This
             // is a fixed alarm location, never the unseen participant's live
             // position. Visual pursuit below keeps its shorter memory.
@@ -858,6 +881,7 @@ impl EnemyController {
     pub fn hit(&mut self, tick: u64, died: bool) {
         self.wake();
         self.flank = None;
+        self.grenade_flee = None;
         self.end_spine_march();
         self.redactor_approach = None;
         self.redactor_approached = false;
@@ -891,6 +915,140 @@ impl EnemyController {
         }
         // Armor shrugs off ordinary hits. The next intent reads the tick's
         // total damage from the body and staggers on a heavy one.
+    }
+
+    pub(super) fn limping(&self, tick: u64) -> bool {
+        tick < self.limp_until
+    }
+
+    /// Apply locational hit reactions after the hit zone resolves on a living
+    /// campaign enemy: walking guards limp after leg shots, unarmored enemies
+    /// rock longer on head/weak hits, and armored heavies stagger at a lower
+    /// threshold on precision optic/vent hits.
+    pub(super) fn apply_hit_zone(&mut self, zone: crate::protocol::HitZone, tick: u64) {
+        if self.phase == EnemyPhase::Dead {
+            return;
+        }
+        match zone {
+            crate::protocol::HitZone::Legs
+                if matches!(self.kind, EnemyKind::Redactor | EnemyKind::Crawler) =>
+            {
+                self.limp_until = tick.saturating_add(LIMP_TICKS);
+            }
+            crate::protocol::HitZone::Head | crate::protocol::HitZone::Weak
+                if armored(self.kind) =>
+            {
+                self.critical_hit_tick = Some(tick);
+            }
+            _ => {}
+        }
+    }
+
+    /// Walking aware guards scatter away from a live hostile grenade in view
+    /// instead of standing on top of the fuse.
+    fn grenade_scatter_intent(
+        &mut self,
+        state: &GameState,
+        snapshot: &Snapshot,
+        feet: [f32; 3],
+        eye: [f32; 3],
+        tick: u64,
+    ) -> Option<BotIntent> {
+        if gait(self.kind) <= 0.0
+            || self.seated
+            || matches!(
+                self.kind,
+                EnemyKind::Enforcer | EnemyKind::Paver | EnemyKind::Surveyor | EnemyKind::Assessor
+            )
+            || matches!(
+                self.phase,
+                EnemyPhase::Idle
+                    | EnemyPhase::Dead
+                    | EnemyPhase::Hit
+                    | EnemyPhase::Leaping
+                    | EnemyPhase::Charging
+                    | EnemyPhase::Windup
+                    | EnemyPhase::Firing
+                    | EnemyPhase::Channeling
+            )
+        {
+            return None;
+        }
+        let arena = state.current_arena();
+        let threat = snapshot
+            .grenades
+            .iter()
+            .filter(|g| g.owner_id != self.id && g.fuse_ticks <= GRENADE_SCATTER_FUSE)
+            .filter_map(|g| {
+                let d = (g.position[0] - feet[0]).hypot(g.position[2] - feet[2]);
+                let dy = (g.position[1] - feet[1]).abs();
+                if d <= GRENADE_SCATTER_RANGE
+                    && dy <= 2.5
+                    && line_of_sight(
+                        eye,
+                        [g.position[0], g.position[1] + 0.15, g.position[2]],
+                        &arena.solids,
+                    )
+                {
+                    Some((d, g.position))
+                } else {
+                    None
+                }
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0));
+        if let Some((_, gpos)) = threat {
+            let away = (feet[2] - gpos[2]).atan2(feet[0] - gpos[0]);
+            let limit = arena.half - crate::movement::RADIUS - 0.6;
+            let mut escape = None;
+            for offset in [0.0_f32, 1.05, -1.05, 1.8, -1.8] {
+                let angle = away + offset;
+                let mx = (feet[0] + angle.cos() * 1.5).clamp(-limit, limit);
+                let mz = (feet[2] + angle.sin() * 1.5).clamp(-limit, limit);
+                let tx = (feet[0] + angle.cos() * 3.0).clamp(-limit, limit);
+                let tz = (feet[2] + angle.sin() * 3.0).clamp(-limit, limit);
+                let mid_floor = arena.support_height(mx, mz, feet[1] + crate::movement::STEP_UP);
+                let floor = arena.support_height(tx, tz, feet[1] + crate::movement::STEP_UP);
+                if (mid_floor - feet[1]).abs() <= 0.35
+                    && (floor - feet[1]).abs() <= 0.35
+                    && line_of_sight(
+                        [feet[0], feet[1] + 0.35, feet[2]],
+                        [tx, floor + 0.35, tz],
+                        &arena.solids,
+                    )
+                    && line_of_sight(
+                        [feet[0], feet[1] + 0.9, feet[2]],
+                        [tx, floor + 0.9, tz],
+                        &arena.solids,
+                    )
+                {
+                    escape = Some([tx, floor, tz]);
+                    break;
+                }
+            }
+            if let Some(point) = escape {
+                self.grenade_flee = Some((point, tick.saturating_add(GRENADE_FLEE_TICKS)));
+            }
+        }
+        let (escape, until) = self.grenade_flee?;
+        if tick >= until || (feet[0] - escape[0]).hypot(feet[2] - escape[2]) <= 0.8 {
+            self.grenade_flee = None;
+            return None;
+        }
+        if self.phase != EnemyPhase::Moving {
+            self.enter(EnemyPhase::Moving, tick, 0);
+        }
+        let yaw = (escape[2] - feet[2]).atan2(escape[0] - feet[0]);
+        Some(BotIntent {
+            action: Action {
+                forward: true,
+                yaw: Some(yaw),
+                ..Default::default()
+            },
+            goal: Some(NavigationGoal {
+                feet: escape,
+                combat: false,
+            }),
+        })
     }
 
     /// A shot took this marksman's antenna mast. True only the first time,
@@ -956,7 +1114,16 @@ impl EnemyController {
                 return intent;
             }
         }
-        let (windup, recovery) = attack_timing(self.kind, state.campaign_rules().difficulty);
+        let (base_windup, recovery) = attack_timing(self.kind, state.campaign_rules().difficulty);
+        let panicking = self.morale_broken
+            && self.control == crate::protocol::ControlDomain::Union
+            && matches!(self.kind, EnemyKind::Clerk | EnemyKind::Redactor)
+            && !self.seated;
+        let windup = base_windup.saturating_add(if panicking { 4 } else { 0 });
+        if panicking {
+            self.flank = None;
+            self.redactor_approach = None;
+        }
         let turret = self.kind == EnemyKind::Turret;
         let marksman = self.kind == EnemyKind::RangedSweeper;
         // The mast carries the marksman's long sight. Shot off, it sees like
@@ -1114,11 +1281,20 @@ impl EnemyController {
                 tick,
             );
         }
+        let stagger_threshold = if self
+            .critical_hit_tick
+            .is_some_and(|hit_tick| tick <= hit_tick.saturating_add(1))
+        {
+            OPTIC_STAGGER_DAMAGE
+        } else {
+            STAGGER_DAMAGE
+        };
         if armored(self.kind)
-            && damage >= STAGGER_DAMAGE
+            && damage >= stagger_threshold
             && self.stagger_ready
             && self.phase != EnemyPhase::Hit
         {
+            self.critical_hit_tick = None;
             self.stagger_ready = false;
             self.shots_left = 0;
             self.end_mark(surveyor::MarkEnd::Struck);
@@ -1249,6 +1425,43 @@ impl EnemyController {
         let Some(body) = state.players.iter().find(|p| p.id == self.id) else {
             return BotIntent::default();
         };
+        if let Some(intent) = self.grenade_scatter_intent(state, snapshot, feet, eye, tick) {
+            return intent;
+        }
+        // Surviving Union Clerks and Redactors break off flanks, hesitate on
+        // their shots, and recoil briefly on clear level ground when an
+        // Auditor in their squad falls.
+        if panicking {
+            if let Some(target) = target {
+                let distance = (target.x - me.x).hypot(target.z - me.z);
+                if distance < 10.0 && !matches!(self.phase, EnemyPhase::Windup | EnemyPhase::Firing)
+                {
+                    let toward = (target.z - me.z).atan2(target.x - me.x);
+                    let away = crate::movement::normalize_yaw(toward + std::f32::consts::PI);
+                    let arena = state.current_arena();
+                    let limit = arena.half - crate::movement::RADIUS - 0.6;
+                    let rx = feet[0] + away.cos() * 2.0;
+                    let rz = feet[2] + away.sin() * 2.0;
+                    let in_bounds = rx.abs() <= limit && rz.abs() <= limit;
+                    let floor = arena.support_height(rx, rz, feet[1] + crate::movement::STEP_UP);
+                    let clear = in_bounds
+                        && (floor - feet[1]).abs() <= 0.35
+                        && line_of_sight(
+                            [feet[0], feet[1] + 0.9, feet[2]],
+                            [rx, floor + 0.9, rz],
+                            &arena.solids,
+                        );
+                    if clear {
+                        if self.phase != EnemyPhase::Moving {
+                            self.enter(EnemyPhase::Moving, tick, 0);
+                        }
+                        action.back = true;
+                        action.yaw = Some(toward);
+                        return BotIntent { action, goal: None };
+                    }
+                }
+            }
+        }
         // While an anchor of its group fires at this participant, a
         // skirmisher goes around to a side of them before its own attack.
         if let Some(target) = target {
@@ -2829,5 +3042,91 @@ mod tests {
         let shuffle = heavy.intent(&state, &state.snapshot());
         assert!(shuffle.action.left ^ shuffle.action.right);
         assert!(!shuffle.action.forward);
+    }
+
+    #[test]
+    fn locational_hit_reactions_limp_legs_rock_heads_and_stagger_optics() {
+        let mut state = open_mission(CampaignDifficulty::Standard);
+        let (mut rusher, _) = place(&mut state, EnemyKind::Redactor, 0.0, 8.0, -6.0);
+        assert!(!rusher.limping(10));
+        rusher.hit(10, false);
+        rusher.apply_hit_zone(crate::protocol::HitZone::Legs, 10);
+        assert!(rusher.limping(10));
+        assert!(rusher.limping(10 + LIMP_TICKS - 1));
+        assert!(!rusher.limping(10 + LIMP_TICKS));
+
+        // An armored heavy shrugs off a 26-damage torso hit, but staggers on a
+        // 26-damage precision optic/weak-spot hit.
+        let mut heavy_state = open_mission(CampaignDifficulty::Standard);
+        let (mut heavy, _) = place(&mut heavy_state, EnemyKind::HeavySweeper, 0.0, 8.0, -6.0);
+        heavy.enter(EnemyPhase::Moving, 10, 0);
+        heavy_state.tick = 10;
+        let heavy_player = heavy_state
+            .players
+            .iter_mut()
+            .find(|p| p.id == heavy.id)
+            .unwrap();
+        heavy_player.hp = heavy.last_hp - 26;
+        heavy.apply_hit_zone(crate::protocol::HitZone::Weak, 10);
+        let _ = heavy.intent(&heavy_state, &heavy_state.snapshot());
+        assert_eq!(
+            heavy.phase,
+            EnemyPhase::Hit,
+            "optic/weak-spot hit lowers armored stagger threshold to {OPTIC_STAGGER_DAMAGE}"
+        );
+    }
+
+    #[test]
+    fn morale_break_makes_union_clerks_retreat_and_leaves_machines_unaffected() {
+        let mut state = open_mission(CampaignDifficulty::Standard);
+        let (mut clerk, _) = place(&mut state, EnemyKind::Clerk, 0.0, 8.0, -6.0);
+        clerk.enter(EnemyPhase::Moving, 10, 0);
+        clerk.morale_broken = true;
+        state.tick = 10;
+        let retreat = clerk.intent(&state, &state.snapshot());
+        assert!(
+            retreat.action.back,
+            "panicking Union Clerk backpedals from close contact"
+        );
+        assert!(!retreat.action.fire);
+
+        // Absorbed / Restoration machines never break morale.
+        let mut machine_state = open_mission(CampaignDifficulty::Standard);
+        let (mut absorbed, _) = place(&mut machine_state, EnemyKind::Clerk, 0.0, 8.0, -6.0);
+        absorbed = absorbed.with_control(crate::protocol::ControlDomain::Absorbed);
+        absorbed.enter(EnemyPhase::Moving, 10, 0);
+        absorbed.morale_broken = true;
+        machine_state.tick = 10;
+        let steady = absorbed.intent(&machine_state, &machine_state.snapshot());
+        assert!(
+            !steady.action.back,
+            "absorbed units keep advancing instead of panicking"
+        );
+    }
+
+    #[test]
+    fn aware_guard_scatters_from_live_hostile_grenade_in_view() {
+        let mut state = open_mission(CampaignDifficulty::Standard);
+        let (mut clerk, player_id) = place(&mut state, EnemyKind::Clerk, 0.0, 12.0, -6.0);
+        clerk.enter(EnemyPhase::Moving, 10, 0);
+        state.tick = 10;
+        let mut snap = state.snapshot();
+        snap.grenades.push(crate::protocol::GrenadeState {
+            id: 1,
+            owner_id: player_id,
+            position: [1.5, 0.2, -6.0],
+            fuse_ticks: 20,
+            bounce_count: 1,
+        });
+        let flee = clerk.intent(&state, &snap);
+        let goal = flee
+            .goal
+            .expect("guard should route away from a live hostile grenade");
+        assert!(
+            goal.feet[0] < -1.0,
+            "guard escapes opposite the grenade at x=1.5, got {:?}",
+            goal.feet
+        );
+        assert!(!goal.combat);
     }
 }

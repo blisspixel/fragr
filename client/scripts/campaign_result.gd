@@ -17,9 +17,49 @@ static func select(record: Dictionary, mission: Dictionary, owner: Variant) -> D
 		"attempt_number": int(scope["attempt"]),
 		"attempt": counts(record["attempt"]),
 		"total": counts(record["total"]),
+		"dossier": dossier(record),
 		"elapsed_ticks": record.get("mission_elapsed_ticks"),
 		"ticks_per_second": int(record["ticks_per_second"]),
 	}
+
+static func dossier(record: Dictionary) -> Dictionary:
+	var attempt: Dictionary = record["attempt"]
+	var total: Dictionary = record["total"]
+	var attacks: int = PlayerRecord.sum_weapon(attempt, "attacks")
+	var hits: int = PlayerRecord.sum_weapon(attempt, "damaging_attacks")
+	var heads: int = PlayerRecord.sum_weapon(attempt, "heads")
+	return {
+		"attacks": attacks,
+		"hits": hits,
+		"heads": heads,
+		"accuracy_text": PlayerRecord.percent_label(hits, attacks),
+		"headshot_text": PlayerRecord.percent_label(heads, hits),
+		"clean_sheet": int(attempt["deaths"]) == 0,
+		"full_margin": PlayerRecord.secrets(total) > 0,
+		"sharpshooter": hits >= 4 and heads * 4 >= hits,
+	}
+
+static func marksmanship_text(data: Dictionary) -> String:
+	var acc: String = str(data.get("accuracy_text", ""))
+	if acc.is_empty():
+		return ""
+	var hs: String = str(data.get("headshot_text", ""))
+	if hs.is_empty():
+		hs = "0.0"
+	return TranslationServer.translate("RESULT_MARKSMANSHIP").format({
+		"accuracy": acc,
+		"headshots": hs,
+	})
+
+static func stamp_labels(data: Dictionary) -> PackedStringArray:
+	var stamps: PackedStringArray = []
+	if bool(data.get("clean_sheet", false)):
+		stamps.append(TranslationServer.translate("RESULT_STAMP_CLEAN_SHEET"))
+	if bool(data.get("full_margin", false)):
+		stamps.append(TranslationServer.translate("RESULT_STAMP_FULL_MARGIN"))
+	if bool(data.get("sharpshooter", false)):
+		stamps.append(TranslationServer.translate("RESULT_STAMP_SHARPSHOOTER"))
+	return stamps
 
 static func counts(value: Dictionary) -> Dictionary:
 	return {"kills": PlayerRecord.sum_combat(value, "kills"),

@@ -3337,6 +3337,26 @@ msgid "RESULT_TIME_UNAVAILABLE"
 msgstr ""
 
 #: story.en.po
+#. EN: ACCURACY {accuracy}%  HEADSHOTS {headshots}%
+msgid "RESULT_MARKSMANSHIP"
+msgstr ""
+
+#: story.en.po
+#. EN: CLEAN SHEET
+msgid "RESULT_STAMP_CLEAN_SHEET"
+msgstr ""
+
+#: story.en.po
+#. EN: FULL MARGIN
+msgid "RESULT_STAMP_FULL_MARGIN"
+msgstr ""
+
+#: story.en.po
+#. EN: SHARPSHOOTER
+msgid "RESULT_STAMP_SHARPSHOOTER"
+msgstr ""
+
+#: story.en.po
 #. EN: FIRST LOCAL BEST: {time}
 msgid "RESULT_FIRST_BEST"
 msgstr ""
@@ -4217,6 +4237,26 @@ msgid "REWARD_CRITERIA_LOCAL_EXCEPTION_COMPLETE"
 msgstr ""
 
 #: story.en.po
+#. EN: SHARPSHOOTER CLEAR
+msgid "REWARD_SHARPSHOOTER_CLEAR"
+msgstr ""
+
+#: story.en.po
+#. EN: Complete any mission in your saved solo run with at least 4 damaging hits and 25% headshots. Unlocks SHARPSHOOTER, the sight stamp and brass sight.
+msgid "REWARD_CRITERIA_SHARPSHOOTER_CLEAR"
+msgstr ""
+
+#: story.en.po
+#. EN: CLEAN SWEEP
+msgid "REWARD_CLEAN_SWEEP_CLEAR"
+msgstr ""
+
+#: story.en.po
+#. EN: Complete any mission in your saved solo run with at least 8 kills, 0 deaths and a secret found. Unlocks archive gold.
+msgid "REWARD_CRITERIA_CLEAN_SWEEP_CLEAR"
+msgstr ""
+
+#: story.en.po
 #. EN: EARNED
 msgid "REWARD_EARNED"
 msgstr ""
@@ -4284,6 +4324,26 @@ msgstr ""
 #: story.en.po
 #. EN: HARBOUR LAMP
 msgid "REWARD_CHOICE_HARBOUR_LAMP"
+msgstr ""
+
+#: story.en.po
+#. EN: SHARPSHOOTER
+msgid "REWARD_CHOICE_SHARPSHOOTER"
+msgstr ""
+
+#: story.en.po
+#. EN: SIGHT STAMP
+msgid "REWARD_CHOICE_SIGHT_STAMP"
+msgstr ""
+
+#: story.en.po
+#. EN: BRASS SIGHT
+msgid "REWARD_CHOICE_BRASS_SIGHT"
+msgstr ""
+
+#: story.en.po
+#. EN: ARCHIVE GOLD
+msgid "REWARD_CHOICE_ARCHIVE_GOLD"
 msgstr ""
 
 #: story.en.po
