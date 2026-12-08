@@ -3677,3 +3677,77 @@ async fn idle_exit_seconds_drains_spectator_and_stops_when_no_humans_present() {
         .unwrap()
         .unwrap();
 }
+
+#[tokio::test]
+async fn peek_forwarded_ip_waits_for_split_http_headers() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let writer = tokio::spawn(async move {
+        let mut client = TcpStream::connect(addr).await.unwrap();
+        client.write_all(b"GET /status HTTP/1.1\r\n").await.unwrap();
+        tokio::time::sleep(Duration::from_millis(30)).await;
+        client
+            .write_all(b"Host: local\r\nX-Forwarded-For: 203.0.113.42\r\n\r\n")
+            .await
+            .unwrap();
+        client
+    });
+    let (stream, peer) = listener.accept().await.unwrap();
+    let trusted = vec![crate::access::Network::parse("127.0.0.1/32").unwrap()];
+    let resolved = peek_forwarded_ip(&stream, peer.ip(), &trusted).await;
+    let _client = writer.await.unwrap();
+    assert_eq!(resolved, "203.0.113.42".parse::<IpAddr>().unwrap());
+}
+
+#[tokio::test]
+async fn status_clients_query_respects_forwarded_ip_behind_localhost_proxy() {
+    use tokio::io::AsyncReadExt;
+
+    let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
+    let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel();
+    let server_task = tokio::spawn(async move {
+        let options = crate::run::ServerOptions {
+            bind: "127.0.0.1:0".into(),
+            bots: 1,
+            status_every_s: 0,
+            trusted_proxies: vec![crate::access::Network::parse("127.0.0.1/32").unwrap()],
+            ..Default::default()
+        };
+        crate::run::run_server(
+            options,
+            async move {
+                let _ = shutdown_rx.await;
+            },
+            Some(ready_tx),
+        )
+        .await
+        .unwrap();
+    });
+    let address = timeout(Duration::from_secs(5), ready_rx)
+        .await
+        .unwrap()
+        .unwrap();
+
+    let mut client = TcpStream::connect(address).await.unwrap();
+    client
+        .write_all(
+            b"GET /status?clients=1 HTTP/1.1\r\nHost: local\r\nX-Forwarded-For: 203.0.113.88\r\n\r\n",
+        )
+        .await
+        .unwrap();
+    let mut raw = Vec::new();
+    client.read_to_end(&mut raw).await.unwrap();
+    let text = String::from_utf8(raw).unwrap();
+    let (_, body) = text.split_once("\r\n\r\n").expect("HTTP response body");
+    let json: serde_json::Value = serde_json::from_str(body).unwrap();
+    assert!(
+        json.get("clients").is_none(),
+        "remote client behind localhost proxy must not receive client list: {body}"
+    );
+
+    let _ = shutdown_tx.send(());
+    timeout(Duration::from_secs(5), server_task)
+        .await
+        .unwrap()
+        .unwrap();
+}

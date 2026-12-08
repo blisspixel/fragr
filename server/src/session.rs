@@ -1238,7 +1238,8 @@ impl GameSession {
                     ServerMessage::Event(protocol::GameEvent::WeaponHandling { .. })
                 ) {
                     if let Some(event) =
-                        view.handling_event(&self.state, snapshot, *player, message)
+                        self.interest
+                            .handling_event(view, &self.state, snapshot, *player, message)
                     {
                         events.insert(index, crate::net::Broadcast::encode(event)?);
                     } else {
