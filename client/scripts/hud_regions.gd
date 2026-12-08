@@ -428,7 +428,7 @@ func world_label_blockers() -> Array[Rect2]:
 	var plates: Array = []
 	plates.append_array(backings.values())
 	plates.append_array([hud.get("weapon_icon_bg"), hud.get("round_backdrop"), hud.get("_leaderboard"),
-		hud.get("_use_plate"), hud.get("radio_card"), hud.get("warmup_tv")])
+		hud.get("_use_plate"), hud.get("radio_card"), hud.get("warmup_tv"), hud.get("podium_board")])
 	# The booth strip is one backed plate.
 	plates.append(hud.get("spectator_panel"))
 	# Holders whose plates are their children: feed rows, the centre call

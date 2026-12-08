@@ -284,7 +284,7 @@ func _size_page_scroll() -> void:
 	_page_scroll.custom_minimum_size.y = maxf(180.0, get_viewport_rect().size.y - 144.0 - fixed_height)
 
 func _scroll_page(page: String) -> void:
-	var enabled: bool = page in ["join", "profile"]
+	var enabled: bool = page in ["join", "profile", "host", "benchmark", "rewards"]
 	var destination: Node = _page_scroll if enabled else _column
 	if _root.get_parent() != destination:
 		_root.reparent(destination, false)
@@ -356,7 +356,7 @@ func _show(page: String) -> void:
 	_remember_focus()
 	_page = page
 	_title.add_theme_font_size_override("font_size", MenuTheme.DISPLAY_SMALL if page in ["records", "settings", "profile", "rewards", "multi", "join", "host", "benchmark"] else MenuTheme.DISPLAY_LARGE)
-	_column.custom_minimum_size.x = 1200.0 if page == "settings" else 1100.0 if page == "benchmark" else 960.0 if page in ["host", "records"] else 780.0
+	_column.custom_minimum_size.x = 1200.0 if page == "settings" else 1100.0 if page == "benchmark" else 960.0 if page in ["host", "records", "rewards"] else 780.0
 	(get_node("MenuBackdrop") as MenuBackdrop).content_width = _column.custom_minimum_size.x
 	_clear()
 	_status.text = tr(_local_match.error_key) if not _local_match.error_key.is_empty() else _nav_hint()
@@ -963,6 +963,7 @@ func _mode_text(mode_key: String) -> String:
 		"ffa": return tr("MODE_FFA")
 		"ctf": return tr("MODE_CTF")
 		"sabotage": return tr("HOST_SABOTAGE")
+		"duel": return tr("HOST_DUEL")
 		"conquest": return tr("MODE_CONQUEST")
 	return tr("MODE_TDM")
 

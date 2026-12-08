@@ -32,7 +32,7 @@ func _ready() -> void:
 		text.text = tr("REWARD_" + award.to_upper()) + "\n" \
 			+ tr("REWARD_EARNED" if earned else "REWARD_LOCKED") + "\n" \
 			+ tr("REWARD_CRITERIA_" + award.to_upper())
-		text.add_theme_color_override("font_color", _palette.accent if earned else _palette.text)
+		text.add_theme_color_override("font_color", _palette.accent if earned else _palette.muted)
 		awards.add_child(text)
 	var grid: GridContainer = GridContainer.new()
 	grid.columns = 2

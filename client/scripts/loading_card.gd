@@ -50,6 +50,8 @@ func show_error(message: String) -> void:
 		_hint.text = message.left(200)
 	if _return != null:
 		_return.visible = true
+		MouseCapture.release()
+		_return.grab_focus.call_deferred()
 
 func _update_waiting() -> void:
 	if _bar != null:
@@ -157,6 +159,10 @@ func _process(delta: float) -> void:
 		dismiss()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if failed and event.is_action_pressed("ui_cancel") and not event.is_echo():
+		return_requested.emit()
+		get_viewport().set_input_as_handled()
+		return
 	if not _armed:
 		return
 	var pressed: bool = (

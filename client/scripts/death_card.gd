@@ -57,7 +57,7 @@ func _ready() -> void:
 	_timing = _line(MenuTheme.BODY, MenuTheme.EMBER)
 	_timing.name = "Timing"
 	rows.add_child(_timing)
-	_loss = _line(0, MenuTheme.MUTED)
+	_loss = _line(MenuTheme.PIXEL_SIZES[0], MenuTheme.MUTED)
 	_loss.name = "Loss"
 	_loss.visible = false
 	rows.add_child(_loss)
@@ -156,4 +156,6 @@ func _place() -> void:
 	_recap.custom_minimum_size.x = text_width
 	_taken.custom_minimum_size.x = text_width
 	_plate.size = Vector2(width, _plate.get_combined_minimum_size().y)
-	_plate.position = Vector2(roundf((view.x - _plate.size.x) * 0.5), roundf(view.y * (SEAT_TOP_FRACTION if _seat else TOP_FRACTION)))
+	var desired_y: float = roundf(view.y * (SEAT_TOP_FRACTION if _seat else TOP_FRACTION))
+	var clamped_y: float = clampf(desired_y, 16.0, maxf(16.0, view.y - _plate.size.y - 16.0))
+	_plate.position = Vector2(roundf((view.x - _plate.size.x) * 0.5), clamped_y)

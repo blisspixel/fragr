@@ -88,18 +88,19 @@ func _notification(what: int) -> void:
 				button.text = tr(str(button.get_meta("action_key")))
 		show_page(_page)
 
-func show_page(page: String) -> void:
+func show_page(page: String, focus_control: String = "", keep_scroll: bool = false) -> void:
 	_page = page
 	_cancel_capture()
+	var saved_scroll: int = _scroll.scroll_vertical
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
 	for tab: Button in _tabs.get_children():
 		var current: bool = str(tab.get_meta("page")) == page
 		tab.add_theme_color_override("font_color", _palette.accent if current else _palette.text)
-		if current:
+		if current and focus_control.is_empty():
 			tab.grab_focus()
-	_scroll.scroll_vertical = 0
+	_scroll.scroll_vertical = saved_scroll if keep_scroll else 0
 	match page:
 		"CONTROLS":
 			_bindings_page()
@@ -119,7 +120,7 @@ func show_page(page: String) -> void:
 			_update_look_note()
 		"DISPLAY":
 			var window_mode: OptionButton = _option(tr("SETTINGS_WINDOW"), "video", "display_mode", [tr("SETTINGS_WINDOWED"), tr("SETTINGS_FULLSCREEN")], [0, 2])
-			window_mode.item_selected.connect(func(_index: int) -> void: show_page.call_deferred("DISPLAY"))
+			window_mode.item_selected.connect(func(_index: int) -> void: show_page.call_deferred("DISPLAY", "display_mode", true))
 			_resolution()
 			_slider(tr("SETTINGS_VERTICAL_FOV"), "video", "vertical_fov", 60.0, 110.0, 1.0)
 			_frame_cap()
@@ -156,6 +157,12 @@ func show_page(page: String) -> void:
 			_toggle(tr("SETTINGS_STORY_CAPTIONS"), "gameplay", "story_captions")
 			_toggle(tr("SETTINGS_CAMPAIGN_SCORE"), "score", "enabled")
 			_note.text = tr("SETTINGS_AUDIO_NOTE")
+	if not focus_control.is_empty():
+		var target: Control = _rows.find_child(focus_control, true, false) as Control
+		if target != null and target.is_visible_in_tree():
+			target.grab_focus.call_deferred()
+	if keep_scroll:
+		_scroll.set_deferred("scroll_vertical", saved_scroll)
 
 ## Tiers, auto settings and their pins. A choice made here pins that option:
 ## auto settings and the in-match valve work around it until Reset to auto.
@@ -194,7 +201,7 @@ func _graphics_page() -> void:
 	reset.pressed.connect(func() -> void:
 		_draft.reset_to_auto()
 		_pin_base = _draft.draft()
-		show_page("GRAPHICS"))
+		show_page("GRAPHICS", "reset_auto", true))
 	_rows.add_child(reset)
 	scale.disabled = _pixel_look_on()
 	pixels.item_selected.connect(func(_index: int) -> void:
@@ -508,9 +515,8 @@ static func _format_value(value: float, section: String, step: float, unit: Stri
 
 func _toggle(title: String, section: String, key: String) -> void:
 	var row: HBoxContainer = _row(title)
-	var control: Button = Button.new()
+	var control: CheckButton = CheckButton.new()
 	control.name = key
-	control.toggle_mode = true
 	control.button_pressed = bool(_draft.get_value(section, key))
 	control.text = tr("LOOK_ON") if control.button_pressed else tr("LOOK_OFF")
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
