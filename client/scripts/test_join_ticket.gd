@@ -48,10 +48,25 @@ func _run() -> void:
 	if not local_ticket.begins_with("v2.1700000060.human."):
 		_fail("loopback did not present a v2 ticket")
 		return
+	if local_ticket.contains("="):
+		_fail("v2 ticket kept base64 padding: " + local_ticket)
+		return
+	var spec_ticket: String = str(network.call("join_ticket_v2", "spectator", "0123456789abcdef", 1700000060, "00112233445566778899aabbccddeeff", "ws://127.0.0.1:6767"))
+	if not spec_ticket.begins_with("v2.1700000060.spectator.") or spec_ticket.contains("="):
+		_fail("spectator v2 ticket was " + spec_ticket)
+		return
 	var seen: Array[String] = []
 	network.connect("server_error", func(message: String) -> void: seen.append(message))
 	if not bool(network.call("_admission_error", "join_rejected")) or seen != ["This server refused the join."]:
 		_fail("refusal was " + str(seen))
+		return
+	seen.clear()
+	if not bool(network.call("_admission_error", "server_shutdown")) or seen != ["This server is shutting down."]:
+		_fail("server_shutdown refusal was " + str(seen))
+		return
+	seen.clear()
+	if not bool(network.call("_admission_error", "spectator_limit")) or seen != ["This server is not taking more spectators."]:
+		_fail("spectator_limit refusal was " + str(seen))
 		return
 	network.free()
 	print("test_join_ticket: PASS")

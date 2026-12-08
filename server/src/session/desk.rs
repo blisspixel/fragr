@@ -142,7 +142,7 @@ impl GameSession {
                 close_or_text(client_id, false, format!("{} is off the floor.", hit.name))
             }
             SeatKind::Spectator { client_id, .. } => {
-                self.spectators.remove(&client_id);
+                self.remove_spectator(client_id);
                 close_or_text(
                     Some(client_id),
                     false,
@@ -208,7 +208,7 @@ impl GameSession {
             self.drop_fighter(player_id)
         } else {
             ready.client_id.filter(|id| {
-                self.spectators.remove(id);
+                self.remove_spectator(*id);
                 true
             })
         };
@@ -639,6 +639,60 @@ mod tests {
         assert_eq!(
             session.desk(DeskVerb::Say { text: long }).text(),
             "That line does not go out."
+        );
+    }
+
+    #[test]
+    fn desk_kick_and_ban_release_spectator_population_slot() {
+        let mut session = GameSession::new();
+        let population = crate::admission_bounds::Population::default();
+        session.share_population(population.clone());
+
+        let first = Uuid::new_v4();
+        let ip: std::net::IpAddr = "203.0.113.10".parse().unwrap();
+        assert!(population.reserve_spectator(first, ip).is_ok());
+        assert!(population.contains_spectator(first));
+        session.spectators.insert(
+            first,
+            crate::session::SpectatorSeat {
+                name: "WatcherOne".into(),
+                peer: Some(std::net::SocketAddr::new(ip, 5000)),
+            },
+        );
+
+        let kicked = session.desk(DeskVerb::Kick {
+            name: "WatcherOne".into(),
+        });
+        assert!(matches!(kicked, DeskOutcome::Close { client_id, .. } if client_id == first));
+        assert!(
+            !population.contains_spectator(first),
+            "desk kick must release spectator population slot"
+        );
+
+        let second = Uuid::new_v4();
+        let ip2: std::net::IpAddr = "203.0.113.11".parse().unwrap();
+        assert!(population.reserve_spectator(second, ip2).is_ok());
+        assert!(population.contains_spectator(second));
+        session.spectators.insert(
+            second,
+            crate::session::SpectatorSeat {
+                name: "WatcherTwo".into(),
+                peer: Some(std::net::SocketAddr::new(ip2, 5001)),
+            },
+        );
+        let prepared = session.desk(DeskVerb::PrepareBan {
+            query: "WatcherTwo spam".into(),
+        });
+        let DeskOutcome::BanReady(ready) = prepared else {
+            panic!("expected BanReady, got {prepared:?}");
+        };
+        let banned = session.desk(DeskVerb::FinishBan(ready));
+        assert!(
+            matches!(banned, DeskOutcome::Close { client_id, banned: true, .. } if client_id == second)
+        );
+        assert!(
+            !population.contains_spectator(second),
+            "desk ban must release spectator population slot"
         );
     }
 }

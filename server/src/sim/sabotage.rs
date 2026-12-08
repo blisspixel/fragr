@@ -370,6 +370,7 @@ impl GameState {
         player.inventory = inventory;
         player.weapon = weapon;
         if active && phase != SabotagePhase::Muster {
+            player.hp = 0;
             player.eliminated = true;
             player.lives = Some(0);
         }

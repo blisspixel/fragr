@@ -366,6 +366,15 @@ impl GameSession {
         candidate
     }
 
+    pub(crate) fn remove_spectator(&mut self, id: Uuid) -> bool {
+        self.leave_queue(id);
+        if self.spectators.remove(&id).is_some() {
+            self.population.release_spectator(id);
+            return true;
+        }
+        false
+    }
+
     fn remove_pawn(&mut self, player_id: Uuid) {
         self.population.release_pawn(player_id);
         self.fighter_peers.remove(&player_id);
@@ -520,6 +529,7 @@ impl GameSession {
                 body,
             } => {
                 self.sent_aim.remove(&id);
+                let gameplay_version = self.client_versions.remove(&id);
                 if self.population_enforced {
                     let reserved = if let Some(pid) = player_id {
                         self.population.contains_pawn(pid)
@@ -546,6 +556,7 @@ impl GameSession {
                     self.state
                         .add_player_with_body(pid, name.clone(), role, body);
                     if !self.state.players.iter().any(|player| player.id == pid) {
+                        self.population.release_pawn(pid);
                         self.pending_unicasts.push((
                             Recipient::Client(id),
                             ServerMessage::Error {
@@ -561,9 +572,7 @@ impl GameSession {
                     }
                     self.live_client.insert(pid, id);
                     if role == Role::Human
-                        && self
-                            .client_versions
-                            .remove(&id)
+                        && gameplay_version
                             .is_some_and(|version| version >= protocol::RELOAD_GAMEPLAY_VERSION)
                     {
                         self.state.arm_joined_magazines(pid);
@@ -605,25 +614,21 @@ impl GameSession {
 
             GameCommand::Queue { client_id, wait } => self.queue_request(client_id, wait),
             GameCommand::Disconnected { id } => {
-                self.leave_queue(id);
+                self.remove_spectator(id);
                 self.client_versions.remove(&id);
-                if self.spectators.remove(&id).is_some() {
-                    self.population.release_spectator(id);
-                }
                 self.take_pending_peer(id);
                 if let Some(player_id) = self.client_to_player.remove(&id) {
                     self.remove_pawn(player_id);
                 }
             }
             GameCommand::Detached { id } => {
-                self.leave_queue(id);
-                if self.spectators.remove(&id).is_some() {
-                    self.population.release_spectator(id);
-                }
+                self.remove_spectator(id);
+                self.client_versions.remove(&id);
                 self.take_pending_peer(id);
                 if let Some(player_id) = self.client_to_player.remove(&id) {
                     self.live_client.remove(&player_id);
                     self.state.drop_flag_from(player_id);
+                    self.state.drop_charge_from(player_id);
                     if let Some(player) = self.state.players.iter_mut().find(|p| p.id == player_id)
                     {
                         player.clear_input();

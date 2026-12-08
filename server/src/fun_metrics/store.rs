@@ -125,11 +125,17 @@ impl FunStore {
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
                 Err(error) => return Err(error),
             };
-            file.write_all(&json)?;
-            file.write_all(b"\n")?;
-            file.sync_all()?;
-            drop(file);
-            std::fs::rename(&partial, &done)?;
+            let wrote = (|| {
+                file.write_all(&json)?;
+                file.write_all(b"\n")?;
+                file.sync_all()?;
+                drop(file);
+                std::fs::rename(&partial, &done)
+            })();
+            if let Err(error) = wrote {
+                let _ = std::fs::remove_file(&partial);
+                return Err(error);
+            }
             return Ok(done);
         }
         Err(io::Error::other(format!(
@@ -165,8 +171,11 @@ impl FunStore {
     /// Every finished record in the folder, oldest name first, and a line
     /// for each file that is not one.
     pub fn read_all(dir: &Path) -> io::Result<(Vec<FunRecord>, Vec<String>)> {
+        use std::io::Read;
+        const MAX_RECORD_BYTES: u64 = 256 * 1024;
         let mut names: Vec<PathBuf> = std::fs::read_dir(dir)?
             .filter_map(Result::ok)
+            .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_file()))
             .map(|entry| entry.path())
             .filter(|path| {
                 path.file_name()
@@ -178,10 +187,29 @@ impl FunStore {
         let mut records = Vec::new();
         let mut refused = Vec::new();
         for path in names {
-            let text = match std::fs::read_to_string(&path) {
-                Ok(text) => text,
+            let file = match std::fs::File::open(&path) {
+                Ok(file) => file,
                 Err(error) => {
                     refused.push(format!("{}: {error}", path.display()));
+                    continue;
+                }
+            };
+            let mut bytes = Vec::new();
+            if let Err(error) = file.take(MAX_RECORD_BYTES + 1).read_to_end(&mut bytes) {
+                refused.push(format!("{}: {error}", path.display()));
+                continue;
+            }
+            if bytes.len() as u64 > MAX_RECORD_BYTES {
+                refused.push(format!(
+                    "{}: larger than {MAX_RECORD_BYTES} bytes",
+                    path.display()
+                ));
+                continue;
+            }
+            let text = match String::from_utf8(bytes) {
+                Ok(text) => text,
+                Err(_) => {
+                    refused.push(format!("{}: not UTF-8 text", path.display()));
                     continue;
                 }
             };

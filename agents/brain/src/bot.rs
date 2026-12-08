@@ -31,7 +31,12 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
-use tokio_tungstenite::{connect_async, tungstenite::Message};
+#[cfg(test)]
+use tokio_tungstenite::connect_async;
+use tokio_tungstenite::{
+    connect_async_with_config,
+    tungstenite::{protocol::WebSocketConfig, Message},
+};
 use uuid::Uuid;
 
 /// The controller cadence: one action per server tick.
@@ -754,10 +759,17 @@ pub async fn run_bot(
         )));
     }
     let started = std::time::Instant::now();
-    let (ws, _) = tokio::time::timeout(CONNECT_TIMEOUT, connect_async(&config.server_url))
-        .await
-        .map_err(|_| Error::Transport(format!("connect to {} timed out", config.server_url)))?
-        .map_err(transport_err)?;
+    let ws_config = WebSocketConfig::default()
+        .read_buffer_size(16 * 1024)
+        .max_message_size(Some(1024 * 1024))
+        .max_frame_size(Some(1024 * 1024));
+    let (ws, _) = tokio::time::timeout(
+        CONNECT_TIMEOUT,
+        connect_async_with_config(&config.server_url, Some(ws_config), false),
+    )
+    .await
+    .map_err(|_| Error::Transport(format!("connect to {} timed out", config.server_url)))?
+    .map_err(transport_err)?;
     let (mut sink, mut stream) = ws.split();
     // The last world the server sent: snapshot deltas apply to it.
     let mut frames = localexception_server::protocol::WorldReader::new();

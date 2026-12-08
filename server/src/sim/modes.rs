@@ -584,6 +584,7 @@ impl GameState {
             p.contestant()
                 && p.respawn_timer.is_none()
                 && p.hp > 0
+                && !p.eliminated
                 && !p.detached
                 && (p.inventory.owns(WeaponType::Rail)
                     || (p.inventory.policy() == crate::protocol::EquipmentPolicy::Discovery
