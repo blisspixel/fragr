@@ -28,7 +28,7 @@ mod enclosed_tests;
 // max(speed, STOP_SPEED) * FRICTION * dt, accelerate toward the wish speed by
 // at most ACCEL * dt * wishspeed along the wish direction). The values are
 // ours, chosen for a 20 Hz step: one tick reaches three quarters of top speed,
-// three ticks reach all of it, a released key rests within three ticks (a
+// two ticks reach all of it, a released key rests within three ticks (a
 // 0.17 m slide), and a counter-strafe stops and reverses in one. The client
 // mirror and both golden files record every constant in this block, and
 // docs/protocol.md "Movement" lists them with their meaning.
@@ -2556,5 +2556,109 @@ mod tests {
             assert_eq!(ticks, base_ticks, "tick count differed at {fps} fps");
             assert_eq!(state, base, "movement state diverged at {fps} fps");
         }
+    }
+
+    #[test]
+    fn live_20hz_start_stop_and_jump_arc_match_roadmap_bar() {
+        let arena = Arena {
+            half: 400.0,
+            solids: Vec::new(),
+        };
+        let rest = MoveState {
+            x: 0.0,
+            z: 0.0,
+            y: 0.0,
+            vx: 0.0,
+            vz: 0.0,
+            vy: 0.0,
+            yaw: 0.0,
+        };
+        // Start from rest with forward held: 2 ticks to top speed (4.50, 6.00 m/s).
+        let mut s = rest;
+        let fwd = MoveInput {
+            forward: true,
+            ..MoveInput::default()
+        };
+        s = fighter_step(s, &fwd, TOP_SPEED, DT_LIVE, &arena);
+        assert!(
+            (s.vx.hypot(s.vz) - 4.5).abs() < 1e-4,
+            "tick 1 speed {}",
+            s.vx.hypot(s.vz)
+        );
+        s = fighter_step(s, &fwd, TOP_SPEED, DT_LIVE, &arena);
+        assert!(
+            (s.vx.hypot(s.vz) - TOP_SPEED).abs() < 1e-4,
+            "tick 2 speed {}",
+            s.vx.hypot(s.vz)
+        );
+
+        // Release forward: full stop in 3 ticks (2.40, 0.96, 0.00 m/s).
+        let idle = MoveInput::default();
+        s = fighter_step(s, &idle, TOP_SPEED, DT_LIVE, &arena);
+        assert!((s.vx.hypot(s.vz) - 2.4).abs() < 1e-4);
+        s = fighter_step(s, &idle, TOP_SPEED, DT_LIVE, &arena);
+        assert!((s.vx.hypot(s.vz) - 0.96).abs() < 1e-4);
+        s = fighter_step(s, &idle, TOP_SPEED, DT_LIVE, &arena);
+        assert!(s.vx.hypot(s.vz) < 1e-6, "must stop on tick 3");
+
+        // Jump from rest (pressed on tick 1 only): 1.295 m apex on tick 7, lands on tick 14 (0.70 s).
+        let mut j = rest;
+        let mut apex = 0.0_f32;
+        let mut apex_tick = 0usize;
+        let mut land_tick = 0usize;
+        for tick in 1..=20 {
+            let input = MoveInput {
+                jump: tick == 1,
+                ..MoveInput::default()
+            };
+            j = fighter_step(j, &input, TOP_SPEED, DT_LIVE, &arena);
+            if j.y > apex {
+                apex = j.y;
+                apex_tick = tick;
+            }
+            if tick > 1 && j.y <= 0.0 && land_tick == 0 {
+                land_tick = tick;
+            }
+        }
+        assert_eq!(apex_tick, 7);
+        assert!((apex - 1.295).abs() < 1e-3, "20 Hz jump apex {apex}");
+        assert_eq!(
+            land_tick, 14,
+            "20 Hz jump airtime must be 14 ticks (0.70 s)"
+        );
+    }
+
+    #[test]
+    fn held_jump_carries_blast_cap_speed_across_open_ground() {
+        let arena = Arena {
+            half: 400.0,
+            solids: Vec::new(),
+        };
+        let mut s = MoveState {
+            x: -150.0,
+            z: 0.0,
+            y: 0.0,
+            vx: BLAST_SPEED_CAP,
+            vz: 0.0,
+            vy: 0.0,
+            yaw: 0.0,
+        };
+        let hold_jump = MoveInput {
+            jump: true,
+            ..MoveInput::default()
+        };
+        for tick in 1..=400 {
+            s = fighter_step(s, &hold_jump, TOP_SPEED, DT_LIVE, &arena);
+            assert!(
+                (s.vx.hypot(s.vz) - BLAST_SPEED_CAP).abs() < 1e-3,
+                "tick {tick} speed drifted to {}",
+                s.vx.hypot(s.vz)
+            );
+        }
+        let distance = s.x - (-150.0);
+        assert!(
+            (distance - 280.0).abs() < 1e-2,
+            "400 ticks at 14 m/s must cover 280 m (got {distance})"
+        );
     }
 }
