@@ -186,9 +186,10 @@ bots. If a full Sabotage room cannot safely replace a bot during the current
 round, watch and try joining at the next round.
 Older releases require a separately started server. The host chooses
 the arena and rules. Spectators, humans, agents and rule bots share the same
-authoritative match. The current release includes free-for-all and team
-deathmatch, six arenas, capture the flag on Directive 17 and Sector 9,
-and Sector 9 Sabotage (plant or defuse a charge, one life per round). The optional
+authoritative match. The current release includes free-for-all, team deathmatch, Duel, eight arenas,
+capture the flag on Directive 17 and Sector 9, Sabotage on Sector 9 and Low
+Water (plant or defuse a charge, one life per round), and five-site vehicle
+Conquest on Holdfast Atoll. The optional
 5v5 Sabotage profile starts fighters with a Pistol and finite Bullets; stronger
 weapons come from the map. See [5v5 host setup](../infra/docs/HOME-LAN.md#optional-5v5-sabotage).
 Current mutators include Rail Only, Shotgun Only, Fists Only, Licence to

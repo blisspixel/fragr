@@ -7,7 +7,7 @@ six host mutators and Episode 0 exist; a host picks the mode and mutators at
 launch ([the multiplayer modes plan](plans/multiplayer-modes.md)). Capture the
 flag plays on Directive 17 and Sector 9
 ([plan](plans/capture-the-flag.md)); a human match remains open. Sabotage plays
-on Sector 9 ([plan](plans/sabotage-mode.md)); a human match remains open.
+on Sector 9 and Low Water ([plan](plans/sabotage-mode.md)); a human match remains open.
 Holdfast Atoll has a five-site vehicle Conquest prototype. Current local
 development coordinates infantry bots around active captures and threatened
 sites ([plan](plans/conquest-objective-coordination-20261008.md)); human balance,
@@ -149,7 +149,7 @@ never scouts the other side. A fallen Sabotage fighter watches living
 teammates the same way for the rest of the round. Free-for-all and Duel keep
 the killer view.
 
-### Capture the flag (three built layouts)
+### Capture the flag (two built layouts)
 
 Two flags, one per side on a stand in its back third. Take theirs home while
 yours is home. A dropped friendly flag returns when an owner-side fighter
@@ -169,7 +169,7 @@ and no loadouts. You fight with what the floor gives you.
 captive agents; the Union holds them. Attackers win by getting captives out or
 by eliminating the defenders; defenders win on the clock or by elimination.
 
-**Sabotage (built on Sector 9).** The free side plants a charge on a Union
+**Sabotage (built on Sector 9 and Low Water).** The free side plants a charge on a Union
 correction frame or registry server at one of two sites; the Union defends the
 sites or defuses a planted charge. Every round opens with a ten-second muster
 in each side's spawn zone, then 1:45 of play with one life each. The charge

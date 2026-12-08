@@ -34,7 +34,7 @@ Actual captures from the development build (provisional art and menus). Full
 capture provenance and additional views live in the
 [visual tour](docs/screenshots/README.md).
 
-First-person free-for-all on Larak Lot (Pistol and Fists start, bigger guns on timed pads):
+First-person free-for-all on Larak Lot (Pistol, Fists and a grenade on start; bigger guns on timed pads):
 
 ![First-person free-for-all on Larak Lot on the Pistol start, with the status bar and frag feed](docs/screenshots/tour_first_person_16x9.png)
 
@@ -98,8 +98,12 @@ Claude Code, Codex and generic MCP clients live in
 
 All twenty campaign levels across five episodes, plus the **Still Here**
 epilogue, are playable as connected development levels; Level 1 is the golden
-slice the rest are being raised to. See [Campaign](docs/CAMPAIGN.md) and
-[Multiplayer modes](docs/MODES.md) for what ships today.
+slice the rest are being raised to. Multiplayer ships with eight arenas,
+free-for-all, team deathmatch, Duel, Capture the Flag, Sabotage (Sector 9 and
+Low Water), Holdfast Atoll vehicle Conquest, a five-tier rule-bot skill ladder
+(`--bot-skill`), and English plus draft Spanish, Brazilian Portuguese and
+Simplified Chinese UI localization. See [Campaign](docs/CAMPAIGN.md) and
+[Multiplayer modes](docs/MODES.md) for full details.
 
 The game stays at `0.x` until every measured 1.0 gate passes: shot/movement
 latency, time-to-kill and weapon-share bands, directional audio, fair maps,

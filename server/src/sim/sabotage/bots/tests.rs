@@ -464,3 +464,49 @@ fn a_holding_anchor_watches_the_attack_lane_not_the_wall() {
         );
     }
 }
+
+#[test]
+fn post_plant_arrived_guards_face_the_charge() {
+    for map in [MapKind::Sector9, MapKind::LowWater] {
+        let (mut state, at) = planted(map, Role::Human);
+        let layout = state.map.sabotage_layout().unwrap();
+        let site = state
+            .sabotage
+            .as_ref()
+            .unwrap()
+            .charge
+            .as_ref()
+            .unwrap()
+            .planted
+            .unwrap()
+            .0;
+        // Put attacker on its post-plant hold spot facing directly away from the charge.
+        player_mut(&mut state, WORKER).team = Some(Team::Coalition);
+        let slot = state
+            .players
+            .iter()
+            .filter(|p| p.contestant() && p.team == Some(Team::Coalition))
+            .position(|p| p.id == WORKER)
+            .unwrap();
+        let spot = hold_spot(layout, site, slot);
+        put(&mut state, WORKER, spot, 0.0);
+        put(&mut state, GUEST, [70.0, 0.0, 70.0], 0.0);
+        for p in &mut state.players {
+            if p.team == Some(Team::Union) {
+                p.x = 70.0;
+                p.z = 70.0;
+            }
+        }
+        let bearing = (at[2] - spot[2]).atan2(at[0] - spot[0]);
+        player_mut(&mut state, WORKER).yaw = bearing + PI;
+        let guard = intent(&state, WORKER);
+        assert!(
+            guard.goal.is_none(),
+            "{map:?}: arrived post-plant guard holds its spot"
+        );
+        assert!(
+            guard.action.turn_left || guard.action.turn_right,
+            "{map:?}: arrived post-plant guard turns toward the planted charge"
+        );
+    }
+}

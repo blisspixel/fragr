@@ -132,6 +132,7 @@ func hide_all() -> void:
 	for pip: ColorRect in _union_pips + _coalition_pips:
 		pip.visible = false
 	_timer_icon.visible = false
+	_timer_icon.modulate = MenuTheme.UNTINTED
 	if _site_back != null:
 		_site_back.visible = false
 	if _site_label != null:
@@ -188,19 +189,20 @@ func apply(state: Dictionary, charge_ticks: int, progress_owner: bool, carried: 
 	if state.is_empty():
 		hide_all()
 		return
+	_charge_ticks = maxi(charge_ticks, 1)
 	_layout()
 	var alive: Dictionary = state.get("alive", {})
 	_fill_pips(_union_pips, int(alive.get("union", 0)))
 	_fill_pips(_coalition_pips, int(alive.get("coalition", 0)))
 	var share: float = SabotageState.charge_fraction(state, charge_ticks)
 	var planted: bool = share >= 0.0
-	_charge_ticks = maxi(charge_ticks, 1)
 	_timer_icon.visible = planted
 	_timer_back.visible = planted
 	_timer_fill.visible = planted
 	timer_shown = share
 	site_shown = SabotageState.planted_site(state)
 	defuse_viable = SabotageState.defuse_possible(state)
+	_timer_icon.modulate = MenuTheme.DANGER if (planted and not defuse_viable) else MenuTheme.UNTINTED
 	if _site_back != null and _site_label != null:
 		var show_site: bool = planted and not site_shown.is_empty()
 		_site_back.visible = show_site

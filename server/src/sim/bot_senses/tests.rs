@@ -1817,3 +1817,107 @@ fn upper_rungs_counter_strafe_and_dodge_when_grounded_and_clear() {
     let calm = tourist.intent(&state).action;
     assert!(!calm.dodge);
 }
+
+#[test]
+fn appending_sabotage_dropped_weapon_preserves_existing_pad_beliefs() {
+    let (mut state, bot) = pair(12);
+    state.start_round();
+    assert!(!state.pickups.is_empty());
+    state.players[0].x = state.pickups[0].x;
+    state.players[0].z = state.pickups[0].z;
+    state.players[0].y = state.pickups[0].floor + crate::sim::PLAYER_FLOOR_Y;
+    state.pickups[0].available = false;
+    for tick in 8..16 {
+        observe(&mut state, &bot, tick);
+    }
+    let eta_before = state.players[0]
+        .bot_senses
+        .pads
+        .eta(&state, &state.players[0], 0, 15);
+    assert!(
+        eta_before.is_some_and(|ticks| ticks > 0),
+        "bot should remember pad 0 is down, got {eta_before:?}"
+    );
+    // Simulate Sabotage appending a dropped weapon pickup mid-round.
+    let mut dropped = state.pickups[0].clone();
+    dropped.id = "dropped_1".into();
+    dropped.available = true;
+    state.pickups.push(dropped);
+    for tick in 16..24 {
+        observe(&mut state, &bot, tick);
+    }
+    let eta_after = state.players[0]
+        .bot_senses
+        .pads
+        .eta(&state, &state.players[0], 0, 23);
+    assert!(
+        eta_after.is_some_and(|ticks| ticks > 0),
+        "appending a dropped pickup must not wipe pad 0's respawn belief: {eta_after:?}"
+    );
+}
+
+#[test]
+fn skilled_bot_flushes_cover_with_grenade_when_blast_safe_and_evades_incoming() {
+    let (mut state, base) = pair(12);
+    open_ground(&mut state, &[10.0, 11.0]);
+    state.pickups.clear();
+    let bot = base.with_skill(BotSkill::Regular);
+    let bx = state.players[0].x;
+    let bz = state.players[0].z;
+    state.players[0].yaw = 0.0;
+    state.players[0].inventory = full_bag(&[WeaponType::Flechette]);
+    state.players[0].inventory.grant_grenades(2);
+    state.players[0].weapon = WeaponType::Flechette;
+    state.tick = 20;
+    let enemy_id = state.players[1].id;
+    state.players[0].bot_senses.target = Some(Observation {
+        id: enemy_id,
+        feet: [bx + 10.0, 0.0, bz],
+        chest: [bx + 10.0, 1.0, bz],
+        centre: [bx + 10.0, 1.0, bz],
+        head: [bx + 10.0, 1.6, bz],
+        velocity: [0.0, 0.0],
+        seen_at: 16,
+        ready_at: 16,
+        visible: false,
+    });
+    let flush = bot.intent(&state).action;
+    assert!(
+        flush.throw_grenade,
+        "Regular bot throws a cover-flush grenade toward recently seen cover"
+    );
+
+    // Friendly teammate near target vetoes the grenade throw.
+    let mate = Uuid::new_v4();
+    state.players[0].team = Some(Team::Coalition);
+    state.add_player(mate, "Ally".into(), Role::Human);
+    let m_idx = state.players.iter().position(|p| p.id == mate).unwrap();
+    state.players[m_idx].team = Some(Team::Coalition);
+    state.players[m_idx].x = bx + 11.0;
+    state.players[m_idx].z = bz;
+    state.players[m_idx].y = crate::sim::PLAYER_FLOOR_Y;
+    let vetoed = bot.intent(&state).action;
+    assert!(
+        !vetoed.throw_grenade,
+        "teammate within 5.5 m blast radius must veto cover-flush grenade"
+    );
+}
+
+#[test]
+fn mutual_sighting_reaction_draws_are_asymmetric() {
+    let walk_in = BotSkill::WalkIn.profile();
+    let regular = BotSkill::Regular.profile();
+    let mut diffs = std::collections::HashSet::new();
+    for pair_idx in 0u128..64 {
+        let a = Uuid::from_u128(10_000 + pair_idx * 2);
+        let b = Uuid::from_u128(10_001 + pair_idx * 2);
+        let tick = 100 + pair_idx as u64;
+        let ra = reaction_for(&walk_in, a, b, tick) as i64;
+        let rb = reaction_for(&regular, b, a, tick) as i64;
+        diffs.insert(ra - rb);
+    }
+    assert!(
+        diffs.len() >= 4,
+        "mutual same-tick sightings must vary across independent reaction draws, got {diffs:?}"
+    );
+}

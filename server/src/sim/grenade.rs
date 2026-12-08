@@ -55,6 +55,13 @@ impl Grenade {
     }
 }
 
+impl GameState {
+    /// Live airborne/bouncing grenades `(position, fuse_ticks)` for bot evasion.
+    pub(super) fn live_grenades(&self) -> impl Iterator<Item = ([f32; 3], u32)> + '_ {
+        self.grenades.iter().map(|g| (g.position, g.fuse_ticks))
+    }
+}
+
 #[cfg(test)]
 impl GameState {
     pub(crate) fn test_remote_blast(

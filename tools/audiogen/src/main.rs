@@ -563,9 +563,39 @@ struct HttpTransport {
 
 impl HttpTransport {
     fn new(base_url: &str) -> Result<Self, Error> {
-        // Music generation can take minutes for long tracks; keep the timeout generous.
+        let parsed = reqwest::Url::parse(base_url)
+            .map_err(|_| Error::InvalidArgument("invalid --base-url".into()))?;
+        let loopback_test = cfg!(test)
+            && parsed.scheme() == "http"
+            && matches!(parsed.host_str(), Some("127.0.0.1" | "localhost"));
+        // Validate base URL strictly so the xi-api-key header never goes over
+        // plaintext HTTP, arbitrary ports, IP literals, or redirects.
+        if !loopback_test {
+            let host = parsed.host_str().unwrap_or("");
+            let is_ip = host.parse::<std::net::IpAddr>().is_ok() || host.starts_with('[');
+            if parsed.scheme() != "https"
+                || parsed.port_or_known_default() != Some(443)
+                || host.is_empty()
+                || is_ip
+                || host.eq_ignore_ascii_case("localhost")
+                || host.ends_with(".localhost")
+                || host.ends_with(".local")
+                || host.ends_with(".internal")
+                || !parsed.username().is_empty()
+                || parsed.password().is_some()
+                || parsed.query().is_some()
+                || parsed.fragment().is_some()
+            {
+                return Err(Error::InvalidArgument(
+                    "--base-url requires an HTTPS hostname on port 443 without credentials, query, or fragment".into(),
+                ));
+            }
+        }
+        // Music generation can take minutes for long tracks; keep the timeout generous
+        // and refuse redirects so xi-api-key cannot leak across hosts.
         let client = reqwest::blocking::Client::builder()
             .timeout(Duration::from_secs(600))
+            .redirect(reqwest::redirect::Policy::none())
             .build()
             .map_err(|err| Error::Transport(err.to_string()))?;
         Ok(HttpTransport {

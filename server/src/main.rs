@@ -108,9 +108,8 @@ struct Args {
     #[arg(long, help_heading = "Rules", conflicts_with_all = ["solo_broadcast", "bench", "bench_verify_trace"])]
     no_round_events: bool,
 
-    /// Match mode: ffa, tdm, ctf, sabotage or conquest. Conquest uses Holdfast Atoll.
-    /// Capture the flag runs on Arena
-    /// Duel, Directive 17, or Sector 9; Sabotage runs on Sector 9 or Low Water.
+    /// Match mode: ffa, tdm, ctf, sabotage, duel, or conquest. Conquest uses Holdfast Atoll.
+    /// Capture the flag runs on Directive 17 or Sector 9; Sabotage runs on Sector 9 or Low Water.
     #[arg(long, value_enum, default_value_t = localexception_server::protocol::GameMode::Ffa, help_heading = "Match", conflicts_with_all = ["campaign_source", "solo_broadcast", "bench", "bench_verify_trace"])]
     mode: localexception_server::protocol::GameMode,
 

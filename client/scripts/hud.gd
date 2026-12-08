@@ -2349,6 +2349,8 @@ func set_fp_juice(enabled: bool) -> void:
 			spawn_flash.modulate.a = 0.0
 		if hit_marker:
 			hit_marker.visible = false
+		if grenade_warning != null:
+			grenade_warning.reset()
 		damage_flash_timer = 0.0
 		spawn_flash_timer = 0.0
 		hit_marker_timer = 0.0

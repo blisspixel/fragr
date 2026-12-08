@@ -239,7 +239,11 @@ impl BotController {
             if enemy.is_some() {
                 return fight(enemy.is_some_and(|(_, d)| d >= HOLD_BREAK));
             }
-            return Some(walk(bot, hold_spot(layout, site, slot)));
+            let spot = hold_spot(layout, site, slot);
+            if horizontal(feet(bot), spot) <= ARRIVED {
+                return Some(face(bot, charge.position));
+            }
+            return Some(walk(bot, spot));
         }
         let site = &layout.wire.sites[sab.attack_site.index()];
         // Gather out of sight first, then take the site together.
@@ -339,7 +343,11 @@ impl BotController {
             if enemy.is_some() {
                 return fight(false);
             }
-            return Some(walk(bot, hold_spot(layout, site, slot + 1)));
+            let cover = hold_spot(layout, site, slot + 1);
+            if horizontal(feet(bot), cover) <= ARRIVED {
+                return Some(face(bot, at));
+            }
+            return Some(walk(bot, cover));
         }
         if let Some((target, d)) = enemy {
             // Before a plant the defence holds its angles rather than chasing.

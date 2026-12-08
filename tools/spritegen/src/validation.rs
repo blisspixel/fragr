@@ -67,14 +67,22 @@ pub(crate) fn status_request_id(raw: &str) -> Result<String, Error> {
 
 pub fn validate_download_url(raw: &str) -> Result<Url, Error> {
     let url = Url::parse(raw).map_err(|_| Error::Transport("invalid media/API URL".into()))?;
+    let host = url.host_str().unwrap_or("");
+    let is_ip = host.parse::<std::net::IpAddr>().is_ok() || host.starts_with('[');
     if url.scheme() != "https"
-        || url.host_str().is_none()
+        || url.port_or_known_default() != Some(443)
+        || host.is_empty()
+        || is_ip
+        || host.eq_ignore_ascii_case("localhost")
+        || host.ends_with(".localhost")
+        || host.ends_with(".local")
+        || host.ends_with(".internal")
         || !url.username().is_empty()
         || url.password().is_some()
         || url.fragment().is_some()
     {
         return Err(Error::Transport(
-            "media/API URL requires HTTPS without userinfo or fragment".into(),
+            "media/API URL requires HTTPS hostname on port 443 without IP literal, local host, userinfo, or fragment".into(),
         ));
     }
     Ok(url)
