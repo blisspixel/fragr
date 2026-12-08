@@ -51,7 +51,11 @@ func show_error(message: String) -> void:
 	if _return != null:
 		_return.visible = true
 		MouseCapture.release()
-		_return.grab_focus.call_deferred()
+		_focus_return.call_deferred()
+
+func _focus_return() -> void:
+	if _return != null and _return.visible and _return.is_inside_tree():
+		_return.grab_focus()
 
 func _update_waiting() -> void:
 	if _bar != null:

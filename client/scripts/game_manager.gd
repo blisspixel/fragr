@@ -3006,7 +3006,7 @@ func _on_disconnected():
 	_clear_world()
 	if local_match != null and not role_transition and not _leaving:
 		_on_local_failure("LOCAL_SERVER_STOPPED")
-	elif local_match == null and not role_transition and not _leaving:
+	elif local_match == null and not role_transition and not _leaving and is_inside_tree() and not is_queued_for_deletion():
 		show_loading_card(true)
 		var card: LoadingCard = get_node_or_null("LoadingCard") as LoadingCard
 		if card != null:
