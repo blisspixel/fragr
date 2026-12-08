@@ -17,7 +17,7 @@ pub const HEAD_TO_HEAD_VERSION: u32 = 1;
 /// Pairs kept. A long-lived public host meets a lot of callsigns; past this
 /// the book stops taking new pairs and keeps counting the ones it has.
 pub const MAX_PAIRS: usize = 4096;
-const MAX_BYTES: u64 = 512 * 1024;
+const MAX_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_NAME_CHARS: usize = 32;
 
 /// One callsign's frags on another.
@@ -183,14 +183,14 @@ impl HeadToHead {
                 )
             }
         };
-        let mut text = String::new();
-        if let Err(error) = file.take(MAX_BYTES + 1).read_to_string(&mut text) {
+        let mut bytes = Vec::new();
+        if let Err(error) = file.take(MAX_BYTES + 1).read_to_end(&mut bytes) {
             return (
                 Self::default(),
                 Some(format!("{} could not be read: {error}", path.display())),
             );
         }
-        if text.len() as u64 > MAX_BYTES {
+        if bytes.len() as u64 > MAX_BYTES {
             return (
                 Self::default(),
                 Some(format!(
@@ -199,6 +199,15 @@ impl HeadToHead {
                 )),
             );
         }
+        let text = match String::from_utf8(bytes) {
+            Ok(text) => text,
+            Err(_) => {
+                return (
+                    Self::default(),
+                    Some(format!("{} is not UTF-8 text", path.display())),
+                );
+            }
+        };
         match Self::from_json(&text) {
             Ok(book) => (book, None),
             Err(reason) => (
@@ -217,13 +226,27 @@ impl HeadToHead {
         {
             std::fs::create_dir_all(parent)?;
         }
-        let temporary = path.with_extension(format!("json.{}.tmp", std::process::id()));
+        let temporary = path.with_extension(format!("json.{}.tmp", uuid::Uuid::new_v4()));
         let result = (|| {
-            let mut file = std::fs::File::create(&temporary)?;
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&temporary)?;
             file.write_all(self.to_json().as_bytes())?;
             file.write_all(b"\n")?;
             file.sync_all()?;
-            std::fs::rename(&temporary, path)
+            drop(file);
+            std::fs::rename(&temporary, path)?;
+            #[cfg(unix)]
+            if let Some(parent) = path
+                .parent()
+                .filter(|parent| !parent.as_os_str().is_empty())
+            {
+                if let Ok(dir) = std::fs::File::open(parent) {
+                    let _ = dir.sync_all();
+                }
+            }
+            Ok(())
         })();
         if result.is_err() {
             let _ = std::fs::remove_file(&temporary);

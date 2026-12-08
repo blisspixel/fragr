@@ -1388,7 +1388,7 @@ impl GameState {
             .filter(|p| p.eliminated || p.hp <= 0 || p.respawn_timer.is_some())
             .map(|p| p.id)
             .collect();
-        let rematch = self.round_number > 0 && self.config.rules.mode().free_for_all();
+        let rematch = self.round_number > 0;
         self.round_number += 1;
         self.statistics_round_started = self.tick;
         self.round_state = RoundState::Active;
@@ -2916,8 +2916,51 @@ impl GameState {
                     .iter()
                     .find(|p| {
                         p.id == pid
+                            && p.hp > 0
+                            && !p.eliminated
                             && p.respawn_timer.is_none()
                             && crate::mission::actor_active(self.mission.as_ref(), p.id, p.campaign)
+                    })
+                    .filter(|p| {
+                        // Shared arcade rooms enforce visibility so `look_at.player_id`
+                        // cannot act as a wallhack oracle against hidden or heard enemies.
+                        if self.mission.is_some() {
+                            return true;
+                        }
+                        let Some(aimer) = aimer else {
+                            return false;
+                        };
+                        let same_team = aimer.team.is_some() && aimer.team == p.team;
+                        let flag_carrier = self.flags.as_ref().is_some_and(|flags| {
+                            flags.iter().any(|flag| flag.carrier == Some(p.id))
+                        });
+                        let charge_carrier = self.sabotage.as_ref().is_some_and(|sab| {
+                            sab.charge
+                                .as_ref()
+                                .is_some_and(|charge| charge.carrier == Some(p.id))
+                        });
+                        let always_visible = p.id == aimer_id
+                            || same_team
+                            || p.campaign.is_some()
+                            || !p.contestant()
+                            || self.vehicle_seat(p.id).is_some()
+                            || flag_carrier
+                            || charge_carrier;
+                        if always_visible {
+                            return true;
+                        }
+                        let Some(eye) = eye else {
+                            return false;
+                        };
+                        let feet = [p.x, p.y - PLAYER_FLOOR_Y, p.z];
+                        let chest = crate::combat::aim_point_for(feet, p.campaign, p.ducking);
+                        let crown = [
+                            feet[0],
+                            feet[1] + crate::combat::stance_eye(p.campaign, p.ducking) + 0.15,
+                            feet[2],
+                        ];
+                        crate::combat::line_of_sight(eye, chest, &look_solids)
+                            || crate::combat::line_of_sight(eye, crown, &look_solids)
                     })
                     .map(|p| {
                         let feet = [p.x, p.y - PLAYER_FLOOR_Y, p.z];

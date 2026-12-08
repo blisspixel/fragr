@@ -27,11 +27,30 @@ const JOINS_PER_WINDOW_LOOPBACK: usize = 30;
 const JOIN_WINDOW: std::time::Duration = std::time::Duration::from_secs(10);
 const BOARD_SESSION_PER_SEC: usize = 8 * 1024;
 const BOARD_ADDRESS_PER_SEC: usize = 16 * 1024;
+/// Upper bound on distinct address buckets tracked in memory by admission gates.
+const MAX_TRACKED_KEYS: usize = 4096;
+/// Minimum interval between full-map idle sweeps unless the table hits its cap.
+const PRUNE_INTERVAL: std::time::Duration = std::time::Duration::from_secs(1);
 
 pub fn is_loopback(ip: IpAddr) -> bool {
-    match ip {
+    match ip.to_canonical() {
         IpAddr::V4(address) => address.is_loopback(),
         IpAddr::V6(address) => address.is_loopback(),
+    }
+}
+
+/// Normalize an address for per-client rate limiting and caps.
+/// IPv4-mapped IPv6 addresses canonicalize to IPv4, loopback keeps its address,
+/// and non-loopback IPv6 addresses collapse to their `/64` network prefix so a
+/// single IPv6 allocation cannot bypass per-IP caps across distinct `/128`s.
+pub fn rate_key(ip: IpAddr) -> IpAddr {
+    match ip.to_canonical() {
+        IpAddr::V4(v4) => IpAddr::V4(v4),
+        IpAddr::V6(v6) if v6.is_loopback() => IpAddr::V6(v6),
+        IpAddr::V6(v6) => {
+            let [a, b, c, d, ..] = v6.segments();
+            IpAddr::V6(std::net::Ipv6Addr::new(a, b, c, d, 0, 0, 0, 0))
+        }
     }
 }
 
@@ -77,6 +96,7 @@ struct PreclassInner {
     held: HashMap<IpAddr, usize>,
     status: HashMap<IpAddr, usize>,
     accepts: HashMap<IpAddr, Bucket>,
+    last_prune: Option<Instant>,
 }
 
 #[derive(Clone)]
@@ -125,6 +145,7 @@ impl PreclassGate {
                 held: HashMap::new(),
                 status: HashMap::new(),
                 accepts: HashMap::new(),
+                last_prune: None,
             })),
         }
     }
@@ -135,10 +156,21 @@ impl PreclassGate {
 
     /// Fail immediately. This does not wait for the status classification budget.
     pub fn try_acquire(&self, ip: IpAddr, now: Instant) -> Result<PreclassPermit, &'static str> {
+        let ip = rate_key(ip);
         let mut inner = self.lock();
-        inner
-            .accepts
-            .retain(|seen, bucket| !bucket.idle(now, *seen));
+        let should_prune = inner.accepts.len() >= MAX_TRACKED_KEYS
+            || inner
+                .last_prune
+                .is_none_or(|prev| now.saturating_duration_since(prev) >= PRUNE_INTERVAL);
+        if should_prune {
+            inner
+                .accepts
+                .retain(|seen, bucket| !bucket.idle(now, *seen));
+            inner.last_prune = Some(now);
+        }
+        if !inner.accepts.contains_key(&ip) && inner.accepts.len() >= MAX_TRACKED_KEYS {
+            return Err("accept_rate");
+        }
         let (per_sec, burst) = accept_rate(ip);
         let bucket = inner.accepts.entry(ip).or_insert(Bucket {
             level: burst,
@@ -170,6 +202,7 @@ impl PreclassGate {
     }
 
     pub fn try_status(&self, ip: IpAddr) -> Result<StatusPermit, &'static str> {
+        let ip = rate_key(ip);
         let mut inner = self.lock();
         let cap = if is_loopback(ip) {
             STATUS_LOOPBACK
@@ -205,6 +238,7 @@ struct PopulationInner {
     pawns: HashMap<Uuid, Seat>,
     spectators: HashMap<Uuid, Seat>,
     joins: HashMap<IpAddr, VecDeque<Instant>>,
+    last_prune: Option<Instant>,
 }
 
 #[derive(Clone, Default)]
@@ -218,6 +252,7 @@ impl Population {
     }
 
     pub fn reserve_pawn(&self, player: Uuid, ip: IpAddr, now: Instant) -> Result<(), &'static str> {
+        let ip = rate_key(ip);
         let mut inner = self.lock();
         if inner.pawns.contains_key(&player) {
             return Ok(());
@@ -239,16 +274,32 @@ impl Population {
         } else {
             JOINS_PER_WINDOW_NORMAL
         };
-        inner.joins.retain(|_, recent| {
-            while recent
-                .front()
-                .is_some_and(|at| now.saturating_duration_since(*at) > JOIN_WINDOW)
-            {
-                recent.pop_front();
-            }
-            !recent.is_empty()
-        });
+        let should_prune = inner.joins.len() >= MAX_TRACKED_KEYS
+            || inner
+                .last_prune
+                .is_none_or(|prev| now.saturating_duration_since(prev) >= PRUNE_INTERVAL);
+        if should_prune {
+            inner.joins.retain(|_, recent| {
+                while recent
+                    .front()
+                    .is_some_and(|at| now.saturating_duration_since(*at) > JOIN_WINDOW)
+                {
+                    recent.pop_front();
+                }
+                !recent.is_empty()
+            });
+            inner.last_prune = Some(now);
+        }
+        if !inner.joins.contains_key(&ip) && inner.joins.len() >= MAX_TRACKED_KEYS {
+            return Err("join_rate");
+        }
         let recent = inner.joins.entry(ip).or_default();
+        while recent
+            .front()
+            .is_some_and(|at| now.saturating_duration_since(*at) > JOIN_WINDOW)
+        {
+            recent.pop_front();
+        }
         if recent.len() >= window {
             return Err("join_rate");
         }
@@ -258,6 +309,7 @@ impl Population {
     }
 
     pub fn reserve_spectator(&self, client: Uuid, ip: IpAddr) -> Result<(), &'static str> {
+        let ip = rate_key(ip);
         let mut inner = self.lock();
         if inner.spectators.contains_key(&client) {
             return Ok(());
@@ -370,6 +422,7 @@ pub struct BoardBudget {
 
 impl BoardBudget {
     pub fn allow(&self, ip: IpAddr, session: &mut ByteWindow, now: Instant, bytes: usize) -> bool {
+        let ip = rate_key(ip);
         if bytes == 0 || bytes > BOARD_SESSION_PER_SEC {
             return false;
         }
@@ -383,6 +436,10 @@ impl BoardBudget {
         addresses.retain(|_, window| {
             now.saturating_duration_since(window.stamp) < std::time::Duration::from_secs(1)
         });
+        if !addresses.contains_key(&ip) && addresses.len() >= MAX_TRACKED_KEYS {
+            session.used = session.used.saturating_sub(bytes);
+            return false;
+        }
         let window = addresses.entry(ip).or_insert(ByteWindow {
             stamp: now,
             used: 0,
@@ -555,5 +612,29 @@ mod tests {
         let mut other = fresh_board_window(later);
         assert!(budget.allow(second, &mut other, later, 8));
         assert_eq!(budget.tracked_addresses(), 1);
+    }
+
+    #[test]
+    fn ipv6_addresses_in_same_slash_64_share_rate_limit_key() {
+        let a: IpAddr = "2001:db8:abcd:1234::1".parse().unwrap();
+        let b: IpAddr = "2001:db8:abcd:1234:ffff:eeee:dddd:2".parse().unwrap();
+        let c: IpAddr = "2001:db8:abcd:1235::1".parse().unwrap();
+        assert_eq!(rate_key(a), rate_key(b));
+        assert_ne!(rate_key(a), rate_key(c));
+
+        let gate = PreclassGate::new();
+        let now = Instant::now();
+        let mut held = Vec::new();
+        for host in 1..=PRECLASS_NORMAL {
+            let ip: IpAddr = format!("2001:db8:abcd:1234::{host:x}").parse().unwrap();
+            held.push(gate.try_acquire(ip, now).unwrap());
+        }
+        // Distinct /128 inside the same /64 must hit the same per-address cap.
+        let extra: IpAddr = "2001:db8:abcd:1234::9999".parse().unwrap();
+        assert!(matches!(
+            gate.try_acquire(extra, now),
+            Err("preclass_limit")
+        ));
+        drop(held);
     }
 }

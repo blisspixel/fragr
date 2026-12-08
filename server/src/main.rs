@@ -265,9 +265,9 @@ struct Args {
     #[arg(long, help_heading = "Hosting and access", conflicts_with_all = ["local_mission", "local_run_preview", "bench", "bench_verify_trace"])]
     allow_list: Option<PathBuf>,
 
-    /// Reverse proxy IP or CIDR range allowed to supply `CF-Connecting-IP` or
-    /// `X-Forwarded-For` for client IP bans, allow lists and connection caps.
-    /// Repeatable. Empty (default) trusts only the TCP peer address.
+    /// Reverse proxy IP or CIDR range allowed to supply `X-Forwarded-For` for
+    /// client IP bans, allow lists and connection caps. Repeatable. Empty
+    /// (default) trusts only the TCP peer address.
     #[arg(
         long = "trust-proxy",
         value_name = "CIDR",

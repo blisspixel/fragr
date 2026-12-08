@@ -308,6 +308,79 @@ async fn mcp_leave_session(
     state.last_speak_tick = None;
 }
 
+const MCP_MAX_LINE_BYTES: usize = 100_000;
+const MCP_SEND_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+
+async fn mcp_send_text(
+    session: &mut Option<McpWsSession>,
+    tool_state: &std::sync::Arc<tokio::sync::Mutex<ToolState>>,
+    payload: String,
+    context: &str,
+) -> Result<(), String> {
+    let send_result = match session.as_mut() {
+        Some(s) => {
+            let mut sink = s.sink.lock().await;
+            match tokio::time::timeout(MCP_SEND_TIMEOUT, sink.send(Message::Text(payload.into())))
+                .await
+            {
+                Ok(Ok(())) => Ok(()),
+                Ok(Err(e)) => Err(format!("{context} failed: {e}")),
+                Err(_) => Err(format!("{context} timed out")),
+            }
+        }
+        None => Err(format!("{context} requires a connected session")),
+    };
+    if let Err(ref message) = send_result {
+        if let Some(dead) = session.take() {
+            dead.recv_task.abort();
+        }
+        let mut state = tool_state.lock().await;
+        state.connected = false;
+        state.connection_error = Some(mcp::ConnectionError {
+            code: "send_failed".into(),
+            message: message.clone(),
+        });
+    }
+    send_result
+}
+
+/// Read one line from `reader` without allocating beyond `max_bytes + 1` bytes.
+/// If a line exceeds `max_bytes`, the rest of that line is discarded up to `\n`
+/// and `Ok(Some(line))` is returned with `line.len() > max_bytes` so the caller
+/// can warn and ignore it cleanly.
+fn read_bounded_line(reader: &mut impl BufRead, max_bytes: usize) -> io::Result<Option<String>> {
+    use std::io::Read;
+    let mut buf = Vec::new();
+    let limit = (max_bytes as u64).saturating_add(1);
+    let read = reader.by_ref().take(limit).read_until(b'\n', &mut buf)?;
+    if read == 0 {
+        return Ok(None);
+    }
+    if buf.len() > max_bytes && !buf.ends_with(b"\n") {
+        // Discard remainder of the oversized line until newline or EOF.
+        let mut scratch = [0u8; 4096];
+        loop {
+            let available = reader.fill_buf()?;
+            if available.is_empty() {
+                break;
+            }
+            if let Some(pos) = available.iter().position(|&b| b == b'\n') {
+                reader.consume(pos + 1);
+                break;
+            }
+            let len = available.len().min(scratch.len());
+            scratch[..len].copy_from_slice(&available[..len]);
+            reader.consume(len);
+        }
+    }
+    while matches!(buf.last(), Some(b'\n' | b'\r')) {
+        buf.pop();
+    }
+    let text = String::from_utf8(buf)
+        .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "MCP input is not UTF-8"))?;
+    Ok(Some(text))
+}
+
 /// Apply one MCP stdio line: parse, handle tools, drive WS leave/join/act/speak, write response.
 async fn apply_mcp_line(
     line: &str,
@@ -316,7 +389,7 @@ async fn apply_mcp_line(
     tool_state: &std::sync::Arc<tokio::sync::Mutex<ToolState>>,
     stdout: &mut impl Write,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    if line.len() > 100_000 {
+    if line.len() > MCP_MAX_LINE_BYTES {
         tracing::warn!("Oversized MCP request ({} bytes), ignoring", line.len());
         return Ok(());
     }
@@ -392,50 +465,34 @@ async fn apply_mcp_line(
     }
 
     if let Some(action) = outcome.pending_action {
-        if let Some(ref mut s) = session {
-            let action_msg = ClientMessage::Action(action);
-            s.sink
-                .lock()
-                .await
-                .send(Message::Text(serde_json::to_string(&action_msg)?.into()))
-                .await?;
+        let payload = serde_json::to_string(&ClientMessage::Action(action))?;
+        if let Err(msg) = mcp_send_text(session, tool_state, payload, "act").await {
+            tracing::warn!("MCP {msg}");
+            outcome.response.result = Some(mcp::tool_error_result(&msg));
         }
     }
 
     if let Some(ready) = outcome.pending_mission_ready {
-        let s = session
-            .as_mut()
-            .ok_or_else(|| io::Error::other("mission readiness requires a connected session"))?;
-        s.sink
-            .lock()
-            .await
-            .send(Message::Text(
-                serde_json::to_string(&ClientMessage::MissionReady(ready))?.into(),
-            ))
-            .await?;
+        let payload = serde_json::to_string(&ClientMessage::MissionReady(ready))?;
+        if let Err(msg) = mcp_send_text(session, tool_state, payload, "mission readiness").await {
+            tracing::warn!("MCP {msg}");
+            outcome.response.result = Some(mcp::tool_error_result(&msg));
+        }
     }
 
     if let Some(request) = outcome.pending_mission_continue {
-        let s = session
-            .as_mut()
-            .ok_or_else(|| io::Error::other("continue requires a connected session"))?;
-        s.sink
-            .lock()
-            .await
-            .send(Message::Text(
-                serde_json::to_string(&ClientMessage::MissionContinue(request))?.into(),
-            ))
-            .await?;
+        let payload = serde_json::to_string(&ClientMessage::MissionContinue(request))?;
+        if let Err(msg) = mcp_send_text(session, tool_state, payload, "continue").await {
+            tracing::warn!("MCP {msg}");
+            outcome.response.result = Some(mcp::tool_error_result(&msg));
+        }
     }
 
     if let Some(speak) = outcome.pending_speak {
-        if let Some(ref mut s) = session {
-            let speak_msg = ClientMessage::Speak(speak);
-            s.sink
-                .lock()
-                .await
-                .send(Message::Text(serde_json::to_string(&speak_msg)?.into()))
-                .await?;
+        let payload = serde_json::to_string(&ClientMessage::Speak(speak))?;
+        if let Err(msg) = mcp_send_text(session, tool_state, payload, "speak").await {
+            tracing::warn!("MCP {msg}");
+            outcome.response.result = Some(mcp::tool_error_result(&msg));
         }
     }
 
@@ -713,10 +770,10 @@ async fn run_mcp_server(
         Some(mcp_connect_and_hello(&server_url, &name, &tool_state).await?);
 
     let stdin = io::stdin();
+    let mut reader = stdin.lock();
     let mut stdout = io::stdout();
 
-    for line in stdin.lock().lines() {
-        let line = line?;
+    while let Some(line) = read_bounded_line(&mut reader, MCP_MAX_LINE_BYTES)? {
         apply_mcp_line(&line, &server_url, &mut session, &tool_state, &mut stdout).await?;
     }
 
@@ -3586,6 +3643,63 @@ fn main() -> ExitCode {
         mcp_leave_session(&mut session, &state).await;
         stop_tx.send(()).unwrap();
         server.await.unwrap().unwrap();
+    }
+
+    #[test]
+    fn read_bounded_line_caps_allocation_and_discards_oversized_remainder() {
+        let mut input = std::io::Cursor::new(
+            b"x".repeat(200)
+                .into_iter()
+                .chain(b"\nok\n".iter().copied())
+                .collect::<Vec<u8>>(),
+        );
+        let first = read_bounded_line(&mut input, 32).unwrap().unwrap();
+        assert!(
+            first.len() > 32 && first.len() <= 33,
+            "len was {}",
+            first.len()
+        );
+        let second = read_bounded_line(&mut input, 32).unwrap().unwrap();
+        assert_eq!(second, "ok");
+        assert!(read_bounded_line(&mut input, 32).unwrap().is_none());
+    }
+
+    #[tokio::test]
+    async fn apply_mcp_line_returns_tool_error_when_session_dropped() {
+        let pid = uuid::Uuid::new_v4();
+        let tool_state = std::sync::Arc::new(tokio::sync::Mutex::new(ToolState {
+            connected: true,
+            player_id: Some(pid),
+            last_snapshot: Some(serde_json::json!({
+                "tick": 1,
+                "players": [{ "id": pid.to_string(), "alive": true }]
+            })),
+            ..Default::default()
+        }));
+        let mut session = None;
+        let mut out = Vec::new();
+        let req = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 9,
+            "method": "tools/call",
+            "params": {
+                "name": "act",
+                "arguments": { "fire": true }
+            }
+        });
+        apply_mcp_line(
+            &req.to_string(),
+            "ws://127.0.0.1:9",
+            &mut session,
+            &tool_state,
+            &mut out,
+        )
+        .await
+        .expect("missing ws session must return tool error instead of killing stdio loop");
+        let reply = String::from_utf8(out).unwrap();
+        assert!(reply.contains("\"isError\":true"), "{reply}");
+        assert!(reply.contains("requires a connected session"), "{reply}");
+        assert!(!tool_state.lock().await.connected);
     }
 
     #[tokio::test]
