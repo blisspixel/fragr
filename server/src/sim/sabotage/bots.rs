@@ -89,6 +89,11 @@ fn best_weapon(bot: &Player, distance: f32) -> WeaponType {
     order
         .into_iter()
         .find(|weapon| bot.inventory.usable(*weapon))
+        .or_else(|| {
+            order
+                .into_iter()
+                .find(|weapon| bot.inventory.can_reload(*weapon))
+        })
         .unwrap_or(WeaponType::Fists)
 }
 
@@ -102,7 +107,11 @@ fn armed(bot: &Player) -> bool {
         WeaponType::Repeater,
     ]
     .into_iter()
-    .any(|weapon| bot.inventory.usable(weapon))
+    .any(|weapon| {
+        bot.inventory.usable(weapon)
+            || bot.inventory.can_reload(weapon)
+            || bot.inventory.reloading()
+    })
 }
 
 /// Walk to a point; stop when there.

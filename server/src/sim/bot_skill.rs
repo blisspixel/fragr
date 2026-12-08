@@ -66,6 +66,18 @@ pub(crate) struct SkillProfile {
     pub leads: bool,
     /// Changes to the right gun for the distance in a fight.
     pub picks_gun: bool,
+    /// Combat strafe sophistication: 0 none, 1 band-only, 2 standard, 3 brisk weave.
+    pub strafe_tier: u8,
+    /// Ground-dodge aggressiveness: 0 none, 1 hurt-evade, 2 tactical, 3 proactive.
+    pub dodge_skill: u8,
+    /// Movement/bloom discipline: 0 spray, 1 long-range burst, 2 counter-strafe, 3 crisp stop-shoot-strafe.
+    pub fire_discipline: u8,
+    /// Fraction (0.0..=1.0) of observed ground velocity tracked across the
+    /// 1-tick gap between visible observations (purely from seen velocity).
+    pub motion_track: f32,
+    /// Disengages toward nearby health/armour pads while fighting back when hurt
+    /// in a long trade.
+    pub disengages: bool,
 }
 
 /// The fastest any rung reacts, ticks: 150 ms.
@@ -113,26 +125,36 @@ impl BotSkill {
             BotSkill::Tourist => SkillProfile {
                 reaction_min: 8,
                 reaction_spread: 5,
-                aim_error: 0.095,
-                turn_per_tick: 0.06,
+                aim_error: 0.09,
+                turn_per_tick: 0.062,
                 sight_range: 44.0,
                 flinch: 4.0,
                 head_aim: 0.0,
                 keeps_time: false,
                 leads: false,
                 picks_gun: false,
+                strafe_tier: 0,
+                dodge_skill: 0,
+                fire_discipline: 0,
+                motion_track: 0.0,
+                disengages: false,
             },
             BotSkill::WalkIn => SkillProfile {
-                reaction_min: 6,
+                reaction_min: 5,
                 reaction_spread: 4,
-                aim_error: 0.08,
-                turn_per_tick: 0.075,
+                aim_error: 0.07,
+                turn_per_tick: 0.086,
                 sight_range: 54.0,
-                flinch: 3.5,
-                head_aim: 0.03,
+                flinch: 3.3,
+                head_aim: 0.05,
                 keeps_time: false,
                 leads: true,
                 picks_gun: true,
+                strafe_tier: 1,
+                dodge_skill: 0,
+                fire_discipline: 0,
+                motion_track: 0.0,
+                disengages: false,
             },
             // The constants every survey through wave 20 was measured on.
             BotSkill::Regular => SkillProfile {
@@ -146,30 +168,45 @@ impl BotSkill {
                 keeps_time: true,
                 leads: true,
                 picks_gun: true,
+                strafe_tier: 1,
+                dodge_skill: 0,
+                fire_discipline: 1,
+                motion_track: 0.0,
+                disengages: false,
             },
             BotSkill::Headliner => SkillProfile {
                 reaction_min: 3,
                 reaction_spread: 3,
-                aim_error: 0.034,
-                turn_per_tick: 0.14,
+                aim_error: 0.042,
+                turn_per_tick: 0.13,
                 sight_range: 72.0,
-                flinch: 2.0,
-                head_aim: 0.2,
+                flinch: 2.3,
+                head_aim: 0.16,
                 keeps_time: true,
                 leads: true,
                 picks_gun: true,
+                strafe_tier: 1,
+                dodge_skill: 0,
+                fire_discipline: 1,
+                motion_track: 0.0,
+                disengages: false,
             },
             BotSkill::NoCrumbs => SkillProfile {
                 reaction_min: 3,
                 reaction_spread: 1,
-                aim_error: 0.01,
-                turn_per_tick: 0.24,
+                aim_error: 0.027,
+                turn_per_tick: 0.175,
                 sight_range: 80.0,
-                flinch: 1.0,
-                head_aim: 0.5,
+                flinch: 1.5,
+                head_aim: 0.28,
                 keeps_time: true,
                 leads: true,
                 picks_gun: true,
+                strafe_tier: 2,
+                dodge_skill: 1,
+                fire_discipline: 3,
+                motion_track: 0.25,
+                disengages: true,
             },
         }
     }
@@ -192,6 +229,10 @@ mod tests {
             assert!(high.sight_range > low.sight_range);
             assert!(high.flinch < low.flinch);
             assert!(high.head_aim > low.head_aim);
+            assert!(high.strafe_tier >= low.strafe_tier);
+            assert!(high.dodge_skill >= low.dodge_skill);
+            assert!(high.fire_discipline >= low.fire_discipline);
+            assert!(high.motion_track >= low.motion_track);
         }
         for skill in BotSkill::ALL {
             let profile = skill.profile();

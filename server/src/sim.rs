@@ -5881,6 +5881,45 @@ fn face_flag_goal(bot: &Player, feet: [f32; 3]) -> Action {
     action
 }
 
+/// Walk toward `feet`, or hold position cleanly once inside `hold_radius`
+/// while scanning the approach toward `watch_toward`. Touch goals (picking up
+/// or capping a flag) pass `hold_radius = 0.0` so they always walk through.
+fn hold_or_walk_ctf(
+    bot: &Player,
+    feet: [f32; 3],
+    watch_toward: [f32; 3],
+    tick: u64,
+    hold_radius: f32,
+) -> (Action, Option<crate::navigation::NavigationGoal>) {
+    let horizontal = (feet[0] - bot.x).hypot(feet[2] - bot.z);
+    let vertical = (feet[1] - (bot.y - PLAYER_FLOOR_Y)).abs();
+    if hold_radius > 0.0 && horizontal <= hold_radius && vertical <= 2.0 {
+        let base_yaw = (watch_toward[2] - bot.z).atan2(watch_toward[0] - bot.x);
+        let phase = ((tick / 30).wrapping_add(bot.id.as_u128() as u64 % 8)) % 4;
+        let offset = match phase {
+            0 => -0.45,
+            1 | 3 => 0.0,
+            _ => 0.45,
+        };
+        let desired = crate::movement::normalize_yaw(base_yaw + offset);
+        let diff = (desired - bot.yaw + PI).rem_euclid(2.0 * PI) - PI;
+        let mut action = Action::default();
+        if diff > 0.18 {
+            action.turn_right = true;
+        } else if diff < -0.18 {
+            action.turn_left = true;
+        }
+        return (action, None);
+    }
+    (
+        face_flag_goal(bot, feet),
+        Some(crate::navigation::NavigationGoal {
+            feet,
+            combat: false,
+        }),
+    )
+}
+
 fn published_count(value: u64) -> u32 {
     u32::try_from(value).unwrap_or(u32::MAX)
 }
@@ -6030,32 +6069,37 @@ impl BotController {
         let defending = eligible.first().is_some_and(|player| player.id == bot.id);
         let escorting =
             carrier.is_some() && eligible.get(1).is_some_and(|player| player.id == bot.id);
-        let feet = if carrying {
+        let (feet, hold_radius, watch) = if carrying {
             if own.dropped_at.is_some() {
-                own.position
+                (own.position, 0.0, enemy.stand)
+            } else if own.carrier.is_some() {
+                (own.stand, 1.8, enemy.stand)
             } else {
-                own.stand
+                (own.stand, 0.0, enemy.stand)
             }
         } else if defending {
             if own.dropped_at.is_some() {
-                own.position
+                (own.position, 0.0, enemy.stand)
             } else if let Some(thief) = own
                 .carrier
                 .and_then(|id| state.players.iter().find(|player| player.id == id))
             {
-                feet_of(thief)
+                (feet_of(thief), 0.0, enemy.stand)
             } else {
-                own.stand
+                (own.stand, 1.8, enemy.stand)
             }
         } else if let Some(runner) = carrier.filter(|_| escorting) {
-            trail_behind(feet_of(runner), own.stand, enemy.stand)
+            (
+                trail_behind(feet_of(runner), own.stand, enemy.stand),
+                1.6,
+                enemy.stand,
+            )
         } else if carrier.is_some() {
-            enemy.stand
+            (enemy.stand, 1.8, own.stand)
         } else {
-            enemy.position
+            (enemy.position, 0.0, own.stand)
         };
-        let mut action = face_flag_goal(bot, feet);
-        let mut combat = false;
+        let (mut action, mut goal) = hold_or_walk_ctf(bot, feet, watch, state.tick, hold_radius);
         if defending && !carrying {
             if let Some(thief) = own.carrier.and_then(|id| {
                 state.players.iter().find(|player| {
@@ -6063,7 +6107,7 @@ impl BotController {
                 })
             }) {
                 if (thief.x - bot.x).hypot(thief.z - bot.z) < 1.5 {
-                    combat = true;
+                    goal = Some(crate::navigation::NavigationGoal { feet, combat: true });
                     aim_contact(&mut action, bot, thief);
                 }
             }
@@ -6076,7 +6120,7 @@ impl BotController {
                         let centre = fighter_chest(target);
                         if crate::combat::line_of_sight(eye, centre, &state.current_arena().solids)
                         {
-                            combat = true;
+                            goal = Some(crate::navigation::NavigationGoal { feet, combat: true });
                             aim_contact(&mut action, bot, target);
                         }
                     }
@@ -6104,14 +6148,7 @@ impl BotController {
         } else {
             (!errand).then_some(bot_senses::Leash::Runner)
         };
-        (
-            BotIntent {
-                action,
-                goal: Some(crate::navigation::NavigationGoal { feet, combat }),
-            },
-            guard,
-            leash,
-        )
+        (BotIntent { action, goal }, guard, leash)
     }
 
     /// Capture-the-flag objective intent, or None without a side and flags.
@@ -6151,47 +6188,44 @@ impl BotController {
                     .any(|player| player.id == controller.player_id && player.team == Some(team))
             })
             .is_some_and(|controller| controller.player_id == bot.id);
-        let feet = if enemy.carrier == Some(bot.id) {
+        let (feet, hold_radius, watch) = if enemy.carrier == Some(bot.id) {
             if own.dropped_at.is_some() {
-                own.position
+                (own.position, 0.0, enemy.stand)
             } else if let Some(carrier) = own.carrier {
+                (
+                    state
+                        .players
+                        .iter()
+                        .find(|p| p.id == carrier)
+                        .map(|p| [p.x, p.y - PLAYER_FLOOR_Y, p.z])
+                        .unwrap_or(own.stand),
+                    0.0,
+                    enemy.stand,
+                )
+            } else {
+                (own.stand, 0.0, enemy.stand)
+            }
+        } else if own.dropped_at.is_some() {
+            (own.position, 0.0, enemy.stand)
+        } else if let Some(carrier) = own.carrier.filter(|_| defender) {
+            (
                 state
                     .players
                     .iter()
                     .find(|p| p.id == carrier)
                     .map(|p| [p.x, p.y - PLAYER_FLOOR_Y, p.z])
-                    .unwrap_or(own.stand)
-            } else {
-                own.stand
-            }
-        } else if own.dropped_at.is_some() {
-            own.position
-        } else if let Some(carrier) = own.carrier.filter(|_| defender) {
-            state
-                .players
-                .iter()
-                .find(|p| p.id == carrier)
-                .map(|p| [p.x, p.y - PLAYER_FLOOR_Y, p.z])
-                .unwrap_or(own.stand)
+                    .unwrap_or(own.stand),
+                0.0,
+                enemy.stand,
+            )
         } else if defender {
-            own.stand
+            (own.stand, 1.8, enemy.stand)
         } else if enemy.carrier.is_none() {
-            enemy.position
+            (enemy.position, 0.0, own.stand)
         } else {
-            own.stand
+            (own.stand, 1.8, enemy.stand)
         };
-        let goal_angle = (feet[2] - bot.z).atan2(feet[0] - bot.x);
-        let diff = (goal_angle - bot.yaw + PI).rem_euclid(2.0 * PI) - PI;
-        let mut action = Action {
-            forward: true,
-            ..Action::default()
-        };
-        if diff > 0.18 {
-            action.turn_right = true;
-        }
-        if diff < -0.18 {
-            action.turn_left = true;
-        }
+        let (mut action, mut goal) = hold_or_walk_ctf(bot, feet, watch, state.tick, hold_radius);
         let thief = own.carrier.and_then(|carrier| {
             state
                 .players
@@ -6204,14 +6238,9 @@ impl BotController {
             && thief.is_some_and(|target| (target.x - bot.x).hypot(target.z - bot.z) < 1.5);
         if let Some(target) = thief.filter(|_| intercept) {
             aim_contact(&mut action, bot, target);
+            goal = Some(crate::navigation::NavigationGoal { feet, combat: true });
         }
-        let objective = BotIntent {
-            action,
-            goal: Some(crate::navigation::NavigationGoal {
-                feet,
-                combat: intercept,
-            }),
-        };
+        let objective = BotIntent { action, goal };
         // The defender holds its own flag; the runner clears the flag it came
         // for. The carrier only runs.
         let guard = if enemy.carrier == Some(bot.id) {
@@ -6265,9 +6294,13 @@ impl BotController {
                 return fight;
             }
         }
+        let pad_anchor = objective
+            .goal
+            .map(|goal| goal.feet)
+            .or_else(|| guard.map(|(point, _)| point));
         let pad = leash
-            .zip(objective.goal)
-            .and_then(|(leash, goal)| self.objective_pad(state, bot, goal.feet, leash));
+            .zip(pad_anchor)
+            .and_then(|(leash, anchor)| self.objective_pad(state, bot, anchor, leash));
         if let Some(feet) = pad {
             let swap = objective.action.weapon_swap;
             objective.action = face_flag_goal(bot, feet);
@@ -6277,13 +6310,28 @@ impl BotController {
                 combat: false,
             });
         }
-        if let Some(combat) = self.sensed_objective_aim(state, bot) {
+        let transit_range = if objective.goal.is_none() { 16.0 } else { 6.0 };
+        if let Some(combat) = self
+            .sensed_enemy(state, bot, transit_range)
+            .and_then(|_| self.sensed_objective_aim(state, bot))
+        {
             objective.action.yaw = combat.yaw;
             objective.action.pitch = combat.pitch;
             objective.action.weapon_swap = combat.weapon_swap;
             objective.action.turn_left = false;
             objective.action.turn_right = false;
             objective.action.fire = combat.fire;
+            if objective.goal.is_none() {
+                // Keep moving while trading fire from a held anchor instead of
+                // becoming a stationary turret.
+                objective.action.left = combat.left;
+                objective.action.right = combat.right;
+                if !objective.action.left && !objective.action.right {
+                    let phase = ((state.tick / 18).wrapping_add(bot.id.as_u128() as u64)) % 2;
+                    objective.action.left = phase == 0;
+                    objective.action.right = phase != 0;
+                }
+            }
         } else if self.uses_senses(state, bot) {
             // A close aim helper must not restore a shot nobody saw.
             objective.action.fire = false;
@@ -6508,9 +6556,29 @@ impl BotController {
             WeaponType::Rocket => 0.35,
         };
 
+        let profile = self.skill.profile();
+        let look_yaw = action.yaw.unwrap_or(bot.yaw);
+        let strafe_period: u64 = match (self.behavior, profile.strafe_tier) {
+            (BotBehavior::Aggressive | BotBehavior::Flanker, 3..) => 15,
+            (BotBehavior::Aggressive | BotBehavior::Flanker, _) => 22,
+            (_, 3..) => 17,
+            _ => 24,
+        };
+        let prefer_left = bot_strafe_left(bot.id, state.tick, strafe_period);
+        let apply_strafe = |action: &mut Action, min_tier: u8| {
+            if profile.strafe_tier < min_tier {
+                return;
+            }
+            let (left, right) = pick_safe_strafe(state, bot, look_yaw, prefer_left);
+            action.left = left;
+            action.right = right;
+        };
+
         match self.behavior {
             BotBehavior::Aggressive => {
-                // Rush toward preferred band; Scatter push-in, Rail less so.
+                // Rush toward preferred band; Scatter push-in, Rail less so,
+                // weaving laterally at higher rungs so rushers are not
+                // straight-line targets.
                 if angle_diff.abs() > 0.2 {
                     if angle_diff > 0.0 {
                         action.turn_right = true;
@@ -6525,13 +6593,23 @@ impl BotController {
                 } else {
                     action.forward = true;
                 }
+                // Do not slow a close-range rush with diagonal strafing until
+                // inside effective band (especially Scatter closing on Rail).
+                let strafe_band = if bot.weapon == WeaponType::Scatter {
+                    8.0
+                } else {
+                    prefer_max
+                };
+                if nearest_dist <= strafe_band {
+                    apply_strafe(&mut action, 2);
+                }
                 if angle_diff.abs() < aim_slack && nearest_dist < fire_range {
                     action.fire = true;
                 }
             }
 
             BotBehavior::Defensive => {
-                // Hold preferred band, strafe, precise shots (Rail-friendly).
+                // Hold preferred band, weave laterally, precise shots (Rail-friendly).
                 if angle_diff.abs() > 0.15 {
                     if angle_diff > 0.0 {
                         action.turn_right = true;
@@ -6542,12 +6620,11 @@ impl BotController {
 
                 if nearest_dist < prefer_min {
                     action.back = true;
+                    apply_strafe(&mut action, 2);
                 } else if nearest_dist > prefer_max {
                     action.forward = true;
-                } else if (state.tick % 40) < 20 {
-                    action.left = true;
                 } else {
-                    action.right = true;
+                    apply_strafe(&mut action, 1);
                 }
 
                 if angle_diff.abs() < aim_slack.min(0.3) && nearest_dist < fire_range {
@@ -6568,12 +6645,10 @@ impl BotController {
                     action.forward = true;
                 } else {
                     action.forward = nearest_dist > prefer_min;
-                    if (state.tick % 60) < 30 {
-                        action.left = true;
-                        action.turn_left = true;
-                    } else {
-                        action.right = true;
-                        action.turn_right = true;
+                    apply_strafe(&mut action, 1);
+                    if action.yaw.is_none() {
+                        action.turn_left = action.left;
+                        action.turn_right = action.right;
                     }
                 }
 
@@ -6595,6 +6670,9 @@ impl BotController {
                     action.forward = true;
                 } else if nearest_dist < prefer_min * 0.7 {
                     action.back = true;
+                }
+                if nearest_dist <= prefer_max {
+                    apply_strafe(&mut action, 2);
                 }
 
                 if angle_diff.abs() < aim_slack && nearest_dist < fire_range {
@@ -6630,6 +6708,62 @@ impl BotController {
             action,
             goal: Some(crate::navigation::NavigationGoal { feet, combat: true }),
         }
+    }
+}
+
+/// Per-bot irregular strafe side so bots do not all reverse on the same global
+/// tick. Alternates between two periods salted by `id`.
+fn bot_strafe_left(id: Uuid, tick: u64, base_period: u64) -> bool {
+    let raw = id.as_u128();
+    let salt = (raw as u64) ^ ((raw >> 64) as u64);
+    let period = base_period + (salt % 9);
+    let shifted = tick.wrapping_add(salt % (period * 2));
+    let cycle = shifted / period;
+    // Flip an irregular beat every few cycles so strafes are harder to predict.
+    let irregular = (cycle.wrapping_mul(0x9e37_79b9) ^ salt) & 3 == 0;
+    cycle.is_multiple_of(2) ^ irregular
+}
+
+/// Whether a step of `reach` metres along world angle `angle` stays inside the
+/// arena, clear of waist-high solids, and without dropping off a steep ledge.
+pub(super) fn lateral_clear(state: &GameState, bot: &Player, angle: f32, reach: f32) -> bool {
+    let arena = state.current_arena();
+    let feet = bot.y - PLAYER_FLOOR_Y;
+    let nx = bot.x + angle.cos() * reach;
+    let nz = bot.z + angle.sin() * reach;
+    let limit = arena.half - crate::movement::RADIUS - 0.5;
+    if nx.abs() > limit || nz.abs() > limit {
+        return false;
+    }
+    let next_floor = arena.support_height(nx, nz, feet + crate::movement::STEP_UP);
+    if feet - next_floor > 1.5 {
+        return false;
+    }
+    let waist = feet + 0.9;
+    crate::combat::line_of_sight([bot.x, waist, bot.z], [nx, waist, nz], &arena.solids)
+}
+
+/// Pick a safe lateral strafe side (`(left, right)`) in `yaw`'s frame,
+/// bouncing cleanly off nearby cover or drops instead of grinding into walls.
+fn pick_safe_strafe(state: &GameState, bot: &Player, yaw: f32, prefer_left: bool) -> (bool, bool) {
+    let left_angle = yaw - std::f32::consts::FRAC_PI_2;
+    let right_angle = yaw + std::f32::consts::FRAC_PI_2;
+    let left_ok = lateral_clear(state, bot, left_angle, 1.6);
+    let right_ok = lateral_clear(state, bot, right_angle, 1.6);
+    if prefer_left {
+        if left_ok {
+            (true, false)
+        } else if right_ok {
+            (false, true)
+        } else {
+            (false, false)
+        }
+    } else if right_ok {
+        (false, true)
+    } else if left_ok {
+        (true, false)
+    } else {
+        (false, false)
     }
 }
 

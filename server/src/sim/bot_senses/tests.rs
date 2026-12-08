@@ -1670,3 +1670,150 @@ fn a_trailing_bot_leaves_the_leaders_dropped_gun_when_another_is_useful() {
     state.scores.insert(leader, 1);
     assert_eq!(gulch_choice(&state, &bot), Some(drop));
 }
+
+#[test]
+fn a_hurt_bot_disengages_to_nearby_health_while_shooting_back() {
+    let (mut state, _) = pair(41);
+    open_ground(&mut state, &[14.0]);
+    let bot = BotController::new(state.players[0].id, BotBehavior::Balanced)
+        .with_skill(BotSkill::NoCrumbs);
+    state.players[0].inventory = full_bag(&[WeaponType::Flechette]);
+    state.players[0].hp = 30;
+    state.players[0].armor = 0;
+    let _ = pad_behind(&mut state, crate::sim::PickupKind::Health);
+    state.pickups[0].x = state.players[0].x - 10.0;
+    let health = [
+        state.pickups[0].x,
+        state.pickups[0].floor,
+        state.pickups[0].z,
+    ];
+    observe_for(&mut state, &bot, 0..12);
+    assert!(state.players[0].bot_senses.target.unwrap().visible);
+    let intent = bot.intent(&state);
+    assert_eq!(
+        intent.goal.unwrap().feet,
+        health,
+        "a hurt fighter retreats to an available nearby health pad"
+    );
+    assert!(!intent.goal.unwrap().combat);
+    assert!(intent.action.yaw.is_some() && intent.action.pitch.is_some());
+}
+
+#[test]
+fn full_arsenal_bot_reloads_opportunistically_between_fights() {
+    let (mut state, bot) = pair(42);
+    // Move the opponent out of sight so out-of-combat opportunistic reload fires.
+    state.players[1].x = -20.0;
+    observe(&mut state, &bot, 0);
+    assert!(state.players[0].inventory.armed());
+    let cap = WeaponType::Flechette.magazine_size().unwrap();
+    for _ in 0..(cap / 2 + 1) {
+        assert!(state.players[0].inventory.try_fire(WeaponType::Flechette));
+    }
+    observe(&mut state, &bot, 2);
+    assert!(
+        state.players[0].inventory.reloading(),
+        "below half magazine out of combat triggers a proactive reload"
+    );
+}
+
+#[test]
+fn bot_switches_target_to_close_visible_attacker() {
+    let (mut state, bot) = pair(43);
+    let close_id = Uuid::from_u128(303);
+    state.add_player(close_id, "Rusher".into(), Role::Human);
+    open_ground(&mut state, &[30.0, 7.0]);
+    state.players[2].x = state.players[0].x + 7.0;
+    state.players[2].z = state.players[0].z;
+    state.players[2].y = state.players[0].y;
+    let far_id = state.players[1].id;
+    // Initially only the far target is alive and seen.
+    state.players[2].hp = 0;
+    observe_for(&mut state, &bot, 0..6);
+    assert_eq!(state.players[0].bot_senses.target.unwrap().id, far_id);
+    // The close attacker enters sight and lands a hit.
+    state.players[2].hp = 100;
+    let close_feet = [state.players[2].x, 0.0, state.players[2].z];
+    state.players[0].bot_senses.hurt_by(close_id, close_feet, 6);
+    observe_for(&mut state, &bot, 6..10);
+    assert_eq!(
+        state.players[0].bot_senses.target.unwrap().id,
+        close_id,
+        "a closer visible attacker breaks tunnel vision on a distant target"
+    );
+}
+
+#[test]
+fn upper_rungs_counter_strafe_and_dodge_when_grounded_and_clear() {
+    let (mut state, base) = pair(44);
+    // Pick a spot with open ground both ahead and laterally for a 3 m dodge.
+    let arena = state.current_arena().into_owned();
+    let mut spot = None;
+    for x in (-20..=20).step_by(2).map(|v| v as f32) {
+        for z in (-20..=20).step_by(2).map(|v| v as f32) {
+            state.players[0].x = x;
+            state.players[0].z = z;
+            state.players[0].y = arena.support_height(x, z, 3.0) + PLAYER_FLOOR_Y;
+            state.players[1].x = x + 18.0;
+            state.players[1].z = z;
+            state.players[1].y = arena.support_height(x + 18.0, z, 3.0) + PLAYER_FLOOR_Y;
+            let clear_ahead = crate::combat::line_of_sight(
+                fighter_eye(&state.players[0]),
+                fighter_chest(&state.players[1]),
+                &arena.solids,
+            );
+            let clear_side = super::super::lateral_clear(
+                &state,
+                &state.players[0],
+                -std::f32::consts::FRAC_PI_2,
+                3.0,
+            ) && super::super::lateral_clear(
+                &state,
+                &state.players[0],
+                std::f32::consts::FRAC_PI_2,
+                3.0,
+            );
+            if clear_ahead && clear_side {
+                spot = Some((x, z));
+                break;
+            }
+        }
+        if spot.is_some() {
+            break;
+        }
+    }
+    assert!(spot.is_some(), "arena has an open spot for dodge testing");
+    state.players[0].yaw = 0.0;
+    state.players[0].inventory = full_bag(&[WeaponType::Rail, WeaponType::Flechette]);
+    state.players[0].weapon = WeaponType::Rail;
+    let pro = base.clone().with_skill(BotSkill::NoCrumbs);
+    observe_for(&mut state, &pro, 0..12);
+    // Align facing so the shot is ready to fire and NoCrumbs crouch-strafes.
+    state.players[0].yaw = 0.0;
+    let settled = pro.intent(&state).action;
+    assert!(
+        settled.duck,
+        "NoCrumbs crouch-strafes to zero movement cone when lining up a Rail shot"
+    );
+    assert!(
+        !settled.dodge,
+        "NoCrumbs never dodges airborne while ready to fire"
+    );
+    // During post-shot cooldown after taking a hit, NoCrumbs weaves and dodges safely.
+    state.players[0].fire_cooldown = 8;
+    let enemy_id = state.players[1].id;
+    let enemy_feet = [state.players[1].x, 0.0, state.players[1].z];
+    state.players[0]
+        .bot_senses
+        .hurt_by(enemy_id, enemy_feet, 12);
+    let evading = pro.intent(&state).action;
+    assert!(
+        evading.left || evading.right,
+        "NoCrumbs strafes during cooldown"
+    );
+    assert!(evading.dodge, "NoCrumbs ground-dodges on clear ground");
+    // Tourist never dodges.
+    let tourist = base.with_skill(BotSkill::Tourist);
+    let calm = tourist.intent(&state).action;
+    assert!(!calm.dodge);
+}
