@@ -368,12 +368,12 @@ impl GameState {
             } else {
                 (0, 0, false)
             };
+            if contact || hp + armor > 0 {
+                connect = true;
+            }
+            hp_total += hp;
+            armor_total += armor;
             if target != owner {
-                if contact || hp + armor > 0 {
-                    connect = true;
-                }
-                hp_total += hp;
-                armor_total += armor;
                 kills += u64::from(died);
             }
             if hp + armor > 0 {

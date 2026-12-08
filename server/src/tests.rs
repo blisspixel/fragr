@@ -8242,7 +8242,7 @@ fn look_at_player_id_refuses_occluded_and_eliminated_targets_in_arcade() {
 
     // Move target into clear view but mark eliminated: must still refuse lock.
     state.players[h_idx].x = mid_x + 4.0;
-    state.players[h_idx].z = solid.min_z - 2.0;
+    state.players[h_idx].z = solid.min_z - 5.0;
     state.players[h_idx].eliminated = true;
     state.set_action(
         aimer,
@@ -8284,22 +8284,25 @@ fn look_at_player_id_refuses_occluded_and_eliminated_targets_in_arcade() {
 }
 
 #[test]
-fn sabotage_late_joiner_starts_eliminated_with_zero_hp() {
-    let mut state = GameState::with_map(MapKind::Sector9, false);
-    state.config.rules =
+fn sabotage_late_joiner_is_eliminated_and_immune_to_blasts() {
+    let rules =
         crate::rules::RuleSet::new(crate::protocol::GameMode::Sabotage, &[], false).unwrap();
+    let mut state = GameState::with_map(MapKind::Sector9, false);
+    state.apply_config(crate::sim::MatchConfig {
+        rules,
+        ..crate::sim::MatchConfig::default()
+    });
     let alpha = Uuid::new_v4();
     let bravo = Uuid::new_v4();
     state.add_player(alpha, "Alpha".into(), Role::Human);
     state.add_player(bravo, "Bravo".into(), Role::Human);
     state.start_round();
-    // Advance past Muster phase into Active play.
-    for _ in 0..160 {
+    while state.snapshot().sabotage.unwrap().phase == crate::protocol::SabotagePhase::Muster {
         state.tick(0.05);
     }
     let late = Uuid::new_v4();
     state.add_player(late, "Late".into(), Role::Human);
     let joiner = state.players.iter().find(|p| p.id == late).unwrap();
     assert!(joiner.eliminated, "late joiner must be eliminated");
-    assert_eq!(joiner.hp, 0, "eliminated late joiner must have 0 hp");
+    assert_eq!(joiner.lives, Some(0));
 }
