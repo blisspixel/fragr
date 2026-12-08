@@ -303,7 +303,14 @@ impl Navigator {
         }
         if advanced && action.look_at.is_none() {
             if let Some(point) = self.points.front() {
-                action.yaw = Some((point[2] - me.from.z).atan2(point[0] - me.from.x));
+                let path_yaw = (point[2] - me.from.z).atan2(point[0] - me.from.x);
+                if action.pitch.is_some() {
+                    if let Some(look_yaw) = action.yaw {
+                        project_move_keys(&mut action, path_yaw, look_yaw);
+                    }
+                } else {
+                    action.yaw = Some(path_yaw);
+                }
             }
         }
         if !(action.forward || action.back || action.left || action.right) || action.jump {
@@ -706,6 +713,11 @@ impl Navigator {
         }
         self.last_position = Some(from);
         self.last_tick = tick;
+        // Preserve explicit 3D combat aim (`yaw` + `pitch`) both when walking
+        // to a non-combat destination (pad/flag/capture point) AND when
+        // detouring around waist-high cover or ledges with a visible combat
+        // target in sight. Occluded combat goals (`goal.combat && !visible`)
+        // still clear fire and steer along the route.
         let visible = goal.combat
             && line_of_sight(
                 [from[0], from[1] + EYE_HEIGHT, from[2]],
@@ -716,7 +728,11 @@ impl Navigator {
                 ],
                 visibility,
             );
-        action.fire &= visible;
+        let preserve_aim =
+            (visible || !goal.combat) && action.yaw.is_some() && action.pitch.is_some();
+        if !preserve_aim {
+            action.fire &= visible;
+        }
         if visible && !action.forward {
             self.points.clear();
             return action;
@@ -773,8 +789,9 @@ impl Navigator {
                 VecDeque::new()
             };
         }
+        let near_radius = if preserve_aim { 0.85 } else { 0.3 };
         while let Some(&point) = self.points.front() {
-            let near = distance(from, point) < 0.3 && (from[1] - point[1]).abs() < 0.1;
+            let near = distance(from, point) < near_radius && (from[1] - point[1]).abs() < 0.1;
             let can_continue = self.points.get(1).is_none_or(|next| {
                 world.walkable(from, *next) && Navigation::obstacle_clear(from, *next, &obstacles)
             });
@@ -784,18 +801,48 @@ impl Navigator {
             self.points.pop_front();
         }
         if let Some(point) = self.points.front() {
-            action.forward = true;
-            action.back = false;
-            action.left = false;
-            action.right = false;
-            action.turn_left = false;
-            action.turn_right = false;
-            action.look_at = None;
-            action.yaw = Some((point[2] - from[2]).atan2(point[0] - from[0]));
-            action.fire = false;
+            let path_yaw = (point[2] - from[2]).atan2(point[0] - from[0]);
+            if preserve_aim {
+                if let Some(look_yaw) = action.yaw {
+                    project_move_keys(&mut action, path_yaw, look_yaw);
+                }
+                action.turn_left = false;
+                action.turn_right = false;
+                action.look_at = None;
+            } else {
+                action.forward = true;
+                action.back = false;
+                action.left = false;
+                action.right = false;
+                action.turn_left = false;
+                action.turn_right = false;
+                action.look_at = None;
+                action.yaw = Some(path_yaw);
+                action.fire = false;
+            }
+        } else if preserve_aim
+            && (action.forward || action.back || action.left || action.right)
+            && distance(from, destination) >= 0.3
+        {
+            if let Some(look_yaw) = action.yaw {
+                let path_yaw = (destination[2] - from[2]).atan2(destination[0] - from[0]);
+                project_move_keys(&mut action, path_yaw, look_yaw);
+            }
         }
         action
     }
+}
+
+/// Map a desired world travel heading `path_yaw` onto the nearest 8-way
+/// movement keys in the fighter's current `look_yaw` frame so bots can walk
+/// their route while aiming and firing elsewhere.
+fn project_move_keys(action: &mut Action, path_yaw: f32, look_yaw: f32) {
+    const OCTANT: f32 = 0.382_683_43; // sin(pi / 8)
+    let rel = crate::movement::normalize_yaw(path_yaw - look_yaw);
+    action.forward = rel.cos() > OCTANT;
+    action.back = rel.cos() < -OCTANT;
+    action.right = rel.sin() > OCTANT;
+    action.left = rel.sin() < -OCTANT;
 }
 
 fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
@@ -1752,5 +1799,75 @@ mod tests {
             serde_json::to_value(jump).unwrap()
         );
         assert!(nav.avoidance_motion.is_none());
+    }
+
+    #[test]
+    fn non_combat_navigation_preserves_combat_aim_and_projects_movement_keys() {
+        let open = Navigation::new(Arena {
+            half: 12.0,
+            solids: vec![],
+        })
+        .unwrap();
+        let mut nav = Navigator::default();
+        let from = [0.5, 0.0, 0.5];
+        // Destination is due south (+z, angle +pi/2) while combat aim looks
+        // due east (+x, angle 0.0). Moving right in look_yaw=0 walks +z.
+        let goal = NavigationGoal {
+            feet: [0.5, 0.0, 8.5],
+            combat: false,
+        };
+        let action = Action {
+            forward: true,
+            yaw: Some(0.0),
+            pitch: Some(-0.05),
+            fire: true,
+            ..Default::default()
+        };
+        let steered = nav.steer(&open, from, goal, action, 1, true);
+        assert_eq!(steered.yaw, Some(0.0), "keep combat yaw while routing");
+        assert_eq!(
+            steered.pitch,
+            Some(-0.05),
+            "keep combat pitch while routing"
+        );
+        assert!(steered.fire, "keep combat fire while routing to a pad/flag");
+        assert!(steered.right && !steered.left && !steered.forward && !steered.back);
+
+        // Detouring around waist-high cover toward a VISIBLE combat target also
+        // keeps combat aim and fire intact instead of looking away.
+        let low_cover = Navigation::new(Arena {
+            half: 12.0,
+            solids: vec![Solid::from_center_top(0.0, 0.0, 0.6, 2.0, 0.9)],
+        })
+        .unwrap();
+        let mut combat_nav = Navigator::default();
+        let combat_goal = NavigationGoal {
+            feet: [4.5, 0.0, 0.5],
+            combat: true,
+        };
+        let combat_action = Action {
+            forward: true,
+            yaw: Some(0.0),
+            pitch: Some(-0.02),
+            fire: true,
+            ..Default::default()
+        };
+        let detour = combat_nav.steer(
+            &low_cover,
+            [-4.5, 0.0, 0.5],
+            combat_goal,
+            combat_action,
+            1,
+            true,
+        );
+        assert_eq!(
+            detour.yaw,
+            Some(0.0),
+            "keep combat yaw over waist-high cover"
+        );
+        assert!(
+            detour.fire,
+            "keep firing over waist-high cover while detouring"
+        );
     }
 }

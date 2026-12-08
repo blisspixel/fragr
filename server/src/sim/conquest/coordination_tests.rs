@@ -493,11 +493,16 @@ fn ordinary_movement_contests_then_neutralizes_and_captures_after_withdrawal() {
     );
 }
 
-fn clear_sensed_defender(
+fn clear_sensed_defender(session: crate::session::GameSession) -> crate::protocol::PlayerRecord {
+    clear_sensed_defender_from(session, [-90.0, 3.0, 65.0])
+}
+
+fn clear_sensed_defender_from(
     mut session: crate::session::GameSession,
+    start: [f32; 3],
 ) -> crate::protocol::PlayerRecord {
     let id = session.bots[0].player_id;
-    position(&mut session.state, id, [-90.0, 3.0, 65.0]);
+    position(&mut session.state, id, start);
     session.state.players[0].team = Some(Team::Union);
     session.state.players[0].yaw = std::f32::consts::PI;
     session.state.players[0].pitch = 0.0;
@@ -677,12 +682,12 @@ fn sensed_ordinary_attacks_clear_a_defender_then_finish_both_capture_stages() {
 
 #[test]
 fn retained_identity_head_blasts_still_finish_both_capture_stages() {
-    // Chosen again for the fighter model: identity steers sensed aim, and
-    // this one opens with Scatter blasts to the head. Locational damage gives
-    // a Scatter pellet 5/4 on the head, so a head blast is no longer a
-    // one-shot kill (it was 2x before): two blasts finish the defender.
+    // Bots now fire while approaching an objective instead of holding fire
+    // until point-blank, so start this Scatter head-blast check inside close
+    // range (6.5 m) where Scatter is chosen. Locational damage gives a Scatter
+    // pellet 5/4 on the head, so two head blasts finish the defender.
     let id = Uuid::from_u128(0xb56644a2_130f_41d8_b221_8f37b87f0000);
-    let record = clear_sensed_defender(session_with_first_id(1, id));
+    let record = clear_sensed_defender_from(session_with_first_id(1, id), [-98.5, 3.0, 65.0]);
     assert_eq!(record.player_id, id);
     assert_eq!(record.total.attacks(), 2);
     let shot = record.total.weapon(crate::protocol::WeaponType::Scatter);
