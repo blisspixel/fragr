@@ -67,6 +67,7 @@ var history: Array[Dictionary] = []
 var _pending: Dictionary = {}
 var _best: Dictionary = {}
 var _best_measure: Dictionary = {}
+var _frame_us_by_tier: Dictionary = {}
 var _lowest_fail: int = 99
 var _extras: int = 0
 var _extra_for: String = ""
@@ -214,10 +215,21 @@ func record(measure: Dictionary) -> void:
 		return
 	var scored: Dictionary = measure.duplicate()
 	if _extra_for == key and not _first_window.is_empty():
-		scored["low_1_count_fps"] = (float(_first_window.get("low_1_count_fps", 0.0)) + low) * 0.5
+		var first_us: Array = _first_window.get("frame_us", []) as Array
+		var second_us: Array = measure.get("frame_us", []) as Array
+		var pooled_extra: float = FrameStats.pooled_low_1_count_fps(first_us, second_us)
+		if pooled_extra > 0.0:
+			var combined_us: Array = first_us.duplicate()
+			combined_us.append_array(second_us)
+			scored["frame_us"] = combined_us
+			scored["low_1_count_fps"] = pooled_extra
+		else:
+			scored["low_1_count_fps"] = (float(_first_window.get("low_1_count_fps", 0.0)) + low) * 0.5
 		scored["over_50_count"] = int(_first_window.get("over_50_count", 0)) + int(measure.get("over_50_count", 0))
 		_first_window = {}
 		_extra_for = ""
+	if str(candidate["kind"]) == "tier" and int(candidate["render_scale"]) == start_scale and scored.has("frame_us"):
+		_frame_us_by_tier[int(candidate["tier"])] = (scored["frame_us"] as Array).duplicate()
 	var good: bool = passes(scored)
 	history.append(_row(candidate, scored, "passed" if good else "below the line"))
 	match str(candidate["kind"]):
@@ -350,9 +362,10 @@ func _after_floor(candidate: Dictionary, measure: Dictionary, good: bool) -> voi
 	_next_floor()
 
 ## Measure the choice again for longer. Two windows more than VARIANCE apart
-## are labelled variable and the lower figure is kept; a choice whose lower
-## figure no longer passes drops one tier (once), unless the processor is the
-## limit and a lower tier would not help.
+## are labelled variable; when both windows supply frame intervals, the 1% low
+## is pooled over all frames from both windows (#627) instead of taking the
+## noisier lower-of-two figure. A choice that no longer passes drops one tier
+## (once), unless the processor is the limit and a lower tier would not help.
 func _begin_confirm() -> void:
 	phase = "confirm"
 	var chosen: Dictionary = _best.duplicate()
@@ -369,19 +382,23 @@ func _after_confirm(candidate: Dictionary, measure: Dictionary) -> void:
 	var high: float = maxf(first, second)
 	if high > 0.0 and absf(first - second) / high > VARIANCE:
 		variable = true
-	var lower: float = minf(first, second)
+	var pooled: float = FrameStats.pooled_low_1_count_fps(
+		_best_measure.get("frame_us", []) as Array,
+		measure.get("frame_us", []) as Array,
+	)
+	var effective: float = pooled if pooled > 0.0 else minf(first, second)
 	var over: int = maxi(int(_best_measure.get("over_50_count", 0)), int(measure.get("over_50_count", 0)))
-	var holds: bool = lower >= threshold and over == 0
+	var holds: bool = effective >= threshold and over == 0
 	var was_passing: bool = passes(_best_measure)
 	if was_passing and not holds and not _confirm_drop_done and not tier_pinned and int(candidate["tier"]) > min_tier \
-			and limiter != "cpu" and (fragile or lower < float(target)):
+			and limiter != "cpu" and (fragile or effective < float(target)):
 		_confirm_drop_done = true
 		var lower_tier: int = int(candidate["tier"]) - 1
 		_best = _candidate(lower_tier, start_scale, start_height, "best")
 		_best_measure = _measured(lower_tier)
 		_begin_confirm()
 		return
-	final_low_1 = lower
+	final_low_1 = effective
 	passed = holds
 	if limiter.is_empty():
 		limiter = "none" if int(_best["tier"]) >= max_tier else "gpu"
@@ -393,7 +410,10 @@ func _measured(tier: int) -> Dictionary:
 		var row: Dictionary = history[index]
 		var candidate: Dictionary = row["candidate"]
 		if int(candidate["tier"]) == tier and int(candidate["render_scale"]) == start_scale and str(candidate["kind"]) == "tier":
-			return {"low_1_count_fps": row["low_1_count_fps"], "over_50_count": row["over_50_count"]}
+			var found: Dictionary = {"low_1_count_fps": row["low_1_count_fps"], "over_50_count": row["over_50_count"]}
+			if _frame_us_by_tier.has(tier):
+				found["frame_us"] = (_frame_us_by_tier[tier] as Array).duplicate()
+			return found
 	return {}
 
 func _finish() -> void:

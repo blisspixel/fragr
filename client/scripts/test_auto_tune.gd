@@ -144,6 +144,27 @@ func _search() -> void:
 	result = steady.result()
 	_check(bool(result["variable"]) and int(result["tier"]) == RenderQuality.MEDIUM and is_equal_approx(float(result["low_1_count_fps"]), 64.0), "a desktop above its target keeps the tier and reports the lower figure")
 
+	# When both score and confirm windows supply frame_us, _after_confirm pools
+	# all frames across both windows instead of taking the noisier lower-of-two (#627).
+	var score_us: Array = []
+	for _i: int in range(99):
+		score_us.append(12500) # 80 fps steady
+	score_us.append(14286) # 70 fps single worst frame -> 70 fps 1% low
+	var confirm_us: Array = []
+	for _i: int in range(99):
+		confirm_us.append(12500)
+	confirm_us.append(16667) # single 60 fps spike -> confirm 1% low alone is 60 fps, pooled 200-frame 1% low is ~64.6 fps
+	var score_dict: Dictionary = m(70.0, 10.0, 0.9)
+	score_dict["frame_us"] = score_us
+	var confirm_dict: Dictionary = m(60.0, 10.0, 0.9)
+	confirm_dict["frame_us"] = confirm_us
+	var pooled_expected: float = FrameStats.pooled_low_1_count_fps(score_us, confirm_us)
+	var pooled_tune: AutoTune = tuner(RenderQuality.MEDIUM)
+	drive(pooled_tune, {"Medium": score_dict, "High": m(50.0, 15.0, 0.95), "Medium confirm": confirm_dict})
+	var pooled_res: Dictionary = pooled_tune.result()
+	_check(pooled_expected > 60.0 and is_equal_approx(float(pooled_res["low_1_count_fps"]), pooled_expected),
+		"pooled confirm keeps the combined-window 1%% low (%.2f vs %.2f)" % [float(pooled_res["low_1_count_fps"]), pooled_expected])
+
 	# A result near the line earns one more window and the mean decides.
 	var near: AutoTune = tuner(RenderQuality.HIGH)
 	seen = drive(near, {"High": [m(67.0, 10.0, 0.9), m(70.0, 10.0, 0.9)], "Ultra": m(40.0, 16.0, 0.95), "High confirm": m(69.0, 10.0, 0.9)})

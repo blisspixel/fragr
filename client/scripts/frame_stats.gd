@@ -123,6 +123,30 @@ static func _percentile(sorted: PackedFloat32Array, percent: float) -> float:
 static func low_1_count_fps(sorted: PackedFloat32Array) -> float:
 	return _invert(_worst_count_mean(sorted, 100)) if not sorted.is_empty() else 0.0
 
+## Pooled 1% low across two scored windows' microsecond frame arrays (#627).
+## Returns 0.0 if either window has no positive frame intervals.
+static func pooled_low_1_count_fps(first_us: Array, second_us: Array) -> float:
+	if first_us.is_empty() or second_us.is_empty():
+		return 0.0
+	var combined: PackedFloat32Array = PackedFloat32Array()
+	combined.resize(first_us.size() + second_us.size())
+	var written: int = 0
+	for value: Variant in first_us:
+		var us: int = int(value)
+		if us > 0:
+			combined[written] = float(us) / 1000000.0
+			written += 1
+	for value: Variant in second_us:
+		var us: int = int(value)
+		if us > 0:
+			combined[written] = float(us) / 1000000.0
+			written += 1
+	if written == 0:
+		return 0.0
+	combined.resize(written)
+	combined.sort()
+	return low_1_count_fps(combined)
+
 static func _worst_count_mean(sorted: PackedFloat32Array, divisor: int) -> float:
 	var take: int = maxi(1, ceili(float(sorted.size()) / float(divisor)))
 	var total: float = 0.0

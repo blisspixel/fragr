@@ -36,8 +36,9 @@ pub mod traffic;
 
 /// Ticks per second of the authoritative loop.
 pub const TICKS_PER_SECOND: f64 = 20.0;
-/// A death this soon after a spawn counts as a spawn death.
-pub const SPAWN_DEATH_WINDOW_TICKS: u64 = 40;
+/// A death this soon after a spawn counts as a spawn death (3 s, matching
+/// `fun_metrics::SPAWN_DEATH_TICKS` and the 1.0 bar).
+pub const SPAWN_DEATH_WINDOW_TICKS: u64 = localexception_server::fun_metrics::SPAWN_DEATH_TICKS;
 /// Bound additional CTF diagnostic storage independently of match duration.
 const MAX_CARRY_EPISODES: usize = 256;
 /// The authoritative flag touch radius is 2.5 world units.

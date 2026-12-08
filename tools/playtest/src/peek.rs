@@ -42,6 +42,10 @@ use uuid::Uuid;
 pub const PEEK_SCHEMA: u32 = 1;
 /// The round trips the probe covers by default.
 pub const RTTS_MS: [u32; 4] = [0, 50, 100, 150];
+/// Default one-way jitter rows (ms): clean link and a small real-world jitter (#626).
+pub const JITTERS_MS: [u32; 2] = [0, 5];
+/// Maximum one-way jitter (ms) gated at the 50 ms round-trip target (#626).
+pub const JITTER_GATE_MS: u32 = 5;
 /// The gate: under 150 ms at a 50 ms round trip.
 pub const TARGET_MS: f64 = 150.0;
 const FRAME_USEC: i64 = 16_667;
@@ -440,22 +444,25 @@ pub async fn run_row(
 pub async fn run(
     map: MapKind,
     rtts: &[u32],
-    jitter_ms: u32,
+    jitters: &[u32],
     trials: u32,
     seed: u64,
 ) -> Result<PeekReport, Error> {
     let mut rows = Vec::new();
-    for &rtt in rtts {
-        rows.push(
-            run_row(
-                map,
-                rtt,
-                jitter_ms,
-                trials,
-                seed.wrapping_add(u64::from(rtt)),
-            )
-            .await?,
-        );
+    for &jitter_ms in jitters {
+        for &rtt in rtts {
+            rows.push(
+                run_row(
+                    map,
+                    rtt,
+                    jitter_ms,
+                    trials,
+                    seed.wrapping_add(u64::from(rtt))
+                        .wrapping_add(u64::from(jitter_ms).wrapping_mul(1_009)),
+                )
+                .await?,
+            );
+        }
     }
     Ok(PeekReport {
         schema: PEEK_SCHEMA,
@@ -465,21 +472,22 @@ pub async fn run(
     })
 }
 
-/// Problems for `--assert`: the 50 ms row's mean over the target, or rows
-/// that measured too few peeks to say anything.
+/// Problems for `--assert`: the 50 ms rows (at 0 and small jitter up to
+/// `JITTER_GATE_MS`) whose mean exceeds the target, or rows that measured too
+/// few peeks to say anything.
 pub fn check(report: &PeekReport) -> Vec<String> {
     let mut problems = Vec::new();
     for row in &report.rows {
         if row.measured * 2 < row.trials {
             problems.push(format!(
-                "{} ms: measured {} of {} peeks",
-                row.rtt_ms, row.measured, row.trials
+                "{} ms ({} ms jitter): measured {} of {} peeks",
+                row.rtt_ms, row.jitter_ms, row.measured, row.trials
             ));
         }
-        if row.rtt_ms == 50 && row.jitter_ms == 0 && row.mean_ms >= TARGET_MS {
+        if row.rtt_ms == 50 && row.jitter_ms <= JITTER_GATE_MS && row.mean_ms >= TARGET_MS {
             problems.push(format!(
-                "peeker's advantage at 50 ms round trip is {:.0} ms, target under {TARGET_MS:.0}",
-                row.mean_ms
+                "peeker's advantage at 50 ms round trip ({} ms jitter) is {:.0} ms mean (p95 {:.0} ms), target under {TARGET_MS:.0}",
+                row.jitter_ms, row.mean_ms, row.p95_ms
             ));
         }
     }
@@ -547,22 +555,42 @@ mod tests {
             schema: PEEK_SCHEMA,
             seed: 1,
             map: "x".into(),
-            rows: vec![PeekRow {
-                rtt_ms: 50,
-                jitter_ms: 0,
-                trials: 10,
-                measured: 2,
-                p50_ms: 160.0,
-                mean_ms: 160.0,
-                p95_ms: 170.0,
-                max_ms: 170.0,
-                mean_buffer_ms: 60.0,
-                before_mean_ms: 200.0,
-                before_p95_ms: 210.0,
-                starved_frames: 0,
-            }],
+            rows: vec![
+                PeekRow {
+                    rtt_ms: 50,
+                    jitter_ms: 0,
+                    trials: 10,
+                    measured: 2,
+                    p50_ms: 160.0,
+                    mean_ms: 160.0,
+                    p95_ms: 170.0,
+                    max_ms: 170.0,
+                    mean_buffer_ms: 60.0,
+                    before_mean_ms: 200.0,
+                    before_p95_ms: 210.0,
+                    starved_frames: 0,
+                },
+                PeekRow {
+                    rtt_ms: 50,
+                    jitter_ms: JITTER_GATE_MS,
+                    trials: 10,
+                    measured: 10,
+                    p50_ms: 152.0,
+                    mean_ms: 155.0,
+                    p95_ms: 181.0,
+                    max_ms: 185.0,
+                    mean_buffer_ms: 67.0,
+                    before_mean_ms: 184.0,
+                    before_p95_ms: 205.0,
+                    starved_frames: 0,
+                },
+            ],
         };
-        assert_eq!(check(&report).len(), 2);
+        let problems = check(&report);
+        assert_eq!(problems.len(), 3, "{problems:?}");
+        assert!(problems
+            .iter()
+            .any(|p| p.contains("5 ms jitter") && p.contains("p95 181 ms")));
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
