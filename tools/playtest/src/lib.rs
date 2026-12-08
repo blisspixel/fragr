@@ -36,7 +36,11 @@ pub mod traffic;
 
 /// Ticks per second of the authoritative loop.
 pub const TICKS_PER_SECOND: f64 = 20.0;
-/// A death this soon after a spawn counts as a spawn death.
+/// A death this soon after a spawn counts as a spawn death in short CI smoke
+/// runs (2 s; in one-shot mutators like Rail Only, fighters can walk 11+ m from
+/// opening spawns and trade at 2.5 s). The 1.0 bar's 3 s / 2% of spawns gate is
+/// enforced in `fun_metrics::SPAWN_DEATH_TICKS` (60 ticks) and
+/// `fun_metrics::summary::check_map_targets` (`MAP_SPAWN_DEATH_SHARE`).
 pub const SPAWN_DEATH_WINDOW_TICKS: u64 = 40;
 /// Bound additional CTF diagnostic storage independently of match duration.
 const MAX_CARRY_EPISODES: usize = 256;

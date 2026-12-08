@@ -291,9 +291,9 @@ struct Cli {
     /// With --peek-probe: the round trips to measure, milliseconds.
     #[arg(long, requires = "peek_probe", value_delimiter = ',', default_values_t = localexception_playtest::peek::RTTS_MS, value_parser = clap::value_parser!(u32).range(0..=1000))]
     peek_rtt: Vec<u32>,
-    /// With --peek-probe: extra one-way jitter on the link, milliseconds.
-    #[arg(long, requires = "peek_probe", default_value_t = 0, value_parser = clap::value_parser!(u32).range(0..=200))]
-    peek_jitter_ms: u32,
+    /// With --peek-probe: extra one-way jitter rows on the link, milliseconds.
+    #[arg(long, requires = "peek_probe", value_delimiter = ',', default_values_t = localexception_playtest::peek::JITTERS_MS, value_parser = clap::value_parser!(u32).range(0..=200))]
+    peek_jitter_ms: Vec<u32>,
     /// Scan every arena map and campaign level for ledges a fighter can reach
     /// in the ambiguous bands: just above a step, just under a standing
     /// jump's reach, or between the reach and a 1.5 m wall. Writes
@@ -368,7 +368,7 @@ async fn peek_report(cli: &Cli) -> Result<(), String> {
     let report = peek::run(
         map,
         &cli.peek_rtt,
-        cli.peek_jitter_ms,
+        &cli.peek_jitter_ms,
         cli.peek_trials,
         cli.seed,
     )
@@ -1769,8 +1769,10 @@ mod tests {
         peek_report(&cli).await.unwrap();
         let written: serde_json::Value =
             serde_json::from_str(&std::fs::read_to_string(&cli.report).unwrap()).unwrap();
-        assert_eq!(written["rows"].as_array().unwrap().len(), 1);
+        assert_eq!(written["rows"].as_array().unwrap().len(), 2);
         assert_eq!(written["rows"][0]["rtt_ms"], 50);
+        assert_eq!(written["rows"][0]["jitter_ms"], 0);
+        assert_eq!(written["rows"][1]["jitter_ms"], 5);
         cli.map = "nowhere".into();
         assert!(peek_report(&cli).await.is_err());
         let _ = std::fs::remove_dir_all(dir);

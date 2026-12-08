@@ -170,6 +170,10 @@ pub struct ScenarioReport {
 pub const MAP_FRAGS_PER_MINUTE: f64 = 10.0;
 pub const MAP_LEAD_CHANGES: f64 = 3.0;
 pub const MAP_TOP_GUN_SHARE: f64 = 0.45;
+/// Median seconds from first hit to kill in deathmatch modes (1.0 bar Fights row).
+pub const MAP_MEDIAN_KILL_SECONDS: (f64, f64) = (0.8, 1.5);
+/// Share of spawns dying within 3 s (`SPAWN_DEATH_TICKS`), at most (1.0 bar Power and pacing row).
+pub const MAP_SPAWN_DEATH_SHARE: f64 = 0.02;
 /// A Duel finds its fight on every map (#517): one frag a minute between two.
 pub const MAP_DUEL_FRAGS_PER_MINUTE: f64 = 1.0;
 /// Median seconds from a spawn to the first landed shot either way in the
@@ -177,6 +181,21 @@ pub const MAP_DUEL_FRAGS_PER_MINUTE: f64 = 1.0;
 pub const MAP_CONTACT_SECONDS: (f64, f64) = (6.0, 15.0);
 /// Moving windows that dither, at most (`sight::DitherTracker`).
 pub const MAP_DITHER_SHARE: f64 = 0.05;
+
+/// 95% Wilson score upper bound for a binomial proportion (`hits / total`).
+fn wilson_upper_95(hits: u64, total: u64) -> f64 {
+    if total == 0 {
+        return 0.0;
+    }
+    let n = total as f64;
+    let p = (hits.min(total) as f64) / n;
+    let z = 1.959_963_984_540_054;
+    let z2 = z * z;
+    let denom = 1.0 + z2 / n;
+    let center = p + z2 / (2.0 * n);
+    let half = z * ((p * (1.0 - p) + z2 / (4.0 * n)) / n).sqrt();
+    ((center + half) / denom).min(1.0)
+}
 
 impl ScenarioReport {
     /// The gun that fired the most shots and its share.
@@ -186,6 +205,25 @@ impl ScenarioReport {
             .fold((String::new(), 0.0), |best, (gun, share)| {
                 if *share > best.1 {
                     (gun.clone(), *share)
+                } else {
+                    best
+                }
+            })
+    }
+
+    /// The gun that landed the most frags and its share of frags.
+    pub fn top_kill_gun(&self) -> (String, f64) {
+        let sum: u64 = self.frag_weapons.values().copied().sum();
+        let total = self.frags.max(sum);
+        if total == 0 {
+            return (String::new(), 0.0);
+        }
+        self.frag_weapons
+            .iter()
+            .fold((String::new(), 0.0), |best, (gun, count)| {
+                let s = share(*count, total);
+                if s > best.1 {
+                    (gun.clone(), s)
                 } else {
                     best
                 }
@@ -327,14 +365,46 @@ pub fn check_map_targets(row: &ScenarioReport, mode: GameMode) -> Vec<String> {
             MAP_DITHER_SHARE * 100.0
         ));
     }
-    let (gun, share) = row.top_gun();
-    if share >= MAP_TOP_GUN_SHARE {
+    let (gun, shot_share) = row.top_gun();
+    if shot_share >= MAP_TOP_GUN_SHARE {
         misses.push(format!(
             "{}: {gun} fires {:.0} percent of shots, want under {:.0}",
             row.scenario,
-            share * 100.0,
+            shot_share * 100.0,
             MAP_TOP_GUN_SHARE * 100.0
         ));
+    }
+    let (kill_gun, kill_share) = row.top_kill_gun();
+    if kill_share >= MAP_TOP_GUN_SHARE {
+        misses.push(format!(
+            "{}: {kill_gun} lands {:.0} percent of kills, want under {:.0}",
+            row.scenario,
+            kill_share * 100.0,
+            MAP_TOP_GUN_SHARE * 100.0
+        ));
+    }
+    let kill_s = row.time_to_kill_s.median;
+    if matches!(mode, GameMode::Ffa | GameMode::Tdm)
+        && row.time_to_kill_s.count > 0
+        && !(MAP_MEDIAN_KILL_SECONDS.0..=MAP_MEDIAN_KILL_SECONDS.1).contains(&kill_s)
+    {
+        misses.push(format!(
+            "{}: {kill_s:.2} s median kill time, want {:.1} to {:.1}",
+            row.scenario, MAP_MEDIAN_KILL_SECONDS.0, MAP_MEDIAN_KILL_SECONDS.1
+        ));
+    }
+    if row.spawns > 0 {
+        let rate = share(row.spawn_deaths, row.spawns);
+        let upper = wilson_upper_95(row.spawn_deaths, row.spawns);
+        if rate >= MAP_SPAWN_DEATH_SHARE {
+            misses.push(format!(
+                "{}: {:.1} percent of spawns die within 3 s (95% upper {:.1}%), want under {:.0}",
+                row.scenario,
+                rate * 100.0,
+                upper * 100.0,
+                MAP_SPAWN_DEATH_SHARE * 100.0
+            ));
+        }
     }
     misses
 }
@@ -595,7 +665,7 @@ mod tests {
             rounds: 1,
             live_ticks: 20 * 60,
             frags,
-            spawns: 20,
+            spawns: 100,
             spawn_deaths: 1,
             lead_changes: 4,
             ..MatchTally::default()
@@ -603,7 +673,11 @@ mod tests {
         *tally.shots.get_mut(WeaponType::Rail) = rail;
         *tally.shots.get_mut(WeaponType::Flechette) = (100 - rail) / 2;
         *tally.shots.get_mut(WeaponType::Scatter) = (100 - rail) / 2;
-        *tally.frag_weapons.get_mut(WeaponType::Rail) = frags / 2;
+        let rail_frags = if rail >= 50 { frags / 2 } else { frags / 3 };
+        *tally.frag_weapons.get_mut(WeaponType::Rail) = rail_frags;
+        *tally.frag_weapons.get_mut(WeaponType::Flechette) = (frags - rail_frags) / 2;
+        *tally.frag_weapons.get_mut(WeaponType::Scatter) =
+            frags - rail_frags - (frags - rail_frags) / 2;
         tally.time_to_kill_ticks.push(20);
         tally.respawn_to_hit_ticks.push(20 * 8);
         FunRecord {

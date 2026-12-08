@@ -24,8 +24,10 @@ func apply(snapshot: Dictionary) -> void:
 	if not state is Dictionary or not ConquestState.validation_error(snapshot).is_empty():
 		clear()
 		return
+	var seen: Dictionary = {}
 	for point: Dictionary in state.points:
 		var id: String = point.id
+		seen[id] = true
 		if not markers.has(id):
 			markers[id] = _marker(float(point.radius))
 			add_child(markers[id])
@@ -40,6 +42,12 @@ func apply(snapshot: Dictionary) -> void:
 		banner.position.y = pennant_height(point, int(state.get("capture_ticks", 160)))
 		var ring: MeshInstance3D = marker.get_node("Ring")
 		ring.material_override.albedo_color = Color(color, 0.65)
+	for existing_id: String in markers.keys():
+		if not seen.has(existing_id):
+			var stale: Node3D = markers[existing_id]
+			remove_child(stale)
+			stale.queue_free()
+			markers.erase(existing_id)
 
 func _marker(radius: float) -> Node3D:
 	var marker: Node3D = Node3D.new()

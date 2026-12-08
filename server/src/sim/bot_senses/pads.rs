@@ -78,11 +78,11 @@ fn sees_spot(state: &GameState, bot: &Player, feet: [f32; 3], y: f32) -> bool {
 
 impl PadMemory {
     /// A round start puts every pad back; a regular knows that much.
+    /// Mid-round dynamic pickups (such as Sabotage dropped weapons appended to
+    /// `state.pickups`) extend the table without wiping remembered pad clocks.
     fn sync(&mut self, state: &GameState) {
-        if self.round != Some(state.round_number) || self.beliefs.len() != state.pickups.len() {
-            if self.round != Some(state.round_number) {
-                self.drops.clear();
-            }
+        if self.round != Some(state.round_number) {
+            self.drops.clear();
             self.round = Some(state.round_number);
             self.beliefs = vec![
                 Belief {
@@ -91,6 +91,18 @@ impl PadMemory {
                 };
                 state.pickups.len()
             ];
+            return;
+        }
+        if self.beliefs.len() < state.pickups.len() {
+            self.beliefs.resize(
+                state.pickups.len(),
+                Belief {
+                    up: true,
+                    back_at: None,
+                },
+            );
+        } else if self.beliefs.len() > state.pickups.len() {
+            self.beliefs.truncate(state.pickups.len());
         }
     }
 
@@ -188,9 +200,11 @@ impl PadMemory {
         if pad.claim == SupplyClaim::Personal {
             return (pad.available && !bot.inventory.claimed(&pad.id)).then_some(0);
         }
-        let Some(belief) = self.beliefs.get(index).filter(|_| {
-            self.round == Some(state.round_number) && self.beliefs.len() == state.pickups.len()
-        }) else {
+        let Some(belief) = self
+            .beliefs
+            .get(index)
+            .filter(|_| self.round == Some(state.round_number))
+        else {
             // Nothing seen this round yet: every pad starts the round up.
             return Some(0);
         };

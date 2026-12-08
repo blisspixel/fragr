@@ -13,7 +13,7 @@ const MAX_READY_BYTES: int = 4096
 const PENDING_META: StringName = &"localexception_local_host_pending"
 const GAMEPLAY_VERSION: int = preload("res://scripts/net_client.gd").GAMEPLAY_VERSION
 ## Modes a desktop host can rotate, voting on the next map at the podium.
-const ROTATING_MODES: Array[String] = ["ffa", "tdm", "ctf"]
+const ROTATING_MODES: Array[String] = ["ffa", "tdm"]
 ## The rule bots' rungs, lowest first, as the server's --bot-skill takes them.
 const BOT_SKILLS: Array[String] = ["tourist", "walk-in", "regular", "headliner", "no-crumbs"]
 const DEFAULT_BOT_SKILL: String = "regular"
@@ -65,7 +65,7 @@ static func valid_settings(value: Variant) -> bool:
 		return false
 	if data["mode"] == "conquest" and data["map_id"] != 7:
 		return false
-	if data["mode"] == "ctf" and data["map_id"] not in [1, 3, 4]:
+	if data["mode"] == "ctf" and data["map_id"] not in [3, 4]:
 		return false
 	# A duel is two seats on Larak Lot: at most one bot beside you when
 	# fixed, two that give their seats up to people when automatic.

@@ -282,8 +282,9 @@ pub(crate) fn aim_zone(
 
 /// The rung's reaction after the observation, plus the staggered
 /// observation wait: 200 to 400 ms for a regular, never under 150 ms.
+/// Rotates the target salt so mutual same-tick sightings draw independently (#625).
 fn reaction_for(profile: &SkillProfile, bot: Uuid, target: Uuid, tick: u64) -> u64 {
-    let draw = mix(salt(bot) ^ salt(target) ^ tick) % (profile.reaction_spread + 1);
+    let draw = mix(salt(bot) ^ salt(target).rotate_left(29) ^ tick) % (profile.reaction_spread + 1);
     tick.saturating_add(
         profile
             .reaction_min
@@ -355,7 +356,7 @@ fn in_band_hysteresis(weapon: WeaponType, distance: f32) -> bool {
     match weapon {
         WeaponType::Scatter => distance < 9.5,
         WeaponType::Rocket => (ROCKET_BAND.0..=ROCKET_BAND.1 + 2.0).contains(&distance),
-        WeaponType::Rail => distance >= 18.0,
+        WeaponType::Rail => distance >= 10.5,
         WeaponType::Sniper => distance >= 26.0,
         WeaponType::Flechette => (4.0..=29.5).contains(&distance),
         WeaponType::Repeater => (4.0..=27.5).contains(&distance),
@@ -1309,8 +1310,14 @@ impl BotController {
             })
             .flatten()
             .filter(|plan| !visible || plan.timed || plan.arms || (hurt_disengage && plan.mend));
+        if let Some(evade) = self.evade_grenade_intent(state, bot, swap) {
+            return evade;
+        }
         if let Some(observed) = observation.filter(|_| supplied && appointment.is_none()) {
             if !observed.visible {
+                if let Some(flush) = self.cover_flush_grenade_intent(state, bot, observed, swap) {
+                    return flush;
+                }
                 let mut action = super::face_flag_goal(bot, observed.feet);
                 action.weapon_swap = swap;
                 if (observed.feet[0] - bot.x).hypot(observed.feet[2] - bot.z) < 1.5 {
@@ -1708,8 +1715,8 @@ impl BotController {
             let between_shots = bot.fire_cooldown >= 8 && bot.weapon != WeaponType::Scatter;
             let freshly_hit = state.tick < bot.bot_senses.flinch_until;
             let want_dodge = match profile.dodge_skill {
-                1 => (reloading || (between_shots && freshly_hit)) && distance <= 24.0,
-                2 => (reloading || between_shots) && freshly_hit && distance <= 26.0,
+                1 => (reloading || between_shots) && freshly_hit && distance <= 24.0,
+                2 => (reloading || (between_shots && freshly_hit)) && distance <= 26.0,
                 _ => (reloading || between_shots) && distance <= 28.0,
             };
             if grounded && want_dodge {
@@ -1725,6 +1732,137 @@ impl BotController {
             }
         }
         intent
+    }
+
+    /// Sidestep or ground-dodge away from a live visible grenade within blast
+    /// range (`4.5 m`) when the skill rung supports tactical movement.
+    fn evade_grenade_intent(
+        &self,
+        state: &GameState,
+        bot: &Player,
+        swap: Option<WeaponType>,
+    ) -> Option<BotIntent> {
+        let profile = self.skill.profile();
+        if !profile.keeps_time || state.vehicle_seat(bot.id).is_some() {
+            return None;
+        }
+        let eye = fighter_eye(bot);
+        let feet_y = bot.y - super::PLAYER_FLOOR_Y;
+        let solids = &state.current_arena().solids;
+        let threat = state
+            .live_grenades()
+            .filter(|(pos, fuse)| {
+                *fuse <= 28
+                    && (pos[0] - bot.x).hypot(pos[2] - bot.z) <= 4.5
+                    && (pos[1] - feet_y).abs() <= 2.5
+                    && crate::combat::line_of_sight(eye, [pos[0], pos[1] + 0.15, pos[2]], solids)
+            })
+            .min_by(|(a, _), (b, _)| {
+                (a[0] - bot.x)
+                    .hypot(a[2] - bot.z)
+                    .total_cmp(&(b[0] - bot.x).hypot(b[2] - bot.z))
+            })?;
+        let away = (bot.z - threat.0[2]).atan2(bot.x - threat.0[0]);
+        let left_angle = bot.yaw - std::f32::consts::FRAC_PI_2;
+        let right_angle = bot.yaw + std::f32::consts::FRAC_PI_2;
+        let back_angle = bot.yaw + std::f32::consts::PI;
+        let prefer_left =
+            angle_difference(away, left_angle).abs() <= angle_difference(away, right_angle).abs();
+        let mut action = Action {
+            weapon_swap: swap,
+            ..Action::default()
+        };
+        let mut side_angle = None;
+        if prefer_left && super::lateral_clear(state, bot, left_angle, 2.5) {
+            action.left = true;
+            side_angle = Some(left_angle);
+        } else if super::lateral_clear(state, bot, right_angle, 2.5) {
+            action.right = true;
+            side_angle = Some(right_angle);
+        } else if !prefer_left && super::lateral_clear(state, bot, left_angle, 2.5) {
+            action.left = true;
+            side_angle = Some(left_angle);
+        } else if super::lateral_clear(state, bot, back_angle, 2.5) {
+            action.back = true;
+        } else {
+            action.forward = true;
+        }
+        if let Some(angle) = side_angle {
+            let floor = state.current_arena().support_height(
+                bot.x,
+                bot.z,
+                feet_y + crate::movement::STEP_UP,
+            );
+            let grounded = (feet_y - floor).abs() <= 0.12 && bot.vy.abs() <= 0.1;
+            if grounded
+                && bot.dodge_cooldown == 0
+                && !bot.pending_action.dodge
+                && bot.fighter_model(state.arena_feel())
+                && super::lateral_clear(state, bot, angle, 3.0)
+            {
+                action.dodge = true;
+            }
+        }
+        Some(BotIntent { action, goal: None })
+    }
+
+    /// Flush a recently seen opponent who just ducked behind cover with a
+    /// sensed grenade throw (blast-safe for teammates and self, bounded turn).
+    fn cover_flush_grenade_intent(
+        &self,
+        state: &GameState,
+        bot: &Player,
+        observed: Observation,
+        swap: Option<WeaponType>,
+    ) -> Option<BotIntent> {
+        let profile = self.skill.profile();
+        if !profile.keeps_time
+            || bot.inventory.grenades() == 0
+            || bot.grenade_cooldown > 0
+            || state.vehicle_seat(bot.id).is_some()
+            || state.tick.saturating_sub(observed.seen_at) > 25
+        {
+            return None;
+        }
+        let target = observed.feet;
+        let distance = (target[0] - bot.x).hypot(target[2] - bot.z);
+        if !(6.0..=15.0).contains(&distance) {
+            return None;
+        }
+        // Never throw near self or any living friendly teammate.
+        let friendly_near = state.players.iter().any(|p| {
+            p.hp > 0
+                && !p.eliminated
+                && p.respawn_timer.is_none()
+                && (p.id == bot.id || (bot.team.is_some() && p.team == bot.team))
+                && (p.x - target[0]).hypot(p.z - target[2]) < 5.5
+        });
+        if friendly_near {
+            return None;
+        }
+        let eye = fighter_eye(bot);
+        let loft_point = [target[0], target[1] + 1.2, target[2]];
+        if !crate::combat::line_of_sight(eye, loft_point, &state.current_arena().solids) {
+            return None;
+        }
+        let desired_yaw = (target[2] - bot.z).atan2(target[0] - bot.x);
+        let diff = angle_difference(desired_yaw, bot.yaw);
+        let step = diff.clamp(-profile.turn_per_tick, profile.turn_per_tick);
+        let next_yaw = crate::movement::normalize_yaw(bot.yaw + step);
+        let aligned = angle_difference(desired_yaw, next_yaw).abs() <= 0.18;
+        Some(BotIntent {
+            action: Action {
+                yaw: Some(next_yaw),
+                pitch: Some(-0.18),
+                throw_grenade: aligned,
+                weapon_swap: swap,
+                ..Action::default()
+            },
+            goal: Some(NavigationGoal {
+                feet: observed.feet,
+                combat: false,
+            }),
+        })
     }
 
     /// A hunting walk checks either side as it goes (`hunt::glance`). Only in

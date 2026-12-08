@@ -1470,9 +1470,32 @@ mod tests {
                 median: 3.0,
                 ..crate::sight::Spread::default()
             },
-            ..good
+            ..good.clone()
         };
         assert_eq!(check_map_targets(&quick, GameMode::Tdm).len(), 1);
+        let kill_and_spawn = ScenarioReport {
+            frags: 20,
+            frag_weapons: [("Rail".to_string(), 10), ("Tack".to_string(), 10)]
+                .into_iter()
+                .collect(),
+            time_to_kill_s: crate::sight::Spread {
+                count: 20,
+                median: 2.1,
+                ..crate::sight::Spread::default()
+            },
+            spawns: 100,
+            spawn_deaths: 3,
+            spawn_deaths_per_spawn: 0.03,
+            ..good
+        };
+        assert_eq!(kill_and_spawn.top_kill_gun(), ("Rail".to_string(), 0.5));
+        let misses = check_map_targets(&kill_and_spawn, GameMode::Ffa);
+        assert_eq!(misses.len(), 3, "{misses:?}");
+        assert!(misses
+            .iter()
+            .any(|m| m.contains("lands 50 percent of kills")));
+        assert!(misses.iter().any(|m| m.contains("median kill time")));
+        assert!(misses.iter().any(|m| m.contains("spawns die within 3 s")));
     }
 
     #[test]
