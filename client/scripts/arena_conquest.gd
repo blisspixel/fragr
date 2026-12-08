@@ -1,9 +1,17 @@
 class_name ArenaConquest
 extends Node3D
 
-## A ring and floating pennant carry retained state without adding cover.
+## A ring, flagpole and rising pennant carry retained state without adding cover.
 const FONT: Font = preload("res://assets/fonts/silkscreen/Silkscreen-Regular.ttf")
+const PENNANT_LOW: float = 1.4
+const PENNANT_HIGH: float = 4.6
 var markers: Dictionary[String, Node3D] = {}
+
+static func pennant_height(point: Dictionary, capture_ticks: int) -> float:
+	var frac: float = clampf(float(point.get("progress", 0)) / maxf(float(capture_ticks), 1.0), 0.0, 1.0)
+	if point.get("owner") != null:
+		return lerpf(PENNANT_HIGH, PENNANT_LOW, frac)
+	return lerpf(PENNANT_LOW, PENNANT_HIGH, frac)
 
 func clear() -> void:
 	for marker: Node3D in markers.values():
@@ -29,6 +37,7 @@ func apply(snapshot: Dictionary) -> void:
 		label.modulate = Color("fff1c4") if point.contested else color
 		var banner: MeshInstance3D = marker.get_node("Pennant")
 		banner.material_override.albedo_color = color
+		banner.position.y = pennant_height(point, int(state.get("capture_ticks", 160)))
 		var ring: MeshInstance3D = marker.get_node("Ring")
 		ring.material_override.albedo_color = Color(color, 0.65)
 
@@ -46,12 +55,25 @@ func _marker(radius: float) -> Node3D:
 	ring.position.y = 0.025
 	ring.material_override = _material(true)
 	marker.add_child(ring)
+	var pole: MeshInstance3D = MeshInstance3D.new()
+	pole.name = "Flagpole"
+	var pole_mesh: CylinderMesh = CylinderMesh.new()
+	pole_mesh.top_radius = 0.05
+	pole_mesh.bottom_radius = 0.07
+	pole_mesh.height = PENNANT_HIGH
+	pole_mesh.radial_segments = 8
+	pole.mesh = pole_mesh
+	pole.position.y = PENNANT_HIGH * 0.5
+	var pole_mat: StandardMaterial3D = _material(false)
+	pole_mat.albedo_color = MenuTheme.INK.lightened(0.18)
+	pole.material_override = pole_mat
+	marker.add_child(pole)
 	var banner: MeshInstance3D = MeshInstance3D.new()
 	banner.name = "Pennant"
 	var mesh: PrismMesh = PrismMesh.new()
 	mesh.size = Vector3(0.7, 0.65, 0.04)
 	banner.mesh = mesh
-	banner.position.y = 4.5
+	banner.position.y = PENNANT_LOW
 	banner.material_override = _material(false)
 	marker.add_child(banner)
 	var label: Label3D = Label3D.new()

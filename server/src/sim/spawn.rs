@@ -130,6 +130,48 @@ impl GameState {
             .copied()
             .filter(|spawn| fixed_fits(&world, &hulls, *spawn))
             .collect();
+        // Battlefield-style frontline spawns: in Conquest, owned uncontested
+        // flags contribute safe cover bays around the point so holding ground
+        // earns forward reinforcements while keeping coastal bays as fallback.
+        if self.config.rules.mode() == crate::protocol::GameMode::Conquest {
+            if let (Some(team), Some(conquest)) = (team, &self.conquest) {
+                let arena = self.current_arena();
+                for point in &conquest.points {
+                    if point.owner != Some(team) || point.contested || point.capturing.is_some() {
+                        continue;
+                    }
+                    for dir in 0..4 {
+                        let angle = dir as f32 * (PI * 0.5) + PI * 0.25;
+                        let sx = point.position[0] + angle.cos() * 10.0;
+                        let sz = point.position[2] + angle.sin() * 10.0;
+                        let ground = arena.support_height(sx, sz, point.position[1] + STEP_UP);
+                        let yaw = (-sz).atan2(-sx);
+                        let candidate = (sx, sz, yaw, ground);
+                        if (ground - point.position[1]).abs() > 1.0
+                            || !fixed_fits(&world, &hulls, candidate)
+                        {
+                            continue;
+                        }
+                        let supported = [-RADIUS, RADIUS].into_iter().all(|dx| {
+                            [-RADIUS, RADIUS].into_iter().all(|dz| {
+                                (arena.support_height(sx + dx, sz + dz, ground + CONTACT_EPSILON)
+                                    - ground)
+                                    .abs()
+                                    <= CONTACT_EPSILON
+                            })
+                        });
+                        let submerged = self
+                            .map
+                            .water_regions()
+                            .iter()
+                            .any(|water| water.contains(sx, sz) && ground < water.level);
+                        if supported && !submerged {
+                            candidates.push(candidate);
+                        }
+                    }
+                }
+            }
+        }
         // Keep the original bays whenever one still fits. A crowded motorpool
         // may block all of them, so try a small supported area in the same half.
         // A map with a short explicit table (Larak Lot's twelve slots) can also
