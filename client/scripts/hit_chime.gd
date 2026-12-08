@@ -67,6 +67,7 @@ var _last_ms: int = -1000000
 var _last_tier: int = -1
 ## What the last accepted confirm played, for tests and the QA tour.
 var last_tier: int = -1
+var last_layered_tier: int = -1
 var last_pitch: float = 1.0
 var played: int = 0
 var dropped: int = 0
@@ -141,6 +142,17 @@ func confirm(damage: int, zone: String = "", killed: bool = false, now_ms: int =
 	player.pitch_scale = pitch_for(tier, damage)
 	player.volume_db = float(VOLUME_DB[tier])
 	player.play()
+	last_layered_tier = -1
+	if tier == Tier.KILL and damage > 0 and _hit_player != null:
+		var zone_tier: int = ZONE_TIERS.get(ShotZone.parse(zone), -1)
+		if zone_tier == Tier.HEAD or zone_tier == Tier.WEAK:
+			var accent: AudioStream = _stream(path_for(zone_tier))
+			if accent != null:
+				_hit_player.stream = accent
+				_hit_player.pitch_scale = pitch_for(zone_tier, damage)
+				_hit_player.volume_db = float(VOLUME_DB[zone_tier]) - 1.5
+				_hit_player.play()
+				last_layered_tier = zone_tier
 	_last_ms = now
 	_last_tier = tier
 	last_tier = tier

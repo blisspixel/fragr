@@ -20,6 +20,8 @@ use uuid::Uuid;
 pub(super) const BOARD_FAR: f32 = 60.0;
 /// A bot walks to an empty jeep this close to it.
 const BOARD_REACH: f32 = 30.0;
+/// A bot walks to an open gunner seat on a friendly-driven jeep this close.
+const GUNNER_BOARD_REACH: f32 = 14.0;
 /// A jeep further than this from the site than the bot is never helps.
 const BOARD_DETOUR: f32 = 10.0;
 /// A person on the bot's side this close to a jeep has it.
@@ -146,6 +148,31 @@ impl BotController {
                 goal: None,
             };
         }
+        if seat == VehicleSeat::Gunner {
+            let bot = state.players.iter().find(|p| p.id == self.player_id);
+            let same_team_driver = jeep.driver.and_then(|driver_id| {
+                state
+                    .players
+                    .iter()
+                    .find(|p| p.id == driver_id && state.contact_eligible(p))
+            });
+            let friendly_driver = matches!(
+                (bot.and_then(|b| b.team), same_team_driver.and_then(|d| d.team)),
+                (Some(mine), Some(theirs)) if mine == theirs
+            );
+            if jeep.hp < WRECK_HP || !friendly_driver {
+                return leave(Action::default());
+            }
+            let mut action = Action::default();
+            if let Some(bot) = bot {
+                if let Some(combat) = self.sensed_objective_aim(state, bot) {
+                    action.yaw = combat.yaw;
+                    action.pitch = combat.pitch;
+                    action.fire = combat.fire;
+                }
+            }
+            return BotIntent { action, goal: None };
+        }
         if seat != VehicleSeat::Driver || arrived || slow > STUCK_TICKS || jeep.hp < WRECK_HP {
             return leave(Action::default());
         }
@@ -212,6 +239,84 @@ impl BotController {
                 flat(here, a.state.position).total_cmp(&flat(here, b.state.position))
             })
             .map(|(index, _)| index)
+    }
+
+    /// A nearby friendly human-driven jeep with an empty gunner seat so an AI
+    /// teammate rides shotgun and provides mounted turret cover while keeping
+    /// bot-only squads focused on driving and capturing flags.
+    pub(super) fn gunner_jeep_for(&self, state: &GameState, bot: &Player) -> Option<usize> {
+        let my_team = bot.team?;
+        let here = feet(bot);
+        state
+            .vehicles
+            .iter()
+            .enumerate()
+            .filter(|(_, vehicle)| {
+                let jeep = &vehicle.state;
+                let friendly_human_driver = jeep.driver.is_some_and(|driver_id| {
+                    state.players.iter().any(|p| {
+                        p.id == driver_id
+                            && matches!(p.role, Role::Human)
+                            && p.team == Some(my_team)
+                            && state.contact_eligible(p)
+                    })
+                });
+                jeep.kind == VehicleKind::Jeep
+                    && jeep.hp >= WRECK_HP
+                    && friendly_human_driver
+                    && jeep.gunner.is_none()
+                    && jeep.speed.abs() <= crate::vehicles::ENTRY_SPEED
+                    && (jeep.position[1] - here[1]).abs() <= 2.0
+                    && flat(here, jeep.position) <= GUNNER_BOARD_REACH
+                    && !state.players.iter().any(|other| {
+                        other.id != bot.id
+                            && matches!(other.role, Role::Human)
+                            && other.team == bot.team
+                            && state.contact_eligible(other)
+                            && state.vehicle_seat(other.id).is_none()
+                            && flat(feet(other), jeep.position) < flat(here, jeep.position)
+                    })
+            })
+            .min_by(|(_, a), (_, b)| {
+                flat(here, a.state.position).total_cmp(&flat(here, b.state.position))
+            })
+            .map(|(index, _)| index)
+    }
+
+    /// Walk to a friendly-driven jeep at `index` and press to take the gunner seat.
+    pub(super) fn board_gunner_intent(
+        &self,
+        state: &GameState,
+        bot: &Player,
+        index: usize,
+    ) -> BotIntent {
+        let jeep = &state.vehicles[index].state;
+        let reach = crate::vehicles::entry_radius(jeep.kind) - 0.2;
+        let here = feet(bot);
+        if flat(here, jeep.position) <= reach {
+            return BotIntent {
+                action: Action {
+                    interact: press(state.tick),
+                    seat: Some(VehicleSeat::Gunner),
+                    ..Action::default()
+                },
+                goal: None,
+            };
+        }
+        let side = [FRAC_PI_2, -FRAC_PI_2]
+            .map(|turn| {
+                crate::vehicles::local_point(jeep.position, jeep.yaw + turn, [1.5, 0.0, 0.0])
+            })
+            .into_iter()
+            .min_by(|a, b| flat(here, *a).total_cmp(&flat(here, *b)))
+            .unwrap_or(jeep.position);
+        BotIntent {
+            action: super::super::face_flag_goal(bot, side),
+            goal: Some(crate::navigation::NavigationGoal {
+                feet: side,
+                combat: false,
+            }),
+        }
     }
 
     /// Walk to the jeep at `index` and press to board once beside it.
@@ -385,5 +490,36 @@ mod tests {
         state.vehicles[index].state.speed = 0.5;
         let out = bot.drive_intent(&state, index, VehicleSeat::Driver, &site, Some(&drive));
         assert!(out.action.interact);
+    }
+
+    #[test]
+    fn bot_boards_friendly_human_jeep_gunner_seat_and_bails_when_driver_leaves() {
+        let (mut state, bot, index) = harbour();
+        let human_id = state.players[1].id;
+        let jeep = state.vehicles[index].state.position;
+        state.players[1].x = jeep[0];
+        state.players[1].z = jeep[2];
+        state.vehicles[index].assign(VehicleSeat::Driver, Some(human_id));
+        state.follow_vehicle_seats();
+        // Nearby friendly bot elects the open gunner seat on the human's jeep.
+        assert_eq!(bot.gunner_jeep_for(&state, &state.players[0]), Some(index));
+        state.players[0].x = jeep[0];
+        state.players[0].z = jeep[2] + crate::vehicles::entry_radius(VehicleKind::Jeep) - 0.3;
+        state.tick = 2;
+        let board = bot.board_gunner_intent(&state, &state.players[0], index);
+        assert!(board.action.interact && board.action.seat == Some(VehicleSeat::Gunner));
+
+        // Seated as gunner with a live friendly driver: stays aboard and tracks.
+        state.vehicles[index].assign(VehicleSeat::Gunner, Some(bot.player_id));
+        state.follow_vehicle_seats();
+        let site = state.conquest.as_ref().unwrap().points[1].clone();
+        let riding = bot.drive_intent(&state, index, VehicleSeat::Gunner, &site, None);
+        assert!(!riding.action.interact && !riding.action.forward);
+
+        // When the driver exits, the gunner bails out too.
+        state.vehicles[index].assign(VehicleSeat::Driver, None);
+        state.tick = 4;
+        let bail = bot.drive_intent(&state, index, VehicleSeat::Gunner, &site, None);
+        assert!(bail.action.interact);
     }
 }
