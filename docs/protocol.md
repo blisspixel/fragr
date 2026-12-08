@@ -3111,7 +3111,7 @@ are frozen in one block at the top of `movement.rs`:
 | Constant | Value | Meaning |
 |---|---|---|
 | `TOP_SPEED` | 6.0 m/s | Ground run (crouched 0.34 of it, compliance slow half) |
-| `GROUND_ACCEL` | 15 /s | Quake/Source accelerate: one 20 Hz tick reaches 75 percent of the wish speed, three reach all of it |
+| `GROUND_ACCEL` | 15 /s | Quake/Source accelerate: one 20 Hz tick reaches 75 percent of the wish speed, two reach all of it (4.50 then 6.00 m/s in 100 ms) |
 | `FRICTION` | 12 /s | Quake/Source friction: a released run rests in three ticks after a 0.17 m slide |
 | `STOP_SPEED` | 2.0 m/s | Friction acts as if at least this fast, so a slide ends rather than creeps |
 | `AIR_ACCEL` | 2 /s | Air steering; a turning strafe jump gains a little speed |
@@ -4541,9 +4541,9 @@ could perceive. Owner: `server/src/interest.rs`; the Godot reader is
   row it does not see carries `sense`:
   - `heard`: out of sight but audible (running feet within 18 m, gunfire
     within 36 m, the same ears as the rule bots in `sim/bot_senses/hunt.rs`).
-    `x`, `y`, `z` are where it sounds: off by up to 15 percent of the
-    distance on a bearing that turns once in 8 s, so the place drifts and
-    never jumps.
+    `x`, `y`, `z` are where it sounds: horizontally offset within 15 percent
+    of the distance using a per-round server secret that drifts smoothly
+    without orbiting the fighter, with `y` rounded to a 2 m floor band.
   - `hidden`: neither seen nor heard. `x`, `y`, `z` are `0.0`.
   Either way the row keeps `id`, `name`, `score`, `deaths`, `attacks`,
   `connects`, `heads`, `damage`, `team`, `lives`, `golden`, `body`, `dress`

@@ -701,7 +701,8 @@ impl WeaponType {
             WeaponType::Repeater => 0.035,
             WeaponType::Arc => 0.02,
             // Pellet cone: 5.4 degrees. Every pellet lands inside a body at
-            // four units and about half of them still do at eight.
+            // four units, about 74 percent (5.2 of 7) still do standing at
+            // eight, and about half (55 percent) at ten.
             WeaponType::Scatter => 0.095,
             WeaponType::Rocket => 0.0,
         }

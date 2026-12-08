@@ -802,10 +802,24 @@ fn a_pong_times_the_round_trip_and_junk_is_ignored() {
     traffic.pong(&payload);
     let first = traffic.ping_ms().expect("a reading");
     assert!((20..500).contains(&first), "{first}");
-    // A reading from long ago moves the board a quarter of the way, capped.
+    // Unsolicited or replayed pongs are ignored and cannot spoof ping_ms.
     traffic.pong(&0u64.to_be_bytes());
+    traffic.pong(&payload);
+    assert_eq!(traffic.ping_ms(), Some(first));
+    // A second real ping updates the smoothed reading.
+    let second = traffic.ping_payload();
+    std::thread::sleep(Duration::from_millis(35));
+    traffic.pong(&second);
     let smoothed = traffic.ping_ms().unwrap();
-    assert!(smoothed >= first, "{smoothed} {first}");
+    assert!((20..500).contains(&smoothed), "{smoothed}");
+    // Issuing more than MAX_PENDING_PINGS without answers stays bounded and drops old tokens.
+    let oldest = traffic.ping_payload();
+    for _ in 0..MAX_PENDING_PINGS {
+        let _ = traffic.ping_payload();
+    }
+    let before = traffic.ping_ms();
+    traffic.pong(&oldest);
+    assert_eq!(traffic.ping_ms(), before);
     let stalled = ClientTraffic::new(Role::Agent, Arc::default());
     stalled
         .rtt_us

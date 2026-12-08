@@ -85,7 +85,7 @@ fn the_damage_and_time_to_kill_table_matches_the_plan_bare_and_armoured() {
             );
         }
     }
-    // Scatter, per pellet in its full band, seven pellets a blast.
+    // Scatter, per pellet in its full band (3 m), seven pellets a blast.
     let blast = |band| on_fighter(WeaponType::Scatter, band) * 7;
     assert_eq!(
         (blast(Band::Head), blast(Band::Torso), blast(Band::Legs)),
@@ -93,8 +93,38 @@ fn the_damage_and_time_to_kill_table_matches_the_plan_bare_and_armoured() {
     );
     assert!((ttk(WeaponType::Scatter, blast(Band::Head), 100) - 0.6).abs() < 1e-3);
     assert!((ttk(WeaponType::Scatter, blast(Band::Legs), 100) - 1.2).abs() < 1e-3);
-    // The Sniper is precision too.
+    // Scatter meatshot at 1.9 m (<= SCATTER_MEATSHOT_UNITS = 2.0 m): deliberate
+    // close-range signature exception, one blast kills a bare fighter to head or torso.
+    let meatshot = |band| {
+        zoned_damage(
+            WeaponType::Scatter,
+            WeaponType::Scatter.damage_at(1.9),
+            None,
+            Some(band),
+            false,
+        )
+        .0 * 7
+    };
+    assert_eq!(
+        (
+            meatshot(Band::Head),
+            meatshot(Band::Torso),
+            meatshot(Band::Legs)
+        ),
+        (126, 105, 77)
+    );
+    assert!((ttk(WeaponType::Scatter, meatshot(Band::Head), 100) - 0.0).abs() < 1e-3);
+    assert!((ttk(WeaponType::Scatter, meatshot(Band::Torso), 100) - 0.0).abs() < 1e-3);
+    assert!((ttk(WeaponType::Scatter, meatshot(Band::Legs), 100) - 0.6).abs() < 1e-3);
+    // Article Blade: contested single-pad power item (0.45 s two-hit kill).
+    assert_eq!(on_fighter(WeaponType::ArticleBlade, Band::Torso), 70);
+    assert!((ttk(WeaponType::ArticleBlade, 70, 100) - 0.45).abs() < 1e-3);
+    // The Sniper is far-precision scoped: one-shot head (140), two-hit torso (1.60 s).
     assert_eq!(on_fighter(WeaponType::Sniper, Band::Head), 140);
+    assert_eq!(on_fighter(WeaponType::Sniper, Band::Torso), 70);
+    assert_eq!(on_fighter(WeaponType::Sniper, Band::Legs), 52);
+    assert!((ttk(WeaponType::Sniper, 140, 100) - 0.0).abs() < 1e-3);
+    assert!((ttk(WeaponType::Sniper, 70, 100) - 1.6).abs() < 1e-3);
     // The 1.0 bar: torso clean hits inside 0.5 to 1.2 s for the arcade guns,
     // and every non-power gun except the Rail needs at least 0.4 s by heads.
     for weapon in [

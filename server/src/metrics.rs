@@ -10,9 +10,10 @@ use crate::protocol::{
     BuildInfo, ClientRate, Health, HealthReason, HealthState, LiveStatus, NightTotals, OpsStatus,
     ProcessInfo, Role, RoleCounts, TickSummary, TickTiming, TrafficTotals, OPS_VERSION,
 };
+use rand::TryRng;
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use uuid::Uuid;
 
@@ -175,6 +176,8 @@ pub struct ClientTraffic {
     unanswered_us: AtomicU64,
     /// One past the send time of the newest ping the client answered, or 0.
     answered_us: AtomicU64,
+    /// Outstanding server-issued ping nonces mapped to their send timestamps.
+    pending_pings: Mutex<VecDeque<(u64, u64)>>,
     /// The first MapInfo written to this negotiated viewer, or a sentinel.
     first_world: AtomicU64,
 }
@@ -183,6 +186,7 @@ pub struct ClientTraffic {
 const NO_PING_OUT: u64 = u64::MAX;
 const NO_WORLD_SENT: u64 = u64::MAX;
 const WORLD_PRESENTED: u64 = u64::MAX - 1;
+const MAX_PENDING_PINGS: usize = 16;
 
 impl ClientTraffic {
     pub fn new(role: Role, totals: Arc<TrafficCounters>) -> Arc<Self> {
@@ -194,6 +198,7 @@ impl ClientTraffic {
             rtt_us: AtomicU32::new(NO_PING),
             unanswered_us: AtomicU64::new(NO_PING_OUT),
             answered_us: AtomicU64::new(0),
+            pending_pings: Mutex::new(VecDeque::new()),
             first_world: AtomicU64::new(NO_WORLD_SENT),
         })
     }
@@ -220,18 +225,32 @@ impl ClientTraffic {
         u64::try_from(self.connected.elapsed().as_micros()).unwrap_or(NO_PING_OUT - 1)
     }
 
-    /// The payload of the writer's next WebSocket ping: when it left, in
-    /// microseconds since the session opened. The client's pong echoes it.
-    /// The ping waits for its answer unless an older one already does.
+    /// The payload of the writer's next WebSocket ping: a random 8-byte token
+    /// bound to when it left. The client's pong echoes it; unsolicited or
+    /// replayed payloads are ignored.
     pub fn ping_payload(&self) -> Vec<u8> {
         let sent = self.now_us();
+        let mut raw = [0u8; 8];
+        rand::rngs::SysRng
+            .try_fill_bytes(&mut raw)
+            .expect("OS randomness for ping nonce");
+        let token = u64::from_be_bytes(raw);
+        let mut pending = self
+            .pending_pings
+            .lock()
+            .unwrap_or_else(|error| error.into_inner());
+        if pending.len() >= MAX_PENDING_PINGS {
+            pending.pop_front();
+        }
+        pending.push_back((token, sent));
+        drop(pending);
         let _ = self.unanswered_us.compare_exchange(
             NO_PING_OUT,
             sent,
             Ordering::Relaxed,
             Ordering::Relaxed,
         );
-        sent.to_be_bytes().to_vec()
+        raw.to_vec()
     }
 
     /// How long the oldest unanswered ping has waited: how far behind the
@@ -247,14 +266,28 @@ impl ClientTraffic {
         self.answered_us.load(Ordering::Relaxed) > since
     }
 
-    /// A pong arrived. A payload that is not one of our pings, or claims a
-    /// ping from the future, is ignored. Readings are smoothed, a quarter of
-    /// each new one, so one slow frame does not jump the board.
+    /// A pong arrived. Only payloads matching an outstanding server-issued ping
+    /// are accepted; unsolicited, unknown, or replayed payloads are ignored.
+    /// Readings are smoothed, a quarter of each new one, so one slow frame does
+    /// not jump the board.
     pub fn pong(&self, payload: &[u8]) {
         let Ok(bytes) = <[u8; 8]>::try_from(payload) else {
             return;
         };
-        let sent = u64::from_be_bytes(bytes);
+        let token = u64::from_be_bytes(bytes);
+        let sent = {
+            let mut pending = self
+                .pending_pings
+                .lock()
+                .unwrap_or_else(|error| error.into_inner());
+            let Some(pos) = pending.iter().position(|(id, _)| *id == token) else {
+                return;
+            };
+            pending.remove(pos).map(|(_, sent)| sent)
+        };
+        let Some(sent) = sent else {
+            return;
+        };
         let now = self.now_us();
         let Some(sample) = now.checked_sub(sent) else {
             return;

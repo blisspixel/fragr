@@ -38,7 +38,7 @@ Each row: property, what the references do, proposed Local Exception target, how
 | 6 | Input to photon on the local pawn | Most players 50 to 100 ms system latency (NVIDIA); detection threshold median 51 to 90 ms, best players under 40 ms | Local movement and shot presentation under 60 ms at 60 fps vsync off (prediction, not ack) | Auto: frame-stamp probe; Human: feel |
 | 7 | Frame-time consistency | Valorant spec tiers 30 / 60 / 144 fps | 1 percent low at or above 60 fps on the reference iGPU at 1080p; no frame over 50 ms in a 5 min match after warmup | Auto: `frame_stats.gd` and benchmark scenes |
 | 8 | Stop and start time (counter-strafe) | CS2 counter-strafe to accurate about 80 ms, full stop 110 to 125 ms; release-only 375 to 405 ms | Full stop 100 to 150 ms (now about 150 ms DERIVED); top speed reached in 100 to 150 ms (now about 100 ms) | Auto: movement golden test asserting tick counts |
-| 9 | Jump arc | Q3 apex about 1.16 m, airtime 0.68 s; UT2004 double jump 126 u | Apex 1.0 to 1.2 m (now 1.11 m), airtime 0.6 to 0.7 s (now 0.64 s); every authored ledge either clearly jumpable or clearly not | Auto: geometry scan of ledge heights against apex minus margin |
+| 9 | Jump arc | Q3 apex about 1.16 m, airtime 0.68 s; UT2004 double jump 126 u | Apex 1.2 to 1.35 m (now 1.295 m at 20 Hz; 1.11 m continuous), airtime 0.6 to 0.75 s (now 0.70 s at 20 Hz; 0.64 s continuous); every authored ledge either clearly jumpable or clearly not | Auto: geometry scan of ledge heights against apex minus margin |
 | 10 | Dodge and skill ceiling | UT99 and UT2004 dodge 1.5x run; Q3 strafe jump 320 to 600+ ups | Dodge 1.5x (kept, 9 vs 6 m/s); one owned tech that gains speed or reach (rocket jump) with a hard cap 2.0x to 2.5x run | Auto: blast caps in movement tests; Human: discoverable |
 | 11 | Time to kill against reaction time | Simple visual reaction about 265 ms; CS AK body 0.30 s, Halo CE pistol 0.6 s, Halo 3 BR 1.2 to 1.5 s, Q3 LG 100 HP in about 0.63 s | Clean-hit TTK 0.5 to 1.2 s (current sticky table 0.6 / 0.9 / 1.0), measured median 0.8 to 1.5 s; no non-power weapon under 2x reaction time | Auto: sticky table plus harness `time_to_kill_s` quantiles |
 | 12 | Weapon share and role separation | Apex nerfs at about 20 percent pick rate; Destiny MIDA 15 percent of PvP kills was "too much"; Valorant uses 4M+ matches | No arcade weapon above 45 percent of shots or kills; each weapon's kill distance median inside its own band with under 30 percent overlap | Auto: harness `shot_share`, `frag_weapons`, `kill_distance` |
@@ -172,7 +172,8 @@ target is about 110 to 130 ms with a one-tick buffer, and about 160 ms today.
 
 Top speed 6.0 m/s (arena), accel 15, friction 12, stop speed 2.0, air accel 2,
 air speed cap 7.5, dodge 9 m/s with 3.5 m/s hop and 15 tick (0.75 s) cooldown,
-jump 7 m/s at gravity 22 (apex 1.11 m, airtime 0.64 s), crouch 0.34x, blast
+jump 7 m/s at gravity 22 (20 Hz stepped apex 1.295 m, airtime 0.70 s; continuous
+v^2/2g = 1.11 m, 2v/g = 0.64 s), crouch 0.34x, blast
 push 8.1 with speed cap 14 m/s. Campaign keeps 5 m/s.
 
 DERIVED at 20 Hz with Quake-style friction: from 6 m/s with no input, ticks
@@ -180,7 +181,8 @@ go 6.0, 2.4, 0.96, 0, so a full stop takes 3 ticks (150 ms); with the opposite
 key held it is about 2 ticks. From rest, top speed in 2 ticks (100 ms). Quake 3
 for comparison reaches 320 ups in about 0.2 to 0.3 s and CS in longer (DERIVED,
 low confidence). Local Exception is crisper than both, which suits "CS-crisp" from the
-feel decisions, and its jump arc is within 5 percent of Quake 3's.
+feel decisions, and its 20 Hz stepped jump apex (1.295 m) sits about 12 percent
+above Quake 3's 1.16 m, matching the maps' 1.26 m ledge reach.
 
 ### Proposed targets
 
@@ -190,7 +192,7 @@ feel decisions, and its jump arc is within 5 percent of Quake 3's.
   meant to punish run and gun (likely the Rail only).
 - **Accel to top speed 100 to 200 ms.** Under 100 ms reads as weightless;
   over 300 ms reads as sludge (UT3 lesson in the prior synthesis).
-- **Jump apex 1.0 to 1.2 m, airtime 0.55 to 0.7 s.** Authored geometry must
+- **Jump apex 1.2 to 1.35 m, airtime 0.6 to 0.75 s (at the live 20 Hz step).** Authored geometry must
   respect it: any ledge between apex minus 0.15 m and apex plus 0.1 m is
   "ambiguous" and must be fixed (Level Design Book: design jumps shorter than
   max, keep special jumps off the critical path,

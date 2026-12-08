@@ -928,3 +928,111 @@ fn the_session_mutes_an_unseen_pickup_on_a_fighter_socket_only() {
     // The rival may see the reader or not; either way it hears its own pickup.
     assert!(views.get(&rival).is_none_or(|cut| cut.muted.is_empty()));
 }
+
+#[test]
+fn heard_offset_is_keyed_per_round_resists_averaging_and_quantizes_height() {
+    let solids = wall();
+    let mut state = state_with(&[(-5.0, 0.0), (15.0, 0.0)]);
+    state.tick = 40;
+    player(&mut state, TARGET).just_fired = true;
+    player(&mut state, TARGET).y = PLAYER_FLOOR_Y + 0.7;
+
+    let mut round_one = Interest::default();
+    let mut round_two = Interest::default();
+    let Sense::Heard(first) = sense_of(&mut round_one, &mut state, READER, TARGET, &solids) else {
+        panic!("gunfire behind wall is heard");
+    };
+    let Sense::Heard(other_session) = sense_of(&mut round_two, &mut state, READER, TARGET, &solids)
+    else {
+        panic!("gunfire behind wall is heard");
+    };
+    assert_ne!(
+        first, other_session,
+        "independent matches must not share a heard offset"
+    );
+    assert_eq!(
+        first[1], PLAYER_FLOOR_Y,
+        "small height variations snap to the ground floor band"
+    );
+
+    // Clearing for a new round rotates the heard secret.
+    round_one.clear();
+    let Sense::Heard(after_clear) = sense_of(&mut round_one, &mut state, READER, TARGET, &solids)
+    else {
+        panic!("gunfire behind wall is heard after clear");
+    };
+    assert_ne!(first, after_clear, "clear must rotate the heard secret");
+
+    // An upstairs target stays on the upper floor band without leaking exact elevation.
+    player(&mut state, TARGET).y = PLAYER_FLOOR_Y + 3.8;
+    let Sense::Heard(upstairs) = sense_of(&mut round_one, &mut state, READER, TARGET, &solids)
+    else {
+        panic!("upstairs gunfire is heard");
+    };
+    assert_eq!(upstairs[1], PLAYER_FLOOR_Y + 4.0);
+
+    // Over a long stationary window, offsets stay within EAR_ERROR, drift smoothly,
+    // and their mean does not collapse onto the true target position.
+    let mut sum_x = 0.0_f32;
+    let mut sum_z = 0.0_f32;
+    let mut prev: Option<[f32; 3]> = None;
+    let distance = 20.0_f32;
+    let samples = 320_u64;
+    for step in 0..samples {
+        state.tick = 100 + step;
+        let Sense::Heard(at) = sense_once(&mut round_one, &state, READER, TARGET, &solids) else {
+            panic!("target stays audible");
+        };
+        let off = (at[0] - 15.0).hypot(at[2]);
+        assert!(off > 0.0 && off <= distance * EAR_ERROR + 1e-4, "off {off}");
+        if let Some(last) = prev {
+            assert!(
+                (at[0] - last[0]).hypot(at[2] - last[2]) < 0.1,
+                "tick-to-tick drift must stay smooth"
+            );
+        }
+        prev = Some(at);
+        sum_x += at[0];
+        sum_z += at[2];
+    }
+    let mean_off = (sum_x / samples as f32 - 15.0).hypot(sum_z / samples as f32);
+    assert!(
+        mean_off >= distance * EAR_ERROR * 0.30,
+        "averaging must stay off-target: mean_off={mean_off}"
+    );
+
+    // WeaponHandling reuses the snapshot's heard position when the target is already heard.
+    let snapshot = state.snapshot();
+    let views = round_one.views_in(&state, &snapshot, &[id(READER)], &solids);
+    let view = &views[&id(READER)];
+    let expected_at = view
+        .rows
+        .iter()
+        .find_map(|(_, sense)| match sense {
+            Sense::Heard(at) => Some(*at),
+            _ => None,
+        })
+        .expect("target is heard in view");
+    let handling = ServerMessage::Event(GameEvent::WeaponHandling {
+        player_id: id(TARGET),
+        tick: state.tick,
+        kind: crate::protocol::WeaponHandlingKind::ReloadStart,
+        position: [15.0, 3.8, 0.0],
+    });
+    // Bring reader within HANDLING_REACH so the cue is delivered.
+    player(&mut state, READER).x = 5.0;
+    let filtered = round_one
+        .handling_event(view, &state, &snapshot, id(READER), &handling)
+        .expect("handling cue in reach");
+    let ServerMessage::Event(GameEvent::WeaponHandling { position, .. }) = filtered else {
+        panic!("handling event");
+    };
+    assert_eq!(
+        position,
+        [
+            expected_at[0],
+            expected_at[1] - PLAYER_FLOOR_Y,
+            expected_at[2]
+        ]
+    );
+}
