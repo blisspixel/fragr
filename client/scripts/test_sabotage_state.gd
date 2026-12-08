@@ -197,21 +197,43 @@ func _run() -> void:
 	state = _state()
 	state["phase"] = "planted"
 	state["clock_ticks"] = 350
+	state["charge"] = {"status": "planted", "site": "a", "position": [-37.0, 0.0, -26.0]}
 	state["progress"] = {"kind": "defuse", "player_id": "u1", "site": "a", "ticks": 60, "needed": 120}
+	_check(SabotageState.planted_site(state) == "A", "planted site badge resolves uppercase site id")
+	_check(SabotageState.defuse_possible(state), "350 ticks is plenty for 60 remaining defuse ticks")
 	widgets.apply(state, 700, true, false)
 	_check(is_equal_approx(widgets.timer_shown, 0.5) and is_equal_approx(widgets.progress_shown, 0.5), "the timer and the defuse are bars")
+	_check(widgets.site_shown == "A" and widgets.defuse_viable and not widgets.tension_active, "planted site A is viable and not yet urgent")
 	widgets.apply(state, 700, false, false)
 	_check(widgets.progress_shown < 0.0, "only the defuser's own view gets the bar")
+	# Point of no return: 80 ticks left with no defuse started (needs 120), plus final-10s urgency.
+	var late: Dictionary = state.duplicate(true)
+	late.erase("progress")
+	late["clock_ticks"] = 80
+	_check(not SabotageState.defuse_possible(late), "80 ticks cannot finish a fresh 120-tick defuse")
+	widgets.apply(late, 700, false, false)
+	_check(not widgets.defuse_viable and widgets.tension_active, "point of no return flips viability and enables clutch/urgent tension")
+	# In-progress defuse with 50 remaining ticks still makes 80 ticks viable.
+	late["progress"] = {"kind": "defuse", "player_id": "u1", "site": "a", "ticks": 70, "needed": 120}
+	_check(SabotageState.defuse_possible(late), "active defuse halfway done still beats an 80-tick clock")
+	# Clutch live phase activates tension even before plant.
+	var clutch_state: Dictionary = _state()
+	clutch_state["clutch"] = "u1"
+	widgets.apply(clutch_state, 700, false, false)
+	_check(widgets.tension_active, "clutch 1vX activates tension heartbeat")
 	widgets.apply({}, 700, false, false)
-	_check(not widgets.carrying and widgets.timer_shown < 0.0, "an empty round hides everything")
+	_check(not widgets.carrying and widgets.timer_shown < 0.0 and not widgets.tension_active and widgets.site_shown.is_empty(), "an empty round hides everything")
 
 	_check(MatchRules.parse({"mode": "sabotage", "name": "Sabotage", "lives": 1}).get("mode") == "sabotage", "the rule set parses")
 	_check(MatchRules.teams({"mode": "sabotage"}), "Sabotage has sides")
 
+	var retirement: ClientRetirement = ClientRetirement.for_tree(self)
+	retirement.track_audio(widgets)
+	widgets.silence()
 	holder.queue_free()
 	world.queue_free()
 	widgets.queue_free()
-	await process_frame
+	_check(await retirement.drain(), "Sabotage HUD audio retires cleanly")
 	if _failures == 0:
 		print("test_sabotage_state: PASS")
 	quit(0 if _failures == 0 else 1)

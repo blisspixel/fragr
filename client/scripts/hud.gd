@@ -73,6 +73,8 @@ var board_mvp: String = ""
 ## The viewer's head-to-head book from the latest podium story.
 var board_rivals: Dictionary = {}
 var sabotage_hud: SabotageHud
+var grenade_warning: GrenadeWarning
+var last_kill_zone: String = ""
 var _use_plate: PanelContainer
 var _use_label: RichTextLabel
 var _use_template: String = ""
@@ -290,6 +292,9 @@ func _ready():
 	add_child(equipment_hud)
 	sabotage_hud = SabotageHud.new()
 	add_child(sabotage_hud)
+	grenade_warning = GrenadeWarning.new()
+	grenade_warning.name = "GrenadeWarning"
+	add_child(grenade_warning)
 	crawler_caption = CrawlerCaption.new()
 	add_child(crawler_caption)
 	bark_caption = BarkCaption.new()
@@ -547,6 +552,8 @@ func set_match_rules(rules: Dictionary, new_map: bool = true) -> void:
 	_show_use_plate("")
 	if sabotage_hud != null:
 		sabotage_hud.hide_all()
+	if grenade_warning != null:
+		grenade_warning.reset()
 	_refresh_mode_label()
 	_refresh_mode_chip()
 	update_scoreboard()
@@ -1524,6 +1531,10 @@ func apply_preferences(settings: LocalExceptionSettings) -> void:
 		sniper_scope.set_mode(scope_mode)
 	debug_telemetry = bool(settings.get_value("gameplay", "debug_telemetry"))
 	reduced_motion = bool(settings.get_value("accessibility", "reduced_motion"))
+	if sabotage_hud != null:
+		sabotage_hud.reduced_motion = reduced_motion
+	if grenade_warning != null:
+		grenade_warning.reduced_motion = reduced_motion
 	blood_enabled = settings.blood()
 	if screen_flash != null:
 		screen_flash.set_flash_mode(settings.screen_flashes())
@@ -2083,6 +2094,9 @@ func _process(delta):
 			fp_muzzle.visible = false
 	_update_floating_damage(delta)
 	_update_aim_reticle()
+	if grenade_warning != null and grenade_warning.visible:
+		var gcam: Camera3D = get_viewport().get_camera_3d() if get_viewport() != null else null
+		grenade_warning.advance(delta, gcam.global_basis if gcam != null else grenade_warning.view_basis, reduced_motion)
 	if fp_shot_pending_update:
 		fp_shot_pending_update = false
 	else:
@@ -2697,17 +2711,28 @@ func show_hit_marker(damage: int = 0, weapon_name: String = "", zone: String = "
 		_spawn_floating_damage(damage, weapon_name)
 	# Fire presentation already owns recoil. A hit must not kick twice.
 
+## Update directional proximity warnings for live server-filtered grenades.
+func update_grenade_warning(snapshot: Dictionary, viewer_pos: Vector3, basis: Basis, active: bool) -> void:
+	if grenade_warning == null:
+		return
+	grenade_warning.reduced_motion = reduced_motion
+	grenade_warning.apply_snapshot(snapshot, viewer_pos, basis, active)
+
+
 ## The shot that put a fighter down: the same four ticks, larger, in the
-## danger colour, held a little longer than a hit. Shape, not text, so it
-## reads at a glance and never tilts.
-func show_kill_marker() -> void:
+## danger colour, held a little longer than a hit. Critical head or weak-spot
+## kills keep their wider burst shape so a fatal headshot reads at a glance.
+func show_kill_marker(zone: String = "") -> void:
 	if hit_marker == null:
 		return
+	var parsed: String = ShotZone.parse(zone)
+	var critical: bool = parsed in [ShotZone.HEAD, ShotZone.WEAK]
+	last_kill_zone = parsed if critical else ShotZone.NONE
 	hit_marker_timer = 0.45
 	hit_marker_fade = 0.3
 	hit_marker.visible = true
-	_shape_hit_marker(ShotZone.NONE)
-	hit_marker.scale = Vector2.ONE * 1.6
+	_shape_hit_marker(last_kill_zone)
+	hit_marker.scale = Vector2.ONE * (1.85 if critical else 1.6)
 	hit_marker.modulate = MenuTheme.alpha(MenuTheme.UNTINTED, 1.0)
 	for mark: Node in hit_marker.get_children():
 		if mark is ColorRect:
