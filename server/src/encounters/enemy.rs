@@ -936,7 +936,8 @@ impl EnemyController {
                 self.limp_until = tick.saturating_add(LIMP_TICKS);
             }
             crate::protocol::HitZone::Head | crate::protocol::HitZone::Weak
-                if armored(self.kind) =>
+                if self.control == crate::protocol::ControlDomain::Union
+                    && matches!(self.kind, EnemyKind::HeavySweeper | EnemyKind::Enforcer) =>
             {
                 self.critical_hit_tick = Some(tick);
             }
@@ -956,9 +957,15 @@ impl EnemyController {
     ) -> Option<BotIntent> {
         if gait(self.kind) <= 0.0
             || self.seated
+            || self.control != crate::protocol::ControlDomain::Union
             || matches!(
                 self.kind,
-                EnemyKind::Enforcer | EnemyKind::Paver | EnemyKind::Surveyor | EnemyKind::Assessor
+                EnemyKind::Enforcer
+                    | EnemyKind::HeavySweeper
+                    | EnemyKind::Notary
+                    | EnemyKind::Paver
+                    | EnemyKind::Surveyor
+                    | EnemyKind::Assessor
             )
             || matches!(
                 self.phase,
