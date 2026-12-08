@@ -21,6 +21,8 @@ const ATTACKERS: String = "coalition"
 const TICKS_PER_SECOND: int = 20
 ## The server's defuse reach, horizontally, for the prompt only.
 const DEFUSE_REACH: float = 1.75
+## Default server defuse duration in ticks (6.0 s at 20 Hz, `rules::sabotage`).
+const DEFAULT_DEFUSE_TICKS: int = 120
 ## The resupply ladder's top rung (`rules::RESUPPLY_MAX_TIER`).
 const RESUPPLY_MAX: int = 3
 
@@ -227,6 +229,32 @@ static func charge_fraction(state: Dictionary, charge_ticks: int) -> float:
 	if state.get("phase") != "planted":
 		return -1.0
 	return clampf(float(state.get("clock_ticks", 0)) / maxf(float(charge_ticks), 1.0), 0.0, 1.0)
+
+
+## Uppercase planted site badge (`A` or `B`) while the charge is planted, or empty.
+static func planted_site(state: Dictionary) -> String:
+	if state.get("phase") != "planted":
+		return ""
+	var charge: Variant = state.get("charge")
+	if not charge is Dictionary:
+		return ""
+	var site: Variant = (charge as Dictionary).get("site")
+	if _one_of(SITES, site):
+		return str(site).to_upper()
+	return ""
+
+
+## Whether enough clock ticks remain to finish a defuse from the current progress.
+static func defuse_possible(state: Dictionary, defuse_ticks: int = DEFAULT_DEFUSE_TICKS) -> bool:
+	if state.get("phase") != "planted":
+		return true
+	var remaining_needed: int = maxi(defuse_ticks, 1)
+	var progress: Variant = state.get("progress")
+	if progress is Dictionary and (progress as Dictionary).get("kind") == "defuse":
+		var needed: int = maxi(int((progress as Dictionary).get("needed", remaining_needed)), 1)
+		var ticks: int = clampi(int((progress as Dictionary).get("ticks", 0)), 0, needed)
+		remaining_needed = needed - ticks
+	return int(state.get("clock_ticks", 0)) >= remaining_needed
 
 
 ## Whether this viewer may see where the charge is carried: the attack and

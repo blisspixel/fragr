@@ -3216,6 +3216,16 @@ func _on_snapshot_received(data):
 		walker_view.apply(data)
 	if grenade_effects != null:
 		grenade_effects.apply(data, camera.global_position if camera != null else Vector3(NAN, NAN, NAN))
+	if hud != null and hud.has_method("update_grenade_warning"):
+		var gcam: Node3D = camera if is_instance_valid(camera) else (get_viewport().get_camera_3d() if get_viewport() != null else null)
+		var g_in_tree: bool = is_instance_valid(gcam) and gcam.is_inside_tree()
+		var g_active: bool = g_in_tree and hud.fp_juice_enabled
+		hud.update_grenade_warning(
+			data,
+			gcam.global_position if g_in_tree else Vector3(NAN, NAN, NAN),
+			gcam.global_basis if g_in_tree else Basis.IDENTITY,
+			g_active,
+		)
 	if auditor_channels != null:
 		auditor_channels.apply(data)
 	if surveyor_marks != null:
@@ -4360,21 +4370,23 @@ func _process_shot_results(results, tick: int, captured_fp: bool = false, captur
 				shooter.show_muzzle_flash(wpn)
 		if not is_local and not is_followed:
 			continue
+		var fp_observing: bool = is_local or (is_followed and camera != null and camera.is_observing_first_person())
 		# The local cue has already played; spectators still use server evidence.
-		if not predicted and not mounted and (is_local or (is_followed and camera.is_observing_first_person())) and hud and hud.has_method("show_fire_juice"):
+		if not predicted and not mounted and fp_observing and hud and hud.has_method("show_fire_juice"):
 			_show_fire_juice(wpn)
-		var killed: bool = is_local and shot.get("killed") == true
+		var killed: bool = fp_observing and shot.get("killed") == true
+		var hit_zone: String = ShotZone.of(shot)
 		if hit and hud and hud.has_method("show_hit_marker"):
 			# Damage above zero is a hit. Zero is a body that stopped the shot
 			# and took nothing: a spawn shield, or a teammate. A miss stays dark.
-			hud.show_hit_marker(dmg, wpn, ShotZone.of(shot))
+			hud.show_hit_marker(dmg, wpn, hit_zone)
 			# One confirm per shot, tiered by the server's facts. A followed
 			# fighter's stopped shots stay quiet; only the shooter hears those.
 			if hud.has_method("confirm_hit") and (dmg > 0 or is_local):
-				hud.confirm_hit(dmg, ShotZone.of(shot), killed)
+				hud.confirm_hit(dmg, hit_zone, killed)
 		# The shot that put a fighter down says so, louder than a hit.
 		if killed and hud and hud.has_method("show_kill_marker"):
-			hud.show_kill_marker()
+			hud.show_kill_marker(hit_zone)
 	if local_fire.reconcile(tick):
 		_cancel_local_fire_effect()
 
