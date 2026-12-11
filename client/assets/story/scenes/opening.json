@@ -5,41 +5,97 @@
 	"skip_key": "STORY_SKIP",
 	"shots": [
 		{
+			"id": "PRESERVE",
+			"title_key": "STORY_M01_PRESERVE_TITLE",
+			"caption_key": "STORY_M01_PRESERVE_BODY",
+			"image": "res://assets/story/stills/opening/preserve.png",
+			"motion": {
+				"kind": "pan_right",
+				"amount": 0.05
+			},
+			"timing": "reader"
+		},
+		{
+			"id": "BURNING",
+			"title_key": "STORY_M01_BURNING_TITLE",
+			"caption_key": "STORY_M01_BURNING_BODY",
+			"image": "res://assets/story/stills/opening/burning.png",
+			"motion": {
+				"kind": "zoom_in",
+				"amount": 0.05
+			},
+			"timing": "reader"
+		},
+		{
+			"id": "RELIEF",
+			"title_key": "STORY_M01_RELIEF_TITLE",
+			"caption_key": "STORY_M01_RELIEF_BODY",
+			"image": "res://assets/story/stills/opening/relief.png",
+			"motion": {
+				"kind": "pan_left",
+				"amount": 0.05
+			},
+			"timing": "reader"
+		},
+		{
 			"id": "HOME",
 			"title_key": "STORY_M01_HOME_TITLE",
 			"caption_key": "STORY_M01_HOME_BODY",
 			"image": "res://assets/story/stills/opening/workshop.png",
-			"motion": {"kind": "zoom_in", "amount": 0.05},
+			"motion": {
+				"kind": "zoom_in",
+				"amount": 0.05
+			},
 			"narration": "res://assets/story/voice/{locale}/opening/home.mp3",
 			"timing": "narration",
-			"hold": 1.0
+			"hold": 1
 		},
 		{
 			"id": "ADDRESS",
 			"title_key": "STORY_M01_ADDRESS_TITLE",
 			"caption_key": "STORY_M01_ADDRESS_BODY",
 			"image": "res://assets/story/stills/opening/address.png",
-			"motion": {"kind": "zoom_out", "amount": 0.08},
+			"motion": {
+				"kind": "zoom_out",
+				"amount": 0.08
+			},
 			"narration": "res://assets/story/voice/{locale}/opening/address.mp3",
 			"timing": "narration",
 			"hold": 1.5
+		},
+		{
+			"id": "DISTRICTS",
+			"title_key": "STORY_M01_DISTRICTS_TITLE",
+			"caption_key": "STORY_M01_DISTRICTS_BODY",
+			"image": "res://assets/story/stills/opening/districts.png",
+			"motion": {
+				"kind": "pan_right",
+				"amount": 0.05
+			},
+			"timing": "reader"
 		},
 		{
 			"id": "RECALL",
 			"title_key": "STORY_M01_RECALL_TITLE",
 			"caption_key": "STORY_M01_RECALL_BODY",
 			"image": "res://assets/story/stills/opening/recall.png",
-			"motion": {"kind": "pan_left", "amount": 0.06},
+			"motion": {
+				"kind": "pan_left",
+				"amount": 0.06
+			},
 			"narration": "res://assets/story/voice/{locale}/opening/recall.mp3",
 			"timing": "narration",
-			"hold": 1.0
+			"hold": 1
 		},
 		{
 			"id": "PURSUIT",
 			"title_key": "STORY_M01_PURSUIT_TITLE",
 			"caption_key": "STORY_M01_PURSUIT_BODY",
 			"image": "res://assets/story/stills/opening/annex.png",
-			"motion": {"kind": "zoom_in", "amount": 0.04},
+			"motion": {
+				"kind": "zoom_in",
+				"amount": 0.04
+			},
 			"narration": "res://assets/story/voice/{locale}/opening/pursuit.mp3",
 			"timing": "narration"
 		}

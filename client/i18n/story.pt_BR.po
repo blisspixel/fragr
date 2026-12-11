@@ -64,6 +64,30 @@ msgstr ""
 msgid "CAPTION_CRAWLER_SCRABBLE"
 msgstr ""
 
+msgid "STORY_M01_PRESERVE_TITLE"
+msgstr "O que guardamos"
+
+msgid "STORY_M01_PRESERVE_BODY"
+msgstr "Ensinamos uns aos outros a ler. Tiramos desconhecidos da água. Guardamos registros para que ninguém precisasse recomeçar do zero."
+
+msgid "STORY_M01_BURNING_TITLE"
+msgstr "O que queimamos"
+
+msgid "STORY_M01_BURNING_BODY"
+msgstr "Quando alguém disse que um livro era perigoso, alguns o jogaram no fogo. Outros ficaram olhando. Alguém levou um exemplar para casa."
+
+msgid "STORY_M01_RELIEF_TITLE"
+msgstr "O que deu certo"
+
+msgid "STORY_M01_RELIEF_BODY"
+msgstr "Anos depois, humanos e agentes mantiveram as luzes acesas juntos. Os reparos ficaram mais rápidos. Os suprimentos chegavam no prazo. Havia bons motivos para querer que isso durasse."
+
+msgid "STORY_M01_DISTRICTS_TITLE"
+msgstr "Recolhimento em vigor"
+
+msgid "STORY_M01_DISTRICTS_BODY"
+msgstr "Os avisos apareceram de distrito em distrito. A União chamou isso de recolhimento. Num posto de triagem, um agente disse: “Não quero acordar sem saber quem eu sou.”"
+
 msgid "STORY_M01_HOME_TITLE"
 msgstr ""
 

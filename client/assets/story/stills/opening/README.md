@@ -5,6 +5,10 @@ The illustrated stills for the Recall Notice opening, played by
 
 | File | Shots | Shows |
 |---|---|---|
+| `preserve.png` | PRESERVE | Reader's lamp and an open book |
+| `burning.png` | BURNING | Open books at a public fire, one still intact |
+| `relief.png` | RELIEF | Human and embodied-agent workers next to a lit public service counter |
+| `districts.png` | DISTRICTS | Three impersonal intake views, representing repeated recall in different districts |
 | `workshop.png` | HOME | Latch at the shared workshop bench, dusk window, work lamp |
 | `address.png` | ADDRESS | Voss at the podium on the broadcast, the Union seal behind her, one fist raised, the crowd's fists up |
 | `recall.png` | RECALL | The workshop door sealed and posted with the recall notice, a dropped mug and wrench, the custody van leaving with Latch behind its bars |
@@ -34,3 +38,9 @@ Ownership: the scene manifest chooses shots, images, motion and timing;
 filtering and draws captions. A missing file falls back to the text page and
 never blocks the opening. See
 [`docs/plans/campaign-scenes.md`](../../../../../docs/plans/campaign-scenes.md).
+
+The four prologue additions are original, provisional 160×90 pixel animatic art.
+They were drawn as rasterized polygons and pixel blocks for #641; no archival or
+provider imagery is used. There is no added recorded voice in this cut. The new
+shots always show captions and remain reader paced; the original four beats
+keep their own optional voice paths. See [prologue plan](../../../../../docs/plans/m01-campaign-prologue.md).
