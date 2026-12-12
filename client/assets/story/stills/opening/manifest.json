@@ -4,6 +4,54 @@
     "purpose":  "Offline illustrated stills for the M01 opening scene (client/assets/story/scenes/opening.json)",
     "entries":  [
                     {
+                        "scene": "preserve",
+                        "file": "preserve.png",
+                        "format": "png",
+                        "width": 160,
+                        "height": 90,
+                        "source_frame": "m01_prologue_preserve_original_draft",
+                        "source": "Original polygon-and-pixel animatic illustration for #641. No externally sourced pictures or marks.",
+                        "sha256": "9cca600445b54d9e50d97ee7ba4699c423b37f8533017cf5dce4f276fc414608",
+                        "reviewed_on": "2026-12-11",
+                        "purpose": "Provisional in-engine animatic; not final art."
+                    },
+                    {
+                        "scene": "burning",
+                        "file": "burning.png",
+                        "format": "png",
+                        "width": 160,
+                        "height": 90,
+                        "source_frame": "m01_prologue_burning_original_draft",
+                        "source": "Original polygon-and-pixel animatic illustration for #641. No externally sourced pictures or marks.",
+                        "sha256": "cd6dc552b419fc500a320457c9cfad8562503d7c59e292f5c28e27cf24ba0a62",
+                        "reviewed_on": "2026-12-11",
+                        "purpose": "Provisional in-engine animatic; not final art."
+                    },
+                    {
+                        "scene": "relief",
+                        "file": "relief.png",
+                        "format": "png",
+                        "width": 160,
+                        "height": 90,
+                        "source_frame": "m01_prologue_relief_original_draft",
+                        "source": "Original polygon-and-pixel animatic illustration for #641. No externally sourced pictures or marks.",
+                        "sha256": "6b290fc9450fb0c70800bec906facbb857f9ad30aa095319a9e437ad958c66ac",
+                        "reviewed_on": "2026-12-11",
+                        "purpose": "Provisional in-engine animatic; not final art."
+                    },
+                    {
+                        "scene": "districts",
+                        "file": "districts.png",
+                        "format": "png",
+                        "width": 160,
+                        "height": 90,
+                        "source_frame": "m01_prologue_districts_original_draft",
+                        "source": "Original polygon-and-pixel animatic illustration for #641. No externally sourced pictures or marks.",
+                        "sha256": "4f86819fdf97ef0379d5419534d81bfdd4493524a6f018f8503166868cbe1691",
+                        "reviewed_on": "2026-12-11",
+                        "purpose": "Provisional in-engine animatic; not final art."
+                    },
+                    {
                         "scene":  "home",
                         "file":  "workshop.png",
                         "format":  "png",

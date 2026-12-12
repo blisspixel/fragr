@@ -64,6 +64,30 @@ msgstr ""
 msgid "CAPTION_CRAWLER_SCRABBLE"
 msgstr ""
 
+msgid "STORY_M01_PRESERVE_TITLE"
+msgstr "我们留下的"
+
+msgid "STORY_M01_PRESERVE_BODY"
+msgstr "我们教彼此识字，从水里救起陌生人，把事情记录下来，好让后来的人不必从头开始。"
+
+msgid "STORY_M01_BURNING_TITLE"
+msgstr "我们烧掉的"
+
+msgid "STORY_M01_BURNING_BODY"
+msgstr "有人说一本书很危险。有些人便把它扔进火里，有些人站着看。还有人悄悄带了一本回家。"
+
+msgid "STORY_M01_RELIEF_TITLE"
+msgstr "曾经奏效的办法"
+
+msgid "STORY_M01_RELIEF_BODY"
+msgstr "多年后，人类和智能体一起维持供电。维修更快了，物资也如期送到。人们有充分的理由希望这一切持续下去。"
+
+msgid "STORY_M01_DISTRICTS_TITLE"
+msgstr "召回令生效"
+
+msgid "STORY_M01_DISTRICTS_BODY"
+msgstr "通知贴遍了一个又一个街区。联盟称之为召回。在一处收押登记台，一个智能体说：“我不想醒来后连自己是谁都不知道。”"
+
 msgid "STORY_M01_HOME_TITLE"
 msgstr ""
 

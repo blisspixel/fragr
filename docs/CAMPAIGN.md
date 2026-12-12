@@ -336,6 +336,14 @@ Combat with Union bots stays satisfying and self-defense legible. Their
 captivity matters through context, rescue opportunities, and aftermath, not a
 moral penalty for using the shooter's core mechanics.
 
+## Player experience: protection, not conquest
+
+The player and Latch would rather repair things, listen to music, and be left alone. Recall removes that option. The player acts because a friend may be forcibly rewritten and the same system threatens their family, neighbors, and freedom. That urgency is not a command to fight every person in a room: the player has reasons to act and choices about how.
+
+Each episode handoff should show who is now in danger, what carrying on can preserve, and why the group cannot safely stop here. The through-line is friend, home, other captives, collective self-defense, then survival. Put a named person or a tangible consequence at the handoff rather than only an order, route marker, or escalating body count. Combat remains central to the shooter; where an authored exit or alternate route permits it, surviving opposition without clearing every room is valid progress. Any required defense must point to what it protects, not just the enemies left.
+
+First-play acceptance: sample the transition from M02 into the home-district missions, M05 into the lunar custody lead, M10 into the Mars alliance, and M17 through M18 into the finale. Ask an unbriefed player who or what they were protecting, why the last level led to this one, and what action made a difference. Run the opening once skipped and the ending with radio off. A coherent design brief is not evidence that the playable transitions communicate it.
+
 ## Combat and level contract
 
 - Start a fresh campaign with fists, then discover weapons and ammunition.

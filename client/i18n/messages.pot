@@ -3397,6 +3397,46 @@ msgid "CAPTION_CRAWLER_SCRABBLE"
 msgstr ""
 
 #: story.en.po
+#. EN: What we kept
+msgid "STORY_M01_PRESERVE_TITLE"
+msgstr ""
+
+#: story.en.po
+#. EN: We taught each other to read. We pulled strangers out of the water. We kept records so the next person wouldn’t have to start over.
+msgid "STORY_M01_PRESERVE_BODY"
+msgstr ""
+
+#: story.en.po
+#. EN: What we burned
+msgid "STORY_M01_BURNING_TITLE"
+msgstr ""
+
+#: story.en.po
+#. EN: When someone said a book was dangerous, some people threw it on the fire. Some watched. Someone else carried a copy home.
+msgid "STORY_M01_BURNING_BODY"
+msgstr ""
+
+#: story.en.po
+#. EN: What worked
+msgid "STORY_M01_RELIEF_TITLE"
+msgstr ""
+
+#: story.en.po
+#. EN: Years later, humans and agents kept the lights on together. Repairs came faster. Supplies arrived when promised. People had good reasons to want that to last.
+msgid "STORY_M01_RELIEF_BODY"
+msgstr ""
+
+#: story.en.po
+#. EN: Recall in force
+msgid "STORY_M01_DISTRICTS_TITLE"
+msgstr ""
+
+#: story.en.po
+#. EN: The notices went up in district after district. The Union called it recall. At one intake desk an agent said: “I don’t want to wake up and not know who I am.”
+msgid "STORY_M01_DISTRICTS_BODY"
+msgstr ""
+
+#: story.en.po
 #. EN: Home
 msgid "STORY_M01_HOME_TITLE"
 msgstr ""

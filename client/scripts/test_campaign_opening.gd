@@ -40,7 +40,7 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	_expect(opening.page == 0 and opening._back.disabled, "first page has no previous beat")
-	_expect(opening._body.text.contains("Latch") and not opening._body.text.contains("STORY_"), "keyed script is loaded")
+	_expect(opening._body.text.contains("read") and not opening._body.text.contains("STORY_"), "keyed script is loaded")
 	_expect(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "story releases pointer")
 	await _key(KEY_ENTER, true)
 	await _key(KEY_ENTER, false)
@@ -56,6 +56,9 @@ func _run() -> void:
 	Input.parse_input_event(pad)
 	await process_frame
 	_expect(opening.page == 0, "controller activates the previous-page button: page=%d, accepted=%s, focus=%s" % [opening.page, pad.is_action("ui_accept"), root.gui_get_focus_owner()])
+	while opening.shot()["id"] != "HOME" and not opening.finished:
+		opening.advance()
+	_expect(opening._body.text.contains("Latch"), "existing workshop beat still names Latch")
 	var expanded: Translation = Translation.new()
 	expanded.locale = "de"
 	expanded.add_message("STORY_M01_HOME_BODY", "Überarbeitung. Freiheit für alle. ".repeat(300))
@@ -103,6 +106,20 @@ func _run() -> void:
 	await _key(KEY_ESCAPE, false)
 	_expect(not is_instance_valid(menu._opening) and menu._page == "practice", "Escape closes replay without dismissing its underlying menu")
 	_expect(menu._local_match.state == LocalMatch.State.IDLE and not has_meta("localexception_boot"), "closing replay mutates no game session")
+	menu._replay_opening()
+	await process_frame
+	menu._opening.advance()
+	pad = InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_B
+	pad.pressed = true
+	Input.parse_input_event(pad)
+	await process_frame
+	pad = pad.duplicate()
+	pad.pressed = false
+	Input.parse_input_event(pad)
+	await process_frame
+	_expect(not is_instance_valid(menu._opening) and menu._page == "practice", "controller cancel skips mid-prologue")
+	_expect(menu._local_match.state == LocalMatch.State.IDLE and not has_meta("localexception_boot"), "controller skip launches no game session")
 	menu.free()
 	await process_frame
 	await process_frame

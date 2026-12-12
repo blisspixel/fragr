@@ -130,9 +130,12 @@ func _run() -> void:
 		beats.append(shot["id"])
 		_expect(shot["caption_key"] == "STORY_M01_" + shot["id"] + "_BODY", "opening body key is unchanged for " + shot["id"])
 		_expect(shot.get("title_key") == "STORY_M01_" + shot["id"] + "_TITLE", "opening title key is unchanged for " + shot["id"])
-	_expect(beats == ["HOME", "ADDRESS", "RECALL", "PURSUIT"] and beats == CampaignOpening.BEATS, "opening manifest and fallback agree on the four illustrated beats")
+	_expect(beats == ["PRESERVE", "BURNING", "RELIEF", "HOME", "ADDRESS", "DISTRICTS", "RECALL", "PURSUIT"] and beats == CampaignOpening.BEATS, "opening manifest and fallback agree on the eight illustrated beats")
 	for shot: Dictionary in opening.get("shots", []):
 		_expect(ResourceLoader.exists(shot.get("image", "")), "opening still loads for " + shot["id"])
+	var fallback: Array = CampaignOpening.fallback()["shots"]
+	for index: int in beats.size():
+		_expect(fallback[index]["id"] == beats[index], "missing-manifest fallback preserves the opening order")
 	_expect(StoryScene.validation_error(CampaignOpening.fallback()).is_empty(), "the opening fallback is itself a valid scene")
 
 	# File loading refuses names that are not identifiers and ids that disagree.

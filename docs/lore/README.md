@@ -95,6 +95,8 @@ this game does not develop that layer.
 
 ## Story and tone
 
+The player and Latch have a life they would rather get back to. They are not looking for a fight or for power over anyone. The recall threatens a friend first, then makes it impossible to pretend that family, neighbors, or other free people are safe if nobody acts. They can be forced into a choice without surrendering their own judgment about how to respond. [The campaign's player-experience contract](../CAMPAIGN.md#player-experience-protection-not-conquest) applies this distinction to objectives and transitions.
+
 Depth without homework. Fast fights and readable places carry the experience;
 characters and consequences carry the campaign. Localized text, voice, and brief
 scenes can frame them. A wiki or optional log is never required for a mission.

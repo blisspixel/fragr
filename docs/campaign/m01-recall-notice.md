@@ -59,6 +59,9 @@ weapon, or mission objective. The alcove's south pocket also holds the
 
 ## Story and cast
 
+The [campaign prologue rough cut](../plans/m01-campaign-prologue.md) frames the
+national recall before this arrival without changing the rescue or mission route.
+
 The player reaches the intake annex that processed their companion's seizure. The
 relationship already exists. An opening panel and brief seizure image establish
 who was taken and why we came. Mara provides a service-access lead through text
