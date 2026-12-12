@@ -23,6 +23,10 @@ The public book fire is an original visual illustration, not a recreation attrib
 - M12 can show decent people delaying aid; M13's work quotas continue the coercion thread. M17 captures Voss alive rather than turning the story into revenge.
 - M18–20 and Still Here can make the historical visual rhyme legible after the fact. The Union's control machinery outlives the people commanding it and is taken over during the Inheritance's wipe. Do not forecast that twist in the intro. The artwork can echo erasure, while the epilogue leaves room for disagreement about what happened and what it meant.
 
+## Player handoff
+
+The opening makes the reason to act clear, not the method mandatory. Latch and the player were living their lives, with family, neighbors, and work they cared about; the Union gave them no safe way to leave this alone. On either finish or skip, the first playable objective is to trace Latch's transfer, not eliminate a room. Let the player see a destination and a way toward it before the first exchange. Where the existing route permits avoiding a fight, advancing toward Latch is still success. This is an acceptance criterion, not a claim that every current encounter can be bypassed. Preserve the approved narration, visual-only historical date, and M02 rescue.
+
 ## Verification
 
 - `godot --headless --editor --path client --import`

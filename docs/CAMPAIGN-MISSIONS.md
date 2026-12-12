@@ -100,7 +100,9 @@ explicitly superseded staging references, not additional levels to implement.
 
 ## Episode I: Recall
 
-The Union comes for one friend, then for home.
+The Union comes for one friend, then for home. M01's purpose is to find where they took Latch, not to clear Annex 67. M02 pays off the rescue and establishes who is next. In M03 through M05, let a rescue or warning carry the widening stakes from a friend to family, neighbors, and home, then use the custody trail to justify leaving Earth. A player who skips the opening must still understand what they are doing and why waiting costs something.
+
+For the later handoffs: on the Moon, evidence should identify people and lead to an action; taking a record is not the same as freeing its subjects. Let the ship's people and their concrete needs connect the Moon to Mars. On Mars, make the danger to specific allies visible before asking the player to care about coalition procedure. Capture and loss of Union command in M17 are a real objective and victory; open M18 with enough ordinary recovery for the player to feel what is at risk before the existing sudden turn. In the finale, make the next life, route, or refuge the player can protect legible even while the wider crisis outruns them.
 
 ### Level 1: Recall Notice
 
