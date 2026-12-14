@@ -261,7 +261,7 @@ func _enter_shot() -> void:
 	_still.texture = texture
 	_still_frame.visible = texture != null
 	_layout(texture != null)
-	_narration.stop()
+	_stop_audio(_narration)
 	_narration.stream = _stream(StoryScene.narration_path(current))
 	_reader_paced = _narration.stream == null or not _voice_audible()
 	_voiced = not _reader_paced
@@ -406,6 +406,12 @@ func advance() -> void:
 		page += 1
 		_enter_shot()
 
+func _stop_audio(player: AudioStreamPlayer) -> void:
+	# The mixer can retain a decoder past stop, even after the scene is gone.
+	if is_inside_tree() and player.has_stream_playback():
+		ClientRetirement.for_tree(get_tree()).track_audio(player)
+	player.stop()
+
 func finish() -> void:
 	if finished:
 		return
@@ -413,7 +419,7 @@ func finish() -> void:
 	_auto_advance = -1.0
 	for player: AudioStreamPlayer in [_narration, _music, _ambience]:
 		if player != null:
-			player.stop()
+			_stop_audio(player)
 	if _motion != null:
 		_motion.kill()
 	completed.emit()
@@ -461,7 +467,7 @@ func _use_text_fallback() -> void:
 	_reader_paced = true
 	_voiced = false
 	_auto_advance = -1.0
-	_narration.stop()
+	_stop_audio(_narration)
 	_refresh()
 
 func _on_still_input(event: InputEvent) -> void:

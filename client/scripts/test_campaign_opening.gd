@@ -143,6 +143,7 @@ func _run() -> void:
 	await process_frame
 	TranslationServer.set_locale("en")
 	menu.free()
+	_expect(await ClientRetirement.for_tree(self).drain(), "skip and replay release the opening decoders before exit")
 	await process_frame
 	await process_frame
 	if failures == 0:
