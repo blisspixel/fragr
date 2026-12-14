@@ -99,21 +99,27 @@
       "format": "png",
       "width": 640,
       "height": 360,
-      "source_frame": "refuge_0.png",
-      "model": "alibaba/qwen-image-3/text-to-image",
-      "request_id": "01a271db-3005-7a2a-9a84-8e50895f52df",
+      "source_frame": "quay_0.png",
+      "model": "alibaba/qwen-image-3/edit",
+      "request_id": "01a271f1-ca96-756f-bbc7-b7bc9694c4dd",
       "estimated_usd": 0.075,
-      "source_sha256": "18b8fb2e039a097fd6966d492665f6ed428d3196bb66042e5474aaf92e5026fc",
-      "sha256": "f19e0013694d84d339f32cd2ca30c9f3245eae79ef23fec4481666f4d7d797c1",
-      "prompt": "Painted establishing shot for a grounded retro science-fiction game, broad planes of worn oil paint simplified into deliberate 1990s pixel art clusters. Muted earth, iron and amber palette. Quiet, sober, personally observed., The edge of a small battered mid-century harbour neighbourhood at first light. From the dark mouth of a sea wall gate we see a narrow line of amber work lamps across the waterfront, a small group of distant civilian neighbours standing in pairs safely inside the line on the left, patched jackets. On the right a dense silver stream of tiny distant angular maintenance machines curves precisely around the lamp line and away down a city street like water around a stone. Long stillness, no fighting, no ranks of soldiers, no spectacle. Wet paving reflects pale mauve dawn., Landscape 16:9. Strong graphic shapes in the upper two thirds, shaded lower quarter clear for captions. No lettering, printed words, interface, legible writing, watermark, logo or borders.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "source_sha256": "2d52d2791cfce31491dbc090b8ff35d027ad7ef0cae237f21819c0ca721598bf",
+      "sha256": "e951f313cfbc3ff2a59d2ccd44d4778ef8bc4df437de3d58696de7c64ddfe7cc",
+      "prompt": "Make a companion illustration for this same 2050s harbour, retro 3D pixel art with hard-edged pixel clusters and broad matte shaded planes, exactly these industrial Low Water buildings, railings and lamps at lavender dawn., Camera lifted to look down across Pier 4 where the pier meets the concrete quay. Amber dock lamps form a clear bright boundary across the upper middle. A handful of free humans in worn ochre work jackets and repaired person-sized free robots like the one in the reference huddle in pairs just inside the line on the left on the pier. On the broad paved quay at right, a dense coordinated procession of distant small smooth matte ivory faceless maintenance machines on stubby legs flows around the edge of that line in a clear curving stream like water around a stone. Amber lamps divide the two groups. Every machine stays outside the refuge. Dark muted water behind, soft cold dawn over low factory silhouettes. Quiet and solemn, no celebration, no combat., Full bleed environmental painting from edge to edge, no typography or frames anywhere. Foreground empty dark concrete paving occupies the bottom third, with visible expansion joints running to the very bottom edge. Camera far enough away to place the entire procession in the upper half. The free robots have warm yellow eyes. Keep the blue industrial silhouettes of the original.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
       "parameters": {
         "aspect_ratio": "16:9",
         "enable_thinking": false,
         "prompt_extend": false,
         "resolution": "2k",
-        "seed": 86
+        "seed": 236
       },
-      "reference_files": [],
+      "reference_files": [
+        {
+          "file": "first_light.png",
+          "sha256": "de09d7df648f0fb91e3c456650e8b7438a15cadd58a433ed8f97ceeb5aed9feb",
+          "role": "Pier 4 skyline, dawn light, lamps and railings"
+        }
+      ],
       "preparation": {
         "reduce_height": 360,
         "trim": false
