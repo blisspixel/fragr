@@ -250,7 +250,7 @@ mod tests {
         let timing = map_timing(MapKind::ArenaDuel);
         assert_eq!(timing.crossings.len(), 2);
         for leg in &timing.crossings {
-            let metres = leg.metres.expect("Larak Lot corners connect");
+            let metres = leg.metres.expect("Central Parking corners connect");
             // A diagonal is never shorter than the straight line between
             // the standing points, and never absurdly longer.
             assert!(metres > 30.0, "{leg:?}");

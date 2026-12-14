@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Offline stills of Larak Lot for visual review: every quarter, both
+## Offline stills of Central Parking for visual review: every quarter, both
 ## landmarks, first-person views from the spawn slots and spectator overviews.
 ## Geometry comes from the server's own MapInfo, written by
 ##   LOCALEXCEPTION_LARAK_MAP_INFO=/abs/map.json cargo test -p localexception-server --lib \

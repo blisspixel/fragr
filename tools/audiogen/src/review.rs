@@ -16,14 +16,14 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-/// Station list read by `radio.gd`.
-pub const DEFAULT_STATIONS_FILE: &str = "client/assets/audio/radio/stations.json";
+/// Music review includes future stations even while their game rotations are empty.
+pub const DEFAULT_STATIONS_FILE: &str = "tools/audiogen/specs/music-stations.json";
 /// Shipped station folders. Its parent holds the provenance manifest.
 pub const DEFAULT_RADIO_DIR: &str = "client/assets/audio/radio";
-/// Ignored candidate folders from the 2026-10-23 asset round.
-pub const DEFAULT_CANDIDATES_DIR: &str = ".agents/asset-round-20261023/audio/radio";
+/// Active music candidates, isolated from retired batches.
+pub const DEFAULT_CANDIDATES_DIR: &str = "art/raw/radio-next/radio";
 /// Where review decisions persist.
-pub const DEFAULT_DECISIONS_FILE: &str = ".agents/asset-round-20261023/music-review.json";
+pub const DEFAULT_DECISIONS_FILE: &str = "art/raw/radio-next/decisions.json";
 /// Keepers wanted per station.
 pub const DEFAULT_TARGET: usize = 30;
 /// `radio.gd` avoids repeating the last 12 tracks, so fewer than that repeats audibly.
@@ -1681,6 +1681,21 @@ mod tests {
         assert_eq!(
             fresh.decisions.get("shipped/rock/01-a.mp3"),
             Some(Decision::Keep)
+        );
+        let delete = server.handle(&post(
+            r#"{"id": "shipped/rock/01-a.mp3", "decision": "reject"}"#,
+        ));
+        assert_eq!(delete.status, 200);
+        assert_eq!(
+            ReviewServer::new(fx.config.clone(), 6780)
+                .unwrap()
+                .decisions
+                .get("shipped/rock/01-a.mp3"),
+            Some(Decision::Reject)
+        );
+        assert_eq!(
+            fs::read(fx.config.radio_dir.join("rock/01-a.mp3")).unwrap(),
+            b"abc"
         );
         let unmark = server.handle(&post(
             r#"{"id": "shipped/rock/01-a.mp3", "decision": null}"#,

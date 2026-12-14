@@ -4,7 +4,7 @@ use super::super::{BotBehavior, BotController, GameState, PLAYER_FLOOR_Y};
 use crate::protocol::{GameEvent, Role, WeaponType};
 use uuid::Uuid;
 
-/// A live free-for-all round on Larak Lot with Nightfall (a rule bot) and
+/// A live free-for-all round on Central Parking with Nightfall (a rule bot) and
 /// two people, everyone on the ground floor and past their spawn shields.
 fn room() -> (GameState, Uuid, Uuid, Uuid) {
     let mut state = GameState::arsenal();

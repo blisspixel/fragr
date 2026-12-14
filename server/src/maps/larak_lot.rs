@@ -1,4 +1,4 @@
-//! Larak Lot: a half-collapsed multistorey car park on the Perimeter, an old
+//! Central Parking: a half-collapsed multistorey car park on the Perimeter, an old
 //! black-budget range that nobody will sign off with the power still on,
 //! where the league settles debts. Map id 1, the FFA and Duel home for 2 to 8.
 //!

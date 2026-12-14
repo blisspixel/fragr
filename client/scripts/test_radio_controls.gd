@@ -72,21 +72,21 @@ func _stations(station_count: int = 3) -> Array:
 		var id: String = "s%d" % index
 		list.append({"id": id, "name": "Station %d" % index, "badge": "S%d" % index, "dj": "DJ %d" % index if index == 0 else ""})
 		if index < station_count - 1:
-			entries["radio/%s/01" % id] = {"file": "radio/lockin/01-push.mp3", "title": "Song on %d" % index}
+			entries["radio/%s/01" % id] = {"file": "radio/westbound/05-tuesday.mp3", "title": "Song on %d" % index}
 	return RadioScript.build_stations(list, entries)
 
 func _test_toast() -> void:
 	_check(not hud.radio_toast_visible(), "no toast before the radio speaks")
 	InputDevice.force(InputDevice.Kind.KEYBOARD)
-	var long_title: String = "Overnight Extended Remix For The Five Levels Of The Larak Lot Parking Structure"
-	hud.show_now_playing({"state": "playing", "station": "Larak Lot Rock", "badge": "LR", "title": long_title})
+	var long_title: String = "The Last Train Leaves Before The Morning Light (Late Sunday Extended Club Mix)"
+	hud.show_now_playing({"state": "playing", "station": "Velvet Room", "badge": "VR", "title": long_title})
 	await process_frame
 	_check(hud.radio_toast_visible() and hud.radio_card.modulate.a == 1.0, "a station change shows the toast at full strength")
-	_check(hud.radio_card_name.text == "LARAK LOT ROCK" and hud.radio_card_title.text == long_title, "the toast names the station and the song")
+	_check(hud.radio_card_name.text == "VELVET ROOM" and hud.radio_card_title.text == long_title, "the toast names the station and the song")
 	_check(hud.radio_card.rotation == 0.0, "the toast is level")
 	_check(hud.radio_card_title.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS and hud.radio_card_title.max_lines_visible == 1, "a long title trims to one line")
 	# Background flavour: no station badge, no controls line, a small corner card.
-	_check(_card_texts() == ["LARAK LOT ROCK", long_title], "the toast carries only the station and the song: " + str(_card_texts()))
+	_check(_card_texts() == ["VELVET ROOM", long_title], "the toast carries only the station and the song: " + str(_card_texts()))
 	_check(hud.find_child("RadioLabel", true, false) == null, "no radio controls line in combat")
 	var view: Rect2 = root.get_visible_rect()
 	var card: Rect2 = hud.radio_card.get_global_rect()
@@ -100,20 +100,20 @@ func _test_toast() -> void:
 	_check(hud.radio_toast_visible() and is_equal_approx(hud.radio_card.modulate.a, 1.0), "the toast holds before fading")
 	hud.tick_radio_toast(0.4)
 	_check(hud.radio_card.modulate.a < 1.0 and hud.radio_card.modulate.a > 0.0, "then fades")
-	hud.show_now_playing({"state": "playing", "station": "Signal Bleed", "badge": "SB", "title": "Tempo Locked"})
+	hud.show_now_playing({"state": "playing", "station": "Westbound", "badge": "WB", "title": "Tuesday"})
 	_check(hud.radio_card.modulate.a == 1.0 and hud.radio_toast_age == 0.0, "a new change restarts the toast")
 	hud.tick_radio_toast(_hold() + _fade() + 0.01)
 	_check(not hud.radio_toast_visible(), "the toast leaves after hold and fade")
 	hud.tick_radio_toast(1.0)
 	_check(not hud.radio_toast_visible(), "and stays gone")
 	var states: Dictionary = {
-		"off": ["RADIO OFF", "SIGNAL BLEED"],
-		"off_air": ["SIGNAL BLEED", "Off the air. No tracks yet."],
-		"unavailable": ["SIGNAL BLEED", "Track unavailable. Skip or change station."],
-		"held": ["SIGNAL BLEED", "Tempo Locked (paused for the scene)"],
+		"off": ["RADIO OFF", "WESTBOUND"],
+		"off_air": ["WESTBOUND", "Off the air. No tracks yet."],
+		"unavailable": ["WESTBOUND", "Track unavailable. Skip or change station."],
+		"held": ["WESTBOUND", "Tuesday (paused for the scene)"],
 	}
 	for state: String in states:
-		hud.show_now_playing({"state": state, "station": "Signal Bleed", "badge": "SB", "title": "Tempo Locked" if state == "held" else ""})
+		hud.show_now_playing({"state": state, "station": "Westbound", "badge": "WB", "title": "Tuesday" if state == "held" else ""})
 		_check(hud.radio_card_name.text == states[state][0] and hud.radio_card_title.text == states[state][1],
 			"%s reads %s, got %s / %s" % [state, str(states[state]), hud.radio_card_name.text, hud.radio_card_title.text])
 	var off_line: Dictionary = hud.radio_toast_lines({"state": "off", "station": "X", "title": "Stale"})

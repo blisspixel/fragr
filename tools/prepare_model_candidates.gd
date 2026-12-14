@@ -49,7 +49,7 @@ const PRESENTED_TEXTURE: int = 1024
 const SHADES: Array[float] = [0.7, 1.0, 1.2]
 # Shipped M05 paint-bench swatches (client/scripts/m05_town.gd), named by the canon review.
 const SHIPPED_EXTENSION: Dictionary = {"m05_rust": Color8(178, 103, 67), "m05_green": Color8(105, 144, 135), "m05_ochre": Color8(190, 161, 105)}
-# Shipped Larak Lot venue paint (client/scripts/larak_lot.gd: HAZARD_YELLOW and the
+# Shipped Central Parking venue paint (client/scripts/larak_lot.gd: HAZARD_YELLOW and the
 # league colours). Opt-in per entry through `swatches`, never chosen otherwise.
 const VENUE_SWATCHES: Dictionary = {"larak_hazard": Color8(201, 162, 58), "larak_ember": Color8(207, 111, 42), "larak_mustard": Color8(214, 162, 62),
 	"larak_rust": Color8(124, 69, 41), "larak_canvas": Color8(180, 154, 104)}

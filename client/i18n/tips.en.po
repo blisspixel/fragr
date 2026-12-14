@@ -61,7 +61,7 @@ msgid "TIP_TRUE_STILL"
 msgstr "Standing still improves your accuracy considerably and your life expectancy not at all."
 
 msgid "TIP_TRUE_FALL"
-msgstr "There is no fall damage. Larak Lot has five levels anyway, and the quick way down is a legitimate route and an illegitimate look."
+msgstr "There is no fall damage. You can drop between decks at Central Parking."
 
 msgid "TIP_TRUE_RUN"
 msgstr "Every fight you run from is a fight you survive. Nobody has ever been carried off the field on their shield for that."

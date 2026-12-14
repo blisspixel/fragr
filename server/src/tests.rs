@@ -952,7 +952,7 @@ fn test_sim_dead_player_excluded_from_snapshot() {
 
 #[test]
 fn test_sim_arena_boundary_clamping() {
-    // Open ground runs to the edge here; Larak Lot's shell is walls.
+    // Open ground runs to the edge here; Central Parking's shell is walls.
     let mut state = GameState::with_map(LANE_MAP, false);
     state.start_round();
 
@@ -2853,7 +2853,7 @@ fn test_server_round_event_wire_json_shape() {
         start_json
     );
     assert!(
-        start_json.contains(r#""playlist":"Larak Lot""#),
+        start_json.contains(r#""playlist":"Central Parking""#),
         "{}",
         start_json
     );
@@ -3684,14 +3684,14 @@ fn test_snapshot_carries_scrap_league_mode_identity() {
     let state = GameState::new();
     let snap = state.snapshot();
     assert_eq!(snap.mode_name, "Scrap League");
-    assert_eq!(snap.playlist, "Larak Lot");
+    assert_eq!(snap.playlist, "Central Parking");
     assert!(snap.pressure.is_none());
-    let expected_warm = warmup_host_line("Larak Lot", &[], 2);
+    let expected_warm = warmup_host_line("Central Parking", &[], 2);
     assert_eq!(snap.host_line, expected_warm);
     assert_eq!(snap.round_time_left, Some(2));
     let json = serde_json::to_value(&snap).unwrap();
     assert_eq!(json["mode_name"], "Scrap League");
-    assert_eq!(json["playlist"], "Larak Lot");
+    assert_eq!(json["playlist"], "Central Parking");
     assert!(json.get("pressure").is_none() || json["pressure"].is_null());
     assert_eq!(json["host_line"], expected_warm);
 }
@@ -3850,7 +3850,7 @@ fn test_welcome_includes_mode_identity() {
     };
     let json = serde_json::to_value(&welcome).unwrap();
     assert_eq!(json["mode_name"], "Scrap League");
-    assert_eq!(json["playlist"], "Larak Lot");
+    assert_eq!(json["playlist"], "Central Parking");
 }
 
 #[test]
@@ -3874,7 +3874,7 @@ fn test_snapshot_host_line_sticky_for_mid_join() {
     // Warmup: Scrap League countdown Host drama sticky on Snapshot.
     let warm = state.snapshot();
     assert!(warm.pressure.is_none());
-    let expected_warm = warmup_host_line("Larak Lot", &[], 1); // warmup_ticks=2 -> 1s ceil
+    let expected_warm = warmup_host_line("Central Parking", &[], 1); // warmup_ticks=2 -> 1s ceil
     assert_eq!(warm.host_line, expected_warm);
     assert_eq!(warm.round_time_left, Some(1));
     let warm_json = serde_json::to_value(&warm).unwrap();
@@ -3912,7 +3912,7 @@ fn test_snapshot_host_line_defaults_when_absent_on_wire() {
         "tick": 1,
         "players": [],
         "mode_name": "Scrap League",
-        "playlist": "Larak Lot"
+        "playlist": "Central Parking"
     }"#;
     let snap: Snapshot = serde_json::from_str(raw).expect("legacy snapshot");
     assert_eq!(snap.host_line, default_host_line());
@@ -4166,7 +4166,7 @@ fn test_boss_down_wire_json_and_compliance_ai_acts() {
 fn test_sim_pickups_present_in_snapshot() {
     let state = GameState::new();
     let snap = state.snapshot();
-    // Larak Lot's ten pads, and the Rocket it lays where lives start on the
+    // Central Parking's ten pads, and the Rocket it lays where lives start on the
     // Pistol.
     assert_eq!(snap.pickups.len(), 11);
     let ids: Vec<_> = snap.pickups.iter().map(|p| p.id.as_str()).collect();
@@ -4269,7 +4269,7 @@ fn test_sim_pickup_claim_changes_weapon_and_emits_event() {
     );
     let rail = state.pickups.iter().find(|p| p.id == "larak_rail").unwrap();
     assert!(!rail.available);
-    // Larak Lot's Rail is a free-for-all power pad on the rule sheet's 25 s.
+    // Central Parking's Rail is a free-for-all power pad on the rule sheet's 25 s.
     assert_eq!(
         rail.respawn_timer,
         Some(crate::rules::FFA_POWER_WEAPON_RESPAWN_TICKS)
@@ -4601,7 +4601,7 @@ fn test_sim_choke_hitscan_blocked_by_low_wall() {
     let target = Uuid::new_v4();
     state.add_player(shooter, "Shooter".into(), Role::Agent);
     state.add_player(target, "Victim".into(), Role::Agent);
-    // The Stack of crushed cars in Larak Lot's Pit is taller than eye height,
+    // The Stack of crushed cars in Central Parking's Pit is taller than eye height,
     // so two fighters on the Pit floor either side of it cannot see each
     // other. Where it is comes from the map rather than a remembered number.
     let stack = MapKind::ArenaDuel
@@ -5183,6 +5183,9 @@ fn test_round_end_empty_mvp_host_line() {
 #[test]
 fn test_map_kind_cli_and_names() {
     assert_eq!(MapKind::from_cli("1"), Some(MapKind::ArenaDuel));
+    for label in ["Central Parking", "central-parking", "central_parking"] {
+        assert_eq!(MapKind::from_cli(label), Some(MapKind::ArenaDuel));
+    }
     assert_eq!(MapKind::from_cli("arena"), Some(MapKind::ArenaDuel));
     assert_eq!(MapKind::from_cli("larak"), Some(MapKind::ArenaDuel));
     assert_eq!(MapKind::from_cli("Larak_Lot"), Some(MapKind::ArenaDuel));
@@ -5195,7 +5198,7 @@ fn test_map_kind_cli_and_names() {
     assert_eq!(MapKind::from_cli("nope"), None);
     assert_eq!(MapKind::ArenaDuel.id(), 1);
     assert_eq!(MapKind::ComplianceYard.id(), 2);
-    assert_eq!(MapKind::ArenaDuel.name(), "Larak Lot");
+    assert_eq!(MapKind::ArenaDuel.name(), "Central Parking");
     assert_eq!(MapKind::ComplianceYard.name(), "Compliance Yard");
     assert_eq!(MapKind::ArenaDuel.next(), MapKind::ComplianceYard);
     assert_eq!(MapKind::ComplianceYard.next(), MapKind::Directive17);
@@ -5267,7 +5270,7 @@ fn test_sim_compliance_yard_pad_claim_and_hub_clear() {
 fn test_sim_map_rotate_each_start_round() {
     let mut state = GameState::with_map(MapKind::ArenaDuel, true);
     assert_eq!(state.map, MapKind::ArenaDuel);
-    state.start_round(); // round 1, stay on Larak Lot
+    state.start_round(); // round 1, stay on Central Parking
     assert_eq!(state.round_number, 1);
     assert_eq!(state.map, MapKind::ArenaDuel);
     state.end_round("test".into());
@@ -5292,8 +5295,8 @@ fn test_protocol_snapshot_map_defaults_round_trip() {
         "tick": 1,
         "players": [],
         "mode_name": "Scrap League",
-        "playlist": "Larak Lot",
-        "host_line": "HOST: LARAK LOT IS LIVE."
+        "playlist": "Central Parking",
+        "host_line": "HOST: CENTRAL PARKING IS LIVE."
     });
     let snap: Snapshot = serde_json::from_value(json).unwrap();
     assert_eq!(snap.map_id, default_map_id());
@@ -5309,14 +5312,14 @@ fn test_warmup_host_drama_roster_map_countdown() {
 
     let snap = state.snapshot();
     assert_eq!(snap.round_time_left, Some(2));
-    assert!(snap.host_line.starts_with("HOST: LARAK LOT."));
+    assert!(snap.host_line.starts_with("HOST: CENTRAL PARKING."));
     assert!(!snap.host_line.contains("FREQUENCY"));
     assert!(snap.host_line.contains("DEAD AIR DAN"));
     assert!(snap.host_line.contains("ON THE SCRAP"));
     assert!(snap.host_line.contains("2."));
     assert_eq!(
         snap.host_line,
-        warmup_host_line("Larak Lot", &state.roster_names, 2)
+        warmup_host_line("Central Parking", &state.roster_names, 2)
     );
 
     // Advance one second of Warmup; countdown should drop.
@@ -5343,7 +5346,10 @@ fn test_warmup_host_drama_roster_map_countdown() {
         .expect("RoundStart");
     assert_eq!(
         start,
-        round_open_host_line("Larak Lot", &["Dead Air Dan".into(), "Nightfall".into()])
+        round_open_host_line(
+            "Central Parking",
+            &["Dead Air Dan".into(), "Nightfall".into()]
+        )
     );
     assert!(start.contains("FIGHT!"));
 }
@@ -6159,7 +6165,7 @@ fn solo_broadcast_off_leaves_mp_snapshot_clean() {
     assert!(snap.episode_objective.is_none());
     assert!(snap.episode_progress.is_none());
     assert!(snap.episode_phase.is_none());
-    // Map 1 is Larak Lot in every mode now; the episode face adds nothing.
+    // Map 1 is Central Parking in every mode now; the episode face adds nothing.
     assert_eq!(snap.map_name, crate::sim::MapKind::ArenaDuel.name());
 }
 
@@ -6794,7 +6800,7 @@ fn action_wire_accepts_yaw_and_seq_and_still_accepts_neither() {
 /// old position and two shooting tests started reporting that a rail could not
 /// hit anything. A test that asserts something about weapons should find its
 /// own clear ground rather than assume the map never moves.
-/// A roster map with long flat ground. Larak Lot, the default map, is a car
+/// A roster map with long flat ground. Central Parking, the default map, is a car
 /// park of decks and short sightlines; weapon range belongs on open ground.
 const LANE_MAP: MapKind = MapKind::ReclamationGulch;
 
@@ -7012,7 +7018,7 @@ fn the_scatter_gun_falls_off_with_distance() {
 mod jump_tests {
     use super::*;
 
-    /// Larak Lot spawns stand on its decks. These tests are about the jump,
+    /// Central Parking spawns stand on its decks. These tests are about the jump,
     /// so they start on the Pit floor at the origin.
     fn on_the_pit_floor(state: &mut GameState) {
         state.players[0].x = 0.0;
@@ -7314,9 +7320,9 @@ mod map_roster {
                 continue;
             }
             if map == MapKind::ArenaDuel {
-                // Larak Lot: a 72 x 56 m car park inside its wall bands, the
+                // Central Parking: a 72 x 56 m car park inside its wall bands, the
                 // small-map tier for two to eight fighters.
-                assert_eq!(extent, 76.0, "Larak Lot keeps its compact car park");
+                assert_eq!(extent, 76.0, "Central Parking keeps its compact car park");
                 continue;
             }
             if map == MapKind::ComplianceYard {
@@ -7485,7 +7491,7 @@ mod map_roster {
             .pickups()
             .into_iter()
             .find(|p| p.id == "larak_armor_bridge")
-            .expect("Larak Lot's Bridge carries armour");
+            .expect("Central Parking's Bridge carries armour");
         assert!(pad.floor > STEP_UP, "the Bridge is a deck over the Pit");
 
         let mut state = GameState::with_map(map, false);
@@ -7539,7 +7545,7 @@ mod map_roster {
 
     #[test]
     fn a_pad_on_a_deck_is_not_claimable_from_the_floor() {
-        // Larak Lot's Bridge armour lies three metres over the Pit floor.
+        // Central Parking's Bridge armour lies three metres over the Pit floor.
         let map = MapKind::ArenaDuel;
         let config = MatchConfig {
             warmup_ticks: 1,

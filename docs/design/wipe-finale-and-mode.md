@@ -121,11 +121,9 @@ mine placement is useful contact/reset precedent, not a construction system.
 The current pause menu blocks local controls; that alone does not establish an
 authoritative solo pause or freeze a survival clock.
 
-The older [The Sweep](../MODES.md#the-sweep) proposal includes endless rounds,
-revives, points and a thirty-second shop. Wipe's initial finite profile uses none
-of those rules. A later endless profile can reuse tested systems with an explicit
-different result and life contract. It cannot silently alter the campaign or
-claim that both modes are already built.
+The [Holdout proposal](../MODES.md#the-sweep) uses waves, a shared build budget
+and a thirty-second setup phase. Keep those rules separate from the continuous
+Wipe profile and from campaign progression.
 
 ## The map, bigger because there are decisions
 

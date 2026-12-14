@@ -148,12 +148,12 @@ mod tests {
             .pickups
             .iter()
             .position(|pad| pad.kind == PickupKind::Weapon(crate::protocol::WeaponType::Rail))
-            .expect("Larak Lot lays a Rail");
+            .expect("Central Parking lays a Rail");
         let health = state
             .pickups
             .iter()
             .position(|pad| pad.kind == PickupKind::Health)
-            .expect("Larak Lot lays health");
+            .expect("Central Parking lays health");
         state.pickups[rail].available = false;
         state.pickups[rail].respawn_timer = Some(300);
         state.pickups[health].available = false;
@@ -182,7 +182,7 @@ mod tests {
             .pickups
             .iter()
             .position(|pad| pad.kind == PickupKind::Plate)
-            .expect("Larak Lot lays the Custody Plate");
+            .expect("Central Parking lays the Custody Plate");
         let up = state.spectator_facts().plate.expect("plate fact");
         assert!(up.up && up.back_in.is_none() && up.holder.is_none());
         state.pickups[plate].available = false;

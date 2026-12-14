@@ -60,7 +60,7 @@ fn sector9_sabotage_broadcast_names_the_running_match() {
     let snap = state.snapshot();
     assert_eq!(snap.playlist, MapKind::Sector9.name());
     assert!(snap.host_line.contains("SECTOR 9") && snap.host_line.contains("SABOTAGE"));
-    assert!(!snap.host_line.contains("LARAK LOT"));
+    assert!(!snap.host_line.contains("CENTRAL PARKING"));
     assert!(state.events.iter().any(|event| matches!(event, GameEvent::RoundStart { playlist, .. } if playlist == MapKind::Sector9.name())));
 }
 
@@ -2407,7 +2407,7 @@ fn lot_frag_at(state: &mut GameState, tick: u64) -> usize {
 fn larak_lot_calls_its_special_when_the_frag_count_spikes() {
     use crate::rules::{LOT_SPECIAL_COOLDOWN_TICKS, LOT_SPECIAL_FRAGS, LOT_SPECIAL_WINDOW_TICKS};
     // Real frags on the lot: first blood takes the Host's gap, then four
-    // quick frags by four fighters across the lot are the Larak Lot special.
+    // quick frags by four fighters across the lot are the garage call.
     // (Four by one fighter are a multikill, which outranks it.)
     let mut lot = arena(MapKind::ArenaDuel, rules(GameMode::Ffa, &[]));
     lot.config.frag_limit = Some(50);

@@ -199,7 +199,7 @@ Eight names shipped in the game, four of whom are also disc jockeys, which nobod
 
 **Static Kid.** Flanker. Corrupted tag, corpse marker that blinks too long.
 
-**Aunt Linda.** Holds a tent revival on level three of Larak Lot and blesses a believer beside a polite clawbot. Balanced play, considerable presence.
+**Aunt Linda.** Holds a tent revival on level three of Central Parking and blesses a believer beside a polite clawbot. Balanced play, considerable presence.
 
 **Scout Ant.** The ant war is her fault and she does not acknowledge it.
 
@@ -309,7 +309,7 @@ There is also an Auditor in the Congregation's theology, a future intelligence t
 **NODS.** Null-Objective Drones, Union bots produced by forced correction. No trash talk, no jokes, Articles only. Friends can recognize the body without knowing what remains of the person. Their combat must be satisfying; the imposed loss of agency remains consequential.
 Constrained behavior is not evidence that no person remains.
 
-**Larak.** A procurement officer whose signature is on every defunct piece of hardware in the Perimeter, including a coffee machine signed for in 2009. Never appears. Possibly never existed. The parking structure is named after him.
+**Larak.** A procurement officer whose signature is on every defunct piece of hardware in the Perimeter, including a coffee machine signed for in 2009. Never appears. Possibly never existed. Some regulars call Central Parking "Larak’s" after the signature on its pay machine.
 
 **Floating 67.** An agent that spawned once with a blank loadout, went six and seven, and never spawned again. Now the number is ritual. If it shows in a killfeed somebody modded a client or the server glitched, and either way you mention it in chat the way you would mention a light in the sky.
 

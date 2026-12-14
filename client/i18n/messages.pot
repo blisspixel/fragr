@@ -807,7 +807,7 @@ msgid "SETTINGS_QUALITY_NOTE_POTATO"
 msgstr ""
 
 #: world.en.po
-#. EN: Low: plain lamps, no lamp shadows, half the marks. Larak probably signed for this machine.
+#. EN: Low: plain lamps, no lamp shadows, half the marks.
 msgid "SETTINGS_QUALITY_NOTE_LOW"
 msgstr ""
 
@@ -2127,7 +2127,7 @@ msgid "PRESET_HINT_RAIL_ONLY"
 msgstr ""
 
 #: world.en.po
-#. EN: One versus one on Larak Lot. Pistol and Fists, guns and the Plate on timed pads. Both press fire on the podium for an instant rematch; others watch until a seat opens.
+#. EN: One versus one on Central Parking. Pistol and Fists, guns and the Plate on timed pads. Both press fire on the podium for an instant rematch; others watch until a seat opens.
 msgid "HOST_KIT_DUEL"
 msgstr ""
 
@@ -2357,7 +2357,7 @@ msgid "M14_SETTLEMENT_CARGO"
 msgstr ""
 
 #: world.en.po
-#. EN: LARAK
+#. EN: PARK
 msgid "WORLD_LARAK_NEON"
 msgstr ""
 
@@ -2397,7 +2397,7 @@ msgid "WORLD_LARAK_FARE_PAID"
 msgstr ""
 
 #: world.en.po
-#. EN: TOLL\nONE LIFE\nNO CHANGE GIVEN
+#. EN: PAY ON EXIT\nKEEP TICKET
 msgid "WORLD_LARAK_TOLL_ONE_LIFE"
 msgstr ""
 
@@ -2537,7 +2537,7 @@ msgid "WORLD_LARAK_DIRECTORY"
 msgstr ""
 
 #: world.en.po
-#. EN: FACILITY [REDACTED]\nVEHICLE STORAGE\nPROCUREMENT: LARAK
+#. EN: CENTRAL PARKING\nSTAFF ENTRANCE
 msgid "WORLD_LARAK_FACILITY"
 msgstr ""
 
@@ -2547,7 +2547,7 @@ msgid "WORLD_LARAK_DECOMMISSION"
 msgstr ""
 
 #: world.en.po
-#. EN: HALFWAY TO A LEVEL\nTHAT ISN'T THERE
+#. EN: SERVICE ACCESS\nSTAFF ONLY
 msgid "WORLD_LARAK_HALFWAY"
 msgstr ""
 
@@ -3077,7 +3077,7 @@ msgid "BENCH_TUNE_COMPAT"
 msgstr ""
 
 #: world.en.po
-#. EN: About {seconds} seconds. Ten bots fight on Larak Lot while the game tries settings and keeps the best look that holds {fps} frames a second. Your fan may spin up. {back} stops it; nothing changes until it finishes, and then Crackpot sings your hardware its compliance certificate.
+#. EN: About {seconds} seconds. Ten bots fight on Central Parking while the game tries settings and keeps the best look that holds {fps} frames a second. Your fan may spin up. {back} stops it; nothing changes until it finishes, and then Crackpot sings your hardware its compliance certificate.
 msgid "BENCH_TUNE_BODY"
 msgstr ""
 
@@ -3192,7 +3192,7 @@ msgid "BENCH_ROW_SCENE"
 msgstr ""
 
 #: world.en.po
-#. EN: Larak Lot, ten bots. One recorded fight, replayed for each preset under an automated camera.
+#. EN: Central Parking, ten bots. One recorded fight, replayed for each preset under an automated camera.
 msgid "BENCH_SCENE_DESC"
 msgstr ""
 
@@ -8417,17 +8417,17 @@ msgid "HOST_REACTION_FILING_INCIDENT_2"
 msgstr ""
 
 #: match.en.po
-#. EN: HOST: THE LARAK LOT SPECIAL.
+#. EN: HOST: THEY HEARD THAT UPSTAIRS.
 msgid "HOST_REACTION_LARAK_LOT_SPECIAL_0"
 msgstr ""
 
 #: match.en.po
-#. EN: HOST: THERE IT IS. THE LARAK LOT SPECIAL. {player} SERVES.
+#. EN: HOST: THERE GO THE CAR ALARMS.
 msgid "HOST_REACTION_LARAK_LOT_SPECIAL_1"
 msgstr ""
 
 #: match.en.po
-#. EN: HOST: VERY LOUD. THE LARAK LOT SPECIAL, ALL FIVE LEVELS.
+#. EN: HOST: ALL FIVE LEVELS HEARD THAT.
 msgid "HOST_REACTION_LARAK_LOT_SPECIAL_2"
 msgstr ""
 
@@ -9107,7 +9107,7 @@ msgid "TIP_TRUE_STILL"
 msgstr ""
 
 #: tips.en.po
-#. EN: There is no fall damage. Larak Lot has five levels anyway, and the quick way down is a legitimate route and an illegitimate look.
+#. EN: There is no fall damage. You can drop between decks at Central Parking.
 msgid "TIP_TRUE_FALL"
 msgstr ""
 

@@ -23,7 +23,7 @@ const STRIP_TILE_WIDTH: int = 320
 const CAPTURE_SIZE_SETTLE_DRAWS: int = 32
 const CAPTURE_SIZE_SETTLE_MSEC: int = 2000
 const DIFF_EPSILON: float = 0.02
-const RADIO_COMPARE_TRACK: String = "radio/lockin/01-push"
+const RADIO_COMPARE_TRACK: String = "radio/westbound/05-tuesday"
 
 var _out_dir: String = ""
 ## Immutable CPU readbacks for this state. Encoding runs after its facts and
@@ -1496,7 +1496,7 @@ static func fixed_radio_track(radio: Node, track_name: String) -> Dictionary:
 	if radio == null or not radio.has_method("play_random"):
 		return {}
 	var stations: Array = radio.get("stations")
-	if stations.is_empty() or not stations[0] is Dictionary or stations[0].get("id") != "lockin":
+	if stations.is_empty() or not stations[0] is Dictionary or stations[0].get("id") != "westbound":
 		return {}
 	var station: Dictionary = stations[0].duplicate(true)
 	for raw_track: Variant in station.get("tracks", []):

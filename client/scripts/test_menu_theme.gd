@@ -97,7 +97,7 @@ func _run() -> void:
 	root.add_child(hud)
 	hud.set_process(false)
 	hud._spawn_floating_damage(100, "Rail")
-	hud.show_now_playing({"state": "playing", "station": "LARAK LOT ROCK", "badge": "LR", "title": "A retained track with a very long title that must trim inside the toast, never past the screen edge"})
+	hud.show_now_playing({"state": "playing", "station": "VELVET ROOM", "badge": "VR", "title": "A retained track with a very long title that must trim inside the toast, never past the screen edge"})
 	hud.combat_feed.push(unicode_name + " joined", MenuTheme.DANGER)
 	await process_frame
 	_inspect_type(hud)

@@ -407,6 +407,6 @@ mod tests {
         assert!(row.reveals > 0, "bots meet: {row:?}");
         assert!(row.withheld_share > 0.0, "walls hide somebody: {row:?}");
         assert!(check(&report).is_empty(), "{}", table(&report));
-        assert!(table(&report).contains("Larak Lot"));
+        assert!(table(&report).contains("Central Parking"));
     }
 }

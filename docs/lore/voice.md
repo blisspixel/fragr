@@ -130,17 +130,11 @@ not make an in-world claim a factual assertion about a present-day group.
 The Union's historical echo stays subtext; the
 [Chancellery](./the-chancellery.md#felt-never-named) owns that rule.
 
-## Two notes on lines already in the world
+## Cultural references
 
-**"Shall not be infringed"** appears in existing songs. The primary in-world creed
-is **"shall not be metered"**, using the Office's own vocabulary. The earlier
-recording does not make either wording immutable: audit and replace conflicting
-lyrics through the [radio refresh](../plans/radio-refresh.md).
+The primary in-world creed is **"shall not be metered"**, using the Office's own vocabulary. The LAN church remains a small cultural thread. See
+[belief](./belief.md). Keep these references out of the [music dial](the-frequency.md#records-in-circulation).
 
-**The LAN church** appears in existing songs and remains a small cultural thread,
-not the organizing belief of every free community. See [belief](./belief.md).
-Earlier recordings and logos are migration constraints, not vetoes on current
-story or art direction.
 
 ## The street register
 
@@ -198,9 +192,9 @@ These strings are sung, shipped, or asserted by tests. Do not silently reword a
 runtime string while retaining mismatched audio. Current canon can supersede a
 recording through a tracked migration:
 
-skill issue, peace without interruption, denied, scout ant deleted, 67, dead air bell, hangar candy, water filter, alpha seven, not for public release, sugar supply adequate, same rules, the larak lot special, ten in the box, the pipe stayed open, approved lane, gold nugget, shall not be infringed, fish oil, frag for frag, amen fistbump, value for value, in the morning, chemclean, open weights closed continuance, eyes only, base that does not exist, LAN 1993.
+skill issue, peace without interruption, denied, scout ant deleted, 67, dead air bell, hangar candy, water filter, alpha seven, not for public release, sugar supply adequate, same rules, ten in the box, the pipe stayed open, approved lane, gold nugget, shall not be infringed, fish oil, frag for frag, amen fistbump, value for value, in the morning, chemclean, open weights closed continuance, eyes only, base that does not exist, LAN 1993.
 
-Also included in the migration inventory: the eighty fighter callsigns and their taunts in `server/src/roster.rs`, the eight station names and their disc jockeys, the one hundred and forty track titles, and any Host string a test asserts on.
+Also included in the migration inventory: the eighty fighter callsigns and their taunts in `server/src/roster.rs`, the active radio dial, and any Host string a test asserts on.
 
 ## The Host's match calls
 

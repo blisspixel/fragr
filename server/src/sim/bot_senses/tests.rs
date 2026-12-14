@@ -1596,7 +1596,7 @@ fn a_trailing_free_for_all_bot_walks_to_a_gun_the_leader_does_not_own() {
     state.scores.insert(leader, 4);
     // Forty metres of Rail, timed at 0.3, costs 12. Seventy metres of
     // Scatter, a power pad at 0.8, costs 56. The appointment wins until
-    // the leader already owns the Rail, which then costs 80. Larak Lot
+    // the leader already owns the Rail, which then costs 80. Central Parking
     // keeps the appointment: the walk is only on the two short floors.
     let rail = [40.0, 0.0, 0.0];
     let scatter = [70.0, 0.0, 0.0];
@@ -1658,7 +1658,7 @@ fn a_trailing_bot_leaves_the_leaders_dropped_gun_when_another_is_useful() {
     state.pickups = vec![placed_gun(WeaponType::Scatter, 50.0)];
     // A Rail on the ground thirty metres off is the habit, cost 15, against
     // a Scatter pad fifty metres off, cost 40. On the Gulch, once the leader
-    // owns a Rail the drop costs 60. On Larak Lot the habit still wins.
+    // owns a Rail the drop costs 60. On Central Parking the habit still wins.
     let drop = [30.0, 0.0, 0.0];
     state.players[0]
         .bot_senses

@@ -1,0 +1,46 @@
+{
+  "stations": [
+    {
+      "id": "westbound",
+      "name": "Westbound",
+      "badge": "WB",
+      "tagline": "Soul and slow funk from the night ferry."
+    },
+    {
+      "id": "rock",
+      "name": "The Marlowe",
+      "badge": "MR",
+      "tagline": "Guitar bands taped upstairs at the lunar port."
+    },
+    {
+      "id": "edm",
+      "name": "Velvet Room",
+      "badge": "VR",
+      "tagline": "Club records passed around the dorms on Mars."
+    },
+    {
+      "id": "hiphop",
+      "name": "Side A",
+      "badge": "SA",
+      "tagline": "Rap and beat tapes from the repair market."
+    },
+    {
+      "id": "chill",
+      "name": "Night Swim",
+      "badge": "NS",
+      "tagline": "Quiet records for the long stretch between ports."
+    },
+    {
+      "id": "country",
+      "name": "Copper County",
+      "badge": "CC",
+      "tagline": "Country, western swing and a few old favourites."
+    },
+    {
+      "id": "pop",
+      "name": "Port Aurora",
+      "badge": "PA",
+      "tagline": "Pop singles, slow dances and the songs everybody knows by Friday."
+    }
+  ]
+}

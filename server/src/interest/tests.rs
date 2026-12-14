@@ -513,7 +513,7 @@ fn views_cut_the_world_text_and_share_identical_views() {
 /// the other from the reader. False when the map hides no such pair.
 fn hide_from(state: &mut GameState, reader: Uuid) -> bool {
     let spots: Vec<[f32; 2]> = crate::maps::spawn_table(crate::sim::MapKind::ArenaDuel)
-        .expect("Larak Lot has a spawn table")
+        .expect("Central Parking has a spawn table")
         .iter()
         .map(|spawn| [spawn[0], spawn[2]])
         .collect();

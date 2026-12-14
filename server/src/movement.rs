@@ -1203,7 +1203,7 @@ pub fn live_golden_cases() -> GoldenFile {
     }
 }
 
-/// A 1.5 m deck east of the origin, the height of Larak Lot's Roof over its
+/// A 1.5 m deck east of the origin, the height of Central Parking's Roof over its
 /// Gallery: a jump does not reach it and a rocket jump does.
 pub fn golden_ledge_arena() -> Arena {
     Arena {

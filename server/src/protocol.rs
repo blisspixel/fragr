@@ -221,7 +221,7 @@ pub use water::{validate_water_regions, WaterRegion};
 /// station is small background flavour, never the match's name.
 pub const MODE_NAME: &str = "Scrap League";
 /// Playlist label under the league lie: map 1's display name.
-pub const PLAYLIST_NAME: &str = "Larak Lot";
+pub const PLAYLIST_NAME: &str = "Central Parking";
 /// Desktop builds and `SHA256SUMS.txt`. Join does not fetch this URL.
 pub const RELEASES_URL: &str = "https://github.com/blisspixel/fragr/releases/latest";
 
@@ -236,17 +236,17 @@ pub fn default_playlist() -> String {
 /// The Host's plain arena intro: where, then go. He never explains the
 /// setting and never chants.
 pub fn default_host_line() -> String {
-    "HOST: LARAK LOT IS LIVE.".to_string()
+    "HOST: CENTRAL PARKING IS LIVE.".to_string()
 }
 
 pub fn default_mode_id() -> String {
     GameMode::Ffa.id().to_string()
 }
 
-/// Map 1, Larak Lot, reworked from the Arena Duel field on 2026-10-23 with
+/// Map 1, Central Parking, reworked from the Arena Duel field on 2026-10-23 with
 /// its wire id unchanged.
 pub const MAP_ID_ARENA_DUEL: u32 = 1;
-pub const MAP_NAME_LARAK_LOT: &str = "Larak Lot";
+pub const MAP_NAME_LARAK_LOT: &str = "Central Parking";
 
 pub fn default_map_id() -> u32 {
     MAP_ID_ARENA_DUEL
@@ -489,8 +489,8 @@ pub const BOSS_NAME: &str = "COMPLIANCE-DRONE";
 pub const EPISODE_ID_EP0: &str = "ep0";
 /// Solo Broadcast Episode 0 title face.
 pub const EPISODE_TITLE_EP0: &str = "Solo Broadcast: Calibration";
-/// Larak Lot map face for Episode 0 (geometry may reuse map 1).
-pub const EPISODE_MAP_LARAK_LOT: &str = "Larak Lot";
+/// Central Parking map face for Episode 0 (geometry may reuse map 1).
+pub const EPISODE_MAP_LARAK_LOT: &str = "Central Parking";
 /// Continuance Auditor elite display name (Compliance Drone retitled).
 pub const AUDITOR_NAME: &str = "AUDITOR";
 
@@ -1804,7 +1804,7 @@ impl PickupState {
     /// no live timer. Only the booth (`SpectatorFacts`) does.
     /// Free-for-all clocks depend on the gun (`crate::rules`), so the pad's
     /// `weapon` name picks the clock exactly as the server does. A clock a map
-    /// authors for one pad (Larak Lot's Custody Plate, 35 s) is not on the
+    /// authors for one pad (Central Parking's Custody Plate, 35 s) is not on the
     /// wire, so that pad reads as its kind's sheet clock here.
     pub fn clock_ticks(&self, teams: bool) -> u32 {
         let weapon = (self.kind == "weapon").then(|| {
@@ -1895,7 +1895,7 @@ pub struct Snapshot {
     /// Scrap League (the independent league that denies it exists).
     #[serde(default = "default_mode_name")]
     pub mode_name: String,
-    /// Larak Lot under the league lie.
+    /// Central Parking under the league lie.
     #[serde(default = "default_playlist")]
     pub playlist: String,
     /// Live pressure beat id when Continuance is squeezing the round.
@@ -1913,7 +1913,7 @@ pub struct Snapshot {
     /// Mid-map pads: weapons, health, armor (Quake chase energy). Empty omitted on wire.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pickups: Vec<PickupState>,
-    /// Scrap League scrap layout id (1 = Larak Lot, 2 = Compliance Yard).
+    /// Scrap League scrap layout id (1 = Central Parking, 2 = Compliance Yard).
     #[serde(default = "default_map_id")]
     pub map_id: u32,
     /// Human-readable scrap layout name.

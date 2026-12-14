@@ -455,9 +455,9 @@ impl GameState {
         }
     }
 
-    /// Larak Lot: count the frag, and say whether enough have landed across
+    /// Central Parking: count the frag, and say whether enough have landed across
     /// the lot inside the window, off the special's cooldown, for the Host to
-    /// call the Larak Lot special. Every other map stays quiet.
+    /// call the garage call. Every other map stays quiet.
     pub(crate) fn note_lot_frag(&mut self) -> bool {
         if self.map != super::MapKind::ArenaDuel {
             return false;
@@ -478,7 +478,7 @@ impl GameState {
                 .is_some_and(|at| tick < at + crate::rules::LOT_SPECIAL_COOLDOWN_TICKS)
     }
 
-    /// The Larak Lot special for the fighter whose frag tipped the spike. A
+    /// The garage call for the fighter whose frag tipped the spike. A
     /// text caption under the usual spacing; once called it cools down.
     pub(crate) fn call_lot_special(&mut self, killer: Option<String>, team: Option<Team>) -> bool {
         let called = self.react(HostReactionKind::LarakLotSpecial, killer, None, team);

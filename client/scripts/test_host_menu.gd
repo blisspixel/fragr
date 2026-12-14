@@ -76,7 +76,7 @@ func _run() -> void:
 	menu._host_mode.select(0)
 	menu._host_mode.item_selected.emit(0)
 	_check(menu._host_map.item_count == 6 and menu._host_map.get_selected_id() == 1,
-		"TDM offers all six registered maps with Larak Lot default")
+		"TDM offers all six registered maps with Central Parking default")
 	_check(not menu._host_lan.button_pressed and not menu._host_port.editable,
 		"hosting defaults to this computer rather than opening LAN")
 	_check(menu._host_bot_policy.selected == 0 and menu._host_bots.value == 4,

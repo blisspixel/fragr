@@ -179,7 +179,7 @@ pub struct ServerOptions {
     pub join_secret: Option<std::sync::Arc<crate::join_ticket::JoinSecret>>,
     /// Host ban and allow list files. Empty leaves every address admissible.
     pub access: crate::access::AccessConfig,
-    /// Scrap League Solo Broadcast Episode 0 (Calibration / Larak Lot).
+    /// Scrap League Solo Broadcast Episode 0 (Calibration / Central Parking).
     pub solo_broadcast: bool,
     /// Opt-in local venue desk. Closing its input does not stop the match.
     pub console: bool,
@@ -726,7 +726,7 @@ async fn run_server_impl(
     }
     if options.solo_broadcast {
         session.enable_solo_broadcast_ep0();
-        tracing::info!("Solo Broadcast Episode 0 armed (Calibration / Larak Lot)");
+        tracing::info!("Solo Broadcast Episode 0 armed (Calibration / Central Parking)");
     }
     tracing::info!(
         target: crate::logging::STARTUP_TARGET,

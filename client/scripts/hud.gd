@@ -131,8 +131,8 @@ var _leaderboard_hint: RichTextLabel = null
 var ghost_rival = ""
 var leader_name = ""
 var league_mode_name = "Scrap League"
-var league_playlist = "Larak Lot"
-var map_label = "Larak Lot"
+var league_playlist = "Central Parking"
+var map_label = "Central Parking"
 var pressure_id = ""
 var sticky_host_line = ""
 var host_line_seen = false
@@ -491,7 +491,7 @@ func _bind_warmup_tv() -> void:
 
 
 func _ensure_map_chip_label() -> void:
-	# Bottom-left map chip must show Snapshot map_name (Larak Lot), never the
+	# Bottom-left map chip must show Snapshot map_name (Central Parking), never the
 	# static Hangar Candy brand texture strangers read as the map name.
 	if map_chip_label != null and is_instance_valid(map_chip_label):
 		return
@@ -1367,7 +1367,7 @@ func show_episode_title_card(title: String, objective: String = ""):
 	var line = title.to_upper()
 	if objective != "":
 		line += "\n" + objective
-	line += "\nLARAK LOT // YOU'RE IN THE LEAGUE"
+	line += "\nCENTRAL PARKING // YOU'RE IN THE LEAGUE"
 	_show_round_banner(line, 3.2)
 
 func show_nods_tick(progress: String, host_line: String = ""):

@@ -1,9 +1,7 @@
 # Radio and music canon refresh
 
-**Status:** local pilots produced, 2026-09-19; listening, captions, distribution
-review and integration remain. No live assets replaced. Nick requested a rebuilt
-talk station and music aligned with the refined world. Radio remains optional
-entertainment while playing.
+**Historical pilot plan.** The [current dial](../lore/the-frequency.md#records-in-circulation) supersedes the music briefs and selection rules below. Only Perimeter Talk covers campaign events. The talk pilots remain separate from shipped speech.
+
 **Canon:** [show formats](../lore/the-frequency.md), [voice](../lore/voice.md),
 [world](../lore/README.md). Historical production: [radio-stations.md](radio-stations.md).
 

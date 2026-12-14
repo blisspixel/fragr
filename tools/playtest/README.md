@@ -433,7 +433,7 @@ The [balance experiment guide](../../docs/plans/agent-playtest-loop.md#offline-b
 
 `--bot-ladder` measures the rule bots' five rungs (`server/src/sim/bot_skill.rs`:
 tourist, walk-in, regular, headliner, no-crumbs). Every pair of rungs plays
-seeded 2-bot Duels on Larak Lot, Compliance Yard and Low Water, each seed twice
+seeded 2-bot Duels on Central Parking, Compliance Yard and Low Water, each seed twice
 with the seats swapped so a callsign's personality never decides the book; the
 winner is the one with more frags when the round clock ends. The report gives
 the win matrix, each rung's frags a minute, its sight-to-first-hit seconds and
@@ -471,3 +471,15 @@ percent or more of its windows. The Sabotage survey runs numbered fighters, so
 a seed always plays the same match, splits the attack's round share and round
 counts by the site it went for, and accepts `--survey-max-seconds` (default
 2400) to separate long matches from true stalls.
+
+## Three-second spawn survey
+
+```sh
+cargo run -p localexception-playtest --release --locked -- --bot-survey --survey-maps --survey-only central --survey-seeds 2 --seed 42 --time-limit-seconds 30 --report .agents/playtest/larak.json
+```
+
+Remove the name filter for all maps. Each map, mode and roster reports one
+verdict. A small sample can show an observed miss but even zero deaths can
+leave insufficient evidence. Inspect `spawn_evidence.blocks` in the JSON
+before using the [conditional seed bound](../../docs/plans/multiplayer-evidence.md).
+The two-second CI alarm is separate.

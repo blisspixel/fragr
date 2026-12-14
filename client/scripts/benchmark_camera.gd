@@ -1,7 +1,7 @@
 extends RefCounted
 class_name BenchmarkCamera
 
-## Larak Lot orbit, just inside the wall bands and above the Roof, so the
+## Central Parking orbit, just inside the wall bands and above the Roof, so the
 ## whole car park, its landmarks and its lights stay in frame. The pose is a
 ## function of scene time in seconds, so two machines that reach the same
 ## timestamp aim at the same place. Stepping the angle once per frame would

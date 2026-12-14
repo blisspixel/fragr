@@ -4,7 +4,7 @@
   "height": 720,
   "states": [
     {"name": "watch_live", "scene": "res://scenes/main.tscn", "at_seconds": 1, "radio_off": true, "settle_seconds": 1.0,
-     "note": "Watching rule bots on Larak Lot."},
+     "note": "Watching rule bots on Central Parking."},
     {"name": "watch_podium", "await_round_state": "Ended", "await_timeout_seconds": 240, "settle_seconds": 0.8,
      "note": "The room's widest book and the vote, with no keys offered to a watcher."},
     {"name": "watch_bots_voted", "settle_seconds": 3.5,

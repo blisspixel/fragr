@@ -1,0 +1,35 @@
+{
+  "out_dir": "art/raw/radio-long-sides",
+  "items": [
+    {
+      "kind": "music",
+      "name": "radio/westbound/05-tuesday",
+      "title": "Tuesday",
+      "model": "music_v2_5",
+      "format": "mp3_44100_128",
+      "instrumental": false,
+      "length_ms": 201000,
+      "prompt": "Complete 3 minute 21 second soul single. A warm low woman alto sings original English lyrics about two people whose only shared day off is Tuesday. A quiet beach, a shuttered food stand, swimming in the rain, they have the whole place to themselves. Make the ordinary details carry the love song. A dry snare slightly late against a supple bass at 94 BPM, tremolo guitar, a little electric piano, muted horns which answer the refrain. First verse within eight seconds, a second verse with different details, a surprising minor bridge opening into a luminous final chorus with close backing harmonies, played ending. Intimate, relaxed, no shouting, no spoken intro or announcer."
+    },
+    {
+      "kind": "music",
+      "name": "radio/westbound/06-buttercup",
+      "title": "Buttercup",
+      "model": "music_v2_5",
+      "format": "mp3_44100_128",
+      "instrumental": true,
+      "length_ms": 268000,
+      "prompt": "Original 4 minute 28 second instrumental jazz funk album track, no voice or speech. Loose sunny shuffle at 104 BPM. A high three note clavinet figure and a round fretless bass line bounce off each other. Pocket drums with little ghost notes. Introduce a lyrical flugelhorn tune, hand it to a clean hollow body guitar, bring the band down to bass and rim clicks for a playful exchange halfway through. Gradually build a graceful horn counterpoint over the opening tune. Short tight unison ending with a little room tail. Relaxed live dynamics and mellow highs."
+    },
+    {
+      "kind": "music",
+      "name": "radio/edm/05-silk",
+      "title": "Silk",
+      "model": "music_v2_5",
+      "format": "mp3_44100_128",
+      "instrumental": true,
+      "length_ms": 351000,
+      "prompt": "Original 5 minute 51 second extended deep house instrumental, 122 BPM. No vocals, speech or chants. Warm low kick, very tactile shuffled percussion and gently detuned chords. Introduce the syncopated bass early. A glassy plucked lead weaves a wistful repeating motif, answered by a pitch bending electric piano. Thin it to a distant chord wash halfway through, modulate the bass pattern under the returning hook, introduce a second melody in counterpoint around minute four. Let the final minute strip down to drums and soft chord stabs for a DJ mix out. Sensual, spacious, patient, no festival drops, alarms or harsh leads."
+    }
+  ]
+}

@@ -19,8 +19,9 @@ use uuid::Uuid;
 // The columns a host's fun metrics and the survey share live with the
 // recorder, so both readers fold one way (`fun_metrics::summary`).
 pub use localexception_server::fun_metrics::summary::{
-    check_map_targets, shared_row, ScenarioReport, Spot, MAP_CONTACT_SECONDS, MAP_DITHER_SHARE,
-    MAP_DUEL_FRAGS_PER_MINUTE, MAP_FRAGS_PER_MINUTE, MAP_LEAD_CHANGES, MAP_TOP_GUN_SHARE,
+    check_map_targets, shared_row, ScenarioReport, SpawnEvidence, SpawnMatch, SpawnVerdict, Spot,
+    MAP_CONTACT_SECONDS, MAP_DITHER_SHARE, MAP_DUEL_FRAGS_PER_MINUTE, MAP_FRAGS_PER_MINUTE,
+    MAP_LEAD_CHANGES, MAP_TOP_GUN_SHARE,
 };
 
 /// Shooters that hit one body inside this window count as firing together.
@@ -131,7 +132,7 @@ fn zone_name(zone: localexception_server::protocol::HitZone) -> &'static str {
     }
 }
 
-/// The lane targets for rule bots on Larak Lot's free-for-all at six bots:
+/// The lane targets for rule bots on Central Parking's free-for-all at six bots:
 /// the Rocket does a real share of the work, the Plate is fought over, the
 /// Flechette is not the only gun anybody fires, and fights keep coming.
 pub const LOT_ROCKET_FRAG_SHARE: (f64, f64) = (0.15, 0.25);
@@ -139,7 +140,7 @@ pub const LOT_PLATE_CLAIMS_PER_3MIN: f64 = 2.0;
 pub const LOT_FLECHETTE_SHOT_SHARE: f64 = 0.45;
 pub const LOT_FRAGS_PER_MINUTE: f64 = 18.0;
 
-/// The Larak Lot free-for-all at six rule bots, the row the targets read.
+/// The Central Parking free-for-all at six rule bots, the row the targets read.
 pub fn lot_scenario() -> Scenario {
     Scenario {
         mode: GameMode::Ffa,
@@ -148,7 +149,7 @@ pub fn lot_scenario() -> Scenario {
     }
 }
 
-/// Larak Lot at the sizes it hosts: the target row, a smaller free-for-all
+/// Central Parking at the sizes it hosts: the target row, a smaller free-for-all
 /// and Duel.
 pub fn lot_scenarios() -> Vec<Scenario> {
     let lot = lot_scenario();
@@ -193,7 +194,7 @@ pub fn map_scenarios(map: MapKind) -> Vec<Scenario> {
     rows
 }
 
-/// Problems against the Larak Lot targets, for the lot's six-bot row.
+/// Problems against the Central Parking targets, for the lot's six-bot row.
 pub fn check_lot_targets(row: &ScenarioReport) -> Vec<String> {
     let mut problems = Vec::new();
     let (low, high) = LOT_ROCKET_FRAG_SHARE;
@@ -496,6 +497,7 @@ struct Tally {
     /// Killing traced shots by weapon and zone.
     weapon_kill_zones: BTreeMap<String, BTreeMap<String, u64>>,
     shared: MatchTally,
+    spawn_blocks: Vec<SpawnMatch>,
     volley_hits: u64,
     focus_frags: u64,
     hits_outside_view: u64,
@@ -696,6 +698,12 @@ fn fold(scenario: &Scenario, tally: &Tally) -> ScenarioReport {
             )
         });
     ScenarioReport {
+        spawn_evidence: SpawnEvidence::assess(
+            base.spawn_deaths,
+            base.spawns,
+            tally.matches,
+            tally.spawn_blocks.clone(),
+        ),
         weapon_kill_zones: tally.weapon_kill_zones.clone(),
         single_ray_head_kill_share: share(single_head, single_all),
         volley_hits: tally.volley_hits,
@@ -1124,7 +1132,13 @@ fn survey_match(
             tally.rocket_damaging += rocket.damaging_attacks;
         }
     }
-    tally.shared.add(&observer.into_record(None).tally);
+    let observed = observer.into_record(None).tally;
+    tally.spawn_blocks.push(SpawnMatch {
+        seed,
+        deaths: observed.spawn_deaths,
+        spawns: observed.spawns,
+    });
+    tally.shared.add(&observed);
 }
 
 /// Problems that fail an asserted survey: rule bots that never fight, never
@@ -1176,6 +1190,15 @@ mod tests {
         assert!(row.live_seconds > 50.0, "{row:?}");
         assert!(row.frags > 0, "{row:?}");
         assert!(row.spawns >= 4, "{row:?}");
+        assert_eq!(
+            row.spawn_evidence.blocks,
+            vec![SpawnMatch {
+                seed: 3,
+                deaths: row.spawn_deaths,
+                spawns: row.spawns
+            }]
+        );
+        assert!(row.spawn_finding().contains("1 distinct seeds"));
         assert!(row.shot_share.values().sum::<f64>() > 0.99, "{row:?}");
         assert!(row.guns_dropped > 0, "the Pistol start drops guns: {row:?}");
         assert!(row.rocket_lives > 0, "somebody held the Rocket: {row:?}");
@@ -1210,7 +1233,11 @@ mod tests {
         let labels: Vec<String> = lot_scenarios().iter().map(Scenario::label).collect();
         assert_eq!(
             labels,
-            ["ffa-larak-lot-6", "ffa-larak-lot-4", "duel-larak-lot-2"]
+            [
+                "ffa-central-parking-6",
+                "ffa-central-parking-4",
+                "duel-central-parking-2"
+            ]
         );
         let good = ScenarioReport {
             scenario: lot_scenario().label(),
@@ -1486,6 +1513,7 @@ mod tests {
             spawns: 100,
             spawn_deaths: 3,
             spawn_deaths_per_spawn: 0.03,
+            spawn_evidence: SpawnEvidence::assess(3, 100, 1, vec![]),
             ..good
         };
         assert_eq!(kill_and_spawn.top_kill_gun(), ("Rail".to_string(), 0.5));

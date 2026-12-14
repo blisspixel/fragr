@@ -119,7 +119,7 @@ func _check_reactions() -> void:
 	_check(comeback == "HOST: THE FREE COALITION CLAWS IT BACK. LEVEL GAME.", "comeback names the side: " + comeback)
 	for variant: int in range(MatchRules.REACTION_VARIANTS):
 		var special: String = MatchRules.reaction_line({"kind": "larak_lot_special", "variant": variant, "player": "Nightfall"})
-		_check(special.contains("THE LARAK LOT SPECIAL"), "the frag spike keeps the league's own name: " + special)
+		_check(special == ["HOST: THEY HEARD THAT UPSTAIRS.", "HOST: THERE GO THE CAR ALARMS.", "HOST: ALL FIVE LEVELS HEARD THAT."][variant], "the garage call matches the recording: " + special)
 	for bad: Dictionary in [{}, {"kind": "ace"}, {"kind": "first_blood", "variant": 3}, {"kind": "first_blood", "variant": -1}, {"kind": 4}]:
 		_check(MatchRules.reaction_line(bad) == "", "unknown reactions stay silent: " + str(bad))
 	# A side call keys its own words, so no line names an empty fighter.

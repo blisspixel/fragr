@@ -350,7 +350,7 @@ fn the_podium_and_the_again_key_round_trip_on_the_wire() {
         .contains("vote"));
 }
 
-/// One rule-bot round on Larak Lot under a mode: frags, the first frag's
+/// One rule-bot round on Central Parking under a mode: frags, the first frag's
 /// second, Rocket frags, and claims of the Plate and the Rocket.
 fn lot_probe(mode: GameMode, bots: usize, seconds: u32, seed: u64) -> [u32; 5] {
     use crate::protocol::{GameEvent, ServerMessage, WeaponType};
@@ -481,7 +481,7 @@ fn the_host_introduces_a_duel_with_the_head_to_head_book() {
     join(&mut state, 2, Role::Agent);
     assert_eq!(
         state.duel_intro_line().unwrap(),
-        "HOST: LARAK LOT DUEL. F1 AGAINST F2. FIRST TIME ON THE BOOK."
+        "HOST: CENTRAL PARKING DUEL. F1 AGAINST F2. FIRST TIME ON THE BOOK."
     );
     // The book is by callsign and carries across sessions on a desktop host.
     for _ in 0..3 {
@@ -490,13 +490,13 @@ fn the_host_introduces_a_duel_with_the_head_to_head_book() {
     state.head_to_head.record("F1", "F2");
     assert_eq!(
         state.duel_intro_line().unwrap(),
-        "HOST: LARAK LOT DUEL. F1 AGAINST F2. F2 LEADS THE BOOK 3 TO 1."
+        "HOST: CENTRAL PARKING DUEL. F1 AGAINST F2. F2 LEADS THE BOOK 3 TO 1."
     );
     state.head_to_head.record("F1", "F2");
     state.head_to_head.record("F1", "F2");
     assert_eq!(
         state.duel_intro_line().unwrap(),
-        "HOST: LARAK LOT DUEL. F1 AGAINST F2. THE BOOK IS LEVEL AT 3."
+        "HOST: CENTRAL PARKING DUEL. F1 AGAINST F2. THE BOOK IS LEVEL AT 3."
     );
     // Warmup counts it in; the round opens on it until a series exists.
     state.round_state = RoundState::Warmup;
@@ -504,7 +504,7 @@ fn the_host_introduces_a_duel_with_the_head_to_head_book() {
     state.config.warmup_ticks = 60;
     assert_eq!(
         state.snapshot().host_line,
-        "HOST: LARAK LOT DUEL. F1 AGAINST F2. THE BOOK IS LEVEL AT 3. GOES LIVE IN 3."
+        "HOST: CENTRAL PARKING DUEL. F1 AGAINST F2. THE BOOK IS LEVEL AT 3. GOES LIVE IN 3."
     );
     let _ = state.take_events();
     state.start_round();
@@ -518,7 +518,7 @@ fn the_host_introduces_a_duel_with_the_head_to_head_book() {
         .unwrap();
     assert_eq!(
         opening,
-        "HOST: LARAK LOT DUEL. F1 AGAINST F2. THE BOOK IS LEVEL AT 3."
+        "HOST: CENTRAL PARKING DUEL. F1 AGAINST F2. THE BOOK IS LEVEL AT 3."
     );
     // A fighter who sat down after the round opened still sees it live.
     assert_eq!(state.snapshot().host_line, opening);

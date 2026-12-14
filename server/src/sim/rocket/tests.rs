@@ -846,7 +846,7 @@ fn a_teammate_the_splash_cannot_hurt_is_not_thrown_and_a_kill_is_not_pushed() {
 
 #[test]
 fn a_rocket_jump_in_the_live_tick_lands_on_a_deck_a_jump_cannot_reach() {
-    // A 1.5 m deck east of the fighter: Larak Lot's Roof over its Gallery.
+    // A 1.5 m deck east of the fighter: Central Parking's Roof over its Gallery.
     let deck = serde_json::json!([
         {"id": "deck", "min": [2.5, 0.0, -4.0], "max": [12.0, 1.5, 4.0], "surface": "service_steel"}
     ]);

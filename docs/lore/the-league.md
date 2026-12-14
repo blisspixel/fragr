@@ -34,7 +34,7 @@ These are how people look, not what they believe. A Night Watch player can be a 
 
 ## The Sweep
 
-A proposed survival format drawing on the Inheritance's restoration. It can be
+[Holdout](../MODES.md#the-sweep) is a proposed survival format drawing on the Inheritance's restoration. It can be
 staged as a contest, or played as a scenario during or after the wipe. Competitive
 round resets do not make the actual catastrophe harmless.
 

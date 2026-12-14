@@ -155,9 +155,9 @@
     {
       "base": {
         "frag_limit": 10,
-        "host_line": "HOST: LARAK LOT IS LIVE.",
+        "host_line": "HOST: CENTRAL PARKING IS LIVE.",
         "map_id": 1,
-        "map_name": "Larak Lot",
+        "map_name": "Central Parking",
         "mode_name": "Scrap League",
         "pickups": [
           {
@@ -308,7 +308,7 @@
             "z": 3.8724682
           }
         ],
-        "playlist": "Larak Lot",
+        "playlist": "Central Parking",
         "round_state": "Active",
         "round_time_left": 170,
         "tick": 201,
@@ -340,9 +340,9 @@
       },
       "world": {
         "frag_limit": 10,
-        "host_line": "HOST: LARAK LOT IS LIVE.",
+        "host_line": "HOST: CENTRAL PARKING IS LIVE.",
         "map_id": 1,
-        "map_name": "Larak Lot",
+        "map_name": "Central Parking",
         "mode_name": "Scrap League",
         "pickups": [
           {
@@ -493,7 +493,7 @@
             "z": 3.5724683
           }
         ],
-        "playlist": "Larak Lot",
+        "playlist": "Central Parking",
         "round_state": "Active",
         "round_time_left": 169,
         "tick": 202,
@@ -503,9 +503,9 @@
     {
       "base": {
         "frag_limit": 10,
-        "host_line": "HOST: LARAK LOT IS LIVE.",
+        "host_line": "HOST: CENTRAL PARKING IS LIVE.",
         "map_id": 1,
-        "map_name": "Larak Lot",
+        "map_name": "Central Parking",
         "mode_name": "Scrap League",
         "pickups": [
           {
@@ -656,7 +656,7 @@
             "z": 3.5724683
           }
         ],
-        "playlist": "Larak Lot",
+        "playlist": "Central Parking",
         "round_state": "Active",
         "round_time_left": 169,
         "tick": 202,
@@ -685,9 +685,9 @@
       },
       "world": {
         "frag_limit": 10,
-        "host_line": "HOST: LARAK LOT IS LIVE.",
+        "host_line": "HOST: CENTRAL PARKING IS LIVE.",
         "map_id": 1,
-        "map_name": "Larak Lot",
+        "map_name": "Central Parking",
         "mode_name": "Scrap League",
         "pickups": [
           {
@@ -838,7 +838,7 @@
             "z": 3.2724683
           }
         ],
-        "playlist": "Larak Lot",
+        "playlist": "Central Parking",
         "round_state": "Active",
         "round_time_left": 169,
         "tick": 203,

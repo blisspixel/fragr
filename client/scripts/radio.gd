@@ -40,6 +40,7 @@ var combat_duck: CombatDuck = CombatDuck.new()
 ## A place's own level offset. Recall Notice has no radio of its own, so the
 ## station is only faint from the confiscated set in its bay (0 elsewhere).
 var venue_db := 0.0
+var track_gain_db: float = 0.0
 var history: Dictionary = {}
 var player: AudioStreamPlayer
 var rng := RandomNumberGenerator.new()
@@ -74,7 +75,7 @@ func _ready() -> void:
 		# Started off, as a campaign does while its score holds the air. The
 		# dial still works; nothing is announced until the player turns it.
 		return
-	play_random()
+	play_random(true)
 	# Signals connected by the parent after add_child would miss an emit here.
 	call_deferred("announce_station")
 
@@ -105,6 +106,7 @@ static func build_stations(station_list: Array, entries: Dictionary) -> Array:
 			continue
 		var id := str(raw["id"])
 		var prefix := RADIO_PREFIX + id + "/"
+		var levels: Variant = raw.get("lufs", {})
 		var tracks: Array = []
 		var names := entries.keys()
 		names.sort()
@@ -113,6 +115,11 @@ static func build_stations(station_list: Array, entries: Dictionary) -> Array:
 			if not name_str.begins_with(prefix):
 				continue
 			var entry: Dictionary = entries[name]
+			var level: Variant = levels.get(name_str) if levels is Dictionary else null
+			var gain: float = 0.0
+			if (level is float or level is int) and is_finite(float(level)):
+				var reference: float = -18.0 if id == "news" else -15.0
+				gain = clampf(reference - float(level), -6.0, 3.0)
 			var file := str(entry.get("file", ""))
 			if file == "":
 				continue
@@ -121,6 +128,7 @@ static func build_stations(station_list: Array, entries: Dictionary) -> Array:
 				title = name_str.substr(prefix.length())
 			tracks.append({
 				"name": name_str,
+				"gain_db": gain,
 				"path": AUDIO_ROOT + file,
 				"title": title,
 				"length_ms": int(entry.get("length_ms", 0)),
@@ -219,7 +227,14 @@ func pick_next(station: Dictionary) -> Dictionary:
 	return chosen
 
 
-func play_random() -> void:
+func tune_offset(station_id: String, duration: float) -> float:
+	# Catch a record in progress. Keep the setup of a call or joke intact.
+	if station_id == "news" or duration < 90.0:
+		return 0.0
+	return rng.randf_range(0.0, duration - 60.0)
+
+
+func play_random(tuning: bool = false) -> void:
 	var station := current_station()
 	unavailable = false
 	var track := pick_next(station)
@@ -239,13 +254,11 @@ func play_random() -> void:
 	if stream is AudioStreamMP3:
 		(stream as AudioStreamMP3).loop = false
 	if player:
-		# Coming out of RADIO OFF starts a new song. Reserve the slow
-		# volume recovery for an already-playing track under a Host call.
-		if player.stream == null:
-			_apply_volume(0.0, true)
+		track_gain_db = float(track.get("gain_db", 0.0))
+		_apply_volume(0.0, true)
 		# One player owns radio playback; replacing its stream stops the old one.
 		player.stream = stream
-		player.play()
+		player.play(tune_offset(str(station.get("id", "")), stream.get_length()) if tuning else 0.0)
 		player.stream_paused = scene_hold
 	current_title = str(track["title"])
 	track_started.emit(str(station.get("name", "")), current_title)
@@ -283,7 +296,7 @@ func _step_station(delta: int) -> void:
 		return
 	station_index = position
 	enabled = true
-	play_random()
+	play_random(true)
 
 
 func next_track() -> void:
@@ -303,7 +316,7 @@ func toggle() -> void:
 	enabled = not enabled
 	unavailable = false
 	if enabled:
-		play_random()
+		play_random(true)
 	else:
 		_stop_stream()
 		announce_station()
@@ -335,7 +348,7 @@ func combat(shots: int, blasts: int = 0) -> void:
 
 
 ## Volume for the current state. Pure so tests can check the table. A
-## station's `ducks_in_combat: false` (LOCK IN) keeps a playing human's
+## station's `ducks_in_combat: false` (Westbound) keeps a playing human's
 ## station up under the Host; the fight itself ducks every station, always.
 static func target_db(is_human: bool, is_ducked: bool, ducks_in_combat: bool, heat: float = 0.0) -> float:
 	var db := PLAYING_DB if is_human else SPECTATE_DB
@@ -359,7 +372,7 @@ func _apply_volume(delta: float, immediate: bool) -> void:
 		player.volume_db = MUTE_DB
 		return
 	var station := current_station()
-	var target := target_db(human_mode, duck_timer > 0.0, bool(station.get("ducks_in_combat", true)), combat_duck.heat) + venue_db
+	var target := target_db(human_mode, duck_timer > 0.0, bool(station.get("ducks_in_combat", true)), combat_duck.heat) + venue_db + track_gain_db
 	if immediate:
 		player.volume_db = target
 		return

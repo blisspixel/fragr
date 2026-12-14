@@ -1,76 +1,56 @@
 {
   "stations": [
     {
-      "id": "lockin",
-      "name": "LOCK IN",
+      "id": "westbound",
+      "name": "Westbound",
       "dj": "",
-      "badge": "LI",
+      "badge": "WB",
       "color": "#C45A20",
-      "tagline": "No host. No ads. No bulletins. Only the signal.",
-      "ducks_in_combat": false
-    },
-    {
-      "id": "rock",
-      "name": "Larak Lot Rock",
-      "dj": "Buzzkill",
-      "badge": "LR",
-      "color": "#7A3A22",
-      "tagline": "Riffs for Scatter mains. Five levels of parking. Very loud.",
-      "ducks_in_combat": true
+      "tagline": "Soul and slow funk from the night ferry.",
+      "ducks_in_combat": false,
+      "lufs": {
+        "radio/westbound/05-tuesday": -12.6,
+        "radio/westbound/06-buttercup": -12.4
+      }
     },
     {
       "id": "edm",
-      "name": "Signal Bleed",
-      "dj": "Barium Sky",
-      "badge": "SB",
+      "name": "Velvet Room",
+      "dj": "",
+      "badge": "VR",
       "color": "#4A8A92",
-      "tagline": "The glitch station. Tempo-locked. Run by a machine.",
-      "ducks_in_combat": true
-    },
-    {
-      "id": "hiphop",
-      "name": "The Lot",
-      "dj": "Mega Colony",
-      "badge": "TL",
-      "color": "#3A3836",
-      "tagline": "Killfeed as air. DENIED watermarks. Receipts.",
-      "ducks_in_combat": true
-    },
-    {
-      "id": "chill",
-      "name": "Dead Air",
-      "dj": "Dead Air Dan",
-      "badge": "DA",
-      "color": "#3A2A48",
-      "tagline": "3 AM. The hum of the network. Nothing happens.",
-      "ducks_in_combat": true
-    },
-    {
-      "id": "country",
-      "name": "Gulf Breeze Country",
-      "dj": "Aunt Linda",
-      "badge": "GB",
-      "color": "#6E1218",
-      "tagline": "Believers' station. Dust and coordinates.",
-      "ducks_in_combat": true
-    },
-    {
-      "id": "world",
-      "name": "Leyline World Service",
-      "dj": "Vacuum John",
-      "badge": "LW",
-      "color": "#8A3A58",
-      "tagline": "Every station on Earth, relayed through Larak Lot.",
-      "ducks_in_combat": true
+      "tagline": "Club records passed around the dorms on Mars.",
+      "ducks_in_combat": true,
+      "lufs": {
+        "radio/edm/05-silk": -12.4
+      }
     },
     {
       "id": "news",
       "name": "Perimeter Talk",
-      "dj": "The Host",
+      "dj": "",
       "badge": "PT",
       "color": "#8B1E1E",
-      "tagline": "News, callers and paid reads. Mostly paid reads.",
-      "ducks_in_combat": true
+      "tagline": "Calls, letters and the long way home.",
+      "ducks_in_combat": true,
+      "lufs": {
+        "radio/news/01-window-rent": -18.0,
+        "radio/news/02-the-return-fare": -18.5,
+        "radio/news/03-the-quiet-car": -17.5,
+        "radio/news/04-the-other-kitchen": -14.7,
+        "radio/news/05-two-birthdays": -19.5,
+        "radio/news/06-the-away-end": -18.4,
+        "radio/news/07-freight-allowance": -18.6,
+        "radio/news/08-after-the-wedding": -17.3,
+        "radio/news/09-laundry-day": -19.6,
+        "radio/news/10-the-spare-shelf": -19.0,
+        "radio/news/11-fine-print": -18.6,
+        "radio/news/12-night-service": -19.1,
+        "radio/news/13-lost-property": -19.6,
+        "radio/news/14-garden-exchange": -19.8,
+        "radio/news/15-sunday-lunch": -19.3,
+        "radio/news/16-the-parcel": -14.6
+      }
     }
   ]
 }

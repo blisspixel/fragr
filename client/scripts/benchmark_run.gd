@@ -549,7 +549,7 @@ func _preset_finished(summary: Dictionary) -> void:
 	var tuned: Dictionary = _finish_tune()
 	_restore()
 	final_report = {"schema_version": SCHEMA_VERSION, "state": "complete", "created_utc": Time.get_datetime_string_from_system(true),
-		"workload": {"id": WORKLOAD_ID, "description": "Larak Lot, ten bots, one recorded authoritative match replayed for each preset",
+		"workload": {"id": WORKLOAD_ID, "description": "Central Parking, ten bots, one recorded authoritative match replayed for each preset",
 			"map_id": 1, "scene_revision": BenchmarkCamera.SCENE_REVISION, "bots": 10, "capture_seconds": CAPTURE_SECONDS, "camera": "orbit radius %d m, height %d m, one turn per %d s" % [
 				int(BenchmarkCamera.RADIUS), int(BenchmarkCamera.HEIGHT), int(BenchmarkCamera.ORBIT_SECONDS)], "match_hud": "hidden"},
 		"renderer": RenderingServer.get_current_rendering_method(), "driver": RenderingServer.get_current_rendering_driver_name(),
@@ -565,7 +565,7 @@ func _preset_finished(summary: Dictionary) -> void:
 	if not tuned.is_empty():
 		final_report["auto_tune"] = tuned
 		final_report["workload"]["id"] = TUNE_WORKLOAD_ID
-		final_report["workload"]["description"] = "Larak Lot, ten bots, one recorded authoritative match replayed for each auto settings candidate with the local server running"
+		final_report["workload"]["description"] = "Central Parking, ten bots, one recorded authoritative match replayed for each auto settings candidate with the local server running"
 		final_report["workload"]["capture_seconds"] = float(AutoTune.CAPTURE_TICKS) / 20.0
 		final_report["workload"]["local_host"] = "running"
 		final_report["measurement"] += "; GPU time from viewport_get_measured_render_time_gpu; warm-up until no pipeline compiled for %.0f s" % AutoTune.WARMUP_QUIET

@@ -84,7 +84,7 @@ through. Preserve useful openness, flanks and varied sightlines while making
 rooms, infrastructure and transitions credible. Extra corridors or decorative
 clutter cannot substitute for a believable place.
 
-The eight-map multiplayer roster has uneven spatial quality. Larak Lot has
+The eight-map multiplayer roster has uneven spatial quality. Central Parking has
 layered circulation; several other maps still have oversized open spaces,
 repetitive cover and weak landmarks. The [Compliance Yard study](plans/authored-compliance-yard.md)
 is deferred spatial research, not the campaign opening. Recall Notice owns
@@ -105,12 +105,12 @@ authoritative geometry determines which routes actually exist.
 
 | Multiplayer map | Preserve | Spatial work still needed |
 |---|---|---|
-| Larak Lot | Five walking levels, underpass, drops, stair returns and separated item routes | Keep this compact layered standard; judge actual route use and spawn fairness in play |
+| Central Parking | Five walking levels, underpass, drops, stair returns and separated item routes | Keep this compact layered standard; judge actual route use and spawn fairness in play |
 | Compliance Yard | Nine rooms with their own jobs (records stacks, inspection hall and gantry, evidence lockup, intake queue, sorting court with inspection lanes, relay room, weighbridge, offices, dock), staggered doorways, a chicane corridor turning round L-shaped corner posts, an 82 m block crossed corner to corner in 24.5 s; no line over 46 m (was 110 m); Union night lighting, floor paint and work lamps | Judge in play whether the rooms read without signs and whether the gantry window over the court is too strong a perch |
 | Directive 17 | Exposed central pickup and reachable quadrant decks | Give its repeated stairs and square combat bowl distinct approaches and contested positions |
 | Sector 9 | Central, side and perimeter routes; two Sabotage sites; B's loading stack breaks the freight approach with passages at either end | Judge B's entry turns and retakes in human play; eight-bot site A still favours attackers; distinguish rotations |
 | Reclamation Gulch | Centre-versus-flank choice and compound approaches | Replace the impression of flat ground with slab ridges with purposeful terrain screening and connected local fights; it currently has no vehicle roster |
-| Tripoint Works | Three identifiable compound destinations | Resolve its role before further dressing: the intended three-faction ownership system is absent, leaving a sparse compound field in ordinary matches |
+| Tripoint Works | Three compound destinations in a reclamation plant | Dress receiving, sorting and dispatch for FFA and two-team play. Test the [Wipe variant](MODES.md#multiplayer-variants-for-local-trials) separately. The Inheritance controls machinery and has no fighter seats. |
 | Holdfast Atoll | Horseshoe shore, coastal FFA bays, Conquest points, roads and land/sea/air vehicles; TDM deploys inside the airfield hangars with screened north exits | Shape terrain and sheltered infantry connections around its existing fronts; its land remains broad flat panels. Judge TDM opening advantage and late-round pressure on the hangar exits |
 | Low Water | Three bridges, a walk-under trench broken by a tram, a shed and two piers (32 m longest line, was 84 m), four stair returns; a close walled clinic forecourt at A and an open, overlooked tram stop at B; terraces on both banks, an evening town of lamps, bunting and the market clock; sixteen screened spawn slots | The banks still carry long diagonals (about 100 m); bot Sabotage now favours the attack (61 to 69 percent of rounds); judge both in human Sabotage |
 

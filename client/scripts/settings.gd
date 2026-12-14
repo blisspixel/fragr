@@ -56,7 +56,7 @@ const DEFAULTS: Dictionary = {
 		# lines: 2x at 1080p, 3x at 1440p, 4x at 2160p, native at 720p. It
 		# keeps fighters at range, the held gun and large signs, costs less GPU
 		# than Off and gives the world one pixel grid. Small placard text does
-		# not survive it. Chosen from Larak Lot and Recall Notice captures on
+		# not survive it. Chosen from Central Parking and Recall Notice captures on
 		# both renderers (wave 4); Nick's call to confirm.
 		"pixel_scale": 1,
 		"dither": false,        # Ordered dither in value steps; keeps every hue.

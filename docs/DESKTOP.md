@@ -2,14 +2,40 @@
 
 [Back to the README](../README.md) | [Release history](../CHANGELOG.md)
 
+## Install, update or roll back
+
+Run the [one-line installer](../README.md#quick-start) as your ordinary user.
+On Linux have curl, unzip and sha256sum or shasum installed. Allow space for
+both the download and the unpacked game. Use the printed paths to play or
+[host](HOSTING.md). No service starts automatically. Run the same command
+again to install a newer release. Previous version directories stay available
+for rollback. To use a downloaded release, put its ZIP and SHA256SUMS.txt in
+one directory and pass that directory to `bash install.sh` or
+`.\install.ps1`. Checksums catch damage in transit. The script and checksums
+both rely on the repository publisher. Platform signing limitations still apply.
+
+| System | Play | Server |
+|---|---|---|
+| Linux x86_64 | `~/.local/share/fragr/current/localexception.x86_64` | `localexception-server` beside it |
+| macOS | `~/Applications/Fragr/current/Local Exception.app` | `Contents/MacOS/localexception-server` inside the app |
+| Windows x64 | `%LOCALAPPDATA%\Fragr\<tag>\localexception.exe` | `localexception-server.exe` beside it |
+
+On Steam Deck or Steam Machine, open Konsole in Desktop Mode and run the Linux
+command. In Steam choose **Add a Non-Steam Game**, browse to the Linux client
+(Ctrl+H shows hidden directories) and keep `current` in both the shortcut target
+and its working directory so updates follow the link. Leave forced Proton off.
+Return to Gaming Mode, select the matching [graphics target](GRAPHICS.md)
+and run the benchmark while the device is on its usual power profile.
+This is a native Linux shortcut. Steam hardware verification remains open.
+
 Tagged releases attach three archives and `SHA256SUMS.txt` on the
 [releases page](https://github.com/blisspixel/fragr/releases):
 `localexception-<tag>-windows-x86_64.zip`, `localexception-<tag>-linux-x86_64.zip`, and
 `localexception-<tag>-macos-universal.zip`. Keep the extracted game and bundled
-`localexception-server` together. Packages built from current source also include the
+`localexception-server` together. Current releases also include the
 matching `localexception-agent-adapter` for MCP clients, beside the server (macOS:
-`Local Exception.app/Contents/MacOS`). Older releases such as v0.82.0 lack the adapter
-and require a source build. Use an absolute executable path in saved MCP
+`Local Exception.app/Contents/MacOS`). If an older release lacks the adapter,
+update to the latest desktop package. Use an absolute executable path in saved MCP
 configurations; see the [adapter setup](../agent-adapter/README.md). Each package includes licenses for the game, Godot,
 fonts and linked Rust crates. The radio library makes the packages large.
 

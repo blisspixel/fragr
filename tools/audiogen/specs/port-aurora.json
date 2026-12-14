@@ -1,0 +1,57 @@
+{
+  "out_dir": "art/raw/radio-next",
+  "items": [
+    {
+      "kind": "music",
+      "name": "radio/pop/01-some-other-friday",
+      "title": "Some Other Friday",
+      "model": "music_v2_5",
+      "format": "mp3_44100_128",
+      "instrumental": false,
+      "length_range_ms": [
+        161000,
+        208000
+      ],
+      "prompt": "Bright dance pop, 112 BPM, crisp modern mix. Close conversational female lead singing original English lyrics about two friends who make plans every week and secretly hope the other cancels. Chorus hook: Some other Friday. Dry handclaps, gliding bass and plucked strings, layered synthetic harmonies opening out in the first twenty seconds. Wry and affectionate."
+    },
+    {
+      "kind": "music",
+      "name": "radio/pop/02-apricot",
+      "title": "Apricot",
+      "model": "music_v2_5",
+      "format": "mp3_44100_128",
+      "instrumental": true,
+      "length_range_ms": [
+        221000,
+        267000
+      ],
+      "prompt": "Instrumental dance pop, 116 BPM, warm modern production. A bright elastic keyboard hook answers a muted guitar. Loose hand drums over tuned sub bass and finger snaps. A soft brass countermelody lifts the last chorus. Buoyant, light and melodic."
+    },
+    {
+      "kind": "music",
+      "name": "radio/pop/03-las-llaves",
+      "title": "Las llaves",
+      "model": "music_v2_5",
+      "format": "mp3_44100_128",
+      "instrumental": false,
+      "length_range_ms": [
+        195000,
+        242000
+      ],
+      "prompt": "Intimate contemporary pop ballad, 84 BPM. Soft lead vocal in idiomatic Spanish, original lyrics about two people pretending to lose their keys after a party so they can keep talking. Refrain: ¿Dónde están las llaves? Brushed nylon strings, delicate broken beat, low vocal harmony and a shimmering pitch-shifted backing choir in the final chorus."
+    },
+    {
+      "kind": "music",
+      "name": "radio/pop/04-every-window",
+      "title": "Every Window",
+      "model": "music_v2_5",
+      "format": "mp3_44100_128",
+      "instrumental": true,
+      "length_range_ms": [
+        288000,
+        359000
+      ],
+      "prompt": "Instrumental orchestral pop slow dance, 76 BPM. Close electric piano hook in the first bars. A dry string quartet answers a fluid synthetic reed over soft swung percussion and deep round bass. Quiet cello bridge, both melodies together in the last refrain, a gentle resolved ending."
+    }
+  ]
+}

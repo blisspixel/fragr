@@ -199,7 +199,7 @@ static func venue_for(info: Dictionary) -> String:
 		"low water", "planned works": return "low_water"
 		# The refuge is Low Water's own plaster and paint, both mornings.
 		"still here", "still here, years later": return "low_water"
-		"larak lot": return "larak_lot"
+		"central parking": return "larak_lot"
 		# A Union records and inspection block: the Office's civic stone and
 		# steel, never the scrap venues' painted containers.
 		"compliance yard": return "compliance_yard"

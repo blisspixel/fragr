@@ -248,7 +248,7 @@ fn enter_drive_stop_switch_and_exit_share_the_normal_action_channel() {
             ..Default::default()
         },
     );
-    // Larak Lot's Pit is twenty metres across: check speed before the wall.
+    // Central Parking's Pit is twenty metres across: check speed before the wall.
     for _ in 0..10 {
         state.tick(0.05);
     }

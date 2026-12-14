@@ -114,7 +114,7 @@ fn redirected_output_keeps_the_full_plain_log() {
         server.all()
     );
     assert!(
-        server.stderr_has("localexception_server::startup: Map: Larak Lot"),
+        server.stderr_has("localexception_server::startup: Map: Central Parking"),
         "{}",
         server.all()
     );
@@ -165,7 +165,7 @@ fn forced_overview_prints_a_card_and_pulses_without_the_feed() {
     );
     for needle in [
         "No game window",
-        "Larak Lot, Free-for-all.",
+        "Central Parking, Free-for-all.",
         "Bots: 4 fixed rule bots",
         "local   ws://127.0.0.1:",
         "Other computers cannot join a loopback bind",
@@ -184,7 +184,7 @@ fn forced_overview_prints_a_card_and_pulses_without_the_feed() {
         "FRAG:",
         "PICKUP:",
         "STATUS {",
-        "Map: Larak Lot",
+        "Map: Central Parking",
     ] {
         assert!(
             !server.all().contains(hidden),

@@ -1565,7 +1565,7 @@ mod tests {
         let facts = facts_text(&game);
         mcp::ingest_server_text(&mut booth, &facts).unwrap();
         let round = mcp::build_round_state_result(&booth);
-        // Pad 0 is Larak Lot's Custody Plate, reported on its own.
+        // Pad 0 is Central Parking's Custody Plate, reported on its own.
         assert_eq!(round["booth"]["plate"]["id"], game.pickups[0].id);
         assert_eq!(round["booth"]["plate"]["back_in"], 30);
         // Gameplay 66: the Plate's whole clock rides beside the time left, so a

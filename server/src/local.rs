@@ -298,7 +298,7 @@ fn validate_arena_options(options: &ServerOptions) -> io::Result<SocketAddr> {
         .ok_or_else(|| io::Error::other("desktop host requires a match configuration"))?;
     let valid_mode = match config.rules.mode() {
         GameMode::Ffa | GameMode::Tdm => !config.sabotage.five_vs_five,
-        // Larak Lot is the Duel home.
+        // Central Parking is the Duel home.
         GameMode::Duel => {
             !config.sabotage.five_vs_five && options.map == crate::sim::MapKind::ArenaDuel
         }
@@ -310,7 +310,7 @@ fn validate_arena_options(options: &ServerOptions) -> io::Result<SocketAddr> {
     };
     if !valid_mode {
         return Err(io::Error::other(
-            "desktop host requires FFA, TDM, Duel on Larak Lot, CTF on maps with stands, five-per-side Sabotage on Sector 9 or Low Water, or Holdfast Conquest",
+            "desktop host requires FFA, TDM, Duel on Central Parking, CTF on maps with stands, five-per-side Sabotage on Sector 9 or Low Water, or Holdfast Conquest",
         ));
     }
     // The podium's map vote rotates a free-for-all, team or flag match.

@@ -204,9 +204,8 @@ impl MapKind {
 
     pub fn from_cli(raw: &str) -> Option<Self> {
         match raw.trim().to_ascii_lowercase().replace('_', "-").as_str() {
-            "1" | "arena" | "duel" | "arena-duel" | "larak" | "lot" | "larak-lot" => {
-                Some(Self::ArenaDuel)
-            }
+            "1" | "arena" | "duel" | "arena-duel" | "central-parking" | "central parking"
+            | "larak" | "lot" | "larak-lot" => Some(Self::ArenaDuel),
             "2" | "compliance" | "yard" | "compliance-yard" => Some(Self::ComplianceYard),
             "3" | "directive" | "substation" | "directive-17" | "directive-17-substation" => {
                 Some(Self::Directive17)
@@ -233,7 +232,7 @@ impl MapKind {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::ArenaDuel => "Larak Lot",
+            Self::ArenaDuel => "Central Parking",
             Self::ComplianceYard => "Compliance Yard",
             Self::Directive17 => "Directive 17 Substation",
             Self::Sector9 => "Sector 9 Transit Hall",
@@ -382,7 +381,7 @@ pub enum SpeakOutcome {
     Rejected,
 }
 
-/// Solo Broadcast Episode 0 phase (Calibration on Larak Lot).
+/// Solo Broadcast Episode 0 phase (Calibration on Central Parking).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EpisodePhase {
     Nods,
@@ -511,8 +510,8 @@ struct ReactionState {
     sudden_death_called: bool,
     /// Conquest: each side's fall under the bleed line, called once.
     tickets_low: [bool; 2],
-    /// Larak Lot: ticks of the round's recent frags, oldest first, and when
-    /// the Host last called the Larak Lot special.
+    /// Central Parking: ticks of the round's recent frags, oldest first, and when
+    /// the Host last called the garage call.
     lot_frags: std::collections::VecDeque<u64>,
     lot_special: Option<u64>,
     /// Rule bots' objective callouts to their sides (`callouts.rs`).
@@ -773,7 +772,7 @@ pub struct GameState {
     /// Recent hit volumes of ordinary fighters, for bounded hitscan rewind.
     hit_history: rewind::HitHistory,
     pub rewind_stats: rewind::RewindStats,
-    /// Solo Broadcast Episode 0 (Calibration / Larak Lot). Off for MP.
+    /// Solo Broadcast Episode 0 (Calibration / Central Parking). Off for MP.
     pub solo_broadcast: SoloBroadcastEp0,
     /// Side frags this round in a team mode.
     pub team_scores: TeamScores,
@@ -4679,7 +4678,7 @@ impl GameState {
         }
     }
 
-    /// Enable Scrap League Solo Broadcast Episode 0 (Calibration / Larak Lot).
+    /// Enable Scrap League Solo Broadcast Episode 0 (Calibration / Central Parking).
     /// Relabels rule bots as NODS, disables timed Compliance Drone (Auditor is gated),
     /// and arms episode chrome. Safe to call once at boot.
     pub fn enable_solo_broadcast_ep0(&mut self) {
@@ -4808,8 +4807,8 @@ impl GameState {
     }
 
     fn display_map_name(&self) -> String {
-        // Episode 0 face "Larak Lot" only when geometry is Arena Duel (map 1).
-        // Compliance Yard (map 2) must not lie as Larak Lot.
+        // Episode 0 face "Central Parking" only when geometry is Arena Duel (map 1).
+        // Compliance Yard (map 2) must not lie as Central Parking.
         if self.solo_broadcast.enabled && self.map == MapKind::ArenaDuel {
             EPISODE_MAP_LARAK_LOT.to_string()
         } else {
@@ -6839,6 +6838,6 @@ mod live_status_tests {
         assert_eq!(live.bots, 0);
         assert_eq!(live.fighters, 2);
         assert_eq!(live.connections, 3);
-        assert_eq!(live.map, "Larak Lot");
+        assert_eq!(live.map, "Central Parking");
     }
 }

@@ -1,6 +1,6 @@
 //! Head-to-head: who has fragged whom, by callsign. The server keeps it for
-//! its own life; a desktop host also keeps it on disk, so the book on Larak
-//! Lot carries from one night to the next. It is a local record, not an
+//! its own life; a desktop host also keeps it on disk, so the book at Central
+//! Parking carries from one night to the next. It is a local record, not an
 //! account or a ledger anyone else can check: a callsign is whatever the
 //! fighter typed.
 //!

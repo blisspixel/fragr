@@ -58,7 +58,7 @@ func _run() -> void:
 	# League venues keep the actor fill flat across the 10 to 40 m band; Union
 	# interiors let it fall off so a guard stays a dark mass; the bright atoll,
 	# where fighters read as dark shapes, has none (contrast scan, #528).
-	var lot_fill: ArenaSky.Preset = ArenaSky.preset_for("Larak Lot")
+	var lot_fill: ArenaSky.Preset = ArenaSky.preset_for("Central Parking")
 	_check(lot_fill.view_fill_attenuation == 0.0 and lot_fill.view_fill_range >= 40.0 and scrap.view_fill_attenuation == 0.0 and scrap.view_fill_energy > 0.0,
 		"league fighters lost their flat fill across the fighting band")
 	_check(recall.view_fill_attenuation > 0.0 and ward.view_fill_attenuation > 0.0, "a Union interior fill must fall off with distance")
@@ -74,8 +74,8 @@ func _run() -> void:
 		_check(is_zero_approx(environment.get_glow_level(level)), "a wide glow level would wash a wall: %d" % (level + 1))
 	_check(environment.get_glow_level(0) > 0.0 and environment.glow_hdr_threshold >= 0.8 and environment.glow_bloom == 0.0, "glow lost its small-bloom shape")
 	# The Pit's haze sits under the first deck and never reaches a fighter's chest.
-	var lot: Environment = ArenaSky.build_environment("Larak Lot")
-	_check(lot.fog_height_density > 0.0 and lot.fog_height < 1.5, "Larak Lot lost its Pit haze, or it climbed onto the decks")
+	var lot: Environment = ArenaSky.build_environment("Central Parking")
+	_check(lot.fog_height_density > 0.0 and lot.fog_height < 1.5, "Central Parking lost its Pit haze, or it climbed onto the decks")
 	_check(1.0 - exp(-lot.fog_height_density * lot.fog_height) < 0.25, "the Pit haze is too thick on the Pit floor")
 	_check(is_zero_approx(environment.fog_height_density), "height haze leaked into an interior")
 
@@ -91,18 +91,18 @@ func _run() -> void:
 	_check(not ember.visible and is_equal_approx(key.light_energy, recall.key_energy), "interior kept the outdoor ember props or sun")
 	ArenaSky.apply_scene_lights(layout, "Arena Duel")
 	_check(ember.visible and is_equal_approx(key.light_energy, scrap.key_energy), "arena lost its ember props or sun")
-	var larak: ArenaSky.Preset = ArenaSky.preset_for("Larak Lot")
+	var larak: ArenaSky.Preset = ArenaSky.preset_for("Central Parking")
 	_check(not larak.interior and not larak.outdoor_embers and not larak.key_in_sky and larak.sky_top != scrap.sky_top \
 		and larak.view_fill_energy > 0.0 and larak.practical_color.r > larak.practical_color.b \
 		and larak.accent_energy == 0.0,
-		"Larak Lot needs its own night sky, sodium practicals and actor fill without a sun disc or a red seal lamp")
+		"Central Parking needs its own night sky, sodium practicals and actor fill without a sun disc or a red seal lamp")
 	var authored: Vector3 = key.rotation_degrees
-	ArenaSky.apply_scene_lights(layout, "Larak Lot")
+	ArenaSky.apply_scene_lights(layout, "Central Parking")
 	_check(not ember.visible and key.sky_mode == DirectionalLight3D.SKY_MODE_LIGHT_ONLY \
-		and key.rotation_degrees.is_equal_approx(larak.key_rotation_degrees), "Larak Lot kept the scrapyard sun or embers")
+		and key.rotation_degrees.is_equal_approx(larak.key_rotation_degrees), "Central Parking kept the scrapyard sun or embers")
 	ArenaSky.apply_scene_lights(layout, "Arena Duel")
 	_check(key.sky_mode == DirectionalLight3D.SKY_MODE_LIGHT_AND_SKY and key.rotation_degrees.is_equal_approx(authored),
-		"leaving Larak Lot did not restore the authored key light")
+		"leaving Central Parking did not restore the authored key light")
 	ArenaSky.apply_scene_lights(layout, "Launch Authority (development)")
 	_check(not ember.visible and is_equal_approx(key.light_energy, launch.key_energy), "Mars retained unmotivated scrapyard ember lamps")
 

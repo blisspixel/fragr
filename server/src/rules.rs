@@ -101,8 +101,7 @@ pub const fn spree_step(mode: GameMode) -> u32 {
         GameMode::Sabotage => 3,
     }
 }
-/// Larak Lot: this many frags across the lot inside the window is a spike,
-/// "the Larak Lot special".
+/// The Host reacts to this many frags across the garage within one window.
 pub const LOT_SPECIAL_FRAGS: usize = 4;
 /// The window a spike's frags land inside: four seconds.
 pub const LOT_SPECIAL_WINDOW_TICKS: u64 = 20 * 4;

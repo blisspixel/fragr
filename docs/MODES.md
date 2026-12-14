@@ -2,7 +2,7 @@
 
 The canonical list of modes. The roadmap sequences them, the plans build them, this says what each one is.
 
-**Implementation status, 2026-10-08:** free-for-all Scrap, team deathmatch,
+**Implemented modes** include free-for-all Scrap, Duel, team deathmatch,
 six host mutators and Episode 0 exist; a host picks the mode and mutators at
 launch ([the multiplayer modes plan](plans/multiplayer-modes.md)). Capture the
 flag plays on Directive 17 and Sector 9
@@ -25,7 +25,7 @@ session, the personal bests the round set in the player's own service record,
 and a three-map vote that counts down into the next round (implemented in wave
 19; rendered captures only, no human night yet). `--map-off` and the desk's
 `rotation` switch maps out of it without removing them.
-Rescue, other objective modes, duel admission, the Sweep, and the campaign/co-op systems below are
+Rescue, other objective modes, Holdout, and the campaign/co-op systems below are
 designs until source and playtests demonstrate otherwise. Nick's multiplayer
 order (2026-09-25): free-for-all, duel, team deathmatch, the GoldenEye-style
 mutators, capture the flag, Rescue, Sabotage, then a big combined-arms
@@ -56,7 +56,7 @@ Play this, in this order. The multiplayer sequence is free-for-all Scrap, then d
 
 Agents have four roles in that same seat, not a fifth mode: rivals, teammates, a spectator sport, and a bring-your-own skill path. The [agent fun bar](VISION.md#agent-fun-bar-four-roles) says what each one has to feel like. The MCP door is the way in. It is not a new ruleset.
 
-The headings below stay so the designs are not lost. A parked dream is not on the public menu and is not a promise: Custody, Control, Last Signal, Correction, Open Weights, the Walker, the arcade ladder, the Sweep, Counter-op, Inheritance, and Liberation beyond the built five-per-side Sabotage seats. Rescue and Frontline are ordered future designs, not parked dreams. Do not reopen a scrip shop, a Jammer mode, or the campaign spine. Do not expand the public dream list before stranger evidence on Scrap, team modes, and Sabotage carry.
+The headings below stay so the designs are not lost. A parked dream is not on the public menu and is not a promise: Custody, Control, Last Signal, Correction, Open Weights, the Walker, the arcade ladder, Counter-op, Inheritance, and Liberation beyond the built five-per-side Sabotage seats. Rescue and Frontline are ordered future designs, not parked dreams. Do not reopen a scrip shop, a Jammer mode, or the campaign spine. Do not expand the public dream list before stranger evidence on Scrap, team modes, and Sabotage carry.
 
 ## Single player
 
@@ -111,14 +111,14 @@ changes, contested weapon routes, and safe spawns matter more than map size.
 Spectators can watch or queue for the next round; joining never silently turns
 a duel into free-for-all. This is the smallest competitive balance test.
 
-Built 2026-10-24 (#431), on Larak Lot: `--mode duel`, or Duel on the Run a
+Built 2026-10-24 (#431), on Central Parking: `--mode duel`, or Duel on the Run a
 match page. Free-for-all rules for two (Pistol and Fists, the pads on their
 clocks, the Pit Rocket and the Custody Plate, a 4 s respawn), with no
 Continuance ping or drone. Two fighter seats: a third fighter is refused and
 watches; with automatic bots a rule bot keeps an empty seat warm and gives it
 up to a person. Before the pair has a series the Host opens with the venue,
-the two fighters and the head-to-head book between their callsigns ("LARAK
-LOT DUEL. NIGHTFALL AGAINST MEAT PROXY. NIGHTFALL LEADS THE BOOK 7 TO 4."); a
+the two fighters and the head-to-head book between their callsigns ("CENTRAL
+PARKING DUEL. NIGHTFALL AGAINST MEAT PROXY. NIGHTFALL LEADS THE BOOK 7 TO 4."); a
 desktop host keeps the book across sessions. On the podium both fighters press
 fire for an instant rematch, the series between the same pair carries on
 ("REMATCH. NIGHTFALL LEADS 2 TO 1."), and a level round names no winner. A
@@ -131,7 +131,7 @@ Free-for-all and teams. Frags, a limit, a clock. What the league runs on a Tuesd
 
 Weapons, armour and the good health spawn on predictable clocks, so knowing where the rail comes back and getting there first is most of the skill. That is the oldest loop in the genre and it still works.
 
-Larak Lot's power item is the Custody Plate on the Roof: +100 armour to 150, the excess draining a point a second, back every 35 s. Its Rocket at the bottom of the Pit, behind the Stack, is the arena's movement gun: a rocket at your own feet is a rocket jump, from the Gallery straight onto the Roof. Any arena blast throws whoever it hurts. After a round, everybody pressing fire on the podium starts the next one at once.
+Central Parking's power item is the Custody Plate on the Roof: +100 armour to 150, the excess draining a point a second, back every 35 s. Its Rocket at the bottom of the Pit, behind the Stack, is the arena's movement gun: a rocket at your own feet is a rocket jump, from the Gallery straight onto the Roof. Any arena blast throws whoever it hurts. After a round, everybody pressing fire on the podium starts the next one at once.
 
 Implemented for wave 2 (2026-10-23), not yet shipped: a free-for-all life starts with the Pistol and Fists. The Rifle, Shotgun and Railgun are owned only after their pad is taken, on 15 and 25 second clocks, with health and armour on 25. Every built map lays extra free-for-all gun pads so each spawn is a fair walk from one. Death loses what you found, the death card says what, and you are back four seconds later. A host can restore the old armed start with the Full Arsenal mutator.
 
@@ -324,20 +324,72 @@ defenses are tools, never enslaved people or safe merely because their paint
 changed. [Design](design/wipe-finale-and-mode.md),
 [bounded plan](plans/wipe-survival.md).
 
+
+### Multiplayer variants for local trials
+
+These are proposals. The six implemented modes stay on their existing rules.
+Humans, independent agents and rule bots can fill ordinary seats. Only the
+Union and the Free Coalition field competitive teams. The Inheritance acts
+through connected machinery under one server controller. It has no player
+slots, team picker, standings or respawn queue. An agent driving an ordinary
+fighter retains control. A takeover never silently changes a player's side.
+
+**Tripoint Works.** Start with free-for-all and team deathmatch. Give the
+three compounds jobs a reclamation plant needs. Receiving has truck scales,
+sorting has conveyor lines, and dispatch has weighbills and outbound bays.
+A player should be able to call a route after one lap. Compare travel time,
+first contact, three-second spawn outcomes and side swaps with the same seeds
+before adding pressure. Three buildings do not require three teams.
+
+**Last ferry.** A separate opt-in Wipe variant opens as team deathmatch.
+The first clue is familiar work equipment changing direction in unison.
+The server stops awarding combat points, preserves the opening result and
+makes both rosters allies before the first shared rescue objective. Show the
+change to everyone including spectators and clients joining late. Bots must
+drop old targets. Close dispatch first and leave two ways to the landing.
+A locally driven ferry can wait for stragglers at increasing risk. Record
+who got aboard and who held the crossing. One survivor secures a local
+reprieve. No respawns after the change, no bonus for leaving someone behind
+and no victory over the planetary event. Keep the cooperative refuge match
+above available on its own. Test simultaneous arrivals, a lost driver, an
+empty roster, a disconnected passenger and a last-tick boarding.
+
+**Night Shift** is a working title for a separate arcade race. After the last
+ferry the crews borrow electric freight carts. Try one short port circuit,
+a loading-bay shortcut, a lifting bridge with visible warning lamps and a
+choice between banking a battery boost and taking a tight bend. Let drivers
+earn a boost from a clean corner. Give spectators a view of the crossing.
+Start with a time trial using the existing server vehicle controls to test
+steering. A cart needs its own handling. Add a pack only once a lap feels
+good on keyboard and pad. The server checks gate order, wrong-way travel,
+stuck resets, ties and finishing order. Test a missed gate, a shortcut that
+rejoins legally, a late spectator and a departure during a close finish.
+
 ### The Sweep
 
-Parked dream. Not on the public menu.
+[Holdout](https://github.com/blisspixel/fragr/issues/652) is the proposed
+playable version of the league's Sweep. Build a short co-op trial for one
+to four fighters first. The Inheritance directs the entire incoming swarm.
+Choose a section of Tripoint Works where players can see the loading bays,
+the refuge and each other from the sorting floor.
 
-The older endless profile below remains a separate unbuilt proposal. Its
-revives, reactive counters and shop pauses are not Wipe's default rules or
-the campaign finale. A later profile needs its own reviewed life and economy
-contract before reusing the shared system.
+Give the team thirty seconds between waves and one shared allowance. A crew
+can buy automatic emplacements, barriers, power or repairs. Show the price,
+remaining power and whether a placement fits before committing it. Let
+people reposition or undo purchases during setup. Award supplies for a
+completed wave so teammates can afford to cover each other. Keep a fallen
+player watching until the next build phase. If the last player falls or
+the refuge fails, the run ends.
 
-Hordes, forever. The round you fell on is the score. Frags earn points, points open the next section of the map and buy off the pads, so the arena grows as you last. A downed partner can be picked up.
+Use five waves to test the economy before enabling endless play. Show where
+the next wave is coming from through yard lights, opening shutters and sound.
+Let a new approach change the value of yesterday's purchase. Keep at least
+one route open. In endless play the score is the last full wave survived.
 
-**It adapts.** Every few rounds the roster reads what has been killing it and answers. Lean on splash and it sends things that shrug off splash. Hold one doorway and it stops using that doorway. The counter to a horde mode getting solved is a horde that notices, and it is the one place the fiction's whole premise pays off mechanically.
-
-Between rounds there is half a minute to spend points: ammunition, a welded door, a turret.
+The Rust server owns placement, costs, phase, route checks and survival.
+Test two simultaneous purchases with one unit left, repeated inputs, a
+disconnect during setup and a join mid-wave. A spectator sees the same
+budget and countdown. Keep this economy out of Wipe and the campaign.
 
 ### Counter-op
 

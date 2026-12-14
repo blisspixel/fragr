@@ -1847,7 +1847,7 @@ msgid "BENCH_TUNE_COMPAT"
 msgstr "Midiendo de nuevo bajo el renderizador Compatibility para elegir el más rápido."
 
 msgid "BENCH_TUNE_BODY"
-msgstr "Unos {seconds} segundos. Diez bots pelean en Larak Lot mientras el juego prueba ajustes y elige el mejor aspecto que sostenga {fps} cuadros por segundo. Tu ventilador puede acelerarse. {back} detiene la prueba; nada cambia hasta terminar."
+msgstr "Unos {seconds} segundos. Diez bots pelean en Central Parking mientras el juego prueba ajustes y elige el mejor aspecto que sostenga {fps} cuadros por segundo. Tu ventilador puede acelerarse. {back} detiene la prueba; nada cambia hasta terminar."
 
 msgid "BENCH_TUNE_START"
 msgstr "Empezar ahora"
@@ -1916,7 +1916,7 @@ msgid "BENCH_ROW_SCENE"
 msgstr "Escena"
 
 msgid "BENCH_SCENE_DESC"
-msgstr "Larak Lot, diez bots. Una pelea grabada reproducida en cada perfil bajo cámara automática."
+msgstr "Central Parking, diez bots. Una pelea grabada reproducida en cada perfil bajo cámara automática."
 
 msgid "BENCH_ROW_SCORED"
 msgstr "Medición"

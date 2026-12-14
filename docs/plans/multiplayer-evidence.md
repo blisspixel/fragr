@@ -69,6 +69,19 @@ events, a one-sided 95% upper bound on the chance of **any** event per
 block is 1 - 0.05^(1/B), from solving (1 - p)^B = 0.05. Label that distinct
 quantity explicitly.
 
+The three-second reporter in `server/src/fun_metrics/summary/spawn.rs`
+retains deaths and starts for every seed. At 2% or higher it reports an
+observed miss. Otherwise support requires both the pooled Wilson upper
+bound and a one-sided 95% bound for independent seeds strictly below 2%.
+Condition on the observed spawn weights. Each seed contributes one bounded
+fraction. Invert the Bernoulli lower-tail Chernoff bound by solving
+`KL(observed || upper) = largest_weight * ln(20)`. With equally weighted
+seeds and no deaths the result is `1 - 0.05^(1/B)` for the weighted mean
+fraction. Missing blocks, duplicated seeds and empty totals cannot establish
+support. Independence is a sampling assumption. Distinct seed labels alone
+cannot establish it. The report does not resolve censored lives, establish
+safety for other rosters or replace a held-out comparison.
+
 Also distinguish first contact among hits from time to first contact for
 all lives. If 10 of 100 connect at eight seconds and 90 remain active
 without contact through 20 seconds, the population median has not been
