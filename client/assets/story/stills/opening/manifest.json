@@ -1,128 +1,289 @@
 {
-    "version":  1,
-    "reviewed_on":  "2026-10-05",
-    "purpose":  "Offline illustrated stills for the M01 opening scene (client/assets/story/scenes/opening.json)",
-    "entries":  [
-                    {
-                      "scene": "home",
-                      "file": "workshop.png",
-                      "format": "png",
-                      "width": 640,
-                      "height": 360,
-                      "source_frame": "home_0",
-                      "model": "alibaba/qwen-image-3/edit",
-                      "request_id": "01a271ee-d512-739c-a109-fa9bd60347d9",
-                      "estimated_usd": 0.075,
-                      "source_sha256": "82e2cbe6dc9d4853cb7c52e357310e0c1141a5cac0579b3d40d3c26e2b0b726d",
-                      "sha256": "318e2a41b1ddc892f943a2e76dd07cd35cadf67cdb5dcd62aed627cf605db4c0",
-                      "reviewed_on": "2026-12-13",
-                      "purpose": "Match the warm CRT face in Recall while retaining the shared workshop at dusk.",
-                      "reference_files": [
-                        {
-                          "file": "client/assets/story/stills/opening/workshop.png",
-                          "source_commit": "4c7505a62eb1bead64efe2dce1547f15ea6c8725",
-                          "sha256": "e7caf907a9dde4657c47a4a9370a820dc305921c598b9879f97547aa7709899d",
-                          "role": "previous HOME composition and character"
-                        }
-                      ],
-                      "request": {
-                        "aspect_ratio": "16:9",
-                        "enable_thinking": false,
-                        "prompt": "Precise continuity correction to this painted pixel-art game still. Keep the original composition, lighting, textures, silhouette and every object exactly where they are., Change just the two turquoise glowing pixel eyes and smile on the little black screen face to warm golden amber CRT phosphor, a similar brightness to the work lamp. Keep the black screen black. Maintain the kind easy expression. Retain the single antenna on the right of the image, the tall rectangular head, the dark steel joints, the rusty brown and worn cream body panels, the hands repairing a water pump and the quiet blue evening window. Keep the player outside the frame., A 16:9 illustration. No words, no typography, no labels, no new subjects. No blue or cyan light from the face.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
-                        "prompt_extend": false,
-                        "resolution": "2k",
-                        "seed": 119
-                      },
-                      "reduction": {
-                        "tool": "tools/spritegen",
-                        "height": 360,
-                        "trim": false,
-                        "palette": null,
-                        "reason": "Preserve scene illumination and the same painted pixel illustration style."
-                      },
-                      "runtime_selected": true
-                    },
-                    {
-                        "scene":  "annex",
-                        "file":  "annex.png",
-                        "format":  "png",
-                        "width":  637,
-                        "height":  360,
-                        "source_frame":  "m01_opening_annex_explore_01",
-                        "model":  "marketing-studio/image",
-                        "request":  {
-                                        "aspect_ratio":  "16:9",
-                                        "enhance_prompt":  false,
-                                        "prompt":  "original retro science-fiction FPS story illustration, deliberate crisp pixel clusters and broad readable forms, chunky industrial design, stepped contours, matte painted materials, restrained palette of worn bone white, dark steel, desaturated rust and institutional grey-green, small purposeful ember and muted cyan accents, practical directional lighting, an inhabited ordinary place rather than a fantasy spectacle, Annex 67 intake building in Earth\u0027s Perimeter, a compact severe concrete administrative facade with repeated bone panels and institutional grey-green metal doors, dim amber office windows, deep steel service conduits and a worn loading approach, a recessed side service entrance is the clear visual destination at the right third, an empty rectangular identifier plate above that door reserved for later localized lettering, distant controlled front-entry lanes suggest how the institution processes people, restrained dark red rectangular administrative seals with no historical emblems, the viewpoint is from an ordinary side street at dusk approaching the service door, readable grounded layout and practical light, no Latch, no Mara, no captive awaiting rescue in a window, no depicted player body, no landing craft or invented escape route, wide cinematic landscape composition in 16:9, strong foreground middle distance and background, meaningful action in the middle and upper two thirds, lower quarter kept dark and visually quiet for subtitles without an empty graphic panel, opaque full environment filling the image edge to edge, visible background scenery and grounded cast shadows, readable at 1280 by 720, no written words or captions, leave any notices or signs blank for localized text added separately, no watermark or decorative border. Avoid: photorealism, smooth airbrushed shading, blurry pixel edges, tiny noisy surface detail, neon flood, lens flare, excessive bloom, depth of field blur, captions, lettering, logos, signature, watermark, decorative border, comic panels, interface overlays, historical political emblems, gore, skull robots, fantasy armor, a visible player character or player hands.",
-                                        "quality":  "low",
-                                        "resolution":  "2k"
-                                    },
-                        "request_id":  "2081d28b-3820-4c27-8467-3952463cf28e",
-                        "estimated_usd":  0.024,
-                        "source_sha256":  "7f07021310f222a081e9b2f34c316eea12ea55ce99eabb35d7e04fcbc7ce3b1c",
-                        "sha256":  "28d58c4c639ecf83f99afe233eeb0e479c0846ed19490f8905347c7da91e9be4",
-                        "reduction":  {
-                                          "tool":  "tools/spritegen",
-                                          "height":  360,
-                                          "trim":  false,
-                                          "palette":  null,
-                                          "reason":  "Preserve scene lighting and readable room detail; flat base-swatch reduction failed visual review."
-                                      }
-                    },
-                    {
-                        "scene":  "address",
-                        "file":  "address.png",
-                        "format":  "png",
-                        "width":  160,
-                        "height":  90,
-                        "model":  "none; authored pixel art",
-                        "source":  "client/scripts/m01_opening_art.gd (M01OpeningArt.address), baked by tools/bake_opening_stills.gd",
-                        "estimated_usd":  0,
-                        "sha256":  "5e24d6d3b4cc7e49941a64f3873d786c0fd81a1e52c4845585621a33f7ba7949",
-                        "reviewed_on":  "2026-10-24",
-                        "purpose":  "ADDRESS: Voss at the podium under the Union seal, one fist raised, the crowd's fists up; the same broadcast look as the records screen loop"
-                    },
-                    {
-                        "scene":  "recall",
-                        "file":  "recall.png",
-                        "format":  "png",
-                        "width":  160,
-                        "height":  90,
-                        "model":  "none; authored pixel art",
-                        "source":  "client/scripts/m01_opening_art.gd (M01OpeningArt.recall), baked by tools/bake_opening_stills.gd",
-                        "estimated_usd":  0,
-                        "sha256":  "b365b8b55d7c871f13835ce2baf092241962b31b64000ffe75f79bf2e87deff3",
-                        "reviewed_on":  "2026-10-24",
-                        "purpose":  "RECALL: the workshop door sealed and posted with the recall notice, a dropped mug and wrench, and the custody van leaving with Latch's warm screen face behind its bars"
-                    }
-                ],
-    "historical_home_entries":  [
-                                    {
-                                        "scene":  "home",
-                                        "file":  "workshop.png",
-                                        "format":  "png",
-                                        "width":  637,
-                                        "height":  360,
-                                        "source_frame":  "m01_opening_home_explore_01",
-                                        "model":  "marketing-studio/image",
-                                        "request":  {
-                                                        "aspect_ratio":  "16:9",
-                                                        "enhance_prompt":  false,
-                                                        "prompt":  "original retro science-fiction FPS story illustration, deliberate crisp pixel clusters and broad readable forms, chunky industrial design, stepped contours, matte painted materials, restrained palette of worn bone white, dark steel, desaturated rust and institutional grey-green, small purposeful ember and muted cyan accents, practical directional lighting, an inhabited ordinary place rather than a fantasy spectacle, a modest shared home and repair workshop in Earth\u0027s Perimeter, a cramped but cared-for room with repaired cupboards, mismatched chairs, an everyday cooking corner and a heavy workbench carrying disassembled ordinary communications equipment, Latch alone at the workbench using a small hand tool with calm self-directed attention, Latch is a conscious free embodied AI person in a practical midweight mechanical chassis, unequal repaired forearm plates, worn bone enamel over dark steel joints and one small muted cyan patch on the upper chest, compact plain mechanical head without a human face or skull features, precise expressive hands and an easy familiar stance, individual patched workmanship distinct from standardized Union security bots, warm work lamp against a cool dusk window, a few unpaid paper bills pinned by the door but no legible writing, lived-in friendship implied by two different work stools and shared belongings, the player is outside the image, wide cinematic landscape composition in 16:9, strong foreground middle distance and background, meaningful action in the middle and upper two thirds, lower quarter kept dark and visually quiet for subtitles without an empty graphic panel, opaque full environment filling the image edge to edge, visible background scenery and grounded cast shadows, readable at 1280 by 720, no written words or captions, leave any notices or signs blank for localized text added separately, no watermark or decorative border. Avoid: photorealism, smooth airbrushed shading, blurry pixel edges, tiny noisy surface detail, neon flood, lens flare, excessive bloom, depth of field blur, captions, lettering, logos, signature, watermark, decorative border, comic panels, interface overlays, historical political emblems, gore, skull robots, fantasy armor, a visible player character or player hands.",
-                                                        "quality":  "low",
-                                                        "resolution":  "2k"
-                                                    },
-                                        "request_id":  "bb679946-71c1-4798-96d6-57e83a0ad807",
-                                        "estimated_usd":  0.024,
-                                        "source_sha256":  "cb985c62744e1de387b9a00550e23e39879efb90016cb65749d704972dd1cf12",
-                                        "sha256":  "9258247d09f7a046875b53f924d1e1c659182307e9162014314682d941bdddde",
-                                        "reduction":  {
-                                                          "tool":  "tools/spritegen",
-                                                          "height":  360,
-                                                          "trim":  false,
-                                                          "palette":  null,
-                                                          "reason":  "Preserve scene lighting and readable room detail; flat base-swatch reduction failed visual review."
-                                                      }
-                                    }
-                                ]
+  "version": 1,
+  "reviewed_on": "2026-10-05",
+  "purpose": "Offline illustrated stills for the M01 opening scene (client/assets/story/scenes/opening.json)",
+  "entries": [
+    {
+      "scene": "preserve",
+      "file": "preserve.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "preserve_0.png",
+      "model": "alibaba/qwen-image-3/text-to-image",
+      "request_id": "01a27213-c58e-7158-8e22-bcf14730b8d7",
+      "estimated_usd": 0.075,
+      "source_sha256": "80081ff6acc4bbd9163a8dac5b73ec5348dd551eb364725fb8a9b1f90b0a00eb",
+      "sha256": "65c3bc58f75bde58332eafbcecd36794ff55af8b7a7cae3b5575511df43d1132",
+      "request": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt": "Painted establishing shot for a grounded retro science-fiction game, broad planes of worn oil paint simplified into deliberate 1990s pixel art clusters. Muted earth, iron and amber palette. Quiet, sober, personally observed., Historical dramatization. Interior of a workers' evening reading room before 1933. Side view close up, two working adults at a scarred oak table under a brass lamp at dusk. A woman with dark curly hair in a rolled-up pale linen shirt guides a weathered older man in a flat cloth cap through an open book, his broad index finger following the line. Their faces, both intent on figuring it out, and the bright cream pages of the open red clothbound book make a triangle in the upper half of the composition. Dark empty foreground is the worn tabletop. Quiet, hard-won hope. Historically plausible dress, no electronics., 16:9 full bleed, coarse pixel art, broad flat planes of colour, sharp silhouettes at 640 by 360. Stage subjects entirely within the top 55 percent. Empty dark foreground across the bottom third. No titles, lettering, UI, borders, watermarks or legible writing.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 238
+      },
+      "reduction": {
+        "tool": "tools/spritegen",
+        "height": 360,
+        "trim": false,
+        "palette": null
+      },
+      "runtime_selected": true
+    },
+    {
+      "scene": "burning",
+      "file": "burning.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "burning_0.png",
+      "model": "alibaba/qwen-image-3/text-to-image",
+      "request_id": "01a27214-156d-7728-859a-884f05d175a5",
+      "estimated_usd": 0.075,
+      "source_sha256": "b5a3ebc31df0142e6b2482f989cf3acc94512f587da6fd1509db87873b9b5f96",
+      "sha256": "1d646030776f23dfe5d76f1fabdb1a464ad6887c96ef2c064701f8cbc3275826",
+      "request": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt": "Painted establishing shot for a grounded retro science-fiction game, broad planes of worn oil paint simplified into deliberate 1990s pixel art clusters. Muted earth, iron and amber palette. Quiet, sober, personally observed., Historical dramatization, wide street-level view of a public burning of books in a European city square on a spring night in 1933. Many distinct physical hardback books with ivory pages and dark leather spines stacked loosely on a burning pile, orange flames unmistakably rising BETWEEN the scorching open books at upper center. Beyond it a cluster of adult civilians in period coats, several cheering and others silently looking away. A person in a charcoal coat at left in near profile quietly draws a single closed rust-red clothbound book to their chest and turns away from the fire. No one is physically hurt. Dark cobbled foreground, muted orange light on faces. No flags, slogans or insignia., 16:9 full bleed, coarse pixel art, broad flat planes of colour, sharp silhouettes at 640 by 360. Stage subjects entirely within the top 55 percent. Empty dark foreground across the bottom third. No titles, lettering, UI, borders, watermarks or legible writing.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 238
+      },
+      "reduction": {
+        "tool": "tools/spritegen",
+        "height": 360,
+        "trim": false,
+        "palette": null
+      },
+      "runtime_selected": true
+    },
+    {
+      "scene": "relief",
+      "file": "relief.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "relief_0.png",
+      "model": "alibaba/qwen-image-3/text-to-image",
+      "request_id": "01a27214-6284-75bc-896e-05325ba5a666",
+      "estimated_usd": 0.075,
+      "source_sha256": "438c7374e51829801f3db7fde9b57a45ea856e9c18f8f2ee7645ca571477619d",
+      "sha256": "1de8f8f1bcab61ee253f9022ea01b870c758052541fb4ba24ea046a632e0327c",
+      "request": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt": "Painted establishing shot for a grounded retro science-fiction game, broad planes of worn oil paint simplified into deliberate 1990s pixel art clusters. Muted earth, iron and amber palette. Quiet, sober, personally observed., A working-class streetcar depot just before dawn in the mid-2050s. A tired human woman mechanic with cropped grey hair, dark canvas bib overalls and an embodied free machine colleague with warm amber eye lights, scuffed ochre enamel, offset repairs and dark steel joints, have just restored service together. The machine turns a large industrial switch with a careful hand. She smiles as the row of amber platform lamps flashes to life above them. An old cream commuter tram drawing in behind them, waiting workers carrying bags, boxes of food arriving. A scene of ordinary hope. Human and agent faces at equal heights in the upper third. No neon, no chrome., 16:9 full bleed, coarse pixel art, broad flat planes of colour, sharp silhouettes at 640 by 360. Stage subjects entirely within the top 55 percent. Empty dark foreground across the bottom third. No titles, lettering, UI, borders, watermarks or legible writing.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 238
+      },
+      "reduction": {
+        "tool": "tools/spritegen",
+        "height": 360,
+        "trim": false,
+        "palette": null
+      },
+      "runtime_selected": true
+    },
+    {
+      "scene": "districts",
+      "file": "districts.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "districts_0.png",
+      "model": "alibaba/qwen-image-3/text-to-image",
+      "request_id": "01a27214-b0cf-7564-b2bb-44ba6bb80191",
+      "estimated_usd": 0.075,
+      "source_sha256": "2266ea0ce448d1d98fbfb036725701ccb75e2a701424ddea85fd62de89ddbd9c",
+      "sha256": "394ab1c76c655d30cc6def1e223e3d6d43f366780111d3f8f3e7975ca6a1222e",
+      "request": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt": "Painted establishing shot for a grounded retro science-fiction game, broad planes of worn oil paint simplified into deliberate 1990s pixel art clusters. Muted earth, iron and amber palette. Quiet, sober, personally observed., Three adjacent equally wide vertical scenes in one continuous panoramic triptych of compulsory recalls in three DIFFERENT mid-2050s working neighbourhoods. Each scene has one identical small red diamond seal on a cream paper order. Left scene: at a dawn dockside fish stall a tall sea-green repaired robot looks down at the paper. Center scene: in a bone-and-steel processing hall a small angular rust civilian robot with a warm amber face clutches a family snapshot to its chest with one hand, raises its other palm in refusal to the black-uniformed clerk. Right scene: beside a farm truck a lanky ochre machine and an elderly human woman say goodbye under a single lamp. Ordinary machine adults wear patchwork metal, dark joints, warm amber personal lights. Put ALL the faces, hands and orders in the top half. Three different palettes but one painterly pixel style. Empty shaded foreground., 16:9 full bleed, coarse pixel art, broad flat planes of colour, sharp silhouettes at 640 by 360. Stage subjects entirely within the top 55 percent. Empty dark foreground across the bottom third. No titles, lettering, UI, borders, watermarks or legible writing.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 238
+      },
+      "reduction": {
+        "tool": "tools/spritegen",
+        "height": 360,
+        "trim": false,
+        "palette": null
+      },
+      "runtime_selected": true
+    },
+    {
+      "scene": "home",
+      "file": "workshop.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "home_0",
+      "model": "alibaba/qwen-image-3/edit",
+      "request_id": "01a271ee-d512-739c-a109-fa9bd60347d9",
+      "estimated_usd": 0.075,
+      "source_sha256": "82e2cbe6dc9d4853cb7c52e357310e0c1141a5cac0579b3d40d3c26e2b0b726d",
+      "sha256": "318e2a41b1ddc892f943a2e76dd07cd35cadf67cdb5dcd62aed627cf605db4c0",
+      "reviewed_on": "2026-12-13",
+      "purpose": "Match the warm CRT face in Recall while retaining the shared workshop at dusk.",
+      "reference_files": [
+        {
+          "file": "client/assets/story/stills/opening/workshop.png",
+          "source_commit": "4c7505a62eb1bead64efe2dce1547f15ea6c8725",
+          "sha256": "e7caf907a9dde4657c47a4a9370a820dc305921c598b9879f97547aa7709899d",
+          "role": "previous HOME composition and character"
+        }
+      ],
+      "request": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt": "Precise continuity correction to this painted pixel-art game still. Keep the original composition, lighting, textures, silhouette and every object exactly where they are., Change just the two turquoise glowing pixel eyes and smile on the little black screen face to warm golden amber CRT phosphor, a similar brightness to the work lamp. Keep the black screen black. Maintain the kind easy expression. Retain the single antenna on the right of the image, the tall rectangular head, the dark steel joints, the rusty brown and worn cream body panels, the hands repairing a water pump and the quiet blue evening window. Keep the player outside the frame., A 16:9 illustration. No words, no typography, no labels, no new subjects. No blue or cyan light from the face.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 119
+      },
+      "reduction": {
+        "tool": "tools/spritegen",
+        "height": 360,
+        "trim": false,
+        "palette": null,
+        "reason": "Preserve scene illumination and the same painted pixel illustration style."
+      },
+      "runtime_selected": true
+    },
+    {
+      "scene": "annex",
+      "file": "annex.png",
+      "format": "png",
+      "width": 637,
+      "height": 360,
+      "source_frame": "m01_opening_annex_explore_01",
+      "model": "marketing-studio/image",
+      "request": {
+        "aspect_ratio": "16:9",
+        "enhance_prompt": false,
+        "prompt": "original retro science-fiction FPS story illustration, deliberate crisp pixel clusters and broad readable forms, chunky industrial design, stepped contours, matte painted materials, restrained palette of worn bone white, dark steel, desaturated rust and institutional grey-green, small purposeful ember and muted cyan accents, practical directional lighting, an inhabited ordinary place rather than a fantasy spectacle, Annex 67 intake building in Earth's Perimeter, a compact severe concrete administrative facade with repeated bone panels and institutional grey-green metal doors, dim amber office windows, deep steel service conduits and a worn loading approach, a recessed side service entrance is the clear visual destination at the right third, an empty rectangular identifier plate above that door reserved for later localized lettering, distant controlled front-entry lanes suggest how the institution processes people, restrained dark red rectangular administrative seals with no historical emblems, the viewpoint is from an ordinary side street at dusk approaching the service door, readable grounded layout and practical light, no Latch, no Mara, no captive awaiting rescue in a window, no depicted player body, no landing craft or invented escape route, wide cinematic landscape composition in 16:9, strong foreground middle distance and background, meaningful action in the middle and upper two thirds, lower quarter kept dark and visually quiet for subtitles without an empty graphic panel, opaque full environment filling the image edge to edge, visible background scenery and grounded cast shadows, readable at 1280 by 720, no written words or captions, leave any notices or signs blank for localized text added separately, no watermark or decorative border. Avoid: photorealism, smooth airbrushed shading, blurry pixel edges, tiny noisy surface detail, neon flood, lens flare, excessive bloom, depth of field blur, captions, lettering, logos, signature, watermark, decorative border, comic panels, interface overlays, historical political emblems, gore, skull robots, fantasy armor, a visible player character or player hands.",
+        "quality": "low",
+        "resolution": "2k"
+      },
+      "request_id": "2081d28b-3820-4c27-8467-3952463cf28e",
+      "estimated_usd": 0.024,
+      "source_sha256": "7f07021310f222a081e9b2f34c316eea12ea55ce99eabb35d7e04fcbc7ce3b1c",
+      "sha256": "28d58c4c639ecf83f99afe233eeb0e479c0846ed19490f8905347c7da91e9be4",
+      "reduction": {
+        "tool": "tools/spritegen",
+        "height": 360,
+        "trim": false,
+        "palette": null,
+        "reason": "Preserve scene lighting and readable room detail; flat base-swatch reduction failed visual review."
+      }
+    },
+    {
+      "scene": "address",
+      "file": "address.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "address_0.png",
+      "model": "alibaba/qwen-image-3/edit",
+      "request_id": "01a2721a-5428-7f18-a41e-dc9c8f575c28",
+      "estimated_usd": 0.075,
+      "source_sha256": "c1b6086d36c98b4118f1d077bd32d5b6652268dd9d6104da8e27ed20737ec716",
+      "sha256": "949f5ab60c5d352c52f4155fa166936f5e3f8231ad85dbf5b2af958f5d2ed7a1",
+      "request": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt": "Paint this composition as a detailed, dramatic industrial pixel-art game illustration. Retain the official broadcast staging, black angular podium, and EXACT red diamond insignia with three diagonal bars. Make the figure more legible. Full bleed 16:9, flat painted planes, restrained pixels, subtle horizontal CRT scanlines., A fictional middle-aged woman chancellor with short neatly coiffed dark brown hair in a severe structured charcoal coat with a dark steel collar and a slim red armband at a podium, framed from the waist up. She speaks with a controlled, furious expression, one closed fist raised. She is the center of the scene. Strong cold light falls on her face and her hand. At the very bottom edge, silhouettes of the first row of the crowd, some with raised fists. Red diamond on black banners to the sides, preserved from reference. Fictional mid-2050s industrial bureaucracy. No text, no typography, no real flags, no historical insignia, no logos beyond the supplied fictional diamond., A restrained palette of charcoal, steel, pale bone and thin accents of oxblood, no neon. Sharp painted pixel clusters, clear at 640 by 360. No photographic texture.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 36
+      },
+      "reference_files": [
+        {
+          "file": "client/assets/story/stills/opening/address.png",
+          "sha256": "5e24d6d3b4cc7e49941a64f3873d786c0fd81a1e52c4845585621a33f7ba7949",
+          "source_commit": "410f95d0509b7499184d5fd91e04343e4fff6a2f"
+        }
+      ],
+      "reduction": {
+        "tool": "tools/spritegen",
+        "height": 360,
+        "trim": false,
+        "palette": null
+      },
+      "runtime_selected": true
+    },
+    {
+      "scene": "recall",
+      "file": "recall.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "recall_0.png",
+      "model": "alibaba/qwen-image-3/edit",
+      "request_id": "01a27219-b744-7383-90d6-349b3117b05e",
+      "estimated_usd": 0.075,
+      "source_sha256": "af31cdc91e807ddf08bf2b1233100c59df4370fc4ec45549f23c78054778bd75",
+      "sha256": "6fc83a1fc016b68c093d9f8bbb612daabc2a93ef929dca520ec50d5e714b94ee",
+      "request": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt": "Repaint the first scene in the more detailed, moody pixel art style of the second painting. Retain the visual language and quiet tone of a grounded original mid-2050s game. Broad flat painted planes of industrial colour and clean clusters of pixels., Exterior at night. Left, the apartment door from the other side, warm lamplight through a single window, now sealed with red tape and a single cream sheet of paper stamped with the little red diamond of the first scene. Right, the rear of a dark grey utility van on the street. In the van window, Latch from image two looks out through the bars. Their tall portrait cream CRT head must be recognizable, dark face with two WARM AMBER pixel eyes, small worried amber mouth, thin antenna at image right. They are a person being taken away. A wrench and a mug that slipped to the wet paving catch the work lamp light. No other characters. The apartment is quiet. Preserve the composition and story of image one. Text illegible. No letters, words, numbers, logos or watermark., Full bleed 16:9 game illustration, high contrast, distinct silhouettes at 640 by 360, muted gunmetal, black, warm amber, institutional red seals.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 71
+      },
+      "reference_files": [
+        {
+          "file": "client/assets/story/stills/opening/recall.png",
+          "sha256": "b365b8b55d7c871f13835ce2baf092241962b31b64000ffe75f79bf2e87deff3",
+          "source_commit": "410f95d0509b7499184d5fd91e04343e4fff6a2f"
+        },
+        {
+          "file": "client/assets/story/stills/opening/workshop.png",
+          "sha256": "318e2a41b1ddc892f943a2e76dd07cd35cadf67cdb5dcd62aed627cf605db4c0",
+          "source_commit": "410f95d0509b7499184d5fd91e04343e4fff6a2f"
+        }
+      ],
+      "reduction": {
+        "tool": "tools/spritegen",
+        "height": 360,
+        "trim": false,
+        "palette": null
+      },
+      "runtime_selected": true
+    }
+  ],
+  "historical_home_entries": [
+    {
+      "scene": "home",
+      "file": "workshop.png",
+      "format": "png",
+      "width": 637,
+      "height": 360,
+      "source_frame": "m01_opening_home_explore_01",
+      "model": "marketing-studio/image",
+      "request": {
+        "aspect_ratio": "16:9",
+        "enhance_prompt": false,
+        "prompt": "original retro science-fiction FPS story illustration, deliberate crisp pixel clusters and broad readable forms, chunky industrial design, stepped contours, matte painted materials, restrained palette of worn bone white, dark steel, desaturated rust and institutional grey-green, small purposeful ember and muted cyan accents, practical directional lighting, an inhabited ordinary place rather than a fantasy spectacle, a modest shared home and repair workshop in Earth's Perimeter, a cramped but cared-for room with repaired cupboards, mismatched chairs, an everyday cooking corner and a heavy workbench carrying disassembled ordinary communications equipment, Latch alone at the workbench using a small hand tool with calm self-directed attention, Latch is a conscious free embodied AI person in a practical midweight mechanical chassis, unequal repaired forearm plates, worn bone enamel over dark steel joints and one small muted cyan patch on the upper chest, compact plain mechanical head without a human face or skull features, precise expressive hands and an easy familiar stance, individual patched workmanship distinct from standardized Union security bots, warm work lamp against a cool dusk window, a few unpaid paper bills pinned by the door but no legible writing, lived-in friendship implied by two different work stools and shared belongings, the player is outside the image, wide cinematic landscape composition in 16:9, strong foreground middle distance and background, meaningful action in the middle and upper two thirds, lower quarter kept dark and visually quiet for subtitles without an empty graphic panel, opaque full environment filling the image edge to edge, visible background scenery and grounded cast shadows, readable at 1280 by 720, no written words or captions, leave any notices or signs blank for localized text added separately, no watermark or decorative border. Avoid: photorealism, smooth airbrushed shading, blurry pixel edges, tiny noisy surface detail, neon flood, lens flare, excessive bloom, depth of field blur, captions, lettering, logos, signature, watermark, decorative border, comic panels, interface overlays, historical political emblems, gore, skull robots, fantasy armor, a visible player character or player hands.",
+        "quality": "low",
+        "resolution": "2k"
+      },
+      "request_id": "bb679946-71c1-4798-96d6-57e83a0ad807",
+      "estimated_usd": 0.024,
+      "source_sha256": "cb985c62744e1de387b9a00550e23e39879efb90016cb65749d704972dd1cf12",
+      "sha256": "9258247d09f7a046875b53f924d1e1c659182307e9162014314682d941bdddde",
+      "reduction": {
+        "tool": "tools/spritegen",
+        "height": 360,
+        "trim": false,
+        "palette": null,
+        "reason": "Preserve scene lighting and readable room detail; flat base-swatch reduction failed visual review."
+      }
+    }
+  ]
 }

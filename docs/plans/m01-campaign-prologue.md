@@ -1,19 +1,24 @@
 # Recall Notice campaign prologue
 
-First in-engine rough cut for [#641](https://github.com/blisspixel/fragr/issues/641), using the existing CampaignOpening and ScenePlayer, not a new mission. These are original provisional stills and draft translated captions, not finished art or historical images. The approved English narration audition is available below, outside the game build. The four original in-game beats retain their optional files. Playback is reader-paced, so the 90–120 second timings below are editorial targets only. Final voice, timed edit, native-scale art review, and first-player comprehension remain open.
+[Issue #641](https://github.com/blisspixel/fragr/issues/641) runs through CampaignOpening and ScenePlayer before the existing M01 handoff. A silent fiction and content notice waits for the reader. The eight English takes follow the approved script below. The original audition stays outside the build. See [recording inputs](../../tools/audiogen/specs/recall-notice.json) and [illustration provenance](../../client/assets/story/stills/opening/manifest.json).
 
 ## The eight beats
 
-| Scene | Editorial time | Image and story |
+Measured from advancing past the notice in Godot 4.7.2 Forward+ with the dummy audio driver. Shot starts include inter-shot holds. The last page waits for confirmation. This measures playback timing only. Physical speaker mix, controller hardware and first-view comprehension remain separate checks.
+
+| Scene | Start in seconds | Story |
 | --- | ---: | --- |
-| Preserve | 0–14 s | A reading light and an open book; humans teach, help, and keep knowledge. |
-| Burning | 14–30 s | Physical pages burn in public. Some join, some look on, someone keeps a copy. |
-| Relief | 30–44 s | Humans and embodied agents make ordinary services work together. |
-| Home | 44–54 s | The existing pump repair and Latch's joke about their contract. |
-| Address | 54–64 s | Voss turns protection into a demand for obedience. |
-| Districts | 64–77 s | Intake views from several districts and an unnamed agent refusing to lose who they are. |
-| Recall | 77–89 s | The existing Latch seizure at home; the worldwide policy becomes personal. |
-| Pursuit | 89–100 s | Mara names Annex 67, the service entrance and the transfer record. |
+| Preserve | 0.1 | Two people share an open book under a lamp. |
+| Burning | 15.4 | A public fire. One witness holds on to a copy. The year appears only in the title. |
+| Relief | 30.7 | The fictional Union makes everyday services dependable. |
+| Address | 44.1 | Voss makes work conditional on obedience. |
+| Districts | 57.6 | An agent holds a family picture at intake. |
+| Home | 76.5 | Latch and the neighbourhood workshop. |
+| Recall | 83.5 | The sealed door and a familiar face behind bars. |
+| Pursuit | 87.1 | Find Latch's transfer record at Annex 67. |
+| Narration ends | 92.8 | Continue or go back. |
+
+The production clips use the paid plan's Roger voice. Retain the [post-subscription usage terms](https://elevenlabs.io/docs/help-center/account/general/what-happens-to-my-content-after-my-subscription-ends) with the production record. This recording grants no permission to clone a voice for live dialogue.
 
 The public book fire is an original visual illustration, not a recreation attributed to a specific victim or archival frame. [USHMM's history of the 1933 book burnings](https://encyclopedia.ushmm.org/content/en/article/book-burning) gives context for participation, power, and persecution; it is no license to copy images. The analogy is about erasure and control. Model restrictions, forced work, and a forced rewrite are distinct acts. Keep agency and complicity on screen, not a lecture equating every restraint with slavery or treating the fictional Union as a present-day organization.
 
@@ -34,7 +39,7 @@ The opening makes the reason to act clear, not the method mandatory. Latch and t
 - `godot --headless --path client --script res://scripts/test_campaign_opening.gd`
 - Use the existing local campaign harness and then a real pad at 720p and 1080p: finish, skip at the start, and skip over Districts. Check that control handoff is clean, existing objective appears, mission retry does not replay the movie, and no transfer/rescue logic has changed. Check sound-off and each supported locale. Ask an unbriefed viewer what the Union offered, what agents stand to lose, whether it is happening beyond Latch, and why going to Annex 67 cannot wait.
 
-When replacing the rough paintings or adding voice, keep exact provenance, size and readback checks. Add one approved clip per caption beat through the manifest's existing Voice path; verify alignment, localization, and stop-on-skip. No effort in this rough cut requires a new provider or dependency.
+The new HOME, ADDRESS, RECALL and PURSUIT takes occupy the four legacy paths. PRESERVE, BURNING, RELIEF and DISTRICTS add their own clips. Each plays once through the existing Voice bus. The [paid plan terms](https://elevenlabs.io/terms-of-use) cover commercial use of the rendered audio from the original script. No voice model is bundled.
 
 
 ## Approved English narration audition

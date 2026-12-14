@@ -5,6 +5,12 @@
 	"skip_key": "STORY_SKIP",
 	"shots": [
 		{
+			"id": "NOTICE",
+			"title_key": "STORY_M01_NOTICE_TITLE",
+			"caption_key": "STORY_M01_NOTICE_BODY",
+			"timing": "reader"
+		},
+		{
 			"id": "PRESERVE",
 			"title_key": "STORY_M01_PRESERVE_TITLE",
 			"caption_key": "STORY_M01_PRESERVE_BODY",
@@ -13,7 +19,9 @@
 				"kind": "pan_right",
 				"amount": 0.05
 			},
-			"timing": "reader"
+			"timing": "narration",
+			"narration": "res://assets/story/voice/{locale}/opening/preserve.mp3",
+			"hold": 1.0
 		},
 		{
 			"id": "BURNING",
@@ -24,7 +32,9 @@
 				"kind": "zoom_in",
 				"amount": 0.05
 			},
-			"timing": "reader"
+			"timing": "narration",
+			"narration": "res://assets/story/voice/{locale}/opening/burning.mp3",
+			"hold": 1.0
 		},
 		{
 			"id": "RELIEF",
@@ -35,20 +45,9 @@
 				"kind": "pan_left",
 				"amount": 0.05
 			},
-			"timing": "reader"
-		},
-		{
-			"id": "HOME",
-			"title_key": "STORY_M01_HOME_TITLE",
-			"caption_key": "STORY_M01_HOME_BODY",
-			"image": "res://assets/story/stills/opening/workshop.png",
-			"motion": {
-				"kind": "zoom_in",
-				"amount": 0.05
-			},
-			"narration": "res://assets/story/voice/{locale}/opening/home.mp3",
 			"timing": "narration",
-			"hold": 1
+			"narration": "res://assets/story/voice/{locale}/opening/relief.mp3",
+			"hold": 1.0
 		},
 		{
 			"id": "ADDRESS",
@@ -61,7 +60,7 @@
 			},
 			"narration": "res://assets/story/voice/{locale}/opening/address.mp3",
 			"timing": "narration",
-			"hold": 1.5
+			"hold": 1.0
 		},
 		{
 			"id": "DISTRICTS",
@@ -72,7 +71,22 @@
 				"kind": "pan_right",
 				"amount": 0.05
 			},
-			"timing": "reader"
+			"timing": "narration",
+			"narration": "res://assets/story/voice/{locale}/opening/districts.mp3",
+			"hold": 1.0
+		},
+		{
+			"id": "HOME",
+			"title_key": "STORY_M01_HOME_TITLE",
+			"caption_key": "STORY_M01_HOME_BODY",
+			"image": "res://assets/story/stills/opening/workshop.png",
+			"motion": {
+				"kind": "zoom_in",
+				"amount": 0.05
+			},
+			"narration": "res://assets/story/voice/{locale}/opening/home.mp3",
+			"timing": "narration",
+			"hold": 1.0
 		},
 		{
 			"id": "RECALL",
@@ -85,7 +99,7 @@
 			},
 			"narration": "res://assets/story/voice/{locale}/opening/recall.mp3",
 			"timing": "narration",
-			"hold": 1
+			"hold": 1.0
 		},
 		{
 			"id": "PURSUIT",
@@ -97,7 +111,8 @@
 				"amount": 0.04
 			},
 			"narration": "res://assets/story/voice/{locale}/opening/pursuit.mp3",
-			"timing": "narration"
+			"timing": "narration",
+			"hold": 1.0
 		}
 	]
 }

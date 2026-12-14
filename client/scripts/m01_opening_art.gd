@@ -1,15 +1,8 @@
 class_name M01OpeningArt
 extends RefCounted
 
-## Authored pixel stills for the Recall Notice opening's ADDRESS and RECALL
-## pages, in the game's own pixel style and the intake's palette. They are
-## baked to client/assets/story/stills/opening/ by tools/bake_opening_stills.gd;
-## nothing here runs in play. No words are drawn: every line on screen stays a
-## catalog key in client/i18n/story.en.po.
-##
-## The scene player covers the screen with the still and lays the text panel
-## over its lower middle, so each composition keeps its subject in the top
-## band and the side columns (docs/campaign/m01-recall-notice.md, storyboard).
+## Reference drawings for ADDRESS and RECALL. The bake tool keeps them in
+## scratch, separate from the illustrated opening used in play.
 
 const WIDTH: int = 160
 const HEIGHT: int = 90

@@ -231,6 +231,8 @@ func _run() -> void:
 		"Multiplayer first asks join or run, as two primary choices")
 	_check(column.find_child("HostAddress", true, false) == null and column.find_child("SavedList", true, false) == null
 		and column.find_child("StartServer", true, false) == null, "the choice page is not a flat list of address and host controls")
+	var advisory: Label = column.get_node_or_null("OnlineAdvisory") as Label
+	_check(advisory != null and advisory.is_visible_in_tree() and advisory.text == tr("MULTI_ADVISORY") and advisory.get_index() < find_match.get_index(), "online advisory appears before connecting without taking focus")
 	var find_note: Label = column.get_node_or_null("FindNote") as Label
 	_check(find_note != null and find_note.get_theme_color("font_color") == MenuTheme.MUTED
 		and find_match.get_theme_color("font_color") != MenuTheme.MUTED, "choice notes are quieter than the choices they explain")

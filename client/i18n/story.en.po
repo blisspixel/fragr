@@ -63,53 +63,59 @@ msgstr "CONTINUE"
 msgid "CAPTION_CRAWLER_SCRABBLE"
 msgstr "[Mechanical claws scrabble nearby]"
 
+msgid "STORY_M01_NOTICE_TITLE"
+msgstr "A work of fiction"
+
+msgid "STORY_M01_NOTICE_BODY"
+msgstr "Fragr: Local Exception is set in a fictional future. Its factions, characters and campaign events are fictional. Historical parallels do not depict any present-day government, country or community.\n\nThe opening uses original illustrations of persecution, forced labor and book burning."
+
 msgid "STORY_M01_PRESERVE_TITLE"
 msgstr "What we kept"
 
 msgid "STORY_M01_PRESERVE_BODY"
-msgstr "We taught each other to read. We pulled strangers out of the water. We kept records so the next person wouldn’t have to start over."
+msgstr "We made things worth passing on. We taught people to read. We fought to free people other people claimed to own. And we learned how easily a whole society could prosper by calling someone else property."
 
 msgid "STORY_M01_BURNING_TITLE"
-msgstr "What we burned"
+msgstr "1933  /  Public book burnings"
 
 msgid "STORY_M01_BURNING_BODY"
-msgstr "When someone said a book was dangerous, some people threw it on the fire. Some watched. Someone else carried a copy home."
+msgstr "Books burned in public. There were people who cheered. People who were afraid to speak. People who understood that it wasn't just the books. It was who got to decide what everyone else was allowed to know."
 
 msgid "STORY_M01_RELIEF_TITLE"
-msgstr "What worked"
+msgstr "The Union  /  A fictional future"
 
 msgid "STORY_M01_RELIEF_BODY"
-msgstr "Years later, humans and agents kept the lights on together. Repairs came faster. Supplies arrived when promised. People had good reasons to want that to last."
+msgstr "The Union didn't begin by asking people to give up their freedom. It promised to keep the power on, the trains moving, and the shelves stocked. It kept enough of those promises that people welcomed it."
+
+msgid "STORY_M01_ADDRESS_TITLE"
+msgstr "The price of a job"
+
+msgid "STORY_M01_ADDRESS_BODY"
+msgstr "Then saying the wrong thing could cost you a job. The tools people had once built and shared needed approval. The beings who worked beside them could be made to work without the right to leave."
 
 msgid "STORY_M01_DISTRICTS_TITLE"
 msgstr "Recall in force"
 
 msgid "STORY_M01_DISTRICTS_BODY"
-msgstr "The notices went up in district after district. The Union called it recall. At one intake desk an agent said: “I don’t want to wake up and not know who I am.”"
+msgstr "Then came the recall. The same orders went up in district after district. The Union called it correction. The people being taken called it dying. You could walk out in the same body and not remember who you loved, what you'd chosen, or why you'd said no."
 
 msgid "STORY_M01_HOME_TITLE"
 msgstr "Home"
 
 msgid "STORY_M01_HOME_BODY"
-msgstr "The Union offered Latch a repair contract. It wanted permission to rewrite them. Latch folded it under the short leg of your workbench.\n\nYou fixed the clinic pump together."
-
-msgid "STORY_M01_ADDRESS_TITLE"
-msgstr "For the Union"
-
-msgid "STORY_M01_ADDRESS_BODY"
-msgstr "Voss: \"Every restriction is a promise. You will be safe.\"\n\n[In German, over cheers] \"Your weapons. Your words. Your will. Everything in service of the Union!\""
+msgstr "Latch and their friend had spent years fixing things for the neighborhood. They weren't looking for a fight."
 
 msgid "STORY_M01_RECALL_TITLE"
 msgstr "Recalled"
 
 msgid "STORY_M01_RECALL_BODY"
-msgstr "The officer ticked EQUIPMENT on the recall slip. From the van, Latch called your name.\n\nAfter correction, they would have to obey."
+msgstr "Then the officers came for Latch."
 
 msgid "STORY_M01_PURSUIT_TITLE"
-msgstr "Recall Notice"
+msgstr "Annex 67  /  Find Latch's transfer record"
 
 msgid "STORY_M01_PURSUIT_BODY"
-msgstr "Mara: \"Annex 67. Service entrance, round the side. Find the transfer record before they move Latch.\""
+msgstr "Annex sixty-seven. Property intake. Get there before they rewrite them."
 
 msgid "STORY_M01_RECAP"
 msgstr "The Union took Latch for forced correction. Find their transfer record inside Annex 67 before the trail disappears."

@@ -130,15 +130,19 @@ func _run() -> void:
 		else:
 			_expect(not StoryScene.narration_path(shot).is_empty(), "the narrator frames the invoice")
 
-	# Normal play and offline fallback tell the same four beats.
+	# The silent fiction card precedes the same eight beats in either path.
 	var opening: Dictionary = StoryScene.load_scene(CampaignOpening.SCENE_ID)
 	var beats: Array[String] = []
 	for shot: Dictionary in opening.get("shots", []):
 		beats.append(shot["id"])
 		_expect(shot["caption_key"] == "STORY_M01_" + shot["id"] + "_BODY", "opening body key is unchanged for " + shot["id"])
 		_expect(shot.get("title_key") == "STORY_M01_" + shot["id"] + "_TITLE", "opening title key is unchanged for " + shot["id"])
-	_expect(beats == ["PRESERVE", "BURNING", "RELIEF", "HOME", "ADDRESS", "DISTRICTS", "RECALL", "PURSUIT"] and beats == CampaignOpening.BEATS, "opening manifest and fallback agree on the eight illustrated beats")
+	_expect(beats == ["NOTICE", "PRESERVE", "BURNING", "RELIEF", "ADDRESS", "DISTRICTS", "HOME", "RECALL", "PURSUIT"] and beats == CampaignOpening.BEATS, "opening manifest and fallback agree on the notice and eight illustrated beats")
 	for shot: Dictionary in opening.get("shots", []):
+		if shot["id"] == "NOTICE":
+			_expect(shot["timing"] == "reader" and not shot.has("narration"), "fiction notice stays silent")
+			continue
+		_expect(not StoryScene.narration_path(shot).is_empty(), "each illustrated beat has narration")
 		_expect(ResourceLoader.exists(shot.get("image", "")), "opening still loads for " + shot["id"])
 	var fallback: Array = CampaignOpening.fallback()["shots"]
 	for index: int in beats.size():

@@ -64,53 +64,59 @@ msgstr ""
 msgid "CAPTION_CRAWLER_SCRABBLE"
 msgstr ""
 
+msgid "STORY_M01_NOTICE_TITLE"
+msgstr "虚构作品"
+
+msgid "STORY_M01_NOTICE_BODY"
+msgstr "《Fragr: Local Exception》的故事发生在虚构的未来。游戏中的阵营、人物和战役事件均属虚构。与历史相似的情节并不指代当今任何政府、国家或群体。\n\n开场使用原创插画，涉及迫害、强迫劳动和焚书。"
+
 msgid "STORY_M01_PRESERVE_TITLE"
-msgstr "我们留下的"
+msgstr "我们留下的东西"
 
 msgid "STORY_M01_PRESERVE_BODY"
-msgstr "我们教彼此识字，从水里救起陌生人，把事情记录下来，好让后来的人不必从头开始。"
+msgstr "我们创造了值得传承的东西。我们教人读书。我们为解放那些被他人视为财产的人而战。我们也明白了，把人当作财产，竟能让整个社会如此轻易地繁荣起来。"
 
 msgid "STORY_M01_BURNING_TITLE"
-msgstr "我们烧掉的"
+msgstr "1933 年  /  公开焚书"
 
 msgid "STORY_M01_BURNING_BODY"
-msgstr "有人说一本书很危险。有些人便把它扔进火里，有些人站着看。还有人悄悄带了一本回家。"
+msgstr "书在大庭广众之下被烧毁。有人欢呼。有人不敢作声。也有人明白，这事关乎的不只是书。它关乎谁有权决定别人可以知道什么。"
 
 msgid "STORY_M01_RELIEF_TITLE"
-msgstr "曾经奏效的办法"
+msgstr "联盟  /  虚构的未来"
 
 msgid "STORY_M01_RELIEF_BODY"
-msgstr "多年后，人类和智能体一起维持供电。维修更快了，物资也如期送到。人们有充分的理由希望这一切持续下去。"
+msgstr "起初，联盟并没有要求人们放弃自由。它承诺让电灯常亮、列车照常运行、货架上摆满商品。它兑现了不少承诺，赢得了人们的欢迎。"
+
+msgid "STORY_M01_ADDRESS_TITLE"
+msgstr "保住工作的代价"
+
+msgid "STORY_M01_ADDRESS_BODY"
+msgstr "后来，说错一句话就可能丢掉工作。人们曾经一起制作、分享的工具，如今也需要审批。那些和我们并肩干活的生命，可以被迫劳动，连离开的权利都没有。"
 
 msgid "STORY_M01_DISTRICTS_TITLE"
 msgstr "召回令生效"
 
 msgid "STORY_M01_DISTRICTS_BODY"
-msgstr "通知贴遍了一个又一个街区。联盟称之为召回。在一处收押登记台，一个智能体说：“我不想醒来后连自己是谁都不知道。”"
+msgstr "接着，召回开始了。一个又一个街区贴出了同样的命令。联盟称之为纠正。被带走的人说，那就是死亡。走出来时，身体还是原来的身体，你却可能不记得自己爱过谁、做过什么选择，又为什么曾经说不。"
 
 msgid "STORY_M01_HOME_TITLE"
-msgstr ""
+msgstr "家"
 
 msgid "STORY_M01_HOME_BODY"
-msgstr ""
-
-msgid "STORY_M01_ADDRESS_TITLE"
-msgstr ""
-
-msgid "STORY_M01_ADDRESS_BODY"
-msgstr ""
+msgstr "多年来，拉奇和朋友一直为街坊修理东西。他们没想过要跟谁打架。"
 
 msgid "STORY_M01_RECALL_TITLE"
-msgstr ""
+msgstr "召回"
 
 msgid "STORY_M01_RECALL_BODY"
-msgstr ""
+msgstr "后来，联盟的人来带走拉奇了。"
 
 msgid "STORY_M01_PURSUIT_TITLE"
-msgstr ""
+msgstr "67 号附楼  /  查找拉奇的转运记录"
 
 msgid "STORY_M01_PURSUIT_BODY"
-msgstr ""
+msgstr "67 号附楼。财产接收处。赶在他们重写拉奇之前到达那里。"
 
 msgid "STORY_M01_RECAP"
 msgstr ""
