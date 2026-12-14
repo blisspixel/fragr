@@ -490,11 +490,15 @@ Changing languages during a line leaves its audio playing and shows the new
 text. The next line switches voices. Missing speech leaves the text readable.
 Character dialogue and radio have separate recordings.
 
-Settings > Accessibility > Blood is On by default. Off turns a hit on a human
-body into a grey dust and lint puff and makes your own damage edge flash bone
-instead of red; Screen Flashes still decides whether that edge shows at all.
-Machines and free agents spark and leak oil either way, since that is not
-blood. It is presentation only: hits, damage and frags are unchanged.
+Settings > Accessibility has independent Blood and Oil controls. Both start
+at Medium. High adds droplets and larger impact sprites. With Blood Off,
+human hits puff grey lint and your damage edge flashes bone. Screen Flashes
+still controls whether that edge appears. Oil Off keeps the sparks on
+synthetic hits. Neither control affects damage or scoring.
+
+Benchmark > Auto settings (measure and save) tests this machine and saves
+the recommended graphics settings. Your pinned video choices, Blood and Oil
+stay as you set them. The current preset and comparison runs only measure.
 
 Health is bone above 50, ember at 50 or below and red at 25 or below, with an
 exact number and a filled bar. A fresh critical injury pulses once unless

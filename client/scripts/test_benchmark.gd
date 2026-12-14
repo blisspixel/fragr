@@ -456,7 +456,7 @@ func _menu() -> void:
 	var compare_button: Button = menu.find_child("CompareBenchmark", true, false) as Button
 	_check(compare_button != null and compare_button.text == "COMPARE LOW, MEDIUM AND HIGH", "the benchmark page compares the three middle tiers")
 	var auto_button: Button = menu.find_child("AutoSettings", true, false) as Button
-	_check(auto_button != null and auto_button.text == "AUTO SETTINGS", "the benchmark page offers auto settings")
+	_check(auto_button != null and auto_button.text == "AUTO SETTINGS (MEASURE AND SAVE)", "the benchmark page offers auto settings")
 	var setup: Control = menu.find_child("BenchmarkSetup", true, false) as Control
 	var copy: String = ""
 	if setup != null:

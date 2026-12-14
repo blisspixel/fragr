@@ -25,7 +25,6 @@ const DISPLAY_TEXT: Color = Color("a9d4cc")
 const FERRY_TEXT: Color = Color("ffc27a")
 const ORRIN: Color = Color("c89058")
 const SORREL: Color = Color("a87a8a")
-const MARA_COAT: Color = Color("8a4a2e")
 ## Lines a person says once per world when you walk within this of them.
 const HEAR_DISTANCE: float = 3.4
 ## Some people are heard from further: Latch looks up from the ledger as you
@@ -188,6 +187,8 @@ var _ferry_screen: StandardMaterial3D
 var _ferry_light: OmniLight3D
 var _lamps: Array[OmniLight3D] = []
 var _fountain_material: ShaderMaterial
+var _water_pixels: MultiMesh
+var _fountain_sound: AudioStreamPlayer3D
 var _sway: Array[Node3D] = []
 ## Named people in their own rigid bodies, breathing on their calm clip.
 var _calm: Array[SpliceCharacter] = []
@@ -208,7 +209,7 @@ var hidden_solids: Array[int] = []
 func clear_map() -> void:
 	# Leaving the tree pauses a voice. Stop the court's voices while attached
 	# so the mixer can retire them even across immediate reconnects.
-	for voice: Node in [_ambience, _board_chime]:
+	for voice: Node in [_ambience, _board_chime, _fountain_sound]:
 		if voice is AudioStreamPlayer or voice is AudioStreamPlayer3D:
 			if is_inside_tree() and voice.has_stream_playback():
 				ClientRetirement.for_tree(get_tree()).track_audio(voice)
@@ -225,6 +226,8 @@ func clear_map() -> void:
 	_board_chime = null
 	_lamps.clear()
 	_fountain_material = null
+	_water_pixels = null
+	_fountain_sound = null
 	_sway.clear()
 	_calm.clear()
 	hidden_solids.clear()
@@ -269,6 +272,8 @@ func configure_map(info: Dictionary) -> void:
 	_static.add_child(backdrop)
 	var town: TownDressing = TownDressing.new()
 	town.mood = "later" if later else "aftermath"
+	# Neighbours stand 1.2 m from the glass. Keep the light behind them.
+	town.window_spill_depth = 0.35
 	town.layout = {"faces": FACES, "tanks": TANKS, "trams": TRAMS, "planters": PLANTERS, "rails": RAILS,
 		"lamps": [], "awnings": [], "wells": [], "roofs": [], "aerials": []}
 	town.build(_static, info)
@@ -775,6 +780,7 @@ func _build_aftermath() -> void:
 		_box("Standpipe", at + Vector3(0, 0.1, 0), Vector3(0.16, 1.4, 0.16), _material(Color("3b4240")))
 		_box("Tap", at + Vector3(0.0, 0.62, 0.18), Vector3(0.1, 0.1, 0.3), _material(Color("7d3b2c")))
 		_box("Drip", at + Vector3(0.0, -0.58, 0.32), Vector3(0.5, 0.01, 0.5), _wet())
+		_pump_water(at + Vector3(0, -0.57, 0.32))
 		for index: int in range(6):
 			var can: Vector3 = at + Vector3(-1.2 + float(index % 3) * 0.6, -0.4, 0.9 + float(index / 3) * 0.6)
 			_box("WaterCan", can, Vector3(0.32, 0.4, 0.26), _material([Color("5a7898"), Color("c8a048"), Color("6a6a6a")][index % 3]))
@@ -902,6 +908,54 @@ func _missing_board(still_looking: bool) -> void:
 			_box("Blooms", at + Vector3(0, 0.46, 0), Vector3(0.2, 0.1, 0.2), _material([Color("d8a23c"), Color("c4644a"), Color("e8dcc0")][jar % 3]))
 
 # ---------------------------------------------------------------- years later
+## A drip before the repairs, two working outlets after. The origin is
+## the surface receiving the water. One opaque batch on every renderer.
+func _pump_water(surface: Vector3) -> void:
+	var pixels: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	pixels.name = "PumpWater"
+	pixels.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pixels.position = surface
+	var cube: BoxMesh = BoxMesh.new()
+	cube.material = _material(Color("b7e4db"), true, 0.35)
+	_water_pixels = MultiMesh.new()
+	_water_pixels.transform_format = MultiMesh.TRANSFORM_3D
+	_water_pixels.mesh = cube
+	_water_pixels.instance_count = 40 if later else 1
+	pixels.multimesh = _water_pixels
+	_static.add_child(pixels)
+	_flow(_clock)
+	if not later:
+		return
+	for side: float in [-1.0, 1.0]:
+		_box("Outlet", surface + Vector3(side * 0.16, 0.785, 0), Vector3(0.16, 0.10, 0.12), _material(Color("93683d")))
+	_fountain_sound = AudioStreamPlayer3D.new()
+	_fountain_sound.name = "FountainSound"
+	_fountain_sound.bus = &"Effects"
+	_fountain_sound.stream = preload("res://assets/story/ambience/refuge_fountain.wav")
+	_fountain_sound.position = surface
+	_fountain_sound.unit_size = 2.0
+	_fountain_sound.max_distance = 9.0
+	# The close recording measures -38.5 LUFS. Keep the court quiet.
+	_fountain_sound.volume_db = 9.0
+	_static.add_child(_fountain_sound)
+	_fountain_sound.play()
+
+func _flow(seconds: float) -> void:
+	if not later:
+		_water_pixels.set_instance_transform(0, _drip(seconds))
+		return
+	# Horizontal jets leave the brass lips at 1.5 m/s. Stretch the
+	# falling pixels along their velocity and break up at the surface.
+	for outlet: int in range(2):
+		var side: float = -1.0 if outlet == 0 else 1.0
+		for i: int in range(16):
+			_water_pixels.set_instance_transform(outlet * 16 + i, _jet(seconds, outlet, i))
+		for i: int in range(4):
+			var hop: float = fmod(seconds * 5.0 + float(i) * 0.25, 1.0)
+			var offset: Vector3 = Vector3(side * 0.84, 0.018 + 0.1962 * hop * (1.0 - hop), 0.0)
+			offset += Vector3.RIGHT.rotated(Vector3.UP, i * PI * 0.5) * hop * 0.16
+			_water_pixels.set_instance_transform(32 + outlet * 4 + i, Transform3D(Basis.from_scale(Vector3.ONE * 0.035), offset))
+
 
 func _build_later() -> void:
 	# The fountain the pumps feed now: a basin, clean water and a spout.
@@ -924,7 +978,11 @@ func _build_later() -> void:
 			_fountain_material.set_shader_parameter("detail_enabled", true)
 		_plane("FountainWater", at + Vector3(0, 0.2, 0), Vector2(size.x - 0.48, size.z - 0.48), _fountain_material)
 		_box("Spout", at + Vector3(0, 0.6, 0), Vector3(0.24, 1.2, 0.24), _material(Color("6f6c62")))
-		_box("SpoutWater", at + Vector3(0, 0.62, 0.0), Vector3(0.06, 0.9, 0.06), _material(Color("cfe6e0"), true, 0.3))
+		var collar: StandardMaterial3D = _material(Color("956c39"))
+		_box("PumpFoot", at + Vector3.UP * 0.28, Vector3(0.40, 0.24, 0.40), rim)
+		_box("PumpBand", at + Vector3.UP * 0.42, Vector3(0.29, 0.06, 0.29), collar)
+		_box("PumpCap", at + Vector3.UP * 1.20, Vector3(0.34, 0.09, 0.34), collar)
+		_pump_water(at + Vector3.UP * 0.2)
 	# The ferry gate across the pier, where Tern takes the fares nobody pays.
 	if _has("ferry_gate"):
 		var at: Vector3 = _center("ferry_gate")
@@ -1017,6 +1075,8 @@ func apply_state(state: Dictionary) -> void:
 	departed = state.get("phase") == "departed"
 	if departed and _ambience != null:
 		_ambience.stop()
+	if departed and _fountain_sound != null:
+		_fountain_sound.stop()
 	# Latch, asked the score.
 	if departed and not was and caption != null:
 		caption.clear()
@@ -1102,7 +1162,7 @@ func _person(person: Dictionary) -> Node3D:
 	var accent: Color = Color(0, 0, 0, 0)
 	var look: String = SAME_PERSON.get(id, id)
 	match id:
-		"edda", "tern", "ascender":
+		"edda", "tern", "ascender", "kneeler", "mara":
 			kind = id
 		"orrin":
 			kind = "synthetic"
@@ -1126,10 +1186,6 @@ func _person(person: Dictionary) -> Node3D:
 		var synthetic: bool = kind == "synthetic"
 		var palette: Array[Color] = M20Waterworks.SYNTHETIC_PANELS if synthetic else M20Waterworks.COATS
 		var coat: Color = palette[index % palette.size()]
-		if id == "mara":
-			coat = MARA_COAT
-		elif id == "kneeler":
-			coat = Color("5a5a6a")
 		var tone: Color = M20Waterworks.PLATE_WARMTH if synthetic else M20Waterworks.SKIN_TONES[(index * 7 + 2) % M20Waterworks.SKIN_TONES.size()]
 		# The morning after, everyone is a little greyer for the night.
 		var lift: float = 1.05 if not later else 1.25
@@ -1217,7 +1273,7 @@ func _person(person: Dictionary) -> Node3D:
 		_hand_case(body)
 	return body
 
-## Mara's folded route case in the right hand, in skeleton centimetres.
+## Mara's folded route case in the right hand, in skeleton metres.
 func _hand_case(body: SkinnedCharacter) -> void:
 	if body.skeleton == null or body.skeleton.find_bone("RightHand") < 0:
 		return
@@ -1225,15 +1281,19 @@ func _hand_case(body: SkinnedCharacter) -> void:
 	grip.name = "RouteCase"
 	grip.bone_name = "RightHand"
 	body.skeleton.add_child(grip)
-	var case: MeshInstance3D = MeshInstance3D.new()
-	case.name = "Case"
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(30.0, 22.0, 6.0)
-	case.mesh = box
-	case.layers = ArenaSky.ACTOR_LAYERS
-	case.material_override = _material(Color("4a3a2a"))
-	case.position = Vector3(0.0, -14.0, 0.0)
-	grip.add_child(case)
+	# Fit the handle at the fingers in her current pose. Keep the broad
+	# face outside her thigh as the attachment follows her breathing.
+	var wrist: Transform3D = body.skeleton.get_bone_global_pose(grip.bone_idx)
+	var leather: StandardMaterial3D = _material(Color("624231"))
+	var case: MeshInstance3D = _box("Case", Vector3.ZERO, Vector3(0.30, 0.22, 0.06), leather, grip)
+	case.transform = wrist.affine_inverse() * Transform3D(Basis(Vector3.UP, -PI * 0.5), wrist.origin + Vector3(0.018, -0.25, 0.04))
+	for x: float in [-0.06, 0.06]:
+		_box("Loop", Vector3(x, 0.14, 0), Vector3(0.018, 0.06, 0.018), leather, case)
+	_box("Handle", Vector3(0, 0.17, 0), Vector3(0.138, 0.02, 0.018), leather, case)
+	_box("Flap", Vector3(0, 0.06, 0.034), Vector3(0.30, 0.10, 0.01), _material(Color("906144")), case)
+	_box("Clasp", Vector3(0, 0.01, 0.043), Vector3(0.04, 0.048, 0.01), _material(Color("c39655")), case)
+	for part: MeshInstance3D in grip.find_children("*", "MeshInstance3D", true, false):
+		part.layers = ArenaSky.ACTOR_LAYERS
 
 func _latch(feet: Vector3, facing: float, seated: bool) -> Node3D:
 	var latch: LatchView = LatchView.new()
@@ -1317,6 +1377,8 @@ func _process(delta: float) -> void:
 	if not is_finite(delta) or geometry.is_empty():
 		return
 	_clock = fmod(_clock + maxf(delta, 0.0), 600.0)
+	if _water_pixels != null:
+		_flow(_clock)
 	if _fountain_material != null:
 		_fountain_material.set_shader_parameter("ripple_time", fmod(_clock * 1.4, 32.0))
 	for lamp: OmniLight3D in _lamps:
@@ -1460,3 +1522,16 @@ static func _material(color: Color, glow: bool = false, energy: float = 1.0) -> 
 		material.emission = color
 		material.emission_energy_multiplier = energy
 	return material
+
+static func _drip(seconds: float) -> Transform3D:
+	var fall: float = maxf(0.0, fmod(seconds, 1.5) - 1.02)
+	var height: float = maxf(0.01, 1.13 - 4.905 * fall * fall)
+	return Transform3D(Basis.from_scale(Vector3(0.035, 0.05 + fall * 0.1, 0.035)), Vector3.UP * height)
+
+static func _jet(seconds: float, outlet: int, i: int) -> Transform3D:
+	var side: float = -1.0 if outlet == 0 else 1.0
+	var t: float = fmod(seconds * 2.5 + float(i) / 16.0 + outlet * 0.03, 1.0) * 0.4
+	var at: Vector3 = Vector3(side * (0.24 + 1.5 * t), 0.785 - 4.905 * t * t, 0.0)
+	var angle: float = atan2(-9.81 * t, side * 1.5)
+	var shape: Basis = Basis(Vector3.BACK, angle) * Basis.from_scale(Vector3(0.044 + t * 0.14, 0.046, 0.052))
+	return Transform3D(shape, at)

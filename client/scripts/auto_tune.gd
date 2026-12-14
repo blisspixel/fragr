@@ -85,7 +85,7 @@ var final_low_1: float = 0.0
 static func for_settings(preferences: LocalExceptionSettings, fingerprint: Dictionary, output: Vector2i, power: String) -> AutoTune:
 	var tune: AutoTune = AutoTune.new()
 	tune.renderer = str(fingerprint.get("renderer", RenderingServer.get_current_rendering_method()))
-	tune.target = preferences.target_fps()
+	tune.target = preferences.target_fps(fingerprint)
 	tune.output_height = maxi(1, output.y)
 	tune.pixel_choice = int(preferences.get_value("video", "pixel_scale"))
 	tune.pixel_look = RenderQuality.pixel_factor(tune.pixel_choice, output) > 1
@@ -97,10 +97,17 @@ static func for_settings(preferences: LocalExceptionSettings, fingerprint: Dicti
 	var seeded: Dictionary = HardwareProfile.seed(fingerprint)
 	tune.seed_tier = int(preferences.get_value("video", "quality")) if tune.tier_pinned else int(seeded["tier"])
 	tune.max_tier = RenderQuality.effective_tier(RenderQuality.ULTRA, tune.renderer)
-	if HardwareProfile.is_steam_deck(fingerprint):
-		# Ultra is never chosen on a Deck; the Deck's target is its own.
+	if preferences.deck_target(fingerprint):
 		tune.max_tier = RenderQuality.HIGH
-		tune.target = 40 if int(fingerprint.get("refresh", 60)) != 90 else 45
+		tune.seed_tier = mini(tune.seed_tier, RenderQuality.LOW) if not tune.tier_pinned else tune.seed_tier
+		tune.fragile = true
+	elif preferences.get_value("video", "target_fps") == LocalExceptionSettings.TARGET_MACHINE:
+		# Measure a TV-friendly baseline before raising detail. Leave HUD,
+		# pixel style, smaller displays and manual choices alone.
+		if not tune.tier_pinned:
+			tune.seed_tier = mini(tune.seed_tier, RenderQuality.MEDIUM)
+		if not tune.scale_pinned and not tune.pixel_look and output.y > 1080:
+			tune.start_height = 1080
 	tune.configure()
 	return tune
 
@@ -517,6 +524,11 @@ static func apply_record(preferences: LocalExceptionSettings, record: Dictionary
 			preferences.set_value("video", "fps_cap", int(deck.get("fps_cap", 0)))
 		if not preferences.pinned("vsync"):
 			preferences.set_value("video", "vsync", bool(deck.get("vsync", false)))
+	elif preferences.get_value("video", "tune").has("deck"):
+		# A fresh TV or desktop tune must release the handheld cap.
+		for key: String in ["fps_cap", "vsync"]:
+			if not preferences.pinned(key):
+				preferences.set_value("video", key, LocalExceptionSettings.DEFAULTS["video"][key])
 
 ## The saved record as the settings file keeps it: known keys of the right
 ## type only. Anything else (a hand edit, another version) reads as no tune.

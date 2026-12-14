@@ -932,7 +932,8 @@ func _apply_preferences() -> void:
 	if host_voice != null and (settings.announcer() == LocalExceptionSettings.ANNOUNCER_OFF or float(settings.get_value("audio", "announcer_volume")) == 0.0):
 		host_voice.stop()
 	if shot_effects != null:
-		shot_effects.blood = settings.blood()
+		shot_effects.blood_level = settings.blood_level()
+		shot_effects.oil_level = settings.oil_level()
 	for pickup: Node in pickups.values():
 		if is_instance_valid(pickup):
 			pickup.set_reduced_motion(bool(settings.get_value("accessibility", "reduced_motion")))

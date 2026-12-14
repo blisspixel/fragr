@@ -1971,7 +1971,7 @@ msgid "BENCH_STOP_SERVER_FIRST"
 msgstr "Stop the server you started in this app before a benchmark."
 
 msgid "BENCH_BTN_AUTO"
-msgstr "Auto settings"
+msgstr "Auto settings (measure and save)"
 
 msgid "BENCH_BTN_RUN_CURRENT"
 msgstr "Run current quality ({current})"

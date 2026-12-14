@@ -39,6 +39,19 @@
       "bytes": 2304044,
       "generated_unix": 1796208834
     },
+    "ambience/refuge_fountain": {
+      "kind": "sfx",
+      "file": "ambience/refuge_fountain.wav",
+      "prompt": "Close isolated recording of two narrow steady streams falling a metre into a shallow outdoor stone drinking fountain. Fine, bright splashing over a low irregular burble, little droplets hitting the sides. Gentle continuous flow with a clean seamless loop. No voices, music, birds, wind, mechanical hum, indoor echoes or background activity.",
+      "model": "eleven_text_to_sound_v3",
+      "format": "pcm_24000",
+      "title": "The pumps at Pier 4",
+      "seconds": 14.0,
+      "looping": true,
+      "channels": 2,
+      "bytes": 1344044,
+      "generated_unix": 1797266314
+    },
     "ambience/refuge_morning": {
       "kind": "sfx",
       "file": "ambience/refuge_morning.wav",

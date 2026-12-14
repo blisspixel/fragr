@@ -1967,7 +1967,7 @@ msgid "BENCH_STOP_SERVER_FIRST"
 msgstr "Pare o servidor iniciado neste aplicativo antes do teste."
 
 msgid "BENCH_BTN_AUTO"
-msgstr "Ajuste automático"
+msgstr "Configuração automática (medir e salvar)"
 
 msgid "BENCH_BTN_RUN_CURRENT"
 msgstr "Testar qualidade atual ({current})"

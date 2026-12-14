@@ -8,7 +8,10 @@ const SOURCES: Dictionary[String, String] = {
 	"tern": "res://assets/models/tern_live.glb",
 	"edda": "res://assets/models/edda_live.glb",
 	"ascender": "res://assets/models/ascender_live.glb",
+	"kneeler": "res://assets/models/kneeler_live.glb",
+	"mara": "res://assets/models/mara_live.glb",
 }
+const METRE_RIGS: Array[String] = ["ascender", "kneeler", "mara"]
 const SUPPORT_PATH: String = "res://assets/models/character_support.json"
 const FALL_SECONDS: float = 0.35
 static var _packed: Dictionary[String, PackedScene] = {}
@@ -124,8 +127,8 @@ func pose(phase: float, moving: bool, armed: bool, ducked: bool, fallen: float =
 	fallen = clampf(fallen, 0.0, 1.0)
 	if moving and fallen == 0.0:
 		_source._sample_walk(source_body, skeleton, phase)
-	# The harbour resident uses a metre rig. Existing skeletons store centimetres.
-	var units_per_cm: float = 0.01 if kind == "ascender" else 1.0
+	# The Pier 4 residents use metre rigs. Earlier skeletons store centimetres.
+	var units_per_cm: float = 0.01 if kind in METRE_RIGS else 1.0
 	var drop: float = 45.0 if ducked and fallen == 0.0 else 0.0
 	if drop > 0.0:
 		var feet: Dictionary = {}
@@ -148,13 +151,18 @@ func pose(phase: float, moving: bool, armed: bool, ducked: bool, fallen: float =
 		left = Vector3(35, 97 - drop, 8)
 		right_pole = Vector3(-46, 108 - drop, 2)
 		left_pole = Vector3(49, 108 - drop, 2)
+	elif kind == "mara":
+		# Give the route case room to hang beside her hip.
+		right = Vector3(-31, 96 + sway - drop, 8)
 	if armed and fallen == 0.0:
 		var pitch: float = clampf(aim_pitch, -ServerYaw.PITCH_LIMIT, ServerYaw.PITCH_LIMIT)
 		var shoulder: Vector3 = Vector3(0, 122 - drop, 0)
 		right = shoulder + Vector3(-18, 0, 35).rotated(Vector3.RIGHT, -pitch)
 		left = shoulder + Vector3(12, -5, 38).rotated(Vector3.RIGHT, -pitch)
 	elif seated and fallen == 0.0:
-		right = Vector3(-18, 109 - drop, 32)
+		# Mara works one-handed at the water station.
+		if kind != "mara":
+			right = Vector3(-18, 109 - drop, 32)
 		left = Vector3(18, 109 - drop, 32)
 	# Her accepted unarmed gait includes the retained walking arm tracks.
 	if kind != "edda" or not moving or armed or seated or fallen > 0.0:

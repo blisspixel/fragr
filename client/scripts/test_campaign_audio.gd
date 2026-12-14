@@ -24,7 +24,7 @@ func _run() -> void:
 	root.size = Vector2i(1600, 900)
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "audiogen-manifest.json"))
 	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/campaign-transitions-20260930.json"))
-	_check(manifest["entries"].size() == 222 and spec["items"].size() == 7, "216 narrations, four ambiences and two effects are committed")
+	_check(manifest["entries"].size() == 223 and spec["items"].size() == 7, "216 narrations, five ambiences and two effects are committed")
 	var requests: Dictionary[String, Dictionary] = {}
 	var m05_spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/m05-transitions-20260930.json"))
 	spec["items"].append_array(m05_spec["items"])
@@ -106,6 +106,16 @@ func _run() -> void:
 	_check(hush != null and hush.stereo and hush.mix_rate == 24000 and hush.loop_mode == AudioStreamWAV.LOOP_FORWARD
 		and absf(hush.get_length() - float(hush_request["seconds"])) < 0.01, "the full first-light recording loops in stereo")
 	_measure(hush, hush_request["name"])
+	var fountain_spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/still-here-fountain.json"))
+	var pump_request: Dictionary = fountain_spec["items"][0]
+	var pump: Dictionary = manifest["entries"][pump_request["name"]]
+	var pump_path: String = DIRECTORY + pump["file"]
+	var stream_3d: AudioStreamWAV = load(pump_path) as AudioStreamWAV
+	_check(pump["model"] == pump_request["model"] and pump["prompt"] == pump_request["prompt"] and pump["looping"]
+		and FileAccess.get_file_as_bytes(pump_path).size() == int(pump["bytes"]), "the fountain loop matches the request and receipt")
+	_check(stream_3d != null and not stream_3d.stereo and stream_3d.mix_rate == 24000 and stream_3d.loop_mode == AudioStreamWAV.LOOP_FORWARD
+		and absf(stream_3d.get_length() - float(pump_request["seconds"])) < 0.01, "the fountain loops in spatial mono")
+	_measure(stream_3d, pump_request["name"])
 	for name: String in ["effects/grenade_bounce", "effects/grenade_blast"]:
 		var receipt: Dictionary = manifest["entries"][name]
 		var effect: AudioStreamWAV = load(DIRECTORY + receipt["file"]) as AudioStreamWAV

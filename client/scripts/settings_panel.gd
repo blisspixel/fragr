@@ -90,6 +90,9 @@ func _notification(what: int) -> void:
 
 func show_page(page: String, focus_control: String = "", keep_scroll: bool = false) -> void:
 	_page = page
+	# Fit both fluid controls together on the standard accessibility page.
+	_scroll.custom_minimum_size.y = 416 if page == "ACCESSIBILITY" else 380
+	_rows.add_theme_constant_override("separation", 4 if page == "ACCESSIBILITY" else 8)
 	_cancel_capture()
 	var saved_scroll: int = _scroll.scroll_vertical
 	for child: Node in _rows.get_children():
@@ -145,7 +148,9 @@ func show_page(page: String, focus_control: String = "", keep_scroll: bool = fal
 			_option(tr("SETTINGS_TEAM_COLOURS"), "accessibility", "team_colours",
 				[tr("SETTINGS_TEAM_STANDARD"), tr("SETTINGS_TEAM_HIGH_CONTRAST"), tr("SETTINGS_TEAM_COLOUR_BLIND")],
 				[LocalExceptionSettings.TEAM_STANDARD, LocalExceptionSettings.TEAM_HIGH_CONTRAST, LocalExceptionSettings.TEAM_COLOUR_BLIND])
-			_toggle(tr("SETTINGS_BLOOD"), "accessibility", "blood")
+			var levels: Array[String] = [tr("LOOK_OFF"), tr("SETTINGS_QUALITY_MEDIUM"), tr("SETTINGS_QUALITY_HIGH")]
+			_option(tr("SETTINGS_BLOOD"), "accessibility", "blood", levels, [0, 1, 2])
+			_option(tr("SETTINGS_OIL"), "accessibility", "oil", levels, [0, 1, 2])
 			_update_accessibility_note()
 		"AUDIO":
 			_slider(tr("SETTINGS_MASTER"), "audio", "master", 0.0, 1.0, 0.05)
@@ -181,7 +186,11 @@ func _graphics_page() -> void:
 	_toggle(tr("SETTINGS_AUTO"), "video", "auto")
 	var targets: Array[String] = []
 	for fps: int in LocalExceptionSettings.TARGET_FPS:
-		targets.append(tr("SETTINGS_TARGET_DISPLAY") if fps == 0 else "%d FPS" % fps)
+		match fps:
+			LocalExceptionSettings.TARGET_AUTO: targets.append(tr("SETTINGS_RES_AUTO"))
+			LocalExceptionSettings.TARGET_DECK: targets.append("Steam Deck")
+			LocalExceptionSettings.TARGET_MACHINE: targets.append("Steam Machine (60 FPS)")
+			_: targets.append(tr("SETTINGS_TARGET_DISPLAY") if fps == 0 else "%d FPS" % fps)
 	_option(tr("SETTINGS_TARGET"), "video", "target_fps", targets, LocalExceptionSettings.TARGET_FPS)
 	var scales: Array[String] = []
 	for percent: int in RenderQuality.RENDER_SCALES:
@@ -592,7 +601,7 @@ func _update_display_note() -> void:
 		_note.text = tr("SETTINGS_DISPLAY_NOTE_WINDOWED").format({"w": world.x, "h": world.y})
 
 func _frame_cap() -> void:
-	var caps: Array[int] = [0, 30, 60, 90, 120, 144, 165, 240, 360]
+	var caps: Array[int] = [0, 30, 40, 45, 60, 90, 120, 144, 165, 240, 360]
 	var current: int = int(_draft.get_value("video", "fps_cap"))
 	if current not in caps:
 		caps.append(current)

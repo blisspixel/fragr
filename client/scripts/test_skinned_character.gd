@@ -7,7 +7,10 @@ const HASHES: Dictionary[String, String] = {
 	"tern": "0f8bfd1c99b1d7c1172eaaa76203d28234a1d3f3db793f6f81bc6b5740fa993f",
 	"edda": "cbf1e1e16329da194fdf058f308676e72bfefb357faeea915fc3d9500d57ea40",
 	"ascender": "89c04c1c809acc468365cb623adc475cac3f08d75c449cbb8c8487d01cdb66d0",
+	"mara": "8e93cb6e247a66b1310ba3288da266ed945d4eca338a70c13c9c9a836b9ff3cd",
+	"kneeler": "845b3be88f2fb02674726980d0dd51f5a28ac13e1fe23384bcc15a4a4d0f99dc",
 }
+const METRE_VERTICES: Dictionary[String, int] = {"ascender": 8404, "kneeler": 7955, "mara": 8192}
 const PHASES: Array[float] = [0.0037, 0.217, 0.219, 0.3141, 0.5013, 0.739, 0.997]
 const FLOOR_TOLERANCE: float = 0.01
 var _failures: PackedStringArray = []
@@ -38,14 +41,14 @@ func _run() -> void:
 			continue
 		_expect(FileAccess.get_sha256(CharacterView.SOURCES[kind]) == HASHES[kind], "packaged reviewed source identity " + kind)
 		_expect(supports.bodies[kind].source_sha256 == HASHES[kind], "support source identity " + kind)
-		_expect(view.skeleton.get_bone_count() == (28 if kind == "ascender" else 24), "retained full rig " + kind)
+		_expect(view.skeleton.get_bone_count() == (28 if METRE_VERTICES.has(kind) else 24), "retained full rig " + kind)
 		var original_body: Node3D = view.source_body
 		_expect(not view.configure("tern") and view.source_body == original_body and view.kind == kind, "second configure cannot replace a live figure " + kind)
 		var arrays: Array = _mesh(view).mesh.surface_get_arrays(0)
 		var raw_points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX].duplicate()
 		var rest_segments: PackedFloat32Array = _arm_lengths(view)
 		var idle: Dictionary = _skin(view)
-		_expect(idle.valid and (idle.points.size() == 8404 if kind == "ascender" else idle.points.size() > 10000), "valid complete weighted skin " + kind)
+		_expect(idle.valid and (idle.points.size() == METRE_VERTICES[kind] if METRE_VERTICES.has(kind) else idle.points.size() > 10000), "valid complete weighted skin " + kind)
 		_expect(float(idle.bounds.size.y) > 1.65 and float(idle.bounds.size.y) < 1.95, "ordinary adult weighted idle scale " + kind)
 		_expect(absf(float(idle.bounds.position.y)) <= FLOOR_TOLERANCE, "weighted idle feet registered " + kind)
 		for node: Node in view.find_children("*", "MeshInstance3D", true, false):

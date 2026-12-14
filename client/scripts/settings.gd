@@ -4,6 +4,10 @@ class_name LocalExceptionSettings
 ## Canonical, validated preferences. Unknown keys are ignored.
 signal changed
 
+## Negative choices are named targets. Zero follows the display.
+const TARGET_AUTO: int = -2
+const TARGET_DECK: int = -3
+const TARGET_MACHINE: int = -4
 const PATH: String = "user://settings.cfg"
 ## Affectionate local slang. The network role remains `human` for compatibility.
 const DEFAULT_CALLSIGN: String = "Meat Proxy"
@@ -39,7 +43,7 @@ const DEFAULTS: Dictionary = {
 		"auto": true,
 		# Frame rate the tuner holds as a 1% low: 60, 90, 120, 144, or 0 for
 		# the display's refresh.
-		"target_fps": 60,
+		"target_fps": TARGET_AUTO,
 		# Options the player set by hand (PINNABLE); auto works around them.
 		"pinned": [],
 		# In-match safety valve (FrameGovernor): may lower costly effects at a
@@ -112,9 +116,10 @@ const DEFAULTS: Dictionary = {
 		"hud_scale": 100,       # 75 to 150 percent
 		"text_size": 0,         # 0 Standard, 1 Large
 		"team_colours": 0,      # 0 Standard, 1 High contrast, 2 Colour blind (red-green)
-		# Human bodies bleed when hit. Off shows a neutral dust puff and a
-		# bone damage edge instead; machines still spark and leak oil.
-		"blood": true,
+		# Independent levels. Off keeps neutral lint and dry sparks.
+		# 0 Off, 1 Medium, 2 High.
+		"blood": 1,
+		"oil": 1,
 	},
 	# The desktop host's rotation (Multiplayer > Run a match): whether a
 	# free-for-all, team or flag match moves map with a podium vote, and the
@@ -167,7 +172,7 @@ var controls_refused: bool = false
 
 ## Graphics options a player choice pins against auto settings.
 const PINNABLE: Array[String] = ["quality", "render_scale", "resolution_height", "upscaling", "fps_cap", "vsync"]
-const TARGET_FPS: Array[int] = [60, 90, 120, 144, 0]
+const TARGET_FPS: Array[int] = [TARGET_AUTO, TARGET_DECK, TARGET_MACHINE, 60, 90, 120, 144, 0]
 ## The meaning of the saved graphics tier. Files from earlier builds stored a
 ## three-preset index; they are refused (tier, pins and tune reset to auto),
 ## never migrated, and the Graphics page says so until the player saves.
@@ -262,6 +267,10 @@ func set_value(section: String, key: String, value: Variant) -> void:
 		value = clean_pinned(value)
 	elif path == "video/tune":
 		value = AutoTune.clean_record(value)
+	elif path in ["accessibility/blood", "accessibility/oil"]:
+		# Unknown content preferences fail closed.
+		if not value is int or value not in [0, 1, 2]:
+			value = 0
 	elif path in ["video/upscaling", "video/show_fps", "controls/aim_assist", "controls/scope_mode", "accessibility/screen_flashes", "audio/announcer"]:
 		if not value is int or value not in [0, 1, 2]:
 			value = fallback
@@ -394,16 +403,24 @@ func reset_to_auto() -> void:
 	if not record.is_empty():
 		AutoTune.apply_record(self, record)
 
-## The frame rate auto settings hold: the chosen target, or the display's
-## refresh (60 when the display does not report one).
-func target_fps() -> int:
-	var target: int = int(get_value("video", "target_fps"))
-	if target > 0:
-		return target
-	if DisplayServer.get_name() == "headless":
+func deck_target(hardware: Dictionary) -> bool:
+	var choice: int = int(get_value("video", "target_fps"))
+	return choice == TARGET_DECK or (choice in [TARGET_AUTO, 60] and HardwareProfile.is_steam_deck(hardware))
+
+## One target for the setup card, measurement and frame governor.
+func target_fps(hardware: Dictionary = {}) -> int:
+	var choice: int = int(get_value("video", "target_fps"))
+	if choice > 0:
+		return choice
+	if choice == TARGET_MACHINE:
 		return 60
-	var refresh: float = DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen())
-	return roundi(refresh) if refresh >= 30.0 else 60
+	if hardware.is_empty():
+		hardware = HardwareProfile.read()
+	var refresh: int = int(hardware.get("refresh", -1))
+	if deck_target(hardware):
+		return 45 if refresh == 90 else 40
+	return refresh if choice == 0 and refresh >= 30 else 60
+
 
 ## Roster map ids (1 to 8), each once, in roster order, never all eight.
 ## Anything else falls back whole.
@@ -610,4 +627,10 @@ func team_colours() -> int:
 
 ## Presentation only: whether a struck human body shows blood.
 func blood() -> bool:
-	return bool(get_value("accessibility", "blood"))
+	return blood_level() > 0
+
+func blood_level() -> int:
+	return int(get_value("accessibility", "blood"))
+
+func oil_level() -> int:
+	return int(get_value("accessibility", "oil"))

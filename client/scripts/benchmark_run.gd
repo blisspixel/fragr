@@ -584,8 +584,8 @@ func _finish_tune() -> Dictionary:
 	var result: Dictionary = tuner.result()
 	var refresh: int = int(fingerprint.get("refresh", -1))
 	var deck: Dictionary = {}
-	if HardwareProfile.is_steam_deck(fingerprint):
-		deck = HardwareProfile.deck_profile(refresh, power, float(result["low_1_count_fps"]), int(preferences.get_value("video", "target_fps")) if preferences != null else 0)
+	if preferences != null and preferences.deck_target(fingerprint):
+		deck = HardwareProfile.deck_profile(refresh, power, float(result["low_1_count_fps"]), int(preferences.get_value("video", "target_fps")))
 	var context: Dictionary = {"adapter": fingerprint.get("adapter", RenderingServer.get_video_adapter_name()),
 		"driver": "%s %s" % [RenderQuality.renderer_name(str(fingerprint.get("renderer", ""))), str(fingerprint.get("driver", ""))],
 		"size": [get_window().size.x, get_window().size.y] if is_inside_tree() else [0, 0], "refresh": refresh,

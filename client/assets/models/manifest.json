@@ -98,6 +98,10 @@
 			"sha256": "ad6fbf2ad93a75157069a29ee7b0f8db71a25cc83d95bae6ea0fd3a5ef8b78af"
 		},
 		{
+			"file": "kneeler_live.glb",
+			"sha256": "845b3be88f2fb02674726980d0dd51f5a28ac13e1fe23384bcc15a4a4d0f99dc"
+		},
+		{
 			"file": "larak/bookmaker_kiosk.glb",
 			"sha256": "757d31bc43442d59952be1626e26a1abaa89f5b75d3a554283e90b9175b547ff"
 		},
@@ -140,6 +144,10 @@
 		{
 			"file": "latch_stylized.glb",
 			"sha256": "8b1ec57399ec51a70617a42c9777a04347170d5ddf78dc54b67649b3f6992951"
+		},
+		{
+			"file": "mara_live.glb",
+			"sha256": "8e93cb6e247a66b1310ba3288da266ed945d4eca338a70c13c9c9a836b9ff3cd"
 		},
 		{
 			"file": "paver.glb",

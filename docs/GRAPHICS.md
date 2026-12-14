@@ -91,8 +91,10 @@ same display, target and renderer and close any competing heavy workloads.
 
 ## Your target
 
-60 frames a second by default. Settings > Graphics > **Target frame rate**
-offers 60, 90, 120, 144 and **Display refresh** (whatever the current screen
+**Settings > Graphics > Target frame rate** starts on Automatic. That means
+60 fps on desktop and the handheld target below on a detected Deck. You can
+choose Steam Deck or Steam Machine explicitly, or use a fixed target of
+60, 90, 120, 144 or **Display refresh** (whatever the current screen
 reports). The tuner measures uncapped, so a 144 target on a 60 Hz panel is
 allowed (it lowers latency) but you will only see 60 new frames a second.
 
@@ -201,10 +203,12 @@ main menu offers to tune again.
 
 ## Steam Deck
 
-The game runs natively on SteamOS through Vulkan; Proton is not needed.
+Use the native Linux package. Select Steam Deck under Target frame rate if
+detection misses the handheld, then run Benchmark > Auto settings. The
+Display menu also offers 40 and 45 fps caps.
 
 - **Default: 40 fps at 40 Hz.** In the Quick Access menu, set Refresh Rate to
-  40 Hz. Every frame is new, motion is steady, and battery life is close to
+  40 Hz. Every frame is new, motion is steady, and the target sits above
   30 fps. The tuner aims at 40 with headroom (a 1% low of 44 or more) on the
   Deck's settings, caps at 40 and turns V-Sync on. Ultra is never chosen.
 - **60 fps** is chosen on AC power when the Deck measured a 1% low of 66 or
@@ -223,6 +227,26 @@ and the `SteamDeck` variable), whether the engine reports the 40 Hz mode as
 40, how the Quick Access limiter combines with the game's cap, and suspend in
 the middle of a match. The Deck targets above are design targets until a Deck
 row appears in the hardware matrix.
+
+## Steam Machine and TV displays
+
+Choose **Settings > Graphics > Target frame rate > Steam Machine (60 FPS)**,
+save and run **Benchmark > Auto settings**. This is a manual profile so
+a desktop GPU name cannot misidentify a PC as a console. With Pixel look off
+and an unpinned display above 1080p, measurement starts at 1080 world lines.
+The interface stays at display resolution. Smaller screens keep their size.
+A fresh measurement clears an earlier automatic Deck cap and keeps manual
+pins. Leave Fine pixels on for the retro look.
+
+[Valve's compatibility checklist](https://partner.steamgames.com/doc/steamhardware/compat)
+calls for 30 fps by default at 800p on Deck and 1080p on Steam Machine.
+Test those defaults before changing settings. On Deck check the 1280x800
+layout at arm's length, with 9 px minimum character height and 12 px preferred.
+Run the full journey using only the controller, including text entry, matching
+prompts and returning from sleep. Check dock changes, frame pacing in a busy
+fight and readability across the room. Physical checks and Valve review
+remain open under #472 and #542.
+
 
 ## Old or weak graphics chips
 

@@ -1,9 +1,8 @@
 extends SceneTree
 
-## The Blood presentation setting: On by default, persisted through the one
-## settings file, and Off reaches every blood path (the body-hit sprite, its
-## thrown droplets and the joined player's damage edge). Machines keep their
-## sparks and oil either way. Run:
+## Independent Blood and Oil levels persist through one settings file.
+## Blood Off covers the impact sprite, droplets and damage edge. Oil Off
+## keeps the sparks on synthetic hits. Run:
 ##   godot --path client --headless --script res://scripts/test_blood_setting.gd
 
 const BLOOD_DROPLET: Color = Color("6e1218")
@@ -38,8 +37,8 @@ func _run() -> void:
 func _check_store() -> void:
 	var path: String = "user://test-blood-%d.cfg" % OS.get_process_id()
 	var fresh: LocalExceptionSettings = LocalExceptionSettings.new(path)
-	_check(fresh.blood(), "a fresh store defaults Blood to On")
-	# A file without the key, or with a junk value, reads as On.
+	_check(fresh.blood_level() == 1 and fresh.oil_level() == 1, "a fresh store defaults Blood to Medium")
+	# A missing key uses Medium.
 	var cfg: ConfigFile = ConfigFile.new()
 	cfg.set_value("accessibility", "reduced_motion", true)
 	cfg.save(ProjectSettings.globalize_path(path))
@@ -50,8 +49,10 @@ func _check_store() -> void:
 	cfg.save(ProjectSettings.globalize_path(path))
 	var junk: LocalExceptionSettings = LocalExceptionSettings.new(path)
 	junk.load_from_disk()
-	_check(junk.blood(), "a non-boolean Blood value is refused for the default")
-	junk.set_value("accessibility", "blood", false)
+	_check(not junk.blood(), "malformed blood preference stays off")
+	junk.set_value("accessibility", "oil", 3)
+	_check(junk.oil_level() == 0, "unknown oil level stays off")
+	junk.set_value("accessibility", "blood", 0)
 	_check(junk.save_to_disk() == OK, "Blood Off saves")
 	var reloaded: LocalExceptionSettings = LocalExceptionSettings.new(path)
 	reloaded.load_from_disk()
@@ -65,17 +66,22 @@ func _check_panel() -> void:
 	panel.preferences = preferences
 	root.add_child(panel)
 	panel.show_page("ACCESSIBILITY")
-	var toggle: Button = panel.find_child("blood", true, false) as Button
-	_check(toggle != null and toggle.toggle_mode and toggle.button_pressed, "Accessibility shows Blood, On by default")
-	if toggle != null:
-		toggle.button_pressed = false
-		_check(toggle.text == TranslationServer.translate("LOOK_OFF"), "the Blood row reads Off once toggled")
-	_check(preferences.blood(), "the draft does not change active preferences before saving")
+	var blood: OptionButton = panel.find_child("blood", true, false) as OptionButton
+	var oil: OptionButton = panel.find_child("oil", true, false) as OptionButton
+	for control: OptionButton in [blood, oil]:
+		_check(control != null and control.item_count == 3 and control.selected == 1, "three levels default to Medium")
+	if blood != null and oil != null:
+		blood.select(0)
+		blood.item_selected.emit(0)
+		oil.select(2)
+		oil.item_selected.emit(2)
+		_check(blood.text == TranslationServer.translate("LOOK_OFF"), "Blood reads Off")
+	_check(preferences.blood_level() == 1 and preferences.oil_level() == 1, "draft leaves active choices alone")
 	panel.save()
 	_check(not preferences.blood(), "saving applies Blood Off")
 	var loaded: LocalExceptionSettings = LocalExceptionSettings.new(path)
 	loaded.load_from_disk()
-	_check(not loaded.blood(), "the panel's Blood Off survives a fresh store")
+	_check(not loaded.blood() and loaded.oil_level() == 2, "the panel's Blood Off survives a fresh store")
 	panel.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -84,7 +90,7 @@ func _check_tables() -> void:
 	_check(ShotVfx.fighter_class(ShotVfx.FLESH, false) == ShotVfx.FABRIC, "a human puffs dust with Blood Off")
 	_check(ShotVfx.fighter_class("", false) == ShotVfx.FABRIC, "an unknown fighter never bleeds with Blood Off")
 	_check(ShotVfx.fighter_class(ShotVfx.SYNTHETIC, true) == ShotVfx.SYNTHETIC
-		and ShotVfx.fighter_class(ShotVfx.SYNTHETIC, false) == ShotVfx.SYNTHETIC, "machines spark and leak oil either way")
+		and ShotVfx.fighter_class(ShotVfx.SYNTHETIC, false) == ShotVfx.SYNTHETIC, "Blood has no effect on the synthetic class")
 	_check(ShotVfx.impact_row("tack", "fighter", ShotVfx.FABRIC) == "fabric", "the fabric class picks its own impact row")
 	_check(ShotVfx.impact_row("rail", "fighter", ShotVfx.FABRIC) == "rail"
 		and ShotVfx.impact_row("shiv", "fighter", ShotVfx.FABRIC) == "melee", "the Railgun ring and melee smack stay their own")
@@ -147,12 +153,12 @@ func _check_effects() -> void:
 	root.add_child(effects)
 	effects.fighter_surface = func(id: String) -> String:
 		return ShotVfx.SYNTHETIC if id == "machine" else ShotVfx.FLESH
-	_check(effects.blood, "shot effects start with Blood On")
+	_check(effects.blood_level == 1, "shot effects start with Blood On")
 	effects.ingest(1, [_fighter_shot("human")])
 	_check(effects._effects.size() == 1 and effects._effects[0].surface == ShotVfx.FLESH, "Blood On: a human hit is flesh")
 	_check(_droplets(_colours(effects)) > 0, "Blood On: a human hit throws dark red droplets")
 	effects.clear()
-	effects.blood = false
+	effects.blood_level = 0
 	effects.ingest(2, [_fighter_shot("human"), _fighter_shot("machine")])
 	_check(effects._effects.size() == 2 and effects._effects[0].surface == ShotVfx.FABRIC,
 		"Blood Off: a human hit is a fabric puff")
@@ -165,6 +171,26 @@ func _check_effects() -> void:
 	effects.ingest(4, [_fighter_shot("unresolved")])
 	for effect: ShotEffects.Effect in effects._effects:
 		_check(effect.surface == ShotVfx.FABRIC, "Blood Off: an unresolved fighter never bleeds")
+	effects.clear()
+	effects.fighter_surface = func(id: String) -> String:
+		return ShotVfx.SYNTHETIC if id == "machine" else ShotVfx.FLESH
+	effects.blood_level = 2
+	effects.oil_level = 2
+	effects.ingest(5, [_fighter_shot("human"), _fighter_shot("machine")])
+	var rich: int = _droplets(_colours(effects))
+	var rich_count: int = _colours(effects).size()
+	effects.blood_level = 1
+	effects._rebuild()
+	_check(_droplets(_colours(effects)) < rich, "High throws more blood than Medium")
+	var high_oil: int = _colours(effects).size()
+	effects.oil_level = 1
+	effects._rebuild()
+	_check(_colours(effects).size() < high_oil and high_oil < rich_count, "extra oil droplets are independently bounded")
+	effects.oil_level = 0
+	_check(effects._impact_row(effects._effects[1]) == ShotVfx.METAL and effects._impact_row(effects._effects[0]) == ShotVfx.FLESH, "Oil Off keeps dry sparks and leaves human hits intact")
+	effects.blood_level = 0
+	effects._rebuild()
+	_check(_droplets(_colours(effects)) == 0 and effects._impact_row(effects._effects[0]) == ShotVfx.FABRIC, "in-flight blood disappears too")
 	effects.free()
 
 func _check_damage_edge() -> void:
@@ -181,7 +207,7 @@ func _check_damage_edge() -> void:
 	var preferences: LocalExceptionSettings = LocalExceptionSettings.new(path)
 	hud.apply_preferences(preferences)
 	_check(hud.damage_flash_colour() == MenuTheme.DANGER, "Blood On: the damage edge is red")
-	preferences.set_value("accessibility", "blood", false)
+	preferences.set_value("accessibility", "blood", 0)
 	preferences.set_value("accessibility", "screen_flashes", LocalExceptionSettings.FLASHES_FULL)
 	hud.apply_preferences(preferences)
 	_check(hud.damage_flash_colour() == MenuTheme.BONE, "Blood Off: the damage edge is a neutral bone")
