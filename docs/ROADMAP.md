@@ -6,11 +6,15 @@ Every item is **planned**, **in progress**, **shipped** (merged to `main`) or **
 
 ## The shape of the plan
 
-1. **Make it excellent locally.** Solo play, agents through the adapter, and small multiplayer on one machine or a LAN. Zero spend. Depth before breadth: one slice that looks, sounds and plays well sets the bar everything else is built to.
-2. **Prove it with people early.** Nick and friends on a LAN, then small rounds of fresh players, before the content is finished, so people steer what gets built.
-3. **Expose it.** A hardened server on a spare home machine or a small VM where strangers and their agents join and it does not fall over. Home is a complete host, not a lesser path.
-4. **Finish it to the 1.0 bar.** Every shipped level, map, sound and piece of art at the golden-slice bar, release candidates, then 1.0 only when [every gate](#the-10-bar) is proven.
-5. **Grow it after 1.0.** Deployed hosting once spend is approved ([server excellence plan](plans/server-excellence.md)), bigger nights and a bigger world, per [Beyond 1.0](#beyond-10).
+Start with the [current wave](#full-build-order). Recall Notice and Larak Lot
+set the standard for campaign and multiplayer. Local play, LAN matches and
+agents using local rules must keep working at zero cost. Invite players to
+try each build while the next work proceeds. Keep player observations
+separate from automated evidence.
+
+Validate a hardened home host before scaling up. The [server plan](plans/server-excellence.md)
+covers home and VM hosting. The [1.0 bar](#the-10-bar) defines release readiness
+and [Beyond 1.0](#beyond-10) covers larger matches and long-term growth.
 
 Scale grows with evidence: small squads (four to twelve fighters) for 1.0, then full servers (thirty-two to sixty-four) and large agent-heavy arenas after it. No rung is claimed until measured.
 
@@ -56,8 +60,9 @@ provenance and usable outputs locally before access ends.
 
 ### B. Make measurements reliable and finish the first session
 
-- Reproduce the lockfile report (#643) on a clean locked build. Fix adapter
-  help, respawn observations and unknown tool handling (#644, #645, #646).
+- Reproduce the lockfile report (#643) on a clean locked build. The adapter
+  now describes both commands in help (#644). Fix respawn observations
+  and unknown tool handling (#645, #646).
   Verify the documented agent quick start through a death and return.
 - Reconcile spawn-death sampling and confidence bounds with the 1.0 bar
   (#624) before tuning maps. Capture baseline runs with fixed seeds.
