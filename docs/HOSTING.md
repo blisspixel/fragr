@@ -17,7 +17,7 @@ the bundled server from its directory, substituting the host's LAN interface
 address for loopback only when ready to share.
 
 ```sh
-./localexception-server --bind 127.0.0.1:6767 --bot-policy auto --fill-target 4 --output log --status-every-s 30
+./localexception-server --bind 127.0.0.1:6767 --mode tdm --bots 0 --bot-policy auto --fill-target 4 --output log --status-every-s 30
 ```
 
 On Windows use `.\localexception-server.exe`. Check
