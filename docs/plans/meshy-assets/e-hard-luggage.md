@@ -9,7 +9,7 @@ Use: M01/M06/M09-M14 and refuge.
 
 Maintained personal case with distinctive proportions, handle and latches. Retain any selected local presentation until the candidate wins a played, side-by-side comparison.
 
-Owners: [earth.md](../../../docs/design/earth.md), [characters.md](../../../docs/design/characters.md), [people-and-agents.md](../../../docs/lore/people-and-agents.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in a practical circa-2070 world.
+Owners: [earth.md](../../../docs/design/earth.md), [characters.md](../../../docs/design/characters.md), [people-and-agents.md](../../../docs/lore/people-and-agents.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in the practical mid-2050s setting of the art bible.
 
 ## References
 

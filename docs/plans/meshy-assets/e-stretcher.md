@@ -9,7 +9,7 @@ Use: M19 evacuation concourse and clinic post, M20 refuge and later medical use.
 
 Folding carry stretcher of the kind people improvise with during an evacuation: two long poles, a taut canvas bed, short folding legs and a padded head end, with hand-sewn repairs and a strap or two that do not match. It is carried by two people in the L19 arrival, one of them a Clerk in a black coat, so it must read as a civilian object first, never as Union issue. Retain any selected local presentation until the candidate wins a played, side-by-side comparison.
 
-Owners: [l19-planned-works.md](../../../docs/campaign/l19-planned-works.md), [l20-local-exception.md](../../../docs/campaign/l20-local-exception.md), [earth.md](../../../docs/design/earth.md), [characters.md](../../../docs/design/characters.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in a practical circa-2070 world.
+Owners: [l19-planned-works.md](../../../docs/campaign/l19-planned-works.md), [l20-local-exception.md](../../../docs/campaign/l20-local-exception.md), [earth.md](../../../docs/design/earth.md), [characters.md](../../../docs/design/characters.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in the practical mid-2050s setting of the art bible.
 
 ## References
 

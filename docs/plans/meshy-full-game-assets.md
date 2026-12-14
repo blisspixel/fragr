@@ -5,8 +5,8 @@ Status: in flight, 2026-10-04. This is the asset catalog beneath the roadmap's e
 ## Scope and counting
 
 Use the current [art bible](../ART_STORY_BIBLE.md) when preparing a brief for
-production. The original brief sheets reflect the period proposed when the
-catalog was assembled. New work belongs to the mid-2050s, with small offworld
+production. Treat the dates on the brief sheets as catalog history. The
+campaign takes place in the mid-2050s, with small offworld
 hubs and familiar equipment maintained over a working lifetime.
 
 The catalog has **192 individual asset and construction-kit briefs**: 35 cast/role briefs, 33 weapon/equipment briefs, 81 world/vehicle/multiplayer source choices and 43 local construction/detail briefs. Count source families once; faction paint, wear, poses, opened/damaged states, icons and repeated placements reuse them. A kit can produce many runtime pieces. These are not 192 completed models. The stretcher and supply-crate briefs were added on 2026-10-23 for the L19 and L20 asset round; the route table below is the original 190-brief baseline.
@@ -36,7 +36,7 @@ The [Wipe design](wipe-survival.md) adds a larger M20 mobile survival stand, pla
 
 ## House style and reference contract
 
-Read the [art bible](../ART_STORY_BIBLE.md), [palette](../palette.json), [lore index](../lore/README.md), [character continuity](../design/characters.md), [Earth](../design/earth.md), [Moon](../design/moon.md), [ships](../design/space.md), [Mars](../design/mars.md) and [map design](../MAP-DESIGN.md). Keep practical circa-2070 retro-futurism, physical controls, inhabited places and restrained advanced machinery. Angular painted faces, broad material values and coherent pixel clusters carry the modern boomer-shooter direction. Photographic pores, fabric weave and uniformly noisy wear are unsuitable.
+Read the [art bible](../ART_STORY_BIBLE.md), [palette](../palette.json), [lore index](../lore/README.md), [character continuity](../design/characters.md), [Earth](../design/earth.md), [Moon](../design/moon.md), [ships](../design/space.md), [Mars](../design/mars.md) and [map design](../MAP-DESIGN.md). Keep practical mid-2050s retro-futurism, physical controls, inhabited places and restrained advanced machinery. Angular painted faces, broad material values and coherent pixel clusters carry the modern boomer-shooter direction. Photographic pores, fabric weave and uniformly noisy wear are unsuitable.
 
 Union black/red belongs chiefly to issued outfits and equipment, with original institutional marks. Civilian communities keep warm individual repairs and possessions. Lunar pressure shells, Martian lifelines, occupied ships and tropical multiplayer sites retain their own materials/light. Flesh or metal never assigns allegiance or consciousness. Latch retains a lean civilian body, taller-than-wide CRT, one anatomical-left antenna and voluntary gestures. The Inheritance has no default humanoid avatar; the wipe does not turn free agents into a machine army.
 

@@ -9,7 +9,7 @@ Use: M20 pier resupply and freight yard, M19 concourse, and later refuge and mul
 
 A crate people carried to the pier themselves: a two-person timber or salvaged-panel box with rope or bar handles, a hinged or lift-off lid and a few stencilled-over or repainted panels from earlier owners. L20 places the resupply "on the pier itself, in the crates people carried", so the crate must read as community supply at gameplay distance and stay distinct from Union black/red storage. No legible text or serial is baked in. Retain any selected local presentation until the candidate wins a played, side-by-side comparison.
 
-Owners: [l20-local-exception.md](../../../docs/campaign/l20-local-exception.md), [l19-planned-works.md](../../../docs/campaign/l19-planned-works.md), [earth.md](../../../docs/design/earth.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in a practical circa-2070 world.
+Owners: [l20-local-exception.md](../../../docs/campaign/l20-local-exception.md), [l19-planned-works.md](../../../docs/campaign/l19-planned-works.md), [earth.md](../../../docs/design/earth.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in the practical mid-2050s setting of the art bible.
 
 ## References
 

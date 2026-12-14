@@ -11,7 +11,7 @@ A foldable civilian-built tripod with a compact practical gun cradle, visible
 ammunition box and mechanical slew joints. Repaired steel, warm paint and
 individual work marks distinguish it from Union fixed Rail turrets. Its broad
 angular silhouette must read at playing resolution against the district's
-waterworks materials. Keep practical circa-2070 pixel surfaces and physical
+waterworks materials. Keep practical mid-2050s pixel surfaces and physical
 controls, without decorative holograms or photographic texture noise.
 
 Owners: [Wipe design](../wipe-survival.md), [Local Exception](../../campaign/l20-local-exception.md),

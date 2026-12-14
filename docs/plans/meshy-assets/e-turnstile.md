@@ -9,7 +9,7 @@ Use: M15 entry and M16-M17 checkpoints.
 
 Repeated practical gate body with clear access direction. Retain any selected local presentation until the candidate wins a played, side-by-side comparison.
 
-Owners: [earth.md](../../../docs/design/earth.md), [README.md](../../../docs/campaign/README.md), [the-chancellery.md](../../../docs/lore/the-chancellery.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in a practical circa-2070 world.
+Owners: [earth.md](../../../docs/design/earth.md), [README.md](../../../docs/campaign/README.md), [the-chancellery.md](../../../docs/lore/the-chancellery.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in the practical mid-2050s setting of the art bible.
 
 ## References
 

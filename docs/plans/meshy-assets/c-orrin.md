@@ -9,7 +9,7 @@ Use: M08 backup recovery; later explicit restoration.
 
 Plainly repaired available chassis, distinct from original backup container and from Latch. Preserve the existing role and identity contract; a new visual source does not implement planned mechanics.
 
-Owners: [ENEMIES.md](../../../docs/ENEMIES.md), [cast.md](../../../docs/lore/cast.md), [characters.md](../../../docs/design/characters.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in a practical circa-2070 world.
+Owners: [ENEMIES.md](../../../docs/ENEMIES.md), [cast.md](../../../docs/lore/cast.md), [characters.md](../../../docs/design/characters.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in the practical mid-2050s setting of the art bible.
 
 ## References
 
