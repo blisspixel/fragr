@@ -1711,7 +1711,8 @@ mod tests {
         let player_id = &v["player_id"];
         // A private equipment update can win the race with the first
         // broadcast. Neither may precede the session's initial map.
-        let mut saw_map = false;
+        let mut initial_map = None;
+        let mut saw_startup_broadcast = false;
         let mut saw_tick = false;
         for _ in 0..8 {
             let msg = tokio::time::timeout(Duration::from_secs(2), stream.next())
@@ -1725,27 +1726,37 @@ mod tests {
             let v: serde_json::Value = serde_json::from_str(&text).expect("json");
             match v["type"].as_str().unwrap_or("") {
                 "map_info" => {
-                    assert!(!saw_map, "duplicate initial map");
                     assert!(v["solids"].is_array(), "map_info carries solids: {text}");
                     assert!(v["half_extent"].as_f64().unwrap_or(0.0) > 0.0);
-                    saw_map = true;
+                    // A join before tick one gets both its private map
+                    // and the session's one-time startup broadcast.
+                    if let Some(first) = &initial_map {
+                        assert!(!saw_startup_broadcast, "repeated startup broadcast");
+                        assert_eq!(first, &v, "map changed during admission");
+                        saw_startup_broadcast = true;
+                    } else {
+                        initial_map = Some(v);
+                    }
                 }
                 "loadout" => {
-                    assert!(saw_map, "equipment before map");
+                    assert!(initial_map.is_some(), "equipment before map");
                     assert_eq!(&v["player_id"], player_id, "another fighter's equipment");
                     assert!(v["weapons"].as_array().unwrap().contains(&v["selected"]));
                 }
                 "snapshot" | "event" => {
-                    assert!(saw_map, "broadcast before map");
+                    assert!(initial_map.is_some(), "broadcast before map");
                     saw_tick = true;
                 }
                 other => panic!("unexpected message type {other}: {text}"),
             }
-            if saw_map && saw_tick {
+            if saw_tick {
                 break;
             }
         }
-        assert!(saw_map, "a joining fighter should be told the map");
+        assert!(
+            initial_map.is_some(),
+            "a joining fighter should get the map"
+        );
         assert!(saw_tick, "and then receive tick broadcasts");
 
         let _ = shutdown_tx.send(());
