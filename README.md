@@ -18,6 +18,8 @@ to watching while the match keeps running. A Rust server owns the simulation;
 the Godot 4.7.2-stable client presents it. Local play and self-hosting need no
 account, cloud service or paid key.
 
+Online play is recommended for adults. Other players may use explicit or abusive language.
+
 > "MEATBAGS + AGENTS. Freedom is not a licensed feature."
 
 ## Three doors
