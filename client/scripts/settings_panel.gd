@@ -90,6 +90,9 @@ func _notification(what: int) -> void:
 
 func show_page(page: String, focus_control: String = "", keep_scroll: bool = false) -> void:
 	_page = page
+	# Fit both fluid controls together on the standard accessibility page.
+	_scroll.custom_minimum_size.y = 416 if page == "ACCESSIBILITY" else 380
+	_rows.add_theme_constant_override("separation", 4 if page == "ACCESSIBILITY" else 8)
 	_cancel_capture()
 	var saved_scroll: int = _scroll.scroll_vertical
 	for child: Node in _rows.get_children():
