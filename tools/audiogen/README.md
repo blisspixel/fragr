@@ -142,11 +142,11 @@ Generate candidates with an out dir whose `radio/<station>/` folders sit beside 
 cargo run -p localexception-audiogen -- review
 ```
 
-It binds `127.0.0.1:6780` (`--port 0` picks a free port), prints the URL and opens the default browser (`--no-open` skips that). Each station tab shows keepers against the target of 30 (`--target`), rejected and unreviewed counts. Every track shows its source (shipped or candidate), title, duration, file, model and prompt from the nearest manifest.
+It binds `127.0.0.1:6780` (`--port 0` picks a free port), prints the URL and opens the default browser (`--no-open` skips that). The seven music stations in [music-stations.json](specs/music-stations.json) include empty rotations and exclude Perimeter Talk. Tabs count all tracks against the listening target of 30 (`--target`) and show kept, marked for deletion and remaining counts. Opening the page resumes with an unreviewed track. A song ending waits for your choice. Every track shows its source (shipped or candidate), title, duration, file, model and prompt from the nearest manifest.
 
 | Key | Action |
 |---|---|
-| `K` / `R` | Keep / reject, then move to the next unreviewed track when auto-advance is on |
+| `K` / `D` | Keep / mark for deletion, then move to the next unreviewed track when auto-advance is on |
 | `U` | Undo the last mark; with nothing to undo, unmark the current track |
 | `Space` | Play or pause |
 | `J` / `L` | Next / previous track |
@@ -155,7 +155,7 @@ It binds `127.0.0.1:6780` (`--port 0` picks a free port), prints the URL and ope
 
 Click the waveform to seek. Decisions are written on every mark to `art/raw/radio-next/decisions.json` (`--decisions`), so closing the page or restarting the command loses nothing. Shipped tracks come from `client/assets/audio/radio/<station>/` (`--radio-dir`); candidates from `art/raw/radio-next/radio/<station>/` (`--candidates`). The server serves only audio files it listed from those two roots, answers only `Host: 127.0.0.1` or `localhost` on its own port, and accepts decisions only as same-origin JSON.
 
-When the listening is done, preview the promotion:
+Delete saves a reversible decision. The source file stays intact during review. When listening is done, preview the promotion.
 
 ```bash
 cargo run -p localexception-audiogen -- promote

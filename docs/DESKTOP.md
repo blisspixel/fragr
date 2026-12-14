@@ -32,10 +32,10 @@ Tagged releases attach three archives and `SHA256SUMS.txt` on the
 [releases page](https://github.com/blisspixel/fragr/releases):
 `localexception-<tag>-windows-x86_64.zip`, `localexception-<tag>-linux-x86_64.zip`, and
 `localexception-<tag>-macos-universal.zip`. Keep the extracted game and bundled
-`localexception-server` together. Packages built from current source also include the
+`localexception-server` together. Current releases also include the
 matching `localexception-agent-adapter` for MCP clients, beside the server (macOS:
-`Local Exception.app/Contents/MacOS`). Older releases such as v0.82.0 lack the adapter
-and require a source build. Use an absolute executable path in saved MCP
+`Local Exception.app/Contents/MacOS`). If an older release lacks the adapter,
+update to the latest desktop package. Use an absolute executable path in saved MCP
 configurations; see the [adapter setup](../agent-adapter/README.md). Each package includes licenses for the game, Godot,
 fonts and linked Rust crates. The radio library makes the packages large.
 

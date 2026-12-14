@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>localexception music review</title>
+<title>Listening room</title>
 <style>
 :root {
   --ink: #0a0a0c; --inset: #1e1e22; --surface: #2c2d32; --edge: #3a3836; --border: #5a554f;
-  --bone: #e8e2d6; --muted: #8c847a; --ember: #dc8c3c; --danger: #e23430; --success: #74884e; --cyan: #8cbec6;
+  --bone: #e8e2d6; --muted: #bcb5ab; --ember: #dc8c3c; --danger: #ff8d84; --success: #a4d780; --cyan: #8cbec6;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ink); color: var(--bone); font: 15px/1.45 system-ui, sans-serif; }
@@ -47,17 +47,22 @@ kbd { border: 1px solid var(--border); padding: 0 4px; color: var(--bone); backg
 .d.none { color: var(--muted); font-weight: 400; }
 #err { color: var(--danger); padding: 0 16px; }
 label { color: var(--muted); font-size: 13px; }
+#saved { color: var(--success); min-height: 1.5em; }
+progress { width: 100%; height: 6px; accent-color: var(--ember); }
+button:disabled { opacity: .45; cursor: default; }
+summary { cursor: pointer; color: var(--cyan); }
+@media(max-width:800px) { #player { position: static; } #tabs { flex-wrap: nowrap; overflow-x: auto; } .tab { min-width: 190px; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>localexception music review</h1>
+  <h1>Listening room</h1>
   <span class="muted" id="file"></span>
   <label><input type="checkbox" id="filter"> unreviewed only</label>
   <label><input type="checkbox" id="auto" checked> auto-advance</label>
 </header>
-<nav id="tabs"></nav>
-<div id="err"></div>
+<nav aria-label="Stations" id="tabs"></nav>
+<div id="err" role="alert"></div>
 <main>
   <section id="player">
     <h2 id="title">Loading</h2>
@@ -68,11 +73,13 @@ label { color: var(--muted); font-size: 13px; }
     <div class="row">
       <button class="act" id="play">Play</button>
       <button class="act keep" id="keep">Keep (K)</button>
-      <button class="act reject" id="reject">Reject (R)</button>
+      <button class="act reject" id="reject">Delete (D)</button>
       <button class="act" id="undo">Undo (U)</button>
     </div>
-    <div id="prompt"></div>
-    <div id="keys"><kbd>Space</kbd> play or pause, <kbd>K</kbd> keep, <kbd>R</kbd> reject, <kbd>U</kbd> undo the last mark (or unmark this track),
+    <p id="saved" role="status"></p>
+    <p class="muted">Delete marks a track for removal. You can undo or change your choice before cleanup.</p>
+    <details><summary>Recording details</summary><div id="prompt"></div></details>
+    <div id="keys"><kbd>Space</kbd> play or pause, <kbd>K</kbd> keep, <kbd>D</kbd> mark for deletion, <kbd>U</kbd> undo the last mark (or unmark this track),
       <kbd>J</kbd> next, <kbd>L</kbd> previous, <kbd>Left</kbd> and <kbd>Right</kbd> seek 5 s (<kbd>Shift</kbd> 30 s), <kbd>1</kbd> to <kbd>9</kbd> stations.</div>
   </section>
   <section><ul id="list"></ul></section>
@@ -91,9 +98,11 @@ function fmt(s) {
 }
 function station() { return state.stations[stationIdx]; }
 function visible() {
+  if (!station()) return [];
   const t = station().tracks;
-  return $("filter").checked ? t.filter((x) => !x.decision || (current && x.id === current.id)) : t;
+  return $("filter").checked ? t.filter((x) => !x.decision) : t;
 }
+function label(decision) { return decision === "reject" ? "DELETE" : decision === "keep" ? "KEEP" : "unreviewed"; }
 function counts(st) {
   let k = 0, r = 0, u = 0;
   for (const t of st.tracks) { if (t.decision === "keep") k++; else if (t.decision === "reject") r++; else u++; }
@@ -108,8 +117,16 @@ function renderTabs() {
     if (st.color) b.style.setProperty("--c", st.color);
     b.textContent = (i < 9 ? (i + 1) + ". " : "") + st.name;
     const s = document.createElement("small");
-    s.textContent = "keep " + c.k + "/" + state.target + "  rejected " + c.r + "  unreviewed " + c.u;
-    b.appendChild(s);
+    const pool = st.tracks.length;
+    const bar = document.createElement("progress");
+    bar.max = pool || 1;
+    bar.value = c.k + c.r;
+    bar.setAttribute("aria-label", st.name + " reviewed");
+    s.textContent = pool + "/" + state.target + " tracks · " + c.u + " left";
+    const tally = document.createElement("small");
+    tally.textContent = c.k + " keep · " + c.r + " delete";
+    b.append(s, bar, tally);
+    b.setAttribute("aria-pressed", String(i === stationIdx));
     b.onclick = () => selectStation(i);
     nav.appendChild(b);
   });
@@ -122,7 +139,7 @@ function renderList() {
     const src = document.createElement("span"); src.className = "src " + t.source; src.textContent = t.source;
     const ti = document.createElement("span"); ti.className = "t"; ti.textContent = t.title; ti.title = t.file;
     const du = document.createElement("span"); du.className = "muted"; du.textContent = t.duration_ms ? fmt(t.duration_ms / 1000) : "";
-    const d = document.createElement("span"); d.className = "d " + (t.decision || "none"); d.textContent = t.decision ? t.decision.toUpperCase() : "unreviewed";
+    const d = document.createElement("span"); d.className = "d " + (t.decision || "none"); d.textContent = label(t.decision);
     li.append(src, ti, du, d);
     li.onclick = () => load(t, true);
     ul.appendChild(li);
@@ -132,24 +149,32 @@ function renderList() {
 }
 function renderPlayer() {
   $("feeling").textContent = state && station() ? (station().tagline || "") : "";
-  if (!current) { $("title").textContent = "No tracks on this station"; $("meta").textContent = ""; $("prompt").textContent = ""; return; }
+  for (const id of ["keep","reject","play"]) $(id).disabled = !current;
+  $("undo").disabled = !history.length && !current?.decision;
+  if (!current) {
+    $("title").textContent = station()?.tracks.length ? "Station reviewed" : "No tracks on this station";
+    $("meta").textContent = station()?.tracks.length ? "Choose another station or clear the filter to replay." : "";
+    $("prompt").textContent = "";
+    return;
+  }
   $("title").textContent = current.title;
   const bits = [current.source, current.file, (current.bytes / 1048576).toFixed(1) + " MB"];
   if (current.model) bits.push(current.model);
   if (current.manifest_key) bits.push(current.manifest_key); else bits.push("no manifest entry");
-  if (current.decision) bits.push(current.decision.toUpperCase());
-  $("meta").textContent = bits.join("  |  ");
-  $("prompt").textContent = current.prompt || "No prompt recorded.";
+  $("meta").textContent = station().name + " · " + label(current.decision);
+  $("prompt").textContent = bits.join("  |  ") + "\n\n" + (current.prompt || "No prompt recorded.");
 }
 function render() { renderTabs(); renderList(); renderPlayer(); drawWave(); }
 function selectStation(i) {
   if (!state || i < 0 || i >= state.stations.length) return;
   stationIdx = i;
-  const first = visible()[0] || station().tracks[0] || null;
+  const first = station().tracks.find(t => !t.decision) || visible()[0] || null;
   load(first, false);
 }
 function load(t, play) {
   current = t;
+  $("pos").textContent = "0:00";
+  $("dur").textContent = fmt((t?.duration_ms || 0) / 1000);
   peaks = null;
   if (t) {
     audio.src = "/audio/" + t.id.split("/").map(encodeURIComponent).join("/");
@@ -196,10 +221,15 @@ async function mark(decision) {
   $("err").textContent = "";
   history.push({ id: t.id, before });
   t.decision = decision;
+  $("saved").textContent = "Saved · " + t.title + " · " + label(decision);
+  if (current !== t) { render(); return; }
   if (decision && $("auto").checked) {
     const next = nextAfterMark();
     if (next) { load(next, !audio.paused || audio.ended); return; }
+    audio.pause();
+    $("saved").textContent += " · Station reviewed";
   }
+  if (decision && $("filter").checked) { load(visible()[0] || null, false); return; }
   render();
 }
 async function undo() {
@@ -211,6 +241,9 @@ async function undo() {
   busy = true;
   try { await post(last.id, last.before); } catch (e) { $("err").textContent = "Not saved: " + e.message; history.push(last); return; } finally { busy = false; }
   hit.t.decision = last.before;
+  $("err").textContent = "";
+  $("saved").textContent = "Undone · " + hit.t.title + " · " + label(last.before);
+  if (last.before) $("filter").checked = false;
   stationIdx = hit.s;
   load(hit.t, false);
 }
@@ -257,7 +290,11 @@ $("play").onclick = toggle;
 $("keep").onclick = () => mark("keep");
 $("reject").onclick = () => mark("reject");
 $("undo").onclick = undo;
-$("filter").onchange = () => render();
+$("filter").onchange = () => {
+  if (!state) return;
+  if (!current || !visible().includes(current)) selectStation(stationIdx);
+  else render();
+};
 audio.ontimeupdate = () => { $("pos").textContent = fmt(audio.currentTime); drawWave(); };
 audio.onloadedmetadata = () => {
   $("dur").textContent = fmt(audio.duration);
@@ -265,15 +302,16 @@ audio.onloadedmetadata = () => {
 };
 audio.onplay = () => { $("play").textContent = "Pause"; };
 audio.onpause = () => { $("play").textContent = "Play"; };
-audio.onended = () => { if ($("auto").checked) step(1, true); };
+// Leave the finished record selected until the listener decides.
+audio.onended = () => { $("play").textContent = "Replay"; };
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || !state) return;
   const k = e.key;
-  // A held K or R must not mark a run of tracks; only seeking repeats.
+  // A held decision key must not mark a run of tracks; only seeking repeats.
   if (e.repeat && k !== "ArrowLeft" && k !== "ArrowRight") { if (k === " ") e.preventDefault(); return; }
   if (k === " ") { e.preventDefault(); if (document.activeElement) document.activeElement.blur(); toggle(); }
   else if (k === "k" || k === "K") mark("keep");
-  else if (k === "r" || k === "R") mark("reject");
+  else if (["r", "R", "d", "D", "Delete"].includes(k)) mark("reject");
   else if (k === "u" || k === "U") undo();
   else if (k === "j" || k === "J") step(1, !audio.paused);
   else if (k === "l" || k === "L") step(-1, !audio.paused);
@@ -283,8 +321,10 @@ document.addEventListener("keydown", (e) => {
 });
 fetch("/api/state").then((r) => r.ok ? r.json() : r.text().then((t) => { throw new Error(t); })).then((s) => {
   state = s;
-  $("file").textContent = "decisions: " + s.decisions_file;
-  selectStation(0);
+  $("file").textContent = s.stations.reduce((n, st) => n + st.tracks.length, 0) + " tracks · saved locally";
+  $("file").title = s.decisions_file;
+  if (!s.stations.length) { load(null, false); return; }
+  selectStation(Math.max(0, s.stations.findIndex(st => st.tracks.some(t => !t.decision))));
 }).catch((e) => { $("err").textContent = "Could not load: " + e.message; });
 </script>
 </body>

@@ -231,7 +231,7 @@ enum Cmd {
         #[arg(long)]
         description: String,
     },
-    /// Open the radio music review page: listen, then mark each track keep or reject.
+    /// Open the radio music review page: listen, then mark each track Keep or Delete.
     Review {
         #[command(flatten)]
         paths: ReviewPaths,
@@ -344,7 +344,7 @@ struct ReviewPaths {
     /// Decisions file, written on every mark.
     #[arg(long, default_value = review::DEFAULT_DECISIONS_FILE)]
     decisions: PathBuf,
-    /// Keepers wanted per station, shown on the tabs.
+    /// Listening pool target per station, shown on the tabs.
     #[arg(long, default_value_t = review::DEFAULT_TARGET)]
     target: usize,
     /// Review the campaign score instead: one tab per level bed or story cue,

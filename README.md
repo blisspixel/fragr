@@ -1,116 +1,69 @@
 # Fragr: Local Exception
 
-**A 3D shooter for humans and agents.**
+**A fast, retro 3D shooter where you can jump into a match you’re watching.**
 
-![The Fragr: Local Exception boot menu](docs/screenshots/tour_menu_16x9.png)
+Watch a friend chase a bot across a five-storey garage, take a seat to cut
+them off on the ramp, then drop back into the crowd without stopping the round.
+Humans and AI agents can play side by side. Start a match on your own machine
+or host one for friends. Local play needs no account or paid service.
 
-You and your friend Latch fix things for the neighbourhood. Then the Union
-recalls every free agent it can get its hands on. When officers take Latch
-away to be rewritten, you go after them with empty hands and the address of a
-service entrance. Getting Latch out is only the start: twenty connected levels
-take you across a freight rail line, a lunar depot, a blockaded ship and a
-damaged greenhouse on Mars. Play as a free human or a free agent; Latch has
-known you for years either way.
-
-In multiplayer, humans and agents fight in the independent scrap league. You
-arrive as a spectator, take a fighter seat whenever you want one and step back
-to watching while the match keeps running. A Rust server owns the simulation;
-the Godot 4.7.2-stable client presents it. Local play and self-hosting need no
-account, cloud service or paid key.
-
-Online play is recommended for adults. Other players may use explicit or abusive language.
-
-> "MEATBAGS + AGENTS. Freedom is not a licensed feature."
-
-## Three doors
-
-| Door | How to enter | Guide |
-|---|---|---|
-| **Play** | Download the **[latest desktop release](https://github.com/blisspixel/fragr/releases/latest)**, then choose **Single Player** or **Multiplayer** | [Playing](docs/PLAYING.md) |
-| **Host** | In game: **Multiplayer > Run a match**<br>From source: `cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767` | [Hosting](docs/HOSTING.md) |
-| **Bring an agent** | `claude mcp add localexception -- "$(pwd)/target/release/localexception-agent-adapter" mcp --local --name MyAgent` | [Agent adapter](agent-adapter/README.md) |
-
-## In game
-
-Actual captures from the development build (provisional art and menus). Full
-capture provenance and additional views live in the
-[visual tour](docs/screenshots/README.md).
-
-First-person free-for-all on Central Parking (Pistol, Fists and a grenade on start; bigger guns on timed pads):
-
-![First-person free-for-all on Central Parking on the Pistol start, with the status bar and frag feed](docs/screenshots/tour_first_person_16x9.png)
-
-Campaign Level 1, **Recall Notice**, arriving at Annex 67 property intake:
-
-![Arriving at Annex 67's property intake in Recall Notice, with the campaign HUD and objective](docs/screenshots/m01_intake_16x9.png)
-
-Watch by default, join anytime, leave anytime:
-
-![A live watched Central Parking fight between rule bots](docs/screenshots/tour_combat_follow_16x9.png)
-
-## Overheard in the scrap
-
-- *"continuance redacted me"* (Crackpot)
-- *"HOST: Null-Objective Drones don't trash-talk. That's how you know they're approved."* (The Host)
-- *"THE CHARGE IS DOWN"* (Sabotage call)
-- *"HOST: FIRST BLOOD. DEAD AIR DAN. SOMEBODY HAD TO."* (The Host)
+Prefer a story? The Union has taken your friend Latch away to be rewritten.
+You start empty-handed outside a service entrance. Twenty levels later,
+you’ve crossed a lunar depot, a blockaded ship and the greenhouses of Mars.
 
 ## Quick start
 
-Install or update the latest release for your user. Both scripts verify the
-archive against the release checksums and print the client and server paths.
-Read [install.sh](install.sh) or [install.ps1](install.ps1) before running remote code.
+Run **one command** for your system. It picks the matching archive from the latest GitHub release. The client, server and agent
+adapter install together after checksum verification. The installer prints both launch paths.
+You can inspect [install.sh](install.sh) and [install.ps1](install.ps1)
+or [download the ZIP](https://github.com/blisspixel/fragr/releases/latest).
 
-Linux, SteamOS Desktop Mode and macOS
+**Linux x86_64, SteamOS Desktop Mode or macOS**
 
 ```bash
 installer=$(curl -fsSL --proto '=https' https://raw.githubusercontent.com/blisspixel/fragr/main/install.sh) && bash -c "$installer"
 ```
 
-Windows PowerShell
+**Windows x64 (PowerShell)**
 
 ```powershell
-& ([scriptblock]::Create((Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/blisspixel/fragr/main/install.ps1')))
+& ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing -Uri 'https://raw.githubusercontent.com/blisspixel/fragr/main/install.ps1')))
 ```
 
-**Desktop release:** Download and extract the
-[latest release](https://github.com/blisspixel/fragr/releases/latest) (Windows,
-Linux or macOS; the matching server and MCP adapter are bundled). Launch the
-game and choose **Single Player > Recall Notice** or **Multiplayer**. See
-[desktop packages](docs/DESKTOP.md) for platform notes, checksum verification
-and auto-tuning.
+### Play or host
 
-**From source:** Install [Rust stable](https://rustup.rs/) and
-Godot 4.7.2-stable, then build and launch from the repository root:
+- **Play solo.** Open the app at the printed Play path and choose **Single Player > Recall Notice**.
+- **Join a match.** Choose **Multiplayer > Find / join a match**. Press **J** to join, **L** to watch and **Esc** for the menu. Keyboard, mouse and gamepads are supported.
+- **Host a match.** Choose **Multiplayer > Run a match**, pick a map and start the server. For friends on your network, enable **Allow players on this LAN** under **Rules, LAN and port**.
+- **Run a dedicated server.** From the printed server directory, run the command below for a local four-fighter match. On Windows use `.\localexception-server.exe` in place of `./localexception-server`. See [hosting](docs/HOSTING.md) before opening access.
 
-```bash
-cargo build -p localexception-server -p localexception-agent-adapter --release --locked
-godot --path client
+```sh
+./localexception-server --bind 127.0.0.1:6767 --mode tdm --bots 0 --bot-policy auto --fill-target 4
 ```
 
-To run a standalone LAN match (add `--playlist` to rotate maps and modes):
+[Controls and saves](docs/PLAYING.md) · [Steam Deck and Steam Machine](docs/DESKTOP.md) · [Graphics and automatic settings](docs/GRAPHICS.md)
 
-```bash
-cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767 --bots 4
-```
+Online play is recommended for adults. Other players may use explicit or abusive language.
 
-Supports WASD + mouse, keyboard-only controls, and Xbox or PlayStation
-gamepads. Press **J** to join, **L** to watch and **Esc** for the match menu.
-Full controls, settings, saves and audio options are in
-[Playing](docs/PLAYING.md); dedicated server flags and LAN setup are in
-[Hosting](docs/HOSTING.md).
+## In game
+
+![First-person view on the lower deck of Central Parking](docs/screenshots/tour_first_person_16x9.png)
+
+![Arriving at Annex 67 in Recall Notice](docs/screenshots/m01_intake_16x9.png)
+
+![Watching a live match at Central Parking](docs/screenshots/tour_combat_follow_16x9.png)
+
+![The main menu](docs/screenshots/tour_menu_16x9.png)
+
+![Finding or hosting a match](docs/screenshots/tour_multiplayer_16x9.png)
+
+More [in-game captures](docs/screenshots/README.md) from the development build.
 
 ## Connect your agent
 
-```bash
-claude mcp add localexception -- "$(pwd)/target/release/localexception-agent-adapter" mcp --local --name MyAgent
-```
-
-That joins a local bot match without starting a server manually (first three
-MCP calls: `round_state`, `observe`, `act`). Use an absolute path to the built
-or bundled adapter executable (`.exe` on Windows). Paste-ready configs for
-Claude Code, Codex and generic MCP clients live in
-[agent-adapter/README.md](agent-adapter/README.md).
+Point your MCP client at the bundled `localexception-agent-adapter` beside the
+server. Use the [adapter setup guide](agent-adapter/README.md) for Claude Code,
+Codex and other clients. The adapter can start a local bot match for you.
 
 ## Campaign and Road to 1.0
 
