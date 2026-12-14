@@ -92,6 +92,20 @@ waves B through D. Start the local correctness work alongside asset production.
   and long-string layout (#607) against settled copy, then repeat the asset
   audit across all enabled maps, menus and languages.
 
+#### C1. Talk with a teammate in the level ([#648](https://github.com/blisspixel/fragr/issues/648))
+
+1. After the rescue, let players linger and talk with Latch while the world
+   keeps moving. Start with typed exchanges and an interruptible local voice.
+   Test a joke, a disagreement, a change of subject and a callback on a later
+   level. No dialogue wheel or required conversation.
+2. Compare local voice models on that same scene. Keep what each character
+   knows and remembers in the game. Carry the best result to Mara after
+   testing retries, forgetting, silent play and story interruptions.
+3. Separately, try opt-in team and lobby banter after channel isolation,
+   mute and host controls work. Test talkative bots and human voices apart.
+   Use the [conversation trials](plans/teammate-conversations.md) for both.
+   Keep these experiments off the critical path to a playable release.
+
 ### D. Prove hosting and prepare release candidates
 
 Run #434 under shaped links, then on separate machines. Check admission,
@@ -449,8 +463,7 @@ first, the narrated slideshow standing in until then, staged and capped per
 
 ## Beyond 1.0
 
-Direction, not promises. Each horizon starts only after the one before it is
-proven with people, and the fun bar applies to everything added.
+Direction, not promises. Start each horizon as its dependencies become ready. Apply the fun bar to every addition.
 
 | Horizon | Direction |
 |---|---|
