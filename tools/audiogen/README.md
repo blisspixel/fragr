@@ -133,6 +133,24 @@ Spec items may carry a `title` (recorded in the manifest and shown by the in-gam
 ## Review radio music
 Use [the current dial](../../docs/lore/the-frequency.md#records-in-circulation). For new batches pair vocal and instrumental briefs within each station. Use `"length_range_ms": [120000, 360000]` and inspect the actual spread before reserving. Include longer arrangements, avoid repeating short songs to fill time. Check the separate monthly music generation limit as well as credits. The extended sides retain their exact production lengths in their spec.
 
+The [Port Aurora pop briefs](specs/port-aurora.json) are unrecorded. Preview
+with `cargo run -p localexception-audiogen -- batch --spec tools/audiogen/specs/port-aurora.json --dry-run`.
+Use the [prompt guide](https://elevenlabs.io/docs/overview/capabilities/music/best-practices)
+to choose genre, mood, tempo, production style and a few distinctive sounds.
+Describe a future record through audible choices. Keep the fictional year,
+station and story in the editorial brief.
+
+Our [compose request](https://elevenlabs.io/docs/api-reference/music/compose)
+sends a text prompt, model, optional duration and instrumental flag.
+Instrumental mode forces music without singing. Turning it off allows vocals.
+Check each recording for actual singing, language, phrasing, stray speech,
+a coherent ending and a distinct hook before counting it toward the split.
+Generate a single pilot before committing to more of a new sound. A prompt
+cannot guarantee word-for-word lyrics or who sings each line. Exact sections
+need a [composition plan](https://elevenlabs.io/docs/eleven-api/guides/how-to/music/composition-plans),
+which this tool does not send. Keep an independent running total of all music
+minutes, including discarded takes, against the [plan limits](https://elevenlabs.io/music-terms).
+
 
 The in-game radio is a side feature: seven music stations and the news and chat station listed in `client/assets/audio/radio/stations.json`. New takes are generated into ignored candidate folders first. The `review` command opens a local page for listening to them next to the shipped tracks and marking each one keep or reject. It needs no key, spends no credits, and talks to nothing but loopback.
 

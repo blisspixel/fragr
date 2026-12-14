@@ -106,10 +106,29 @@ Westbound and Velvet Room have records in rotation. The other five are briefs fo
 | Side A | Repair market stalls trade beat tapes, rap singles and arguments about who had the better verse. |
 | Night Swim | On long passages, the late shift likes a quiet voice and room between the notes. |
 | Copper County | A family collection of country and western swing keeps picking up new records. |
-| Port Aurora | Crews bring back the dance music they grew up with. Their relatives send the latest songs from home. |
+| Port Aurora | Pop from Earth, the Moon and Mars. A hook can travel faster than the singer. The house band on a passenger ship sometimes knows a song before the passengers do. |
+
+### Port Aurora
+
+A teenager on Mars hears a chorus in a message from a cousin on Earth.
+By the time the full single arrives, local singers
+have already put different words to it. Play both versions when they earn it.
+
+Build a mid-century pop sound around a melody someone can hum after one
+listen. Pair close, conversational singing with harmonies that shift between
+human and synthetic timbres. Mix hand percussion with precisely tuned bass,
+short dance singles with patient ballads, several languages with instrumental
+hooks. A free agent can sing the lead. Give them phrasing and taste of their
+own. Leave the machinery out of the lyrics unless the song needs it.
+
+Velvet Room gives a groove time to develop. Port Aurora gets to the chorus
+early. Write about a date that keeps moving, the friend who stayed behind
+or the awkward minute after a party. Keep news, game terms and plot out of it.
 
 
-The station may comment on the war but is never the only evidence of it. Radio
+## Talk and the campaign
+
+Perimeter Talk may comment on the war but is never the only evidence of it. Radio
 quietens around essential dialogue and the opening address. Show cards and
 captions identify speakers; listeners can mute or skip without losing the story.
 
