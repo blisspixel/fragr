@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  # Rerun the same checks on main if GitHub misses a push event.
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
