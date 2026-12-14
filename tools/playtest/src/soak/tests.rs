@@ -340,9 +340,12 @@ async fn a_short_in_process_soak_samples_and_passes() {
     let dir = std::env::temp_dir().join(format!("localexception-soak-test-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let log = dir.join("soak.ndjson");
+    // Windows launches tasklist for each reading. Budget for process
+    // startup under parallel CI load, retaining three full intervals.
+    let sample_seconds = if cfg!(windows) { 3 } else { 1 };
     let verdict = run_soak(SoakConfig {
-        seconds: 3,
-        sample_seconds: 1,
+        seconds: 3 * sample_seconds,
+        sample_seconds,
         bots: 2,
         agents: 2,
         spectators: 1,
@@ -379,6 +382,7 @@ async fn a_short_in_process_soak_samples_and_passes() {
         .filter(|line| line["kind"] == "sample")
         .collect();
     assert_eq!(samples.len(), verdict.summary.samples);
+    assert!(samples.last().unwrap()["elapsed_s"].as_f64().unwrap() >= (3 * sample_seconds) as f64);
     let first = &samples[0]["status"];
     assert_eq!(first["schema_version"], 2);
     assert_eq!(first["ops"]["connections"]["agents"], 2);

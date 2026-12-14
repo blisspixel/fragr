@@ -98,6 +98,8 @@ func _check_translated_catalogs(english_by_stem: Dictionary) -> void:
 				if not tr_entries.has(key):
 					continue
 				var tr_val: String = str(tr_entries[key])
+				if key.begins_with("MISSION_M") and key.ends_with("_TITLE"):
+					_check(not tr_val.strip_edges().is_empty(), path + " needs a localized mission title: " + key)
 				if tr_val.is_empty():
 					continue
 				var en_ph: PackedStringArray = PoCatalog.extract_placeholders(str(en_entries[key]))

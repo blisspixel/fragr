@@ -24,7 +24,7 @@ func _run() -> void:
 	root.size = Vector2i(1600, 900)
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "audiogen-manifest.json"))
 	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/campaign-transitions-20260930.json"))
-	_check(manifest["entries"].size() == 84 and spec["items"].size() == 7, "seventy-eight narrations, four ambiences and two effects are committed")
+	_check(manifest["entries"].size() == 222 and spec["items"].size() == 7, "216 narrations, four ambiences and two effects are committed")
 	var requests: Dictionary[String, Dictionary] = {}
 	var m05_spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/m05-transitions-20260930.json"))
 	spec["items"].append_array(m05_spec["items"])
@@ -38,7 +38,6 @@ func _run() -> void:
 	spec["items"].append_array(opening["items"])
 	for item: Dictionary in spec["items"]:
 		requests[item["name"]] = item
-	_check_opening_languages(manifest)
 	_check_key_images()
 	var scenes: Array[String] = SCENES.duplicate()
 	scenes.append("opening")
@@ -70,6 +69,7 @@ func _run() -> void:
 			_check(FileAccess.get_file_as_bytes(path).size() == int(receipt["bytes"]), "committed narration bytes match generation receipt")
 			_measure(stream, name)
 	_check(recorded.size() == 54, "each submitted narration has a distinct playback slot")
+	_check_languages(manifest, recorded)
 	var ambience_path: String = DIRECTORY + "ambience/low_water_runoff.wav"
 	var ambience: AudioStreamWAV = load(ambience_path) as AudioStreamWAV
 	var bed: Dictionary = manifest["entries"]["ambience/low_water_runoff"]
@@ -135,31 +135,46 @@ func _check_key_images() -> void:
 	_check(arrival["shots"][0]["image"] == source["assets"][0]["runtime_path"]
 		and departure["shots"][0]["image"] == source["assets"][1]["runtime_path"], "lunar images bind only to their frozen framing scenes")
 
-func _check_opening_languages(manifest: Dictionary) -> void:
-	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/recall-notice-localized.json"))
+func _check_languages(manifest: Dictionary, recorded: Dictionary[String, bool]) -> void:
 	var requests: Dictionary[String, Dictionary] = {}
-	for request: Dictionary in spec["items"]:
-		requests[request["name"]] = request
-	_check(requests.size() == 24 and spec["items"].size() == 24, "eight distinct recordings per translation")
+	for file: String in ["recall-notice-localized", "campaign-localized"]:
+		var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/%s.json" % file))
+		_check(spec["items"].size() == (24 if file == "recall-notice-localized" else 138), "complete recording spec: " + file)
+		for request: Dictionary in spec["items"]:
+			_check(not requests.has(request["name"]), "unique localized voice path")
+			requests[request["name"]] = request
 	var original: String = TranslationServer.get_locale()
-	var scene: Dictionary = StoryScene.load_scene("opening")
+	var scenes: Dictionary[String, Dictionary] = {}
+	for name: String in recorded:
+		var scene_id: String = name.get_slice("/", 2)
+		if not scenes.has(scene_id):
+			scenes[scene_id] = StoryScene.load_scene(scene_id)
 	for locale: String in ["es", "pt_BR", "zh_CN"]:
 		TranslationServer.set_locale(locale)
-		for shot: Dictionary in scene["shots"]:
-			var path: String = StoryScene.narration_path(shot, locale)
-			if shot["id"] == "NOTICE":
-				_check(path.is_empty(), "fiction notice stays silent in " + locale)
-				continue
-			var name: String = "voice/%s/opening/%s" % [locale.get_slice("_", 0), str(shot["id"]).to_lower()]
-			var receipt: Dictionary = manifest["entries"][name]
-			var request: Dictionary = requests[name]
-			var caption: String = TranslationServer.translate(shot["caption_key"])
-			_check(request["title"] == shot["caption_key"] and caption == request["text"] and caption == receipt["prompt"], "localized recording matches caption: " + name)
-			_check(receipt["voice"] == "CwhRBWXzGAHq8TQ4Fs17" and request["voice"] == receipt["voice"], "same narrator across languages: " + name)
-			_check(path == DIRECTORY + receipt["file"] and FileAccess.get_file_as_bytes(path).size() == int(receipt["bytes"]), "regional locale loads its own recorded file: " + name)
-			var stream: AudioStreamMP3 = load(path) as AudioStreamMP3
-			_check(stream != null and not stream.loop and stream.get_length() > 1.0 and stream.get_length() < 30.0, "bounded spoken clip: " + name)
-			_measure(stream, name)
+		for id: String in scenes:
+			for shot: Dictionary in scenes[id]["shots"]:
+				var path: String = StoryScene.narration_path(shot, locale)
+				var suffix: String = "%s/%s" % [id, str(shot["id"]).to_lower()]
+				var english: String = "voice/en/" + suffix
+				if not recorded.has(english):
+					if id == "opening" and shot["id"] == "NOTICE":
+						_check(path.is_empty(), "fiction notice stays silent in " + locale)
+					continue
+				var name: String = "voice/%s/%s" % [locale.get_slice("_", 0), suffix]
+				_check(requests.has(name) and manifest["entries"].has(name), "localized narration exists: " + name)
+				if not requests.has(name) or not manifest["entries"].has(name):
+					continue
+				var receipt: Dictionary = manifest["entries"][name]
+				var request: Dictionary = requests[name]
+				var caption: String = TranslationServer.translate(shot["caption_key"])
+				_check(request["title"] == shot["caption_key"] and caption == request["text"] and caption == receipt["prompt"], "localized recording matches caption: " + name)
+				_check(receipt["voice"] == manifest["entries"][english]["voice"] and request["voice"] == receipt["voice"], "same narrator across languages: " + name)
+				_check(path == DIRECTORY + receipt["file"] and FileAccess.get_file_as_bytes(path).size() == int(receipt["bytes"]), "regional locale loads its own recorded file: " + name)
+				var stream: AudioStreamMP3 = load(path) as AudioStreamMP3
+				_check(stream != null and not stream.loop and stream.get_length() > 1.0 and stream.get_length() < 30.0, "bounded spoken clip: " + name)
+				_measure(stream, name)
+				requests.erase(name)
+	_check(requests.is_empty(), "every translated clip has exactly one playable slot")
 	TranslationServer.set_locale(original)
 
 func _measure(stream: AudioStream, label: String) -> void:

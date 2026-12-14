@@ -164,7 +164,7 @@ msgid "STORY_SPEAKER_MARA"
 msgstr ""
 
 msgid "STORY_L02_TITLE"
-msgstr ""
+msgstr "Pessoas desconhecidas"
 
 msgid "STORY_L01_L02_LEDGER"
 msgstr ""
@@ -173,7 +173,7 @@ msgid "STORY_L01_L02_SHIFT"
 msgstr ""
 
 msgid "STORY_L01_L02_WARD"
-msgstr ""
+msgstr "Ala de correção, segundo turno. A estrutura já está quente."
 
 msgid "SETTINGS_VOICE"
 msgstr "VOZ DA HISTÓRIA"
@@ -428,13 +428,13 @@ msgid "STORY_M03_ARRIVAL_YARD"
 msgstr ""
 
 msgid "STORY_M03_DEPARTURE_TITLE"
-msgstr ""
+msgstr "A linha de carga"
 
 msgid "STORY_M03_DEPARTURE_TRAIN"
-msgstr ""
+msgstr "A locomotiva passa pelo portão do pátio.\n\nNo painel, todas as partidas mudam para CANCELADA.\n\n“Todos os serviços foram cancelados. Lamentamos os cancelamentos.”"
 
 msgid "STORY_M03_DEPARTURE_HOME"
-msgstr ""
+msgstr "O trem do recolhimento vai levar você de volta para casa.\n\nLow Water espera do outro lado dos campos."
 
 msgid "STORY_M04_ARRIVAL_HOME"
 msgstr "Low Water. Naquela mesma tarde.\n\nO aviso de Mara chegou. As pessoas estão fazendo as malas. A coalizão ainda está votando se vai mandar os caminhões.\n\nNosso bairro tem uma hora. Ponha o pessoal em movimento."
@@ -443,79 +443,79 @@ msgid "STORY_M04_ARRIVAL_MARKET"
 msgstr "Edda mantém a clínica aberta. Alguém conta as mãos levantadas no ponto do bonde. Outra pessoa quer o cabo de carregamento de volta.\n\nDo outro lado dos toldos, um ventilador começa a girar.\n\nO quadro de avisos fica logo à frente."
 
 msgid "STORY_M04_DEPARTURE_TITLE"
-msgstr ""
+msgstr "Para os telhados"
 
 msgid "STORY_M04_DEPARTURE_STAIRS"
-msgstr ""
+msgstr "O pátio do conjunto fica em silêncio. A escada para o telhado está livre.\n\nOs vizinhos levam o que podem. Não dá mais para esperar pela votação."
 
 msgid "STORY_M04_DEPARTURE_ROOFS"
-msgstr ""
+msgstr "As caixas d’água ficam acima dos toldos. A varredura tomou as ruas.\n\nA saída agora é pelos telhados de Low Water."
 
 msgid "STORY_M05_ARRIVAL_ROOFS"
-msgstr ""
+msgstr "Os telhados de Low Water, dez minutos depois.\n\nA varredura fechou as ruas. Para chegar à plataforma de carga, só passando por cima das caixas d’água e descendo pela vala do bonde. Splice ainda está na oficina.\n\nTire os outros de lá."
 
 msgid "STORY_M05_DEPARTURE_TITLE"
-msgstr ""
+msgstr "Um só transportador"
 
 msgid "STORY_M06_ARRIVAL_MOON"
-msgstr ""
+msgstr "A Lua, três dias depois. Os motores nem tinham esfriado e o porto já tinha apreendido a nave de Tern. Tern nos deixou sair pela eclusa de carga e ficou com os passageiros."
 
 msgid "STORY_M06_ARRIVAL_PORT"
-msgstr ""
+msgstr "Nossos vizinhos estão do outro lado da cratera. Passe pela alfândega."
 
 msgid "STORY_M06_DEPARTURE_TITLE"
-msgstr ""
+msgstr "Bens declarados"
 
 msgid "STORY_L06_L07_TRANSIT"
-msgstr ""
+msgstr "O túnel de trânsito leva à cidade lunar. Tern e os passageiros ficaram com a nave apreendida. O depósito de custódia fica do outro lado da cratera."
 
 msgid "STORY_L05_L06_CARRIER"
-msgstr ""
+msgstr "Mara achou quem topasse vir buscar a gente.\n\nA plataforma de carga fica para trás. Low Water, lá embaixo."
 
 msgid "STORY_L05_L06_RECORDS"
-msgstr ""
+msgstr "Os registros de transferência apontam para o depósito de custódia lunar.\n\nOs desaparecidos de Low Water já estão a caminho de lá."
 
 msgid "STORY_M08_ARRIVAL_DEPOT"
-msgstr ""
+msgstr "O depósito de custódia. Uma hora depois.\n\nParte de Low Water está aqui dentro."
 
 msgid "STORY_M08_ARRIVAL_ORDERS"
-msgstr ""
+msgstr "Derrote o Auditor. Abra os compartimentos."
 
 msgid "STORY_M08_DEPARTURE_TITLE"
-msgstr ""
+msgstr "Lista de passageiros"
 
 msgid "STORY_L08_L09_FREIGHT"
-msgstr ""
+msgstr "Ninguém chamou o vagão. Mesmo assim, ele seguiu pela via de carga até o cais.\n\nOs manifestos citam Marte e sistemas construídos por vários lados em conjunto."
 
 msgid "STORY_M07_DEPARTURE_TITLE"
-msgstr ""
+msgstr "Responsável pela custódia"
 
 msgid "MISSION_M09_TITLE"
-msgstr ""
+msgstr "Lista de passageiros"
 
 msgid "STORY_M09_ARRIVAL_BERTH"
-msgstr ""
+msgstr "O cais de lançamento. O vagão que ninguém mandou parou embaixo da nave de Tern. A nave continua no suporte, ainda lacrada."
 
 msgid "STORY_M09_ARRIVAL_CREW"
-msgstr ""
+msgstr "Tern e os passageiros estão no escritório do cais. Liberte a tripulação. Tome as passarelas e embarque todo mundo."
 
 msgid "STORY_M09_DEPARTURE_TITLE"
-msgstr ""
+msgstr "Transporte comum"
 
 msgid "STORY_L09_L10_PASSAGE"
-msgstr ""
+msgstr "A nave apreendida deixa a Lua. Onze dias até Marte.\n\nAs provas da transferência vão para debaixo do beliche de Tern."
 
 msgid "STORY_M10_ARRIVAL_SHIP"
-msgstr ""
+msgstr "Quarto dia de viagem. A Common Carrier cheira a fio quente e à janta que alguém requentou. Tern está no comando. O poço de carga atravessa três conveses. As escadas ainda funcionam."
 
 msgid "STORY_M10_ARRIVAL_BOARDERS"
-msgstr ""
+msgstr "Uma nave de apoio da União nos encontrou. Libere o acesso de carga da proa, o convés de serviço e as galerias da popa. Mantenha o caminho de volta ao salão de passageiros livre."
 
 msgid "STORY_M10_DEPARTURE_SECURED"
 msgstr ""
 
 msgid "MISSION_M11_TITLE"
-msgstr ""
+msgstr "Direito de busca"
 
 msgid "M11_PROTOTYPE_TITLE"
 msgstr ""
@@ -569,7 +569,7 @@ msgid "M11_RECORDS_COPIED"
 msgstr ""
 
 msgid "STORY_M11_ARRIVAL_TENDER"
-msgstr ""
+msgstr "Uma hora depois, Tern encosta na nave de apoio que nos abordou. Da ponte ainda podem chamar a frota que bloqueia Marte. O arsenal fica no caminho de entrada."
 
 msgid "STORY_M11_ARRIVAL_TERN"
 msgstr ""
@@ -683,7 +683,7 @@ msgid "REWARD_NOTICE"
 msgstr ""
 
 msgid "MISSION_M12_TITLE"
-msgstr ""
+msgstr "Termos de cooperação"
 
 msgid "M12_PROTOTYPE_TITLE"
 msgstr ""
@@ -743,16 +743,16 @@ msgid "M12_AID_SIGN"
 msgstr ""
 
 msgid "STORY_M11_DEPARTURE_MARS"
-msgstr ""
+msgstr "A nave de apoio ficou para trás. À frente, os habitats independentes de Marte estão sob fogo da União.\n\nLatch passa a aproximação no porão com o pessoal da nave de apoio. Quase não fala."
 
 msgid "STORY_M12_ARRIVAL_LATE"
-msgstr ""
+msgstr "Marte, onze dias depois de sair da Lua. A estufa está destruída. A geada marca os caminhos por onde tentaram levar comida para dentro."
 
 msgid "STORY_M12_ARRIVAL_AID"
-msgstr ""
+msgstr "Os caminhões de ajuda ainda estão lá fora. Abra caminho até o abrigo e chegue ao depósito dos caminhões."
 
 msgid "MISSION_M13_TITLE"
-msgstr ""
+msgstr "O peso da permissão"
 
 msgid "M13_PROTOTYPE_TITLE"
 msgstr ""
@@ -764,7 +764,7 @@ msgid "M13_RUN_DESCRIPTION"
 msgstr ""
 
 msgid "MISSION_M14_TITLE"
-msgstr ""
+msgstr "Autorização de lançamento"
 
 msgid "M14_PROTOTYPE_TITLE"
 msgstr ""
@@ -815,7 +815,7 @@ msgid "M14_MACHINE_FALLEN"
 msgstr ""
 
 msgid "MISSION_M15_TITLE"
-msgstr ""
+msgstr "Válvula de escape cívica"
 
 msgid "M15_PROTOTYPE_TITLE"
 msgstr ""
@@ -872,7 +872,7 @@ msgid "M15_BROADCAST_TAKEN"
 msgstr ""
 
 msgid "MISSION_M16_TITLE"
-msgstr ""
+msgstr "Liberdade de circulação"
 
 msgid "M16_PROTOTYPE_TITLE"
 msgstr ""
@@ -935,7 +935,7 @@ msgid "M16_CHAMBER_DOORS_OPEN"
 msgstr ""
 
 msgid "MISSION_M17_TITLE"
-msgstr ""
+msgstr "Paz sem interrupções"
 
 msgid "M17_PROTOTYPE_TITLE"
 msgstr ""
@@ -1007,7 +1007,7 @@ msgid "M17_VOSS_RUN_IT"
 msgstr ""
 
 msgid "MISSION_M18_TITLE"
-msgstr ""
+msgstr "Todos os sistemas normais"
 
 msgid "M18_PROTOTYPE_TITLE"
 msgstr ""
@@ -1094,22 +1094,22 @@ msgid "STORY_L17_L18_KEYS"
 msgstr ""
 
 msgid "STORY_M18_ARRIVAL_SQUARE"
-msgstr ""
+msgstr "Seis semanas depois. Voss aguarda julgamento. Você e Latch voltaram a fazer entregas. Uma peça de bonde para a praça em reconstrução."
 
 msgid "STORY_L18_L19_MOON"
-msgstr ""
+msgstr "Porto de entrada, na Lua. No mesmo minuto, todos os elevadores de carga param juntos e voltam a funcionar."
 
 msgid "STORY_L18_L19_MARS"
-msgstr ""
+msgstr "Um habitat em Marte. Todas as luzes das cúpulas piscam juntas. Três sinais curtos e um longo."
 
 msgid "STORY_L18_L19_HERE"
-msgstr ""
+msgstr "Abaixo do mirante, a rede do distrito ainda indica TODOS OS SISTEMAS NORMAIS."
 
 msgid "STORY_M07_ARRIVAL"
-msgstr ""
+msgstr "Na eclusa, uma funcionária da alfândega percebe uma falha na vedação. Todos passam. No manifesto dela, o agente da família viaja como carga.\n\nOs vizinhos de Low Water estão no depósito do outro lado da cratera."
 
 msgid "STORY_L07_L08_CUSTODY"
-msgstr ""
+msgstr "A passagem termina debaixo do elevador de carga do depósito. O registro identifica a última carga pelo peso."
 
 msgid "STORY_L10_L11_MESSAGE"
 msgstr ""
@@ -1118,10 +1118,10 @@ msgid "STORY_M12_ARRIVAL_MARA"
 msgstr ""
 
 msgid "STORY_M15_ARRIVAL"
-msgstr ""
+msgstr "Terra. A capital, nove dias depois de deixar Marte.\n\nA coalizão voltou para casa. A revolta precisa de uma faísca. Os jogos oficiais acontecem hoje à noite, como previsto. Os participantes só têm placas numeradas nas mãos.\n\nLatch achou uma caixa de armas. Arme os participantes."
 
 msgid "STORY_M16_ARRIVAL"
-msgstr ""
+msgstr "A avenida cerimonial, naquela noite. A revolta rompe o cerco da periferia para o centro. A coalizão precisa de uma posição no Gabinete Eterno antes do amanhecer.\n\nA União fez esta avenida para desfilar. Latch vai na garupa de um aliado. Não está no comando. Vamos."
 
 msgid "M16_MARA_NOT_US"
 msgstr ""
@@ -1196,7 +1196,7 @@ msgid "M13_HAZARD_ACTIVE"
 msgstr ""
 
 msgid "STORY_M13_ARRIVAL"
-msgstr ""
+msgstr "A fundição de Marte, três dias depois. Os habitats votaram e desta vez o voto veio com caminhões. A fábrica que pode armar as comunidades livres ainda pertence à União. Tome a fábrica."
 
 msgid "STORY_M13_WORKERS"
 msgstr ""
@@ -1208,22 +1208,22 @@ msgid "M13_RELAY_OFFLINE"
 msgstr ""
 
 msgid "STORY_M14_ARRIVAL_WORKS"
-msgstr ""
+msgstr "A base de lançamento, naquela mesma tarde. Os aliados atacam outras quatro bases na planície. As naves nestas plataformas são a passagem da coalizão de volta à Terra."
 
 msgid "STORY_M14_ARRIVAL_DEPOT"
-msgstr ""
+msgstr "Tome o depósito primeiro. Há um jipe da União abrigado ali. As trincheiras são outra opção. Mais adiante, o Andador da Continuidade protege a torre. Destrua o Andador."
 
 msgid "STORY_M14_DEPARTURE_CARGO"
-msgstr ""
+msgstr "As luzes da plataforma ficam brancas. Enfim, a carga das colônias pode seguir viagem. Filtros, ferramentas, peças de reposição. Do outro lado da planície, as outras bases de lançamento respondem."
 
 msgid "STORY_M14_DEPARTURE_TERN"
 msgstr ""
 
 msgid "STORY_M14_DEPARTURE_EARTH"
-msgstr ""
+msgstr "A frota da coalizão parte para a Terra. A viagem passa entre consertos, refeições em grupo e discussões sobre as listas de carga. Nove dias depois de deixar Marte, a capital aparece lá embaixo."
 
 msgid "MISSION_M19_TITLE"
-msgstr ""
+msgstr "Obras programadas"
 
 msgid "M19_PROTOTYPE_TITLE"
 msgstr ""
@@ -1235,7 +1235,7 @@ msgid "M19_RUN_DESCRIPTION"
 msgstr ""
 
 msgid "STORY_M19_ARRIVAL"
-msgstr ""
+msgstr "O saguão de evacuação, minutos depois.\n\nPelo rádio, Tern indica um único destino. O píer 4. O único caminho até lá passa por Low Water."
 
 msgid "M19_WAITING"
 msgstr ""
@@ -1322,7 +1322,7 @@ msgid "M19_LATCH_TANK_GOING"
 msgstr ""
 
 msgid "MISSION_M20_TITLE"
-msgstr ""
+msgstr "Exceção local"
 
 msgid "M20_PROTOTYPE_TITLE"
 msgstr ""
@@ -1412,10 +1412,10 @@ msgid "M20_HOLD_BREATH"
 msgstr ""
 
 msgid "STORY_M20_DEPARTURE_LINE"
-msgstr ""
+msgstr "As máquinas chegaram ao limite do refúgio e pararam. Depois contornaram o refúgio como a água contorna uma pedra e seguiram para o próximo distrito."
 
 msgid "STORY_M20_DEPARTURE_CROSSING"
-msgstr ""
+msgstr "O portão se abriu. Todo mundo que estava no píer atravessou."
 
 msgid "STILL_HERE_WALK"
 msgstr ""

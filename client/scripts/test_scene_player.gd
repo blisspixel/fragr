@@ -229,8 +229,11 @@ func _translated_narration() -> void:
 	preferences.set_value("gameplay", "story_captions", false)
 	preferences.save_to_disk()
 	for locale: String in ["pt_BR", "zh_CN", "es"]:
-		TranslationServer.set_locale(locale)
+		# A language change keeps the current recording until the next shot.
+		TranslationServer.set_locale("en")
 		var player: ScenePlayer = await _start(StoryScene.load_scene("m04_arrival"))
+		TranslationServer.set_locale(locale)
+		await process_frame
 		_expect(player._narration.playing and player._narration.stream.resource_path.contains("/en/"), "audible English fallback")
 		var translated: String = tr("STORY_M04_ARRIVAL_HOME")
 		_expect(not translated.contains("The same afternoon") and translated.length() > 30, "catalog supplies a translated line")
@@ -244,6 +247,11 @@ func _translated_narration() -> void:
 		TranslationServer.set_locale(locale)
 		await process_frame
 		_expect(player._body.is_visible_in_tree(), "changing language mid-clip restores the translation")
+		player.advance()
+		await process_frame
+		var localized: String = "/%s/m04_arrival/market.mp3" % locale.get_slice("_", 0)
+		_expect(player._narration.playing and player._narration.stream.resource_path.ends_with(localized), "next beat speaks the selected language")
+		_expect(not player._scroll.visible and not player._captions.disabled, "local speech restores the saved caption choice")
 		player.finish()
 		player.finish()
 		_expect(completions == 1 and not player._narration.playing, "skip releases the fallback exactly once")

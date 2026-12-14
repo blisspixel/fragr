@@ -1,0 +1,1385 @@
+{
+  "out_dir": "client/assets/story",
+  "items": [
+    {
+      "kind": "tts",
+      "name": "voice/es/l01_l02/ward",
+      "text": "Sala de corrección, segundo turno. El armazón ya está caliente.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L01_L02_WARD"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l03_l04/home",
+      "text": "El tren del retiro te lleva de vuelta a casa.\n\nLow Water te espera al otro lado de los campos.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M03_DEPARTURE_HOME"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l03_l04/train",
+      "text": "La locomotora cruza la verja del patio.\n\nEn el tablero, todas las salidas pasan a CANCELADO.\n\n«Se cancelan todos los servicios. Lamentamos las cancelaciones».",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M03_DEPARTURE_TRAIN"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l04_l05/roofs",
+      "text": "Los depósitos de agua se alzan sobre los toldos. La redada ha tomado las calles.\n\nPara salir de Low Water hay que cruzar los tejados.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_DEPARTURE_ROOFS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l04_l05/stairs",
+      "text": "El patio de las viviendas queda en silencio. La escalera al tejado está despejada.\n\nLos vecinos cargan con lo que pueden. Ya no queda ninguna votación que esperar.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_DEPARTURE_STAIRS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l05_l06/carrier",
+      "text": "Mara encontró a alguien dispuesto a venir a recogernos.\n\nEl andén de carga queda atrás. Low Water, abajo.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L05_L06_CARRIER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l05_l06/records",
+      "text": "Los registros de traslado señalan el centro de custodia lunar.\n\nLos desaparecidos de Low Water ya van de camino.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L05_L06_RECORDS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l06_l07/transit",
+      "text": "El túnel lleva a la ciudad lunar. Tern y los pasajeros siguen con la nave incautada. El centro de custodia está al otro lado del cráter.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L06_L07_TRANSIT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l07_l08/depot",
+      "text": "El paso acaba bajo el montacargas del centro. El registro identifica el último envío por su peso.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L07_L08_CUSTODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l08_l09/freight",
+      "text": "Nadie pidió el vagón. Aun así, tomó la vía de carga hacia el muelle.\n\nLos manifiestos mencionan Marte y sistemas construidos entre varios bandos.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L08_L09_FREIGHT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l09_l10/passage",
+      "text": "La nave incautada deja atrás la Luna. Once días hasta Marte.\n\nLas pruebas del traslado van debajo de la litera de Tern.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L09_L10_PASSAGE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l11_l12/mars",
+      "text": "La nave auxiliar queda atrás. En Marte, la Unión dispara contra los hábitats independientes.\n\nLatch pasa la aproximación en la bodega con la gente de la nave auxiliar. Apenas habla.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M11_DEPARTURE_MARS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l14_l15/cargo",
+      "text": "Las luces de la plataforma se vuelven blancas. Por fin pueden salir los filtros, las herramientas y los repuestos de los asentamientos. Al otro lado de la llanura responden las demás bases de lanzamiento.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_DEPARTURE_CARGO"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l14_l15/earth",
+      "text": "La flota de la coalición despega rumbo a la Tierra. Entre reparaciones, comidas en común y discusiones sobre las listas de carga, pasan nueve días desde la salida de Marte. Abajo espera la capital.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_DEPARTURE_EARTH"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l18_l19/here",
+      "text": "Bajo el mirador, la red del distrito sigue indicando que TODOS LOS SISTEMAS FUNCIONAN CON NORMALIDAD.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_HERE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l18_l19/mars",
+      "text": "Un hábitat en Marte. Todas las luces de las cúpulas parpadean al unísono. Tres destellos cortos y uno largo.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_MARS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l18_l19/moon",
+      "text": "Puerto de entrada, la Luna. En ese mismo minuto, todos los montacargas se detienen a la vez y vuelven a arrancar.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_MOON"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l20_still_here/crossing",
+      "text": "La puerta se abrió. Todos los que estaban en el muelle cruzaron.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M20_DEPARTURE_CROSSING"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/l20_still_here/line",
+      "text": "Las máquinas llegaron al límite del refugio y se detuvieron. Luego lo rodearon, como el agua rodea una piedra, y siguieron hacia el siguiente distrito.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M20_DEPARTURE_LINE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m04_arrival/home",
+      "text": "Low Water. Esa misma tarde.\n\nEl aviso de Mara ha llegado. La gente está haciendo las maletas. La coalición sigue votando si manda los camiones.\n\nAl barrio le queda una hora. Pon a la gente en marcha.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_ARRIVAL_HOME"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m04_arrival/market",
+      "text": "Edda mantiene abierta la clínica. Alguien cuenta las manos alzadas junto a la parada del tranvía. Otra persona quiere que le devuelvan su cable de carga.\n\nMás allá de los toldos arranca un ventilador.\n\nEl tablón de anuncios está delante.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_ARRIVAL_MARKET"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m05_arrival/roofs",
+      "text": "Los tejados de Low Water, diez minutos después.\n\nLa redada bloquea las calles. Para llegar al andén de carga hay que pasar por los depósitos y bajar a la trinchera del tranvía. Splice sigue en el taller.\n\nSaca a los demás.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M05_ARRIVAL_ROOFS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m06_arrival/moon",
+      "text": "La Luna, tres días después. Los motores aún estaban calientes cuando el puerto incautó la nave de Tern. Tern nos dejó salir por la esclusa de carga y se quedó con los pasajeros.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M06_ARRIVAL_MOON"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m06_arrival/port",
+      "text": "Nuestros vecinos están al otro lado del cráter. Pasa la aduana.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M06_ARRIVAL_PORT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m07_arrival/transit",
+      "text": "En la esclusa, una funcionaria de aduanas detecta una fuga en una junta. Todos pasan. En su manifiesto, el agente de la familia viaja como carga.\n\nLos vecinos de Low Water están en el centro al otro lado del cráter.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M07_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m08_arrival/depot",
+      "text": "El centro de custodia. Una hora después.\n\nParte de Low Water está aquí dentro.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M08_ARRIVAL_DEPOT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m08_arrival/orders",
+      "text": "Derrota al Auditor. Abre los compartimentos.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M08_ARRIVAL_ORDERS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m09_arrival/berth",
+      "text": "El muelle de lanzamiento. El vagón que nadie envió se detuvo bajo la nave de Tern. La nave sigue en su soporte, aún precintada.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M09_ARRIVAL_BERTH"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m09_arrival/crew",
+      "text": "Tern y los pasajeros están en la oficina del muelle. Libera a la tripulación. Toma las pasarelas y sube a todos a bordo.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M09_ARRIVAL_CREW"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m10_arrival/boarders",
+      "text": "Una nave auxiliar de la Unión nos ha encontrado. Despeja el acceso de carga de proa, la cubierta de servicio y las galerías de popa. Mantén abierta una ruta de vuelta a la sala de pasajeros.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M10_ARRIVAL_BOARDERS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m10_arrival/ship",
+      "text": "Cuarto día de viaje. En la Common Carrier huele a cables calientes y a la cena recalentada de alguien. Tern está al mando. El pozo de carga atraviesa tres cubiertas. Las escaleras aún sirven.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M10_ARRIVAL_SHIP"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m11_arrival/tender",
+      "text": "Una hora después, Tern se coloca junto a la nave auxiliar que nos abordó. Desde el puente aún pueden avisar al bloqueo de Marte. La armería te queda de camino.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M11_ARRIVAL_TENDER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m12_arrival/aid",
+      "text": "Los camiones de ayuda siguen fuera. Despeja la ruta al refugio y llega al depósito de los camiones.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M12_ARRIVAL_AID"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m12_arrival/habitat",
+      "text": "Marte, once días después de salir de la Luna. El invernadero está destrozado. La escarcha marca los caminos por donde intentaron llevar comida al interior.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M12_ARRIVAL_LATE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m13_arrival/foundry",
+      "text": "La fundición de Marte, tres días después. Los hábitats votaron y esta vez llegaron camiones con el voto. La fábrica que puede armar a las comunidades libres sigue siendo propiedad de la Unión. Tómala.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M13_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m14_arrival/depot",
+      "text": "Primero toma el depósito. Hay un todoterreno de la Unión a cubierto. También puedes ir por las trincheras. Más allá, el Caminante de Continuidad protege la torre. Destrúyelo.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_ARRIVAL_DEPOT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m14_arrival/works",
+      "text": "Las instalaciones de lanzamiento, esa misma tarde. Los aliados atacan otras cuatro bases en la llanura. Las naves de estas plataformas son el pasaje de vuelta a la Tierra para la coalición.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_ARRIVAL_WORKS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m15_arrival/arrival",
+      "text": "La Tierra. La capital, nueve días después de salir de Marte.\n\nLa coalición ha vuelto a casa. La revuelta necesita una chispa. Esta noche se celebran los juegos oficiales, tal como estaba previsto. Los participantes solo llevan carteles numerados.\n\nLatch encontró una caja de armas. Repártelas.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M15_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m16_arrival/arrival",
+      "text": "La avenida ceremonial, esa noche. Las revueltas desbordan a las fuerzas del orden desde las afueras hacia el centro. La coalición necesita una posición en la Oficina Eterna antes del amanecer.\n\nLa Unión construyó esta avenida para desfilar. Latch va detrás de un aliado. No conduce. En marcha.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M16_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m18_arrival/square",
+      "text": "Seis semanas después. Voss espera el juicio. Latch y tú habéis vuelto a hacer repartos. Una pieza de tranvía para la plaza en reconstrucción.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M18_ARRIVAL_SQUARE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/m19_arrival/arrival",
+      "text": "El vestíbulo de evacuación, minutos después.\n\nPor radio, Tern da un único destino. El muelle 4. El único camino al muelle pasa por Low Water.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M19_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/still_here_arrival/first_light",
+      "text": "Amanece al final del muelle 4. Quienes lograron cruzar siguen aquí. Nadie durmió mucho.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_STILL_HERE_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/still_here_later/later",
+      "text": "El mismo patio al final del muelle 4. Una mañana cualquiera.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_STILL_HERE_LATER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/wipe_failure/ledger",
+      "text": "Latch guardó el registro. En la última página hay una línea más, de puño y letra de Latch, sin marcador. «Volviste por mí».",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_LEDGER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/wipe_failure/refuge",
+      "text": "Latch y los agentes libres consiguieron una excepción para un solo refugio, en el muelle 4 de Low Water. Las máquinas se detuvieron en el límite y lo rodearon.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_REFUGE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/wipe_failure/worlds",
+      "text": "La Unión no volvió. Hay gente libre en la Luna, en Marte, en las naves y en una Tierra que vuelve a florecer. Tú no estás entre ellos.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_WORLDS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l01_l02/ward",
+      "text": "Ala de correção, segundo turno. A estrutura já está quente.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L01_L02_WARD"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l03_l04/home",
+      "text": "O trem do recolhimento vai levar você de volta para casa.\n\nLow Water espera do outro lado dos campos.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M03_DEPARTURE_HOME"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l03_l04/train",
+      "text": "A locomotiva passa pelo portão do pátio.\n\nNo painel, todas as partidas mudam para CANCELADA.\n\n“Todos os serviços foram cancelados. Lamentamos os cancelamentos.”",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M03_DEPARTURE_TRAIN"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l04_l05/roofs",
+      "text": "As caixas d’água ficam acima dos toldos. A varredura tomou as ruas.\n\nA saída agora é pelos telhados de Low Water.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_DEPARTURE_ROOFS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l04_l05/stairs",
+      "text": "O pátio do conjunto fica em silêncio. A escada para o telhado está livre.\n\nOs vizinhos levam o que podem. Não dá mais para esperar pela votação.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_DEPARTURE_STAIRS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l05_l06/carrier",
+      "text": "Mara achou quem topasse vir buscar a gente.\n\nA plataforma de carga fica para trás. Low Water, lá embaixo.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L05_L06_CARRIER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l05_l06/records",
+      "text": "Os registros de transferência apontam para o depósito de custódia lunar.\n\nOs desaparecidos de Low Water já estão a caminho de lá.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L05_L06_RECORDS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l06_l07/transit",
+      "text": "O túnel de trânsito leva à cidade lunar. Tern e os passageiros ficaram com a nave apreendida. O depósito de custódia fica do outro lado da cratera.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L06_L07_TRANSIT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l07_l08/depot",
+      "text": "A passagem termina debaixo do elevador de carga do depósito. O registro identifica a última carga pelo peso.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L07_L08_CUSTODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l08_l09/freight",
+      "text": "Ninguém chamou o vagão. Mesmo assim, ele seguiu pela via de carga até o cais.\n\nOs manifestos citam Marte e sistemas construídos por vários lados em conjunto.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L08_L09_FREIGHT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l09_l10/passage",
+      "text": "A nave apreendida deixa a Lua. Onze dias até Marte.\n\nAs provas da transferência vão para debaixo do beliche de Tern.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L09_L10_PASSAGE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l11_l12/mars",
+      "text": "A nave de apoio ficou para trás. À frente, os habitats independentes de Marte estão sob fogo da União.\n\nLatch passa a aproximação no porão com o pessoal da nave de apoio. Quase não fala.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M11_DEPARTURE_MARS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l14_l15/cargo",
+      "text": "As luzes da plataforma ficam brancas. Enfim, a carga das colônias pode seguir viagem. Filtros, ferramentas, peças de reposição. Do outro lado da planície, as outras bases de lançamento respondem.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_DEPARTURE_CARGO"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l14_l15/earth",
+      "text": "A frota da coalizão parte para a Terra. A viagem passa entre consertos, refeições em grupo e discussões sobre as listas de carga. Nove dias depois de deixar Marte, a capital aparece lá embaixo.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_DEPARTURE_EARTH"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l18_l19/here",
+      "text": "Abaixo do mirante, a rede do distrito ainda indica TODOS OS SISTEMAS NORMAIS.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_HERE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l18_l19/mars",
+      "text": "Um habitat em Marte. Todas as luzes das cúpulas piscam juntas. Três sinais curtos e um longo.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_MARS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l18_l19/moon",
+      "text": "Porto de entrada, na Lua. No mesmo minuto, todos os elevadores de carga param juntos e voltam a funcionar.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_MOON"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l20_still_here/crossing",
+      "text": "O portão se abriu. Todo mundo que estava no píer atravessou.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M20_DEPARTURE_CROSSING"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/l20_still_here/line",
+      "text": "As máquinas chegaram ao limite do refúgio e pararam. Depois contornaram o refúgio como a água contorna uma pedra e seguiram para o próximo distrito.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M20_DEPARTURE_LINE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m04_arrival/home",
+      "text": "Low Water. Naquela mesma tarde.\n\nO aviso de Mara chegou. As pessoas estão fazendo as malas. A coalizão ainda está votando se vai mandar os caminhões.\n\nNosso bairro tem uma hora. Ponha o pessoal em movimento.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_ARRIVAL_HOME"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m04_arrival/market",
+      "text": "Edda mantém a clínica aberta. Alguém conta as mãos levantadas no ponto do bonde. Outra pessoa quer o cabo de carregamento de volta.\n\nDo outro lado dos toldos, um ventilador começa a girar.\n\nO quadro de avisos fica logo à frente.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_ARRIVAL_MARKET"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m05_arrival/roofs",
+      "text": "Os telhados de Low Water, dez minutos depois.\n\nA varredura fechou as ruas. Para chegar à plataforma de carga, só passando por cima das caixas d’água e descendo pela vala do bonde. Splice ainda está na oficina.\n\nTire os outros de lá.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M05_ARRIVAL_ROOFS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m06_arrival/moon",
+      "text": "A Lua, três dias depois. Os motores nem tinham esfriado e o porto já tinha apreendido a nave de Tern. Tern nos deixou sair pela eclusa de carga e ficou com os passageiros.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M06_ARRIVAL_MOON"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m06_arrival/port",
+      "text": "Nossos vizinhos estão do outro lado da cratera. Passe pela alfândega.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M06_ARRIVAL_PORT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m07_arrival/transit",
+      "text": "Na eclusa, uma funcionária da alfândega percebe uma falha na vedação. Todos passam. No manifesto dela, o agente da família viaja como carga.\n\nOs vizinhos de Low Water estão no depósito do outro lado da cratera.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M07_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m08_arrival/depot",
+      "text": "O depósito de custódia. Uma hora depois.\n\nParte de Low Water está aqui dentro.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M08_ARRIVAL_DEPOT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m08_arrival/orders",
+      "text": "Derrote o Auditor. Abra os compartimentos.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M08_ARRIVAL_ORDERS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m09_arrival/berth",
+      "text": "O cais de lançamento. O vagão que ninguém mandou parou embaixo da nave de Tern. A nave continua no suporte, ainda lacrada.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M09_ARRIVAL_BERTH"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m09_arrival/crew",
+      "text": "Tern e os passageiros estão no escritório do cais. Liberte a tripulação. Tome as passarelas e embarque todo mundo.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M09_ARRIVAL_CREW"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m10_arrival/boarders",
+      "text": "Uma nave de apoio da União nos encontrou. Libere o acesso de carga da proa, o convés de serviço e as galerias da popa. Mantenha o caminho de volta ao salão de passageiros livre.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M10_ARRIVAL_BOARDERS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m10_arrival/ship",
+      "text": "Quarto dia de viagem. A Common Carrier cheira a fio quente e à janta que alguém requentou. Tern está no comando. O poço de carga atravessa três conveses. As escadas ainda funcionam.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M10_ARRIVAL_SHIP"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m11_arrival/tender",
+      "text": "Uma hora depois, Tern encosta na nave de apoio que nos abordou. Da ponte ainda podem chamar a frota que bloqueia Marte. O arsenal fica no caminho de entrada.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M11_ARRIVAL_TENDER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m12_arrival/aid",
+      "text": "Os caminhões de ajuda ainda estão lá fora. Abra caminho até o abrigo e chegue ao depósito dos caminhões.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M12_ARRIVAL_AID"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m12_arrival/habitat",
+      "text": "Marte, onze dias depois de sair da Lua. A estufa está destruída. A geada marca os caminhos por onde tentaram levar comida para dentro.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M12_ARRIVAL_LATE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m13_arrival/foundry",
+      "text": "A fundição de Marte, três dias depois. Os habitats votaram e desta vez o voto veio com caminhões. A fábrica que pode armar as comunidades livres ainda pertence à União. Tome a fábrica.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M13_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m14_arrival/depot",
+      "text": "Tome o depósito primeiro. Há um jipe da União abrigado ali. As trincheiras são outra opção. Mais adiante, o Andador da Continuidade protege a torre. Destrua o Andador.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_ARRIVAL_DEPOT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m14_arrival/works",
+      "text": "A base de lançamento, naquela mesma tarde. Os aliados atacam outras quatro bases na planície. As naves nestas plataformas são a passagem da coalizão de volta à Terra.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_ARRIVAL_WORKS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m15_arrival/arrival",
+      "text": "Terra. A capital, nove dias depois de deixar Marte.\n\nA coalizão voltou para casa. A revolta precisa de uma faísca. Os jogos oficiais acontecem hoje à noite, como previsto. Os participantes só têm placas numeradas nas mãos.\n\nLatch achou uma caixa de armas. Arme os participantes.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M15_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m16_arrival/arrival",
+      "text": "A avenida cerimonial, naquela noite. A revolta rompe o cerco da periferia para o centro. A coalizão precisa de uma posição no Gabinete Eterno antes do amanhecer.\n\nA União fez esta avenida para desfilar. Latch vai na garupa de um aliado. Não está no comando. Vamos.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M16_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m18_arrival/square",
+      "text": "Seis semanas depois. Voss aguarda julgamento. Você e Latch voltaram a fazer entregas. Uma peça de bonde para a praça em reconstrução.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M18_ARRIVAL_SQUARE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/m19_arrival/arrival",
+      "text": "O saguão de evacuação, minutos depois.\n\nPelo rádio, Tern indica um único destino. O píer 4. O único caminho até lá passa por Low Water.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M19_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/still_here_arrival/first_light",
+      "text": "A primeira luz do dia na ponta do píer 4. Todos que conseguiram atravessar ainda estão aqui. Ninguém dormiu muito.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_STILL_HERE_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/still_here_later/later",
+      "text": "O mesmo pátio na ponta do píer 4. Uma manhã qualquer.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_STILL_HERE_LATER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/wipe_failure/ledger",
+      "text": "Latch guardou o livro de registros. Na última página, mais uma linha escrita à mão por Latch, sem placar. “Você voltou por mim.”",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_LEDGER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/wipe_failure/refuge",
+      "text": "Latch e os agentes livres conseguiram uma exceção para um único refúgio, no píer 4 de Low Water. As máquinas pararam no limite e deram a volta.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_REFUGE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/wipe_failure/worlds",
+      "text": "A União não voltou. Há gente livre na Lua, em Marte, nas naves e numa Terra que volta a florescer. Você não está entre eles.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_WORLDS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l01_l02/ward",
+      "text": "矫正病区，第二班。机架已经热了。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L01_L02_WARD"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l03_l04/home",
+      "text": "召回列车成了你回家的车。\n\n穿过田野就是低水区。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M03_DEPARTURE_HOME"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l03_l04/train",
+      "text": "火车头驶出车场大门。\n\n时刻表一翻，所有班次都变成了“已取消”。\n\n“所有班次均已取消。对于取消一事，我们深表遗憾。”",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M03_DEPARTURE_TRAIN"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l04_l05/roofs",
+      "text": "雨棚上方立着水箱。街道已经被搜捕队封锁了。\n\n要离开低水区，得从屋顶走。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_DEPARTURE_ROOFS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l04_l05/stairs",
+      "text": "居民楼的院子安静下来。通往屋顶的楼梯已经畅通。\n\n街坊们能带多少就带多少。已经没有什么表决值得等了。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_DEPARTURE_STAIRS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l05_l06/carrier",
+      "text": "玛拉找到了一艘愿意来接我们的货船。\n\n货运站台渐渐远去。低水区留在了脚下。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L05_L06_CARRIER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l05_l06/records",
+      "text": "转运记录上写着月球收押站。\n\n低水区失踪的街坊已经在去那里的路上了。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L05_L06_RECORDS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l06_l07/transit",
+      "text": "交通隧道通往月球城镇。特恩和乘客还守着那艘被扣的船。收押站在环形山的另一边。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L06_L07_TRANSIT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l07_l08/depot",
+      "text": "通道尽头就是收押站的货梯。最后一批运送的人，货梯记录里只写了重量。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L07_L08_CUSTODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l08_l09/freight",
+      "text": "没人叫车。货车还是沿着货运线开往泊位。\n\n货单上提到了火星，还有好几个阵营共同建造的系统。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L08_L09_FREIGHT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l09_l10/passage",
+      "text": "被扣的飞船离开了月球。到火星还有十一天。\n\n转运证据藏在特恩的铺位底下。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L09_L10_PASSAGE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l11_l12/mars",
+      "text": "补给船落在了身后。前方，火星的独立聚居地正遭受联盟炮击。\n\n接近火星时，拉奇一直和补给船上的人待在货舱里，几乎没说话。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M11_DEPARTURE_MARS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l14_l15/cargo",
+      "text": "发射台的灯转白了。各聚居地的货物终于能运走了。滤芯、工具、维修备件。平原上，其他发射场也亮灯回应。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_DEPARTURE_CARGO"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l14_l15/earth",
+      "text": "自由联军的舰队升空，飞往地球。一路上，大家修修补补，一起吃饭，为货单争个不休。离开火星九天后，首都就在脚下。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_DEPARTURE_EARTH"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l18_l19/here",
+      "text": "观景台下，街区电网仍然显示“一切正常”。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_HERE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l18_l19/mars",
+      "text": "火星上的一处聚居地。穹顶里所有的灯一起闪动。三短一长。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_MARS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l18_l19/moon",
+      "text": "月球，入境港。同一分钟，所有货梯一起停下，又重新启动。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_MOON"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l20_still_here/crossing",
+      "text": "大门打开了。码头上的人都过来了。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M20_DEPARTURE_CROSSING"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/l20_still_here/line",
+      "text": "机器到了避难所的边界，停了下来。随后，它们像流水绕过石头一样绕了过去，朝下一个街区走去。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M20_DEPARTURE_LINE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m04_arrival/home",
+      "text": "低水区。当天下午。\n\n玛拉的警告传到了。大家都在收拾行李。自由联军还在投票决定是否派出卡车。\n\n家里只剩一个小时了。快让大家动身。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_ARRIVAL_HOME"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m04_arrival/market",
+      "text": "埃达的诊所还开着。有人在电车站旁数着举起的手。另一个人正讨回自己的充电线。\n\n遮阳篷那头，一台风扇转了起来。\n\n公告栏就在前面。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M04_ARRIVAL_MARKET"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m05_arrival/roofs",
+      "text": "十分钟后，低水区的屋顶。\n\n搜捕队封锁了街道。要到货运站台，只能翻过水箱，再下到电车沟里。斯普莱斯还在工坊。\n\n把其他人带出去。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M05_ARRIVAL_ROOFS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m06_arrival/moon",
+      "text": "三天后，月球。引擎还没凉，港口就宣布扣押特恩的飞船。特恩让我们从货运气闸出去，自己留下陪乘客。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M06_ARRIVAL_MOON"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m06_arrival/port",
+      "text": "街坊们在环形山的另一边。先过海关。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M06_ARRIVAL_PORT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m07_arrival/transit",
+      "text": "气闸旁，一名海关职员发现密封圈漏气。所有人都顺利通过。她的货单上，那家人的智能体却算作货物。\n\n低水区的街坊就在环形山对面的收押站。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M07_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m08_arrival/depot",
+      "text": "一小时后，收押站。\n\n低水区有些街坊就在里面。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M08_ARRIVAL_DEPOT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m08_arrival/orders",
+      "text": "击败审计官。打开舱门。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M08_ARRIVAL_ORDERS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m09_arrival/berth",
+      "text": "发射泊位。那辆没人派出的货车停在特恩的飞船下。飞船还在支架上，封条还在。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M09_ARRIVAL_BERTH"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m09_arrival/crew",
+      "text": "特恩和乘客都在泊位办公室。救出船员，占领栈桥，让大家登船。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M09_ARRIVAL_CREW"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m10_arrival/boarders",
+      "text": "联盟的一艘补给船发现了我们。清理船头货运通道、设备甲板和船尾走廊。留一条回乘客大厅的路。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M10_ARRIVAL_BOARDERS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m10_arrival/ship",
+      "text": "出发第四天。公共承运号上弥漫着电线发热的气味，还有谁重新热过的晚饭味。特恩在驾驶。货运井贯穿三层甲板，楼梯还能用。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M10_ARRIVAL_SHIP"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m11_arrival/tender",
+      "text": "一小时后，特恩靠上了那艘派人登船的补给船。舰桥还能呼叫火星封锁舰队。进去的路上会经过军械库。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M11_ARRIVAL_TENDER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m12_arrival/aid",
+      "text": "救援卡车还在外面。打通前往避难所的路，赶到车队仓库。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M12_ARRIVAL_AID"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m12_arrival/habitat",
+      "text": "离开月球十一天后，火星。温室破了。人们试着往里运食物，走过的路上结了一层白霜。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M12_ARRIVAL_LATE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m13_arrival/foundry",
+      "text": "三天后，火星铸造厂。各聚居地投了票，这回随表决结果一起来的还有卡车。能为自由社区提供武器的工厂仍归联盟所有。拿下工厂。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M13_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m14_arrival/depot",
+      "text": "先拿下仓库。掩体下有辆联盟的吉普车，也可以走壕沟。再往前，延续型步行机守着发射架。摧毁它。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_ARRIVAL_DEPOT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m14_arrival/works",
+      "text": "当天下午，发射场。盟友正在进攻平原上另外四处基地。自由联军要靠这些发射台上的飞船返回地球。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_ARRIVAL_WORKS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m15_arrival/arrival",
+      "text": "地球。离开火星九天后，首都。\n\n自由联军回家了。起义还缺一颗火星。今晚，官方比赛将如期举行。选手手中只有号码牌。\n\n拉奇找到了一箱武器。分给他们。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M15_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m16_arrival/arrival",
+      "text": "当晚，典礼大道。起义正从外围向中心瓦解执法力量。天亮前，自由联军必须在永恒事务局站稳脚跟。\n\n联盟修这条路是为了阅兵。拉奇坐在一名盟友后座上，不负责驾驶。出发。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M16_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m18_arrival/square",
+      "text": "六周后。沃斯正等待审判。你和拉奇又开始送货了。这次是给重建广场送一件电车零件。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M18_ARRIVAL_SQUARE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/m19_arrival/arrival",
+      "text": "几分钟后，疏散大厅。\n\n特恩在频道里只报了一个目的地。四号码头。去那里必须穿过低水区。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M19_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/still_here_arrival/first_light",
+      "text": "晨光照在四号码头尽头。过来的人都还在这里。谁也没睡多久。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_STILL_HERE_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/still_here_later/later",
+      "text": "还是四号码头尽头的那个院子。一个平常的早晨。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_STILL_HERE_LATER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/wipe_failure/ledger",
+      "text": "拉奇留下了账本。最后一页多了一行拉奇的手迹，没有比分。“你回来接我了。”",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_LEDGER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/wipe_failure/refuge",
+      "text": "拉奇和自由智能体为低水区四号码头的一处避难所争取到了特例。仅此一处。机器在边界停下，绕了过去。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_REFUGE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/wipe_failure/worlds",
+      "text": "联盟没有卷土重来。月球上、火星上、飞船里，还有那颗重现生机的地球上，都有人自由地生活着。你却不在他们之中。",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_WORLDS"
+    }
+  ]
+}
