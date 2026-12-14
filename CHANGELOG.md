@@ -8,6 +8,9 @@ Release history, newest first. Planned work stays in
 
 - Meet the Kneeler two doors down from the Ascender in Still Here. His worn violet coat and lined face set him apart from the crowd.
 - Recognize Mara by her repaired rust jacket and folded route case at first light and again at the tram years later.
+- Watch a slow drip become a working fountain at Pier 4. The sound fades as you leave the basin.
+- Set Blood and Oil separately to Off, Medium or High in Accessibility. Both default to Medium. An invalid or older toggle value leaves that effect off.
+- Choose Benchmark > Auto settings (measure and save) to set graphics defaults for this computer. Your pinned choices and content settings stay in place.
 
 ## v0.99.42 - 2026-12-14
 

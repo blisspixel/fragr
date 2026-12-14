@@ -314,7 +314,10 @@ func _settings_round_trip() -> void:
 	_check((draft.get_value("video", "pinned") as Array).is_empty() and draft.get_value("video", "quality") == RenderQuality.HIGH and draft.get_value("video", "render_scale") == 125, "Reset to auto clears pins and restores the tune's choice")
 	draft.set_value("video", "pinned", ["quality"])
 	draft.set_value("video", "quality", RenderQuality.LOW)
+	draft.set_value("accessibility", "blood", 0)
+	draft.set_value("accessibility", "oil", 2)
 	AutoTune.apply_record(draft, record)
+	_check(not draft.blood() and draft.oil_level() == 2, "measured video choices preserve content preferences")
 	_check(draft.get_value("video", "quality") == RenderQuality.LOW and draft.get_value("video", "render_scale") == 125, "a tune never moves a pinned option")
 
 func _deck_and_power() -> void:

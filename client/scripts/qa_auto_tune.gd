@@ -59,6 +59,8 @@ func _run() -> void:
 	var preferences: LocalExceptionSettings = LocalExceptionSettings.new(settings_path)
 	preferences.set_value("video", "display_mode", 0)
 	preferences.set_value("audio", "master", 0.0)
+	preferences.set_value("accessibility", "blood", 0)
+	preferences.set_value("accessibility", "oil", 2)
 	preferences.save_to_disk()
 	root.mode = Window.MODE_WINDOWED
 	root.size = Vector2i(1920, 1080)
@@ -111,6 +113,9 @@ func _run() -> void:
 		var saved: LocalExceptionSettings = LocalExceptionSettings.new(settings_path)
 		saved.load_from_disk()
 		_check((saved.get_value("video", "tune") as Dictionary).get("source") == "measured", "the choice is saved")
+		var choice: Dictionary = saved.get_value("video", "tune")
+		_check(saved.get_value("video", "quality") == choice.get("tier") and saved.get_value("video", "render_scale") == choice.get("render_scale"), "the saved graphics defaults match the measured recommendation")
+		_check(not saved.blood() and saved.oil_level() == 2, "the run preserves both content settings")
 		await _shot("03-result-card.png")
 		print("qa_auto_tune result:\n  ", "\n  ".join(PackedStringArray(report["auto_tune"]["lines"])))
 		for row: Variant in report["auto_tune"]["result"]["candidates"]:

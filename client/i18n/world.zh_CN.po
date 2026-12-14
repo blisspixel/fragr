@@ -1967,7 +1967,7 @@ msgid "BENCH_STOP_SERVER_FIRST"
 msgstr "进行性能测试前请先停止本应用内启动的服务器。"
 
 msgid "BENCH_BTN_AUTO"
-msgstr "自动画质"
+msgstr "自动设置（测量并保存）"
 
 msgid "BENCH_BTN_RUN_CURRENT"
 msgstr "测试当前画质（{current}）"

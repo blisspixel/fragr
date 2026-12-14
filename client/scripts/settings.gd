@@ -112,9 +112,10 @@ const DEFAULTS: Dictionary = {
 		"hud_scale": 100,       # 75 to 150 percent
 		"text_size": 0,         # 0 Standard, 1 Large
 		"team_colours": 0,      # 0 Standard, 1 High contrast, 2 Colour blind (red-green)
-		# Human bodies bleed when hit. Off shows a neutral dust puff and a
-		# bone damage edge instead; machines still spark and leak oil.
-		"blood": true,
+		# Independent levels. Off keeps neutral lint and dry sparks.
+		# 0 Off, 1 Medium, 2 High.
+		"blood": 1,
+		"oil": 1,
 	},
 	# The desktop host's rotation (Multiplayer > Run a match): whether a
 	# free-for-all, team or flag match moves map with a podium vote, and the
@@ -262,6 +263,10 @@ func set_value(section: String, key: String, value: Variant) -> void:
 		value = clean_pinned(value)
 	elif path == "video/tune":
 		value = AutoTune.clean_record(value)
+	elif path in ["accessibility/blood", "accessibility/oil"]:
+		# Unknown content preferences fail closed.
+		if not value is int or value not in [0, 1, 2]:
+			value = 0
 	elif path in ["video/upscaling", "video/show_fps", "controls/aim_assist", "controls/scope_mode", "accessibility/screen_flashes", "audio/announcer"]:
 		if not value is int or value not in [0, 1, 2]:
 			value = fallback
@@ -610,4 +615,10 @@ func team_colours() -> int:
 
 ## Presentation only: whether a struck human body shows blood.
 func blood() -> bool:
-	return bool(get_value("accessibility", "blood"))
+	return blood_level() > 0
+
+func blood_level() -> int:
+	return int(get_value("accessibility", "blood"))
+
+func oil_level() -> int:
+	return int(get_value("accessibility", "oil"))

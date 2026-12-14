@@ -81,7 +81,8 @@ class Effect:
 ## Unset or unknown fighters read as flesh.
 var fighter_surface: Callable = Callable()
 ## The player's Blood setting; off, a human body hit shows a dust puff.
-var blood: bool = true
+var blood_level: int = 1
+var oil_level: int = 1
 ## The screen point of the first-person gun's drawn muzzle, or Vector2.INF;
 ## set by the match. Unset, a fixed point low and centre stands in.
 var first_person_muzzle: Callable = Callable()
@@ -143,7 +144,7 @@ func ingest(tick: int, results: Array) -> void:
 func _classify(effect: Effect) -> void:
 	if effect.kind == "fighter":
 		var surface: Variant = fighter_surface.call(effect.target) if fighter_surface.is_valid() else ShotVfx.FLESH
-		effect.surface = ShotVfx.fighter_class(surface, blood)
+		effect.surface = ShotVfx.fighter_class(surface, blood_level > 0)
 	elif effect.kind == "solid":
 		effect.surface = decals.surface_at(effect.end, effect.normal) if decals != null else ShotVfx.CONCRETE
 		if decals != null:
@@ -340,7 +341,7 @@ func _draw_debris(effect: Effect) -> void:
 	var normal: Vector3 = effect.normal
 	var tangent: Vector3 = normal.cross(Vector3.UP if absf(normal.y) < 0.9 else Vector3.RIGHT).normalized()
 	var bitangent: Vector3 = normal.cross(tangent)
-	var row: String = ShotVfx.impact_row(effect.weapon, effect.kind, effect.surface)
+	var row: String = _impact_row(effect)
 	var tint: Color = TRACER_TINT
 	var count: int = 4
 	var speed: float = 1.8
@@ -355,6 +356,7 @@ func _draw_debris(effect: Effect) -> void:
 			speed = 1.4
 		"flesh":
 			tint = Color("6e1218")
+			count = 7 if blood_level == 2 else 4
 			size = 0.1
 			speed = 1.2
 		"fabric":
@@ -372,6 +374,11 @@ func _draw_debris(effect: Effect) -> void:
 		count = 8
 		speed = 3.0
 		size = 0.09
+	if row == ShotVfx.SYNTHETIC and oil_level == 2 and effect.zone != ShotZone.PLATE:
+		for i: int in range(3):
+			var motion: Vector3 = normal * 0.85 + tangent * (i - 1) + bitangent * 0.5
+			var point: Vector3 = effect.end + motion * effect.age + Vector3.DOWN * 4.9 * effect.age * effect.age
+			_segment(point, point + motion * 0.085, 0.017, Color("352e28"))
 	size *= 1.0 - effect.age / LIFETIME
 	var centre: Vector3 = effect.end + normal * 0.025
 	for i in range(count):
@@ -587,8 +594,10 @@ func _local_depth(vertex: Vector3) -> float:
 func _draw_impact_sprite(effect: Effect) -> void:
 	if effect.kind == "range" or effect.age >= LIFETIME:
 		return
-	var row: String = ShotVfx.impact_row(effect.weapon, effect.kind, effect.surface)
+	var row: String = _impact_row(effect)
 	var half: float = ShotVfx.IMPACT_METRES[row] * 0.5
+	if (row == ShotVfx.FLESH and blood_level == 2) or (row == ShotVfx.SYNTHETIC and oil_level == 2):
+		half *= 1.2
 	var centre: Vector3 = effect.end + effect.normal * IMPACT_STANDOFF
 	var right: Vector3
 	var up: Vector3
@@ -622,3 +631,12 @@ func _draw_impact_sprite(effect: Effect) -> void:
 ## Impact sprites drawn by the last rebuild.
 func impact_count() -> int:
 	return _impact_quads
+
+## Recheck active impacts when the player turns either effect off.
+func _impact_row(effect: Effect) -> String:
+	var row: String = ShotVfx.impact_row(effect.weapon, effect.kind, effect.surface)
+	if row == ShotVfx.SYNTHETIC and oil_level == 0:
+		return ShotVfx.METAL
+	if row == ShotVfx.FLESH and blood_level == 0:
+		return ShotVfx.FABRIC
+	return row

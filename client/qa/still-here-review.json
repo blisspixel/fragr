@@ -20,6 +20,8 @@
   {"name": "16_vote_at_the_tram", "camera": "first_person", "look_at": [12, 1.5, 10], "settle_seconds": 1.6},
   {"name": "16b_mara_at_the_vote", "camera": "overview", "camera_position": [13.2, 1.25, 9.9], "camera_look_at": [11.4, 0.94, 8.4], "settle_seconds": 0.8},
   {"name": "17_court_overview_later", "camera": "overview", "camera_position": [-24, 9, 9], "camera_look_at": [4, 0, -2], "settle_seconds": 0.8},
+  {"name": "17b_restored_fountain", "camera": "overview", "camera_position": [-10.6, 1.45, 6.1], "camera_look_at": [-12, 0.78, 3.5], "settle_seconds": 0.8},
+  {"name": "17c_fountain_flow", "camera": "overview", "camera_position": [-10.6, 1.45, 6.1], "camera_look_at": [-12, 0.78, 3.5], "settle_seconds": 0.11},
   {"name": "18_breakfast_table", "walk_to": [[6, 0, 3], [-3.8, 0, -2.4]], "camera": "first_person", "look_at": [-3.5, 0.8, -6.2], "settle_seconds": 1.6},
   {"name": "19_still_looking", "walk_to": [[1.0, 0, -3.5], [1.0, 0, -9.5], [-5.0, 0, -10.2]], "camera": "first_person", "look_at": [-6, 1.6, -14], "settle_seconds": 1.0},
   {"name": "20_the_recall_family_door", "walk_to": [[-10.6, 0, -9.0]], "camera": "first_person", "look_at": [-12.6, 1.6, -13.9], "settle_seconds": 1.0},

@@ -145,7 +145,9 @@ func show_page(page: String, focus_control: String = "", keep_scroll: bool = fal
 			_option(tr("SETTINGS_TEAM_COLOURS"), "accessibility", "team_colours",
 				[tr("SETTINGS_TEAM_STANDARD"), tr("SETTINGS_TEAM_HIGH_CONTRAST"), tr("SETTINGS_TEAM_COLOUR_BLIND")],
 				[LocalExceptionSettings.TEAM_STANDARD, LocalExceptionSettings.TEAM_HIGH_CONTRAST, LocalExceptionSettings.TEAM_COLOUR_BLIND])
-			_toggle(tr("SETTINGS_BLOOD"), "accessibility", "blood")
+			var levels: Array[String] = [tr("LOOK_OFF"), tr("SETTINGS_QUALITY_MEDIUM"), tr("SETTINGS_QUALITY_HIGH")]
+			_option(tr("SETTINGS_BLOOD"), "accessibility", "blood", levels, [0, 1, 2])
+			_option(tr("SETTINGS_OIL"), "accessibility", "oil", levels, [0, 1, 2])
 			_update_accessibility_note()
 		"AUDIO":
 			_slider(tr("SETTINGS_MASTER"), "audio", "master", 0.0, 1.0, 0.05)

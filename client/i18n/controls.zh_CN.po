@@ -418,6 +418,9 @@ msgstr "红绿色弱友好"
 msgid "SETTINGS_ACCESSIBILITY_NOTE"
 msgstr "屏幕闪烁限制边缘闪光（减弱模式每秒最多 3 次，关闭则不闪）。减少动态关闭装饰性晃动。HUD 缩放与字号会自动重排。阵营配色：高对比度增强区分；红绿色弱模式保留联盟红色并将自由方改为蓝色。关闭血液会将命中效果改为尘雾，文书上仍登记为计划外退役。"
 
+msgid "SETTINGS_OIL"
+msgstr "机油效果"
+
 msgid "SETTINGS_BLOOD"
 msgstr "血液效果"
 

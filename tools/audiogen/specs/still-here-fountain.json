@@ -1,0 +1,16 @@
+{
+  "out_dir": "client/assets/story",
+  "items": [
+    {
+      "kind": "sfx",
+      "name": "ambience/refuge_fountain",
+      "title": "The pumps at Pier 4",
+      "model": "eleven_text_to_sound_v3",
+      "seconds": 14,
+      "loop": true,
+      "format": "pcm_24000",
+      "influence": 0.7,
+      "prompt": "Close isolated recording of two narrow steady streams falling a metre into a shallow outdoor stone drinking fountain. Fine, bright splashing over a low irregular burble, little droplets hitting the sides. Gentle continuous flow with a clean seamless loop. No voices, music, birds, wind, mechanical hum, indoor echoes or background activity."
+    }
+  ]
+}

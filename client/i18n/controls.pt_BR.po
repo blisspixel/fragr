@@ -418,6 +418,9 @@ msgstr "DALTONISMO VERMELHO-VERDE"
 msgid "SETTINGS_ACCESSIBILITY_NOTE"
 msgstr "Clarões limitam os alertas nas bordas (máx. 3/s em Reduzidos, nenhum em Desligados). Movimento reduzido tira tremores e balanço decorativos. Escala e texto ajustam o HUD. Cores de equipe: Alto contraste reforça lados; Daltonismo mantém a União vermelha e muda o lado livre para azul. Sangue Não troca impactos humanos por poeira. A papelada segue dizendo baixa não programada."
 
+msgid "SETTINGS_OIL"
+msgstr "ÓLEO"
+
 msgid "SETTINGS_BLOOD"
 msgstr "SANGUE"
 

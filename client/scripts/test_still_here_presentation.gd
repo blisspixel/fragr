@@ -67,6 +67,9 @@ func _run() -> void:
 	for index: int in first["epilogue"]["later_only"]:
 		_check(index in hidden, "a later-only solid is not drawn in the first light: %d" % index)
 	var spoken: Array[String] = []
+	_check(refuge_view._water_pixels.instance_count == 1 and refuge_view._fountain_sound == null, "a lone drip falls in the quiet court")
+	refuge_view._flow(1.45)
+	_check(StillHereRefuge._drip(1.45).origin.y < 0.3, "the drop falls to the wet patch")
 	_check(refuge_view.caption != null, "the presenter owns a speaker caption")
 	refuge_view.caption.line_said.connect(func(text: String) -> void: spoken.append(text))
 
@@ -161,6 +164,13 @@ func _run() -> void:
 	_check_mara(refuge_view)
 	await process_frame
 	var bicycles: Array[Node3D] = _bicycles(refuge_view)
+	var fountain: AudioStreamPlayer3D = refuge_view._fountain_sound
+	_check(fountain != null and fountain.playing and fountain.bus == &"Effects" and fountain.max_distance == 9.0 and (fountain.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, "the working pumps have a local loop")
+	_check(refuge_view._water_pixels.instance_count == 40, "the two jets and splashes share a bounded batch")
+	refuge_view._flow(0.2)
+	for jet: int in [0, 1]:
+		var point: Vector3 = StillHereRefuge._jet(0.2, jet, 0).origin
+		_check(absf(point.x) > 0.5 and absf(point.x) < 0.6 and point.y > 0.5 and point.y < 0.6, "water clears the post and falls inside the basin")
 	_check(bicycles.size() == 2, "two bicycles stand in the years-later court")
 	if bicycles.size() == 2:
 		var anchors: Array[Vector3] = [bicycles[0].position, bicycles[1].position]
@@ -335,6 +345,7 @@ func _run() -> void:
 	_check(TranslationServer.translate("STILL_HERE_NAME_LATCH") in "\n".join(last), "Latch in either ending")
 	var other: StillHereCoda = StillHereCoda.new()
 	refuge_view.clear_map()
+	_check(not is_instance_valid(fountain) or not fountain.playing, "clearing the court retires the fountain loop")
 	refuge_view.configure_map(later_info)
 	refuge_view.show_fragment(true)
 	chime = refuge_view.find_child("HarbourChime", true, false) as AudioStreamPlayer3D

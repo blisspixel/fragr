@@ -26,6 +26,8 @@ The four-language opening, distinct Ascender and multiplayer advisory shipped
 in v0.99.41. The first campaign translation pass now covers all 54 recorded
 narration beats. Character dialogue and the remaining UI still have gaps.
 The Kneeler and Mara now have their own faces and work clothes at Pier 4.
+The same standpipe that drips at first light feeds two working jets years later.
+Benchmark can measure and save graphics defaults while Blood and Oil stay independent.
 
 - **Desktop builds.** The v0.99.40 wave adds campaign narration, ending illustrations and reconnect fixes. See the [changelog](../CHANGELOG.md). [Latest downloads and checksums](https://github.com/blisspixel/fragr/releases/latest) cover Windows, Linux and macOS. The v0.99.35 benchmark changes keep controller focus on the first-launch prompt, confirm the tier the game selects and avoid calculating a full benchmark report during play. Real Windows controller play and RTX 4090 measurements are open in [the hardware playtest](https://github.com/blisspixel/fragr/issues/472). The v0.99.36 Level 8 intake camera is the first prop from the [v2 model pipeline](plans/meshy-pipeline.md). The [desktop guide](DESKTOP.md) covers verifying the release build provenance. See the [changelog](../CHANGELOG.md) for release history. Gameplay contract 70 requires matching builds.
 - **Campaign.** Levels 1 to 20 are connected development missions with mission-entry saves (one current save schema, no migration), finite ammunition and three continues per episode; surviving Level 20 records the campaign's survival, which opens the Still Here epilogue (capability 57) from the menu, and a run exhausted in levels 18 to 20 gets its own ending and credits. Level 1, Recall Notice, is dressed as the golden slice (#461). Level 19, Planned Works (#465), adds the jetpack and the Paver; Level 20, Local Exception (#466), adds the Surveyor; both machines carry final Inheritance models from wave 11. Level 5 teaches the grenade on its lone Heavy: one cook and one lob after the participant steps out of sight (#556). Art, pacing and fresh-player review are open on every level.
@@ -62,6 +64,13 @@ wait except for needed references and continuity repairs. Check live balances be
 batch, reserve each operation once and reconcile actual usage under
 [AGENTS.md](../AGENTS.md). Keep uncertain holds. Save the approved inputs,
 provenance and usable outputs locally before access ends.
+
+Prioritize effects that clarify the action at play distance. Review the hero
+map and Recall Notice first. Pair the six #548 cues with their visible events,
+check impacts against dark and bright surfaces and inspect the result with
+Blood and Oil off. Keep the same timing, silhouettes and colour meanings on
+Potato and Ultra. Compare Compatibility and Forward+ motion before spending
+on replacement art. Check actual frame pacing on target hardware under #472.
 
 Apply [the continuity guide](ART_STORY_BIBLE.md#from-the-reading-light-to-pier-4)
 before commissioning each batch. Match the proposed cast member, location,
