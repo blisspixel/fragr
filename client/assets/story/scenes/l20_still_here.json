@@ -5,7 +5,7 @@
   "skip_key": "STORY_SKIP_SCENE",
   "music": {"path": "res://assets/audio/score/cue-l20/a.mp3", "volume_db": -12.0},
   "shots": [
-    {"id": "LINE", "caption_key": "STORY_M20_DEPARTURE_LINE", "timing": "reader", "hold": 1},
-    {"id": "CROSSING", "caption_key": "STORY_M20_DEPARTURE_CROSSING", "timing": "reader", "hold": 1}
+    {"id": "LINE", "caption_key": "STORY_M20_DEPARTURE_LINE", "narration": "res://assets/story/voice/{locale}/l20_still_here/line.mp3", "timing": "narration", "hold": 1},
+    {"id": "CROSSING", "caption_key": "STORY_M20_DEPARTURE_CROSSING", "narration": "res://assets/story/voice/{locale}/l20_still_here/crossing.mp3", "timing": "narration", "hold": 1}
   ]
 }

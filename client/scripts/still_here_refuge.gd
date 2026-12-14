@@ -373,10 +373,11 @@ func _build_shared() -> void:
 				_shape.block(_static, "BenchLeg", Vector3(0.08, 0.42, 0.34), dark_wood, at + Vector3(x, -0.02, 0))
 	if _has("empty_chair"):
 		var at: Vector3 = _center("empty_chair")
-		_shape.block(_static, "EmptyChairSeat", Vector3(0.5, 0.05, 0.5), wood, at + Vector3(0, 0.02, 0))
-		_shape.block(_static, "EmptyChairBack", Vector3(0.05, 0.5, 0.5), wood, at + Vector3(0.24, 0.3, 0))
-		for leg: Vector2 in [Vector2(-0.2, -0.2), Vector2(0.2, -0.2), Vector2(-0.2, 0.2), Vector2(0.2, 0.2)]:
-			_shape.block(_static, "EmptyChairLeg", Vector3(0.05, 0.45, 0.05), wood, at + Vector3(leg.x, -0.22, leg.y))
+		var chair: Node3D = preload("res://assets/models/campaign/refuge_chair.glb").instantiate()
+		chair.name = "EmptyChair"
+		chair.position = at - Vector3.UP * 0.45
+		chair.rotation.y = -PI / 2.0
+		_static.add_child(chair)
 		# Years on someone still sets a cup at it every morning.
 		if later:
 			_mug(at + Vector3(-0.9, 0.36, 0.0), _material(Color("e2d8b9")))

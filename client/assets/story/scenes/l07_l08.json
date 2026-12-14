@@ -12,8 +12,8 @@
         "kind": "pan_right",
         "amount": 0.08
       },
-      "timing": "reader",
-      "hold": 2.0
+      "narration": "res://assets/story/voice/{locale}/l07_l08/depot.mp3", "timing": "narration",
+      "hold": 1.0
     }
   ]
 }

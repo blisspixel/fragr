@@ -7,7 +7,7 @@
     {
       "id": "MARS",
       "caption_key": "STORY_M11_DEPARTURE_MARS",
-      "timing": "reader",
+      "narration": "res://assets/story/voice/{locale}/l11_l12/mars.mp3", "timing": "narration",
       "hold": 1
     }
   ]

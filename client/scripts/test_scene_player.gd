@@ -74,6 +74,7 @@ func _start(manifest: Dictionary) -> ScenePlayer:
 func _run() -> void:
 	root.size = Vector2i(1280, 720)
 	await _fallback()
+	await _ending_pages()
 	await _still_and_narration()
 	await _reduced_motion()
 	await _muted_narration()
@@ -86,7 +87,28 @@ func _run() -> void:
 		print("test_scene_player: PASS text fallback, stills, narration timing, captions, skip, replay, input and departure")
 	quit(0 if failures == 0 else 1)
 
-## Missing pictures and clips leave a complete reader-paced text page.
+func _ending_pages() -> void:
+	var arrival: String = StoryScene.BEFORE_MISSION[MissionState.STILL_HERE_ID]
+	for scene_id: String in [arrival, StoryScene.STILL_HERE_LATER, StoryScene.WIPE_FAILURE]:
+		var player: ScenePlayer = await _start(StoryScene.load_scene(scene_id))
+		var ending: bool = scene_id == StoryScene.WIPE_FAILURE
+		if ending:
+			_expect(player._music != null and player._music.playing, "the exhaustion pages own their score")
+		for shot: Dictionary in player.shots():
+			_expect(player._still.texture != null and player._still.texture.resource_path == shot["image"], "ending illustration matches " + shot["id"])
+			_expect(player._narration.playing and player._narration.stream.resource_path == StoryScene.narration_path(shot), "ending narration matches " + shot["id"])
+			if scene_id == arrival:
+				_expect(player._panel.get_global_rect().end.x <= player._still_frame.size.x * 0.8, "the caption leaves the pier watch visible")
+			if scene_id == StoryScene.STILL_HERE_LATER:
+				_expect(player._scroll.custom_minimum_size.y < 236.0, "a short caption leaves room for the courtyard")
+			await _capture(scene_id + "_" + str(shot["id"]))
+			player.advance()
+			await process_frame
+		_expect(completions == 1 and not player._narration.playing, "the last page releases the voice")
+		if ending:
+			_expect(player._music != null and not player._music.playing, "the score stops before the coda")
+		player.free()
+
 func _reduced_motion() -> void:
 	var prefs: LocalExceptionSettings = LocalExceptionSettings.new(settings_path)
 	prefs.set_value("accessibility", "reduced_motion", true)
@@ -115,8 +137,12 @@ func _reduced_motion() -> void:
 	await process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
 
+## Missing pictures and clips leave a complete reader-paced text page.
 func _fallback() -> void:
-	var player: ScenePlayer = await _start(StoryScene.load_scene("l01_l02"))
+	var fallback: Dictionary = StoryScene.load_scene("l01_l02")
+	for shot: Dictionary in fallback["shots"]:
+		shot["narration"] = "res://assets/story/voice/{locale}/missing.mp3"
+	var player: ScenePlayer = await _start(fallback)
 	_expect(not player._still_frame.visible and player._still.texture == null, "missing still falls back to the text page")
 	_expect(player._panel.custom_minimum_size == Vector2(1180, 760), "text page keeps the opening's panel")
 	_expect(not player._voiced and player._narration.stream == null, "missing narration leaves no clip")

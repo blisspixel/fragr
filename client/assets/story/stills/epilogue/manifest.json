@@ -57,6 +57,121 @@
         "reduce_height": 360,
         "trim": false
       }
+    },
+    {
+      "scene": "still_here_later",
+      "shot": "LATER",
+      "file": "ordinary_morning.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "ordinary_morning_0.png",
+      "model": "alibaba/qwen-image-3/edit",
+      "request_id": "01a271d9-46b8-7956-81b8-22905805f422",
+      "estimated_usd": 0.075,
+      "source_sha256": "f0ebe897bad7ae5ecdb90af2c83dd97d17fde0c2e742d72cb62afee2e389011b",
+      "sha256": "3d82a6e21be42cce541736c1fd89f54fca2b1f7ffbac87e4d26b2b88b285626b",
+      "prompt": "Transform this 3D game screenshot into a quiet painterly pixel-art establishing shot. Completely remove all HUD, text, subtitle, black prompt rectangles and interface. Repaint sky and paving seamlessly in their place., Years later in the same small court at Pier 4. Retain exact architecture, square fountain of fresh water, green and cream tram, two red repaired bicycles, long communal breakfast table with a few neighbours and a single empty chair. Warm pale slanting sunlight spills over the roofs across worn paving, leaf shadows, pots of flowers in windows, small new vines. The place is lived in again, quiet and ordinary. No new buildings., Wide landscape, broad planes of oil paint with precise pixel clusters, warm earth and cool shadow, restrained retro sci-fi palette, no visible lettering or marks. Keep bottom quarter calm for captions.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "parameters": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 61
+      },
+      "reference_files": [
+        {
+          "file": "17_court_overview_later.png",
+          "sha256": "3403411008bd2ce01d4c10420e672e16e25a25b40e4466c05e14af967992dc1e",
+          "role": "Pier 4 court in the years-later walk",
+          "map": "server/maps/epilogue-still-here.json"
+        }
+      ],
+      "preparation": {
+        "reduce_height": 360,
+        "trim": false
+      }
+    },
+    {
+      "scene": "wipe_failure",
+      "shot": "REFUGE",
+      "file": "refuge.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "refuge_0.png",
+      "model": "alibaba/qwen-image-3/text-to-image",
+      "request_id": "01a271db-3005-7a2a-9a84-8e50895f52df",
+      "estimated_usd": 0.075,
+      "source_sha256": "18b8fb2e039a097fd6966d492665f6ed428d3196bb66042e5474aaf92e5026fc",
+      "sha256": "f19e0013694d84d339f32cd2ca30c9f3245eae79ef23fec4481666f4d7d797c1",
+      "prompt": "Painted establishing shot for a grounded retro science-fiction game, broad planes of worn oil paint simplified into deliberate 1990s pixel art clusters. Muted earth, iron and amber palette. Quiet, sober, personally observed., The edge of a small battered mid-century harbour neighbourhood at first light. From the dark mouth of a sea wall gate we see a narrow line of amber work lamps across the waterfront, a small group of distant civilian neighbours standing in pairs safely inside the line on the left, patched jackets. On the right a dense silver stream of tiny distant angular maintenance machines curves precisely around the lamp line and away down a city street like water around a stone. Long stillness, no fighting, no ranks of soldiers, no spectacle. Wet paving reflects pale mauve dawn., Landscape 16:9. Strong graphic shapes in the upper two thirds, shaded lower quarter clear for captions. No lettering, printed words, interface, legible writing, watermark, logo or borders.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "parameters": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 86
+      },
+      "reference_files": [],
+      "preparation": {
+        "reduce_height": 360,
+        "trim": false
+      }
+    },
+    {
+      "scene": "wipe_failure",
+      "shot": "WORLDS",
+      "file": "worlds.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "worlds_0.png",
+      "model": "alibaba/qwen-image-3/text-to-image",
+      "request_id": "01a271db-7ea0-76ef-8b1e-d74029fa6c69",
+      "estimated_usd": 0.075,
+      "source_sha256": "bca0676b31c892e0f8461f2d77f7ea4fd8784f01bea7c0d809413d1057005e46",
+      "sha256": "74a3d52d90dc673e9c3a37fad711e08a4b572d883c8a6c9ffc664eaf8a456e9c",
+      "prompt": "Painted establishing shot for a grounded retro science-fiction game, broad planes of worn oil paint simplified into deliberate 1990s pixel art clusters. Muted earth, iron and amber palette. Quiet, sober, personally observed., View through thick angular riveted observation glass of a humble patched cargo ship, looking down on the wide luminous curved limb of blue Earth with green regrowth along a coastline in morning sun. A tiny distant grey Moon high on the left and the dim copper pinprick of Mars. Warm worn steel mullions frame the foreground, a tiny basil plant growing in a reused tin on the sill catches the rim of sunlight, no characters, no alien craft., Landscape 16:9. Strong graphic shapes in the upper two thirds, shaded lower quarter clear for captions. No lettering, printed words, interface, legible writing, watermark, logo or borders.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "parameters": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 86
+      },
+      "reference_files": [],
+      "preparation": {
+        "reduce_height": 360,
+        "trim": false
+      }
+    },
+    {
+      "scene": "wipe_failure",
+      "shot": "LEDGER",
+      "file": "last_entry.png",
+      "format": "png",
+      "width": 640,
+      "height": 360,
+      "source_frame": "last_entry_0.png",
+      "model": "alibaba/qwen-image-3/text-to-image",
+      "request_id": "01a271dc-4438-775c-a62d-4a06b97ae6c6",
+      "estimated_usd": 0.075,
+      "source_sha256": "49bfad4b68b7663486e5c667736681814f3450f47c6671785f1097671b40baa7",
+      "sha256": "e3bad32e74c80f6b62466c6b46486438eb720c9dd0e260cc678ac4e62a7265cf",
+      "prompt": "Painted establishing shot for a grounded retro science-fiction game, broad planes of worn oil paint simplified into deliberate 1990s pixel art clusters. Muted earth, iron and amber palette. Quiet, sober, personally observed., Quiet close up of a well-used open accounting book on a carpenter’s workbench in soft morning light by the harbour. Worn ochre cloth binding, pale ruled paper covered in tiny rows of indistinct faded handwriting texture and a single short row by itself beneath the others. A dark pencil lies alongside. No readable words. The book fills the upper two thirds of the composition. Bottom quarter in shadow., Landscape 16:9. Strong graphic shapes in the upper two thirds, shaded lower quarter clear for captions. No lettering, printed words, interface, legible writing, watermark, logo or borders.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "parameters": {
+        "aspect_ratio": "16:9",
+        "enable_thinking": false,
+        "prompt_extend": false,
+        "resolution": "2k",
+        "seed": 94
+      },
+      "reference_files": [],
+      "preparation": {
+        "reduce_height": 360,
+        "trim": false
+      }
     }
   ]
 }

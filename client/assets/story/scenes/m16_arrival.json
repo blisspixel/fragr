@@ -7,7 +7,7 @@
     {
       "id": "ARRIVAL",
       "caption_key": "STORY_M16_ARRIVAL",
-      "timing": "reader",
+      "narration": "res://assets/story/voice/{locale}/m16_arrival/arrival.mp3", "timing": "narration",
       "hold": 1
     }
   ]

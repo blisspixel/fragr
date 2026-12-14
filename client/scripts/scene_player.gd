@@ -165,6 +165,8 @@ func _ready() -> void:
 	controls.add_child(spacer)
 	_next = _button(controls, advance)
 	_narration = _player(VOICE_BUS)
+	# Leave headroom for decoded speech peaks before the bus mix.
+	_narration.volume_db = -1.0
 	_narration.finished.connect(_on_narration_finished)
 	_music = _bed("music", MUSIC_BUS)
 	_ambience = _bed("ambience", AMBIENCE_BUS)
@@ -254,14 +256,17 @@ func _enter_shot() -> void:
 ## Text pages keep the original centered panel; a still gets a caption band.
 func _layout(has_still: bool) -> void:
 	if has_still:
-		_panel.custom_minimum_size = Vector2(1180, 0)
+		# Tern stands at the right edge of the pier on the arrival page.
+		var pier: bool = scene["id"] == StoryScene.BEFORE_MISSION[MissionState.STILL_HERE_ID]
+		_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if pier else Control.SIZE_SHRINK_CENTER
+		_panel.custom_minimum_size = Vector2(900 if pier else 1180, 0)
 		_panel.size_flags_vertical = Control.SIZE_SHRINK_END
 		_panel.add_theme_stylebox_override("panel", MenuTheme.panel(MenuTheme.INK, MenuTheme.BORDER))
 		_title.add_theme_font_size_override("font_size", MenuTheme.DISPLAY_SMALL)
-		# Room for a story beat's two short paragraphs without scrolling; the
-		# scroll hint remains only for longer localized text.
-		_scroll.custom_minimum_size.y = 236
+		# Reserve up to two paragraphs. Short captions leave the art visible.
+		_scroll.custom_minimum_size.y = 64.0
 	else:
+		_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_panel.custom_minimum_size = Vector2(1180, 760)
 		_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_panel.add_theme_stylebox_override("panel", MenuTheme.panel(MenuTheme.INK, MenuTheme.BORDER))
@@ -346,6 +351,8 @@ func _refresh() -> void:
 	_update_scroll_hint()
 
 func _update_scroll_hint() -> void:
+	if _still_frame.visible and _scroll.visible:
+		_scroll.custom_minimum_size.y = clampf(_body.get_combined_minimum_size().y, 64.0, 236.0)
 	_scroll_hint.visible = _scroll.visible and _body.size.y > _scroll.size.y
 
 func previous() -> void:
