@@ -183,7 +183,11 @@ func _graphics_page() -> void:
 	_toggle(tr("SETTINGS_AUTO"), "video", "auto")
 	var targets: Array[String] = []
 	for fps: int in LocalExceptionSettings.TARGET_FPS:
-		targets.append(tr("SETTINGS_TARGET_DISPLAY") if fps == 0 else "%d FPS" % fps)
+		match fps:
+			LocalExceptionSettings.TARGET_AUTO: targets.append(tr("SETTINGS_RES_AUTO"))
+			LocalExceptionSettings.TARGET_DECK: targets.append("Steam Deck")
+			LocalExceptionSettings.TARGET_MACHINE: targets.append("Steam Machine (60 FPS)")
+			_: targets.append(tr("SETTINGS_TARGET_DISPLAY") if fps == 0 else "%d FPS" % fps)
 	_option(tr("SETTINGS_TARGET"), "video", "target_fps", targets, LocalExceptionSettings.TARGET_FPS)
 	var scales: Array[String] = []
 	for percent: int in RenderQuality.RENDER_SCALES:
@@ -594,7 +598,7 @@ func _update_display_note() -> void:
 		_note.text = tr("SETTINGS_DISPLAY_NOTE_WINDOWED").format({"w": world.x, "h": world.y})
 
 func _frame_cap() -> void:
-	var caps: Array[int] = [0, 30, 60, 90, 120, 144, 165, 240, 360]
+	var caps: Array[int] = [0, 30, 40, 45, 60, 90, 120, 144, 165, 240, 360]
 	var current: int = int(_draft.get_value("video", "fps_cap"))
 	if current not in caps:
 		caps.append(current)

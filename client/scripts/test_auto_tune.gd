@@ -274,11 +274,11 @@ func _settings_round_trip() -> void:
 	var path: String = _dir.path_join("settings.cfg")
 	var preferences: LocalExceptionSettings = LocalExceptionSettings.new(path)
 	_check(preferences.get_value("video", "quality") == RenderQuality.MEDIUM and preferences.get_value("video", "auto") == true
-		and preferences.get_value("video", "target_fps") == 60 and preferences.get_value("video", "render_scale") == 100
+		and preferences.get_value("video", "target_fps") == LocalExceptionSettings.TARGET_AUTO and preferences.target_fps({"os": "Windows"}) == 60 and preferences.get_value("video", "render_scale") == 100
 		and (preferences.get_value("video", "pinned") as Array).is_empty() and (preferences.get_value("video", "tune") as Dictionary).is_empty(), "defaults: Medium, auto on, 60 target, no pins, no tune")
 	for target: Variant in [75, "60", -1, 60.5]:
 		preferences.set_value("video", "target_fps", target)
-		_check(preferences.get_value("video", "target_fps") == 60, "an unknown target falls back: %s" % str(target))
+		_check(preferences.get_value("video", "target_fps") == LocalExceptionSettings.TARGET_AUTO and preferences.target_fps({"os": "Windows"}) == 60, "an unknown target falls back: %s" % str(target))
 	preferences.set_value("video", "target_fps", 144)
 	preferences.set_value("video", "pinned", ["vsync", "nonsense", "quality", "quality", 3])
 	_check(preferences.get_value("video", "pinned") == ["quality", "vsync"], "pins keep known keys once, in order")
@@ -340,6 +340,23 @@ func _deck_and_power() -> void:
 	var applied: LocalExceptionSettings = preferences.draft()
 	AutoTune.apply_record(applied, record)
 	_check(applied.get_value("video", "fps_cap") == 40 and applied.get_value("video", "vsync") == true, "the Deck profile sets the cap and V-Sync")
+	applied.set_value("video", "tune", record)
+	applied.set_value("video", "target_fps", LocalExceptionSettings.TARGET_MACHINE)
+	applied.set_value("video", "pixel_scale", 0)
+	var tv: AutoTune = AutoTune.for_settings(applied, deck, Vector2i(3840, 2160), "ac")
+	_check(not applied.deck_target(deck) and tv.target == 60 and tv.start_height == 1080, "Steam Machine starts at 1080p on a large TV without handheld limits")
+	AutoTune.apply_record(applied, {"tier": 2, "render_scale": 100})
+	_check(applied.get_value("video", "fps_cap") == 0, "a TV measurement releases the prior handheld cap")
+	applied.set_value("video", "resolution_height", 1440)
+	applied.set_value("video", "pinned", ["resolution_height"])
+	_check(AutoTune.for_settings(applied, deck, Vector2i(3840, 2160), "ac").start_height == 1440, "TV respects a pinned resolution")
+	var oled: Dictionary = {"os": "Linux", "refresh": 90, "screen_size": [1280, 800]}
+	preferences.set_value("video", "target_fps", LocalExceptionSettings.TARGET_DECK)
+	var handheld: AutoTune = AutoTune.for_settings(preferences, oled, Vector2i(1280, 800), "battery")
+	_check(preferences.deck_target(oled) and handheld.target == 45 and handheld.seed_tier <= RenderQuality.LOW and handheld.fragile, "manual Deck target works without a driver match")
+	_check(HardwareProfile.deck_profile(40, "battery", 50.0, LocalExceptionSettings.TARGET_AUTO)["fps_cap"] == 40, "automatic never forces the desktop default onto Deck")
+	preferences.set_value("video", "target_fps", 60)
+	_check(AutoTune.for_settings(preferences, deck, Vector2i(1280, 800), "ac").target == 60, "explicit 60 measures against the requested cadence")
 	_check(HardwareProfile.seed({"adapter": "AMD Radeon 780M Graphics"})["tier"] == RenderQuality.MEDIUM and HardwareProfile.seed({"adapter": "llvmpipe"})["tier"] == RenderQuality.POTATO
 		and HardwareProfile.seed({"adapter": "Unknown Device"})["tier"] == RenderQuality.MEDIUM and HardwareProfile.seed({"adapter": "NVIDIA GeForce RTX 4070", "renderer": "gl_compatibility"})["tier"] == RenderQuality.HIGH,
 		"the seed table guesses; unknown is Medium; Compatibility never seeds Ultra")

@@ -416,7 +416,7 @@ msgid "SETTINGS_TEAM_COLOUR_BLIND"
 msgstr "DALTONISMO ROJO-VERDE"
 
 msgid "SETTINGS_ACCESSIBILITY_NOTE"
-msgstr "Los destellos limitan los avisos en los bordes (máx. 3/s en Reducidos, apagados en Desactivados). Movimiento reducido quita sacudidas y balanceo decorativos. La escala y el texto reajustan el HUD. Colores de equipo: Alto contraste refuerza bandos; Daltonismo mantiene la Unión en rojo y pasa el bando libre a azul. Sangre No cambia impactos humanos por polvo. El papeleo sigue diciendo retiro no programado."
+msgstr "Destellos reducidos limita los destellos del borde a 3/s. Movimiento reducido quita sacudidas y balanceo. El modo para daltonismo muestra al bando libre en azul. Sin sangre queda polvo y un borde claro. Sin aceite quedan chispas."
 
 msgid "SETTINGS_OIL"
 msgstr "ACEITE"

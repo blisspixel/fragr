@@ -39,8 +39,9 @@ func _run() -> void:
 	panel.show_page("DISPLAY")
 	(panel.find_child("vertical_fov", true, false) as HSlider).value = 85
 	var cap: OptionButton = panel.find_child("fps_cap", true, false) as OptionButton
-	cap.select(4)
-	cap.item_selected.emit(4)
+	cap.select(6)
+	_check(cap.get_item_text(2) == "40 FPS" and cap.get_item_text(3) == "45 FPS", "handheld caps are directly selectable")
+	cap.item_selected.emit(6)
 	(panel.find_child("vsync", true, false) as Button).button_pressed = true
 	var counter: OptionButton = panel.find_child("show_fps", true, false) as OptionButton
 	_check(counter != null and counter.item_count == 3 and counter.get_item_text(0) == tr("SETTINGS_SHOW_FPS_OFF") and tr("SETTINGS_SHOW_FPS_OFF") != "SETTINGS_SHOW_FPS_OFF", "display page offers the three frame counter modes from the catalogue")
@@ -118,10 +119,14 @@ func _run() -> void:
 	for row: String in ["auto", "target_fps", "render_scale", "governor", "reset_auto"]:
 		_check(panel.find_child(row, true, false) != null, "the Graphics page has " + row)
 	_check((panel.find_child("quality", true, false) as OptionButton).item_count == 5, "five tiers are offered")
+	var targets: OptionButton = panel.find_child("target_fps", true, false) as OptionButton
+	_check(targets.get_item_text(1) == "Steam Deck" and targets.get_item_text(2).begins_with("Steam Machine"), "named handheld and TV targets")
+	targets.item_selected.emit(2)
 	(panel.find_child("quality", true, false) as OptionButton).item_selected.emit(3)
 	panel.save()
 	loaded.load_from_disk()
 	_check(loaded.get_value("video", "quality") == RenderQuality.HIGH and loaded.pinned("quality"), "choosing a tier by hand pins it")
+	_check(loaded.get_value("video", "target_fps") == LocalExceptionSettings.TARGET_MACHINE, "Steam Machine target survives reload")
 	panel.free()
 	panel = _panel(preferences)
 	panel.show_page("GRAPHICS")
