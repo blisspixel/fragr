@@ -199,8 +199,8 @@ fn low_water_side_swapped_routes_trench_bridges_supplies_and_retakes_use_real_mo
     let layout = MapKind::LowWater.sabotage_layout().unwrap();
     let sites = &layout.wire.sites;
     let mut routes = 0;
-    for side in 0..2 {
-        for (slot, [x, y, z, _]) in layout.spawns[side].iter().enumerate() {
+    for (side, spawns) in layout.spawns.iter().enumerate() {
+        for (slot, [x, y, z, _]) in spawns.iter().enumerate() {
             for site in sites {
                 let ticks = route([*x, *y, *z], site.center);
                 routes += 1;
