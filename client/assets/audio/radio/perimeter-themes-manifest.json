@@ -1,0 +1,30 @@
+{
+  "entries": {
+    "radio/themes/evening": {
+      "kind": "music",
+      "file": "radio/themes/evening.mp3",
+      "prompt": "Instrumental late night community radio theme. A mellow vibraphone answers four notes on a tape-soft electric piano, slow swung beat with rim taps and warm upright bass, subtle drifting analog textures, quiet and unhurried. Clear melody from beat one. Resolve gently to a final held chord.",
+      "model": "music_v2_5",
+      "format": "mp3_44100_128",
+      "title": "Perimeter Talk late edition",
+      "length_ms": 23000,
+      "looping": false,
+      "channels": 0,
+      "bytes": 368684,
+      "generated_unix": 1797292165
+    },
+    "radio/themes/morning": {
+      "kind": "music",
+      "file": "radio/themes/morning.mp3",
+      "prompt": "Short instrumental opening theme for a thoughtful independent radio magazine. Warm dry electric piano plays a simple rising four-note hook from the very start. Soft brushed breakbeat, round plucked bass and a tiny sparkling electronic echo. Nimble and curious, intimate, spare. One tidy melodic phrase and a clean resolved ending.",
+      "model": "music_v2_5",
+      "format": "mp3_44100_128",
+      "title": "Perimeter Talk opening theme",
+      "length_ms": 19000,
+      "looping": false,
+      "channels": 0,
+      "bytes": 304736,
+      "generated_unix": 1797292162
+    }
+  }
+}

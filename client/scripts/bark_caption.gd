@@ -6,7 +6,8 @@ extends Control
 ## not a recording exists or audio is muted.
 
 const MAX_ENTRIES: int = 2
-const LIFETIME_MS: int = 3400
+## The longest localized line runs for 4.64 seconds.
+const LIFETIME_MS: int = 4700
 const UNION_LABEL: Color = MenuTheme.DANGER
 const LATCH_LABEL: Color = MenuTheme.EMBER
 

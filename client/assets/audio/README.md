@@ -8,6 +8,20 @@ Sound effects and music produced by `tools/audiogen` (see `tools/audiogen/README
 
 Generated files are owned by the project under the ElevenLabs terms for the account that produced them and are distributed with the repository under its Apache 2.0 license. Sound effects are stereo 24 kHz 16-bit WAV by default (the API returns stereo PCM). Music and the spoken news station are 44.1 kHz MP3.
 
+## Campaign callouts and Perimeter Talk
+
+The 18 Union lines and 12 Latch lines use the keys in `client/i18n/story.*.po`.
+English lives directly under `barks/`. The other folders are `es/`, `pt_br/`
+and `zh_cn/`. The recording prompts include delivery cues before the spoken
+caption. The new takes target -19 LUFS with peak limiting before MP3 encoding.
+Only Union voices pass through the in-game radio filter.
+
+The two entries in [the theme manifest](radio/perimeter-themes-manifest.json)
+describe source recordings mixed into the spoken tracks. Morning opens Garden
+Exchange and Evening opens Night Service. Each bed plays 19 dB below its source
+level, with the host entering after 850 ms. The main manifest tracks the
+finished files. The themes never enter the song rotation.
+
 ## Campaign score
 
 An optional ambient score for the campaign, generated with `localexception-audiogen` from `tools/audiogen/specs/campaign-score-20261030.json` (ElevenLabs `music_v2_5`, instrumental). `score/slots.json` lists every slot: one bed per level and the epilogue (`l01` to `l20`, `epilogue`, by mission id) and the story cues (`cue-last-page` from `tools/audiogen/specs/last-page.json` for the exhaustion ending, `cue-l02`, `cue-l05`, `cue-l17`, `cue-l20` in their scene's `music` field; `cue-l18` after the turn in Level 18's square and `cue-l19` at Latch's choice in Level 19). Each slot ships two takes, `score/<slot>/a.mp3` and `b.mp3`, with manifest entries `score/<slot>/a` and `b`, while the in-game take setting remains available.

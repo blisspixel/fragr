@@ -121,11 +121,11 @@ captions remain separate from images and clips. Model/provider migration records
 preserve the prior take and disclose the changed production contract.
 
 Neutral scene narration is a separate role from Latch, Mara, Edda and the Host.
-Later Latch casting should convey a self-directed person speaking with a partner:
+Latch uses Will for campaign callouts in all four languages. Further casting should convey a self-directed person speaking with a partner:
 likeable, relaxed, practical, dry and capable of disagreement. Their warmth
 and easy humor accompany chosen courage when friends need them. Avoid a standardized battle-unit
-announcer or an obedient command-receiver performance. This direction approves
-no specific voice, accent or recording. Screen expressions, stance and spoken
+announcer or an obedient command-receiver performance. This direction commits to
+no permanent voice or accent. Screen expressions, stance and spoken
 intent should represent the same person across scenes; the human's clothing
 does not require a cowboy caricature or national accent.
 The [current transition batch](../plans/campaign-transition-audio.md) uses a stock

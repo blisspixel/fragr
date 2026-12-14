@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.45 - 2026-12-14
+
+- Hear Latch warn you about trouble and check on you when you are hurt. Union personnel and issued units still come through the radio filter.
+- Switch campaign callouts and their captions between English, Spanish, Brazilian Portuguese and Simplified Chinese. All 30 lines have recordings in each language. Captions stay up through the longest line.
+- Perimeter Talk now opens Garden Exchange and Night Service with their own music under the host.
+
 ## v0.99.44 - 2026-12-14
 
 - Map 1 is now Central Parking. Look for the amber PARK sign above the garage entrance. The layout and map number are unchanged.
