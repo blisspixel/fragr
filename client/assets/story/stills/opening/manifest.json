@@ -205,7 +205,7 @@
         {
           "file": "client/assets/story/stills/opening/address.png",
           "sha256": "5e24d6d3b4cc7e49941a64f3873d786c0fd81a1e52c4845585621a33f7ba7949",
-          "source_commit": "410f95d0509b7499184d5fd91e04343e4fff6a2f"
+          "source_commit": "464dcddf84c74d114848efc999625cb0cbb02e0d"
         }
       ],
       "reduction": {
@@ -240,12 +240,12 @@
         {
           "file": "client/assets/story/stills/opening/recall.png",
           "sha256": "b365b8b55d7c871f13835ce2baf092241962b31b64000ffe75f79bf2e87deff3",
-          "source_commit": "410f95d0509b7499184d5fd91e04343e4fff6a2f"
+          "source_commit": "464dcddf84c74d114848efc999625cb0cbb02e0d"
         },
         {
           "file": "client/assets/story/stills/opening/workshop.png",
           "sha256": "318e2a41b1ddc892f943a2e76dd07cd35cadf67cdb5dcd62aed627cf605db4c0",
-          "source_commit": "410f95d0509b7499184d5fd91e04343e4fff6a2f"
+          "source_commit": "464dcddf84c74d114848efc999625cb0cbb02e0d"
         }
       ],
       "reduction": {

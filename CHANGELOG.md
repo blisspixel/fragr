@@ -4,7 +4,7 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
-## v0.99.41 - Unreleased
+## v0.99.41 - 2026-12-14
 
 - Meet Latch at home before heading to Annex 67. A silent notice introduces eight illustrated, narrated scenes. Skip at any point or listen with matching captions in English, Spanish, Brazilian Portuguese or Mandarin Chinese.
 - At Pier 4, look for the neighbour in the patched ochre jacket keeping a vigil by her door.
