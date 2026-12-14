@@ -47,10 +47,14 @@ every wave without holding up implementation or automated verification.
 
 Treat December 27 as the working cutoff for ElevenLabs and Meshy. Access
 may end before their January resets. Run both in parallel. Higgsfield can
-wait unless a model needs a reference. Check live balances before every
+wait except for needed references and continuity repairs. Check live balances before every
 batch, reserve each operation once and reconcile actual usage under
 [AGENTS.md](../AGENTS.md). Keep uncertain holds. Save the approved inputs,
 provenance and usable outputs locally before access ends.
+
+Apply [the continuity guide](ART_STORY_BIBLE.md#from-the-reading-light-to-pier-4)
+before commissioning each batch. Match the proposed cast member, location,
+story beat and voice to an existing reference and its in-game neighbour.
 
 | Service | Next work in order | Verification |
 |---|---|---|
@@ -60,12 +64,19 @@ provenance and usable outputs locally before access ends.
 
 ### B. Make measurements reliable and finish the first session
 
+Use the [multiplayer acceptance cases](plans/multiplayer-evidence.md) for
+waves B through D. Start the local correctness work alongside asset production.
+
 - Reproduce the lockfile report (#643) on a clean locked build. The adapter
   now describes both commands in help (#644). Fix respawn observations
   and unknown tool handling (#645, #646).
   Verify the documented agent quick start through a death and return.
-- Reconcile spawn-death sampling and confidence bounds with the 1.0 bar
-  (#624) before tuning maps. Capture baseline runs with fixed seeds.
+- Check stale input on resume, brief presses and buffered remote stance
+  (#434). Separate watcher delay from fighter visibility. Exercise the
+  percentile boundary with a single slow delivery among sixty samples.
+- Reconcile playable lives, incomplete windows and independent matches
+  with the 1.0 bar (#624) before tuning maps. Start Sabotage at Live.
+  Capture baseline runs with fixed seeds and reserve fresh seeds for confirmation.
 - Finish #641 from the draft. Exercise play, skip and retry into Recall
   Notice. On Larak Lot trace boot, watch, join, fight, death, respawn and
   results. Check legibility and colour accessibility (#528) in motion.
