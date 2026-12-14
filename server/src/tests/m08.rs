@@ -264,8 +264,8 @@ fn m08_nodes_take_resolved_rays_only_on_their_step_and_drop_the_machine() {
     // A ray before the machine step changes nothing.
     shoot_node(&mut s, id, 0);
     assert!(facts(&s).node_hp.iter().all(|hp| *hp == M08_NODE_HP));
-    for group in 0..3 {
-        let arrival = arrival_feet(&g.objectives[group]);
+    for (group, objective) in g.objectives[..3].iter().enumerate() {
+        let arrival = arrival_feet(objective);
         clear(&mut s, id, group, Some(arrival));
     }
     clear(&mut s, id, 3, None);
@@ -299,8 +299,8 @@ fn m08_nodes_take_resolved_rays_only_on_their_step_and_drop_the_machine() {
 fn m08_full_seeded_clear_departs_with_released_captives_and_retry_restores_entry() {
     let (mut s, id) = fixture();
     let g = s.state.map.m08_geometry().unwrap();
-    for group in 0..3 {
-        clear(&mut s, id, group, Some(arrival_feet(&g.objectives[group])));
+    for (group, objective) in g.objectives[..3].iter().enumerate() {
+        clear(&mut s, id, group, Some(arrival_feet(objective)));
     }
     clear(&mut s, id, 3, None);
     advance(&mut s, 1);
@@ -360,8 +360,8 @@ fn m08_full_seeded_clear_departs_with_released_captives_and_retry_restores_entry
 
     // A party wipe returns the archive to its entry world and facts.
     let (mut s, id) = fixture();
-    for group in 0..3 {
-        clear(&mut s, id, group, Some(arrival_feet(&g.objectives[group])));
+    for (group, objective) in g.objectives[..3].iter().enumerate() {
+        clear(&mut s, id, group, Some(arrival_feet(objective)));
     }
     clear(&mut s, id, 3, None);
     advance(&mut s, 1);
@@ -416,8 +416,8 @@ fn m08_wire_refuses_inconsistent_facts() {
 fn m08_post_pair_walks_into_the_corridor_mines() {
     let (mut s, id) = fixture();
     let g = s.state.map.m08_geometry().unwrap();
-    for group in 0..2 {
-        clear(&mut s, id, group, Some(arrival_feet(&g.objectives[group])));
+    for (group, objective) in g.objectives[..2].iter().enumerate() {
+        clear(&mut s, id, group, Some(arrival_feet(objective)));
     }
     // Take the cage mines: entering the alcove dispatches the distant post.
     place(&mut s, id, [-18.5, 3.0, 14.5]);
@@ -489,8 +489,8 @@ fn m08_post_pair_walks_into_the_corridor_mines() {
 fn m08_gallery_auditor_reaches_a_disabled_custody_sweeper() {
     let (mut s, id) = fixture();
     let g = s.state.map.m08_geometry().unwrap();
-    for group in 0..3 {
-        clear(&mut s, id, group, Some(arrival_feet(&g.objectives[group])));
+    for (group, objective) in g.objectives[..3].iter().enumerate() {
+        clear(&mut s, id, group, Some(arrival_feet(objective)));
     }
     place(&mut s, id, [18.0, 6.0, 2.0]);
     advance(&mut s, 2);
@@ -547,8 +547,8 @@ fn m08_auditor_lesson_interrupts_without_unlocking_the_bridge() {
     for broken_sight in [false, true] {
         let (mut s, id) = fixture();
         let g = s.state.map.m08_geometry().unwrap();
-        for group in 0..3 {
-            clear(&mut s, id, group, Some(arrival_feet(&g.objectives[group])));
+        for (group, objective) in g.objectives[..3].iter().enumerate() {
+            clear(&mut s, id, group, Some(arrival_feet(objective)));
         }
         place(&mut s, id, [18.0, 6.0, 2.0]);
         advance(&mut s, 2);
@@ -625,8 +625,8 @@ fn m08_auditor_lesson_interrupts_without_unlocking_the_bridge() {
 fn m08_auditor_can_fall_first_without_forcing_a_repair() {
     let (mut s, id) = fixture();
     let g = s.state.map.m08_geometry().unwrap();
-    for group in 0..3 {
-        clear(&mut s, id, group, Some(arrival_feet(&g.objectives[group])));
+    for (group, objective) in g.objectives[..3].iter().enumerate() {
+        clear(&mut s, id, group, Some(arrival_feet(objective)));
     }
     place(&mut s, id, [18.0, 6.0, 2.0]);
     advance(&mut s, 2);
@@ -664,8 +664,8 @@ fn m08_current_checkpoint_restores_the_focused_lesson_roster() {
     ));
     advance(&mut s, 1);
     let g = s.state.map.m08_geometry().unwrap();
-    for group in 0..3 {
-        clear(&mut s, id, group, Some(arrival_feet(&g.objectives[group])));
+    for (group, objective) in g.objectives[..3].iter().enumerate() {
+        clear(&mut s, id, group, Some(arrival_feet(objective)));
     }
     place(&mut s, id, [28.0, 3.0, -6.0]);
     let after_lessons = s.state.tick;
@@ -841,8 +841,8 @@ fn m08_controller_follows_forward_stages_and_steers_each_step() {
     forged.m08.as_mut().unwrap().current = Some(g.objectives[2].clone());
     assert!(client.observe(s.state.tick, forged).is_err());
     // On the machine step the controller fires at the next node from its approach.
-    for group in 0..3 {
-        clear(&mut s, id, group, Some(arrival_feet(&g.objectives[group])));
+    for (group, objective) in g.objectives[..3].iter().enumerate() {
+        clear(&mut s, id, group, Some(arrival_feet(objective)));
     }
     clear(&mut s, id, 3, None);
     advance(&mut s, 1);

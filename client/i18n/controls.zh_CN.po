@@ -570,3 +570,6 @@ msgstr "保存并返回"
 
 msgid "PROFILE_SAVE_FAILED"
 msgstr "无法保存代号，请检查可用磁盘空间。"
+
+msgid "MULTI_ADVISORY"
+msgstr "建议仅限成年人在线游玩。其他玩家可能会使用粗俗或侮辱性语言。"

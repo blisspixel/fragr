@@ -570,3 +570,6 @@ msgstr "Guardar y volver"
 
 msgid "PROFILE_SAVE_FAILED"
 msgstr "No se pudo guardar el indicativo. Revisa el espacio en disco."
+
+msgid "MULTI_ADVISORY"
+msgstr "Se recomienda el juego en línea para adultos. Otros jugadores pueden usar lenguaje vulgar u ofensivo."

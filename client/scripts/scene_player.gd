@@ -77,6 +77,13 @@ func _ready() -> void:
 	backdrop.theme_context = MenuTheme.Context.GAMEPLAY
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
+	var opening: bool = scene["id"] == "opening"
+	if opening:
+		var matte: ColorRect = ColorRect.new()
+		matte.color = MenuTheme.INK
+		matte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		matte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(matte)
 	_still_frame = Control.new()
 	_still_frame.clip_contents = true
 	_still_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -85,6 +92,11 @@ func _ready() -> void:
 	_still = TextureRect.new()
 	_still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if opening:
+		# The reader's finger, saved book and family's photo sit below the
+		# faces. Give the prologue its own stage above the subtitle band.
+		_still_frame.offset_bottom = -360
+		_still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_still.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_still.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_still.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -96,17 +108,17 @@ func _ready() -> void:
 	for side: String in ["left", "right"]:
 		frame.add_theme_constant_override("margin_" + side, 100)
 	for side: String in ["top", "bottom"]:
-		frame.add_theme_constant_override("margin_" + side, 64)
+		frame.add_theme_constant_override("margin_" + side, 18 if opening else 64)
 	add_child(frame)
 	_panel = PanelContainer.new()
 	_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	frame.add_child(_panel)
 	var inset: MarginContainer = MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
-		inset.add_theme_constant_override("margin_" + side, 30)
+		inset.add_theme_constant_override("margin_" + side, 18 if opening else 30)
 	_panel.add_child(inset)
 	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 22)
+	column.add_theme_constant_override("separation", 12 if opening else 22)
 	inset.add_child(column)
 	var heading: HBoxContainer = HBoxContainer.new()
 	heading.add_theme_constant_override("separation", 18)
@@ -130,7 +142,13 @@ func _ready() -> void:
 	_title.add_theme_font_override("font", MenuTheme.DISPLAY_FONT)
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.add_theme_color_override("font_color", MenuTheme.EMBER)
-	column.add_child(_title)
+	if opening:
+		_mission_title.hide()
+		_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		heading.add_child(_title)
+		heading.move_child(_title, 0)
+	else:
+		column.add_child(_title)
 	var rule: ColorRect = ColorRect.new()
 	rule.color = MenuTheme.BORDER
 	rule.custom_minimum_size.y = 4
@@ -243,7 +261,7 @@ func _enter_shot() -> void:
 	_still.texture = texture
 	_still_frame.visible = texture != null
 	_layout(texture != null)
-	_narration.stop()
+	_stop_audio(_narration)
 	_narration.stream = _stream(StoryScene.narration_path(current))
 	_reader_paced = _narration.stream == null or not _voice_audible()
 	_voiced = not _reader_paced
@@ -260,6 +278,8 @@ func _layout(has_still: bool) -> void:
 		var pier: bool = scene["id"] == StoryScene.BEFORE_MISSION[MissionState.STILL_HERE_ID]
 		_panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if pier else Control.SIZE_SHRINK_CENTER
 		_panel.custom_minimum_size = Vector2(900 if pier else 1180, 0)
+		if scene["id"] == "opening":
+			_panel.custom_minimum_size = Vector2(1710, 300)
 		_panel.size_flags_vertical = Control.SIZE_SHRINK_END
 		_panel.add_theme_stylebox_override("panel", MenuTheme.panel(MenuTheme.INK, MenuTheme.BORDER))
 		_title.add_theme_font_size_override("font_size", MenuTheme.DISPLAY_SMALL)
@@ -386,6 +406,12 @@ func advance() -> void:
 		page += 1
 		_enter_shot()
 
+func _stop_audio(player: AudioStreamPlayer) -> void:
+	# The mixer can retain a decoder past stop, even after the scene is gone.
+	if is_inside_tree() and player.has_stream_playback():
+		ClientRetirement.for_tree(get_tree()).track_audio(player)
+	player.stop()
+
 func finish() -> void:
 	if finished:
 		return
@@ -393,7 +419,7 @@ func finish() -> void:
 	_auto_advance = -1.0
 	for player: AudioStreamPlayer in [_narration, _music, _ambience]:
 		if player != null:
-			player.stop()
+			_stop_audio(player)
 	if _motion != null:
 		_motion.kill()
 	completed.emit()
@@ -441,7 +467,7 @@ func _use_text_fallback() -> void:
 	_reader_paced = true
 	_voiced = false
 	_auto_advance = -1.0
-	_narration.stop()
+	_stop_audio(_narration)
 	_refresh()
 
 func _on_still_input(event: InputEvent) -> void:

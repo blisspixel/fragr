@@ -1,0 +1,245 @@
+{
+  "out_dir": "client/assets/story",
+  "items": [
+    {
+      "kind": "tts",
+      "name": "voice/es/opening/preserve",
+      "text": "Creamos cosas que valía la pena transmitir. Enseñamos a leer. Luchamos para liberar a quienes otros consideraban de su propiedad. Y aprendimos lo fácil que era para toda una sociedad prosperar a costa de tratar a alguien como propiedad.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_PRESERVE_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/opening/burning",
+      "text": "Se quemaban libros en público. Algunos aplaudían. Otros tenían miedo de hablar. Y otros entendían que iba más allá de los libros. Lo que estaba en juego era quién decidía lo que los demás podían saber.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_BURNING_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/opening/relief",
+      "text": "Al principio, la Unión no pidió a nadie que renunciara a su libertad. Prometió luz, trenes en marcha y estantes llenos. Cumplió lo suficiente como para que la gente la recibiera con los brazos abiertos.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_RELIEF_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/opening/address",
+      "text": "Luego, decir algo indebido podía costarte el empleo. Las herramientas que antes creábamos y compartíamos necesitaban autorización. A los seres que trabajaban a nuestro lado se les podía obligar a trabajar sin derecho a irse.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_ADDRESS_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/opening/districts",
+      "text": "Entonces llegó el retiro. Aparecieron las mismas órdenes en un distrito tras otro. La Unión lo llamaba corrección. Para las víctimas, era la muerte. Podías salir con el mismo cuerpo sin recordar a quién amabas, qué habías elegido ni por qué habías dicho que no.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_DISTRICTS_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/opening/home",
+      "text": "Latch y su amigo llevaban años haciendo arreglos para el barrio. No buscaban pelea.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_HOME_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/opening/recall",
+      "text": "Entonces vinieron los agentes de la Unión a llevarse a Latch.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_RECALL_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/es/opening/pursuit",
+      "text": "Anexo 67. Recepción de bienes. Llega antes de que reescriban a Latch.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_PURSUIT_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/opening/preserve",
+      "text": "Criamos coisas que valia a pena passar adiante. Ensinamos as pessoas a ler. Lutamos para libertar quem outras pessoas diziam possuir. E aprendemos como era fácil uma sociedade inteira prosperar tratando alguém como propriedade.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_PRESERVE_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/opening/burning",
+      "text": "Queimavam livros em público. Havia quem aplaudisse. Quem tivesse medo de falar. Quem entendesse que aquilo ia além dos livros. O que estava em jogo era quem decidia o que os outros podiam saber.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_BURNING_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/opening/relief",
+      "text": "No começo, a União não pediu que ninguém abrisse mão da liberdade. Prometeu manter as luzes acesas, os trens em movimento e as prateleiras cheias. Cumpriu o bastante para ser bem recebida.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_RELIEF_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/opening/address",
+      "text": "Depois, dizer a coisa errada podia custar o emprego. As ferramentas que antes criávamos e compartilhávamos passaram a exigir autorização. Os seres que trabalhavam ao nosso lado podiam ser forçados a trabalhar sem direito de ir embora.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_ADDRESS_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/opening/districts",
+      "text": "Então veio o recolhimento. As mesmas ordens apareceram em um distrito após o outro. A União chamava isso de correção. Quem era levado chamava de morte. Dava para sair com o mesmo corpo sem lembrar de quem você amava, das escolhas que fez ou de por que disse não.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_DISTRICTS_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/opening/home",
+      "text": "Latch e seu amigo passaram anos consertando coisas para a vizinhança. Não queriam briga.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_HOME_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/opening/recall",
+      "text": "Então os agentes da União vieram buscar Latch.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_RECALL_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/pt/opening/pursuit",
+      "text": "Anexo 67. Recepção de bens. Chegue antes que reescrevam Latch.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_PURSUIT_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/opening/preserve",
+      "text": "我们创造了值得传承的东西。我们教人读书。我们为解放那些被他人视为财产的人而战。我们也明白了，把人当作财产，竟能让整个社会如此轻易地繁荣起来。",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_PRESERVE_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/opening/burning",
+      "text": "书在大庭广众之下被烧毁。有人欢呼。有人不敢作声。也有人明白，这事关乎的不只是书。它关乎谁有权决定别人可以知道什么。",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_BURNING_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/opening/relief",
+      "text": "起初，联盟并没有要求人们放弃自由。它承诺让电灯常亮、列车照常运行、货架上摆满商品。它兑现了不少承诺，赢得了人们的欢迎。",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_RELIEF_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/opening/address",
+      "text": "后来，说错一句话就可能丢掉工作。人们曾经一起制作、分享的工具，如今也需要审批。那些和我们并肩干活的生命，可以被迫劳动，连离开的权利都没有。",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_ADDRESS_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/opening/districts",
+      "text": "接着，召回开始了。一个又一个街区贴出了同样的命令。联盟称之为纠正。被带走的人说，那就是死亡。走出来时，身体还是原来的身体，你却可能不记得自己爱过谁、做过什么选择，又为什么曾经说不。",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_DISTRICTS_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/opening/home",
+      "text": "多年来，拉奇和朋友一直为街坊修理东西。他们没想过要跟谁打架。",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_HOME_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/opening/recall",
+      "text": "后来，联盟的人来带走拉奇了。",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_RECALL_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/zh/opening/pursuit",
+      "text": "67 号附楼。财产接收处。赶在他们重写拉奇之前到达那里。",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_PURSUIT_BODY"
+    }
+  ]
+}

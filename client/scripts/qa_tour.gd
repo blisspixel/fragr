@@ -2200,6 +2200,15 @@ func _change_role(play: bool) -> void:
 		_failed = true
 	if play:
 		if is_instance_valid(gm.opening):
+			if gm.opening is CampaignOpening:
+				var intro: CampaignOpening = gm.opening as CampaignOpening
+				await RenderingServer.frame_post_draw
+				if intro.page != 0 or not intro._body.is_visible_in_tree() or intro._body.text != TranslationServer.translate("STORY_M01_NOTICE_BODY") or intro._narration.playing:
+					push_error("qa_tour: campaign entry requires the silent fiction notice")
+					_failed = true
+				elif _grab().save_png(_out_dir.path_join("opening_notice.png")) != OK:
+					push_error("qa_tour: could not capture campaign entry")
+					_failed = true
 			gm.opening.finish()
 			print("qa_tour: skipped campaign opening through the presenter")
 		# Admission follows world loading. A software renderer on a loaded

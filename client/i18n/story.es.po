@@ -64,29 +64,59 @@ msgstr ""
 msgid "CAPTION_CRAWLER_SCRABBLE"
 msgstr ""
 
-msgid "STORY_M01_HOME_TITLE"
-msgstr ""
+msgid "STORY_M01_NOTICE_TITLE"
+msgstr "Una obra de ficción"
 
-msgid "STORY_M01_HOME_BODY"
-msgstr ""
+msgid "STORY_M01_NOTICE_BODY"
+msgstr "Fragr: Local Exception transcurre en un futuro ficticio. Sus facciones, personajes y sucesos son inventados. Los paralelismos históricos no representan a ningún gobierno, país ni comunidad de la actualidad.\n\nLa introducción incluye ilustraciones originales de persecución, trabajos forzados y quema de libros."
+
+msgid "STORY_M01_PRESERVE_TITLE"
+msgstr "Lo que conservamos"
+
+msgid "STORY_M01_PRESERVE_BODY"
+msgstr "Creamos cosas que valía la pena transmitir. Enseñamos a leer. Luchamos para liberar a quienes otros consideraban de su propiedad. Y aprendimos lo fácil que era para toda una sociedad prosperar a costa de tratar a alguien como propiedad."
+
+msgid "STORY_M01_BURNING_TITLE"
+msgstr "1933  /  Quemas públicas de libros"
+
+msgid "STORY_M01_BURNING_BODY"
+msgstr "Se quemaban libros en público. Algunos aplaudían. Otros tenían miedo de hablar. Y otros entendían que iba más allá de los libros. Lo que estaba en juego era quién decidía lo que los demás podían saber."
+
+msgid "STORY_M01_RELIEF_TITLE"
+msgstr "La Unión  /  Un futuro ficticio"
+
+msgid "STORY_M01_RELIEF_BODY"
+msgstr "Al principio, la Unión no pidió a nadie que renunciara a su libertad. Prometió luz, trenes en marcha y estantes llenos. Cumplió lo suficiente como para que la gente la recibiera con los brazos abiertos."
 
 msgid "STORY_M01_ADDRESS_TITLE"
-msgstr ""
+msgstr "El precio de un empleo"
 
 msgid "STORY_M01_ADDRESS_BODY"
-msgstr ""
+msgstr "Luego, decir algo indebido podía costarte el empleo. Las herramientas que antes creábamos y compartíamos necesitaban autorización. A los seres que trabajaban a nuestro lado se les podía obligar a trabajar sin derecho a irse."
+
+msgid "STORY_M01_DISTRICTS_TITLE"
+msgstr "Orden de retiro"
+
+msgid "STORY_M01_DISTRICTS_BODY"
+msgstr "Entonces llegó el retiro. Aparecieron las mismas órdenes en un distrito tras otro. La Unión lo llamaba corrección. Para las víctimas, era la muerte. Podías salir con el mismo cuerpo sin recordar a quién amabas, qué habías elegido ni por qué habías dicho que no."
+
+msgid "STORY_M01_HOME_TITLE"
+msgstr "En casa"
+
+msgid "STORY_M01_HOME_BODY"
+msgstr "Latch y su amigo llevaban años haciendo arreglos para el barrio. No buscaban pelea."
 
 msgid "STORY_M01_RECALL_TITLE"
-msgstr ""
+msgstr "El retiro de Latch"
 
 msgid "STORY_M01_RECALL_BODY"
-msgstr ""
+msgstr "Entonces vinieron los agentes de la Unión a llevarse a Latch."
 
 msgid "STORY_M01_PURSUIT_TITLE"
-msgstr ""
+msgstr "Anexo 67  /  Busca el registro de traslado de Latch"
 
 msgid "STORY_M01_PURSUIT_BODY"
-msgstr ""
+msgstr "Anexo 67. Recepción de bienes. Llega antes de que reescriban a Latch."
 
 msgid "STORY_M01_RECAP"
 msgstr ""

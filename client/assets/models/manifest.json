@@ -6,6 +6,10 @@
 	"engine": "4.7.2-stable (official)",
 	"models": [
 		{
+			"file": "ascender_live.glb",
+			"sha256": "89c04c1c809acc468365cb623adc475cac3f08d75c449cbb8c8487d01cdb66d0"
+		},
+		{
 			"file": "campaign/civilian_tram.glb",
 			"sha256": "6e78f3914b5970c1353d8b08f1bc7daf7d74b44f95448aa7e35f910246f36eed"
 		},

@@ -58,9 +58,9 @@ story beat and voice to an existing reference and its in-game neighbour.
 
 | Service | Next work in order | Verification |
 |---|---|---|
-| Meshy | After the repaired Pier 4 chair, compare the [refuge cast](campaign/epilogue-still-here.md#owed-to-the-next-asset-round) against the #530 roster. Fit one missing body first, then Mara, Orrin and Sorrel. Use successful fits to finish the civilian groups. | Inspect silhouette and joint motion at play distance, material cost, placement and both visits to the court. |
+| Meshy | After the repaired chair and the Ascender at Pier 4, compare the [refuge cast](campaign/epilogue-still-here.md#owed-to-the-next-asset-round) against the #530 roster. Use the measured civilian fit for the Kneeler, then Mara, Orrin and Sorrel. Use successful fits to finish the civilian groups. | Inspect silhouette and joint motion at play distance, material cost, placement and both visits to the court. |
 | ElevenLabs | The Last Page score and 34 English narration clips are integrated. Reconcile the interrupted Level 17 request before retrying. Fill remaining character lines with their own voices, compare the existing #548 takes in the live mix, then prioritize absent world and movement cues. Use the same prompts for #640. | Check each line against its caption, each event against its gameplay trigger, and the mix with voice, score and radio toggled. Test skipping and silent fallback. |
-| Higgsfield | Supply model references as needed. The four missing ending illustrations are in the local build. Coordinate #641 art with draft [#642](https://github.com/blisspixel/fragr/pull/642), then finish uncovered campaign transitions. | Inspect framing, caption space and motion at narrow and wide sizes. Keep provenance with each selected image. |
+| Higgsfield | Supply model references as needed. The four missing ending illustrations are in the local build. Follow the illustrated opening in #642 to finish uncovered campaign transitions. | Inspect framing, caption space and motion at narrow and wide sizes. Keep provenance with each selected image. |
 
 ### B. Make measurements reliable and finish the first session
 
@@ -76,7 +76,7 @@ waves B through D. Start the local correctness work alongside asset production.
 - Reconcile playable lives, incomplete windows and independent matches
   with the 1.0 bar (#624) before tuning maps. Start Sabotage at Live.
   Capture baseline runs with fixed seeds and reserve fresh seeds for confirmation.
-- Finish #641 from the draft. Exercise play, skip and retry into Recall
+- Verify #641 in all four spoken languages. Exercise play, skip and retry into Recall
   Notice. On Larak Lot trace boot, watch, join, fight, death, respawn and
   results. Check legibility and colour accessibility (#528) in motion.
 

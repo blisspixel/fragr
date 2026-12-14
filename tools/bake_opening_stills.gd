@@ -1,14 +1,16 @@
 extends SceneTree
 ## Run from the repo root: godot --headless --path client --script ../tools/bake_opening_stills.gd
-## Bakes the Recall Notice opening's ADDRESS and RECALL stills from the authored
-## pixel art in client/scripts/m01_opening_art.gd into
-## client/assets/story/stills/opening/, and prints each file's SHA-256 for that
-## directory's manifest.json. Run it after changing the art, then import.
+## Rebuild the reference drawings for the illustrated ADDRESS and RECALL.
+## Write to scratch so regeneration never overwrites production artwork.
 
-const OUT: String = "res://assets/story/stills/opening/"
+const OUT: String = "res://../.agents/opening-references/"
 const Opening = preload("res://scripts/m01_opening_art.gd")
 
 func _initialize() -> void:
+	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT)) != OK:
+		push_error("Could not create the opening reference directory")
+		quit(1)
+		return
 	var stills: Dictionary[String, Image] = {
 		"address.png": Opening.address(),
 		"recall.png": Opening.recall(),

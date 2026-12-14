@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "ascender",
+  "file": "ascender_live.glb",
+  "runtime_selected": true,
+  "sha256": "89c04c1c809acc468365cb623adc475cac3f08d75c449cbb8c8487d01cdb66d0",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          2048,
+          2048
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11928,
+    "vertices": 8404
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "537d28a5b1eb6246c5a412aee44dc69d65036feaf049031699132b268e9187be",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., Warm, dignified retired harbour mechanic in her late sixties, sun-browned dark skin, broad cheekbones, silver tightly curled short hair in one rounded cropped shape, expressive brows, a calm thoughtful face. Sturdy build. Hip length ochre yellow canvas work jacket with a small square beige repair patch on her left elbow, large practical pockets, dark teal knit shirt beneath, plain straight slate blue trousers, flat warm brown work boots. No hat, no jewelry or dangling pieces. A neighbour keeping a vigil at her door., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 791
+    },
+    "base_model_sha256": "9082204a65557f7d6bf4c0eed381ac09cf7f111e79a6d217a9e0408540c4556d",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-ascender-20261214",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-ascender-rig-20261214",
+      "kind": "rig",
+      "input_task_id": "01a27229-18a0-77b2-b56e-7d553ca4ed07",
+      "height_meters": 1.74
+    },
+    "rig_output": 1
+  }
+}

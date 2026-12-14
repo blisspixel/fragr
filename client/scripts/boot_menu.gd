@@ -943,6 +943,7 @@ func _page_multi() -> void:
 		card.name = "RunningMatch"
 		card.add_theme_color_override("font_color", _palette.accent)
 		_button(tr("HOST_YOUR_SERVER"), func() -> void: _show("host")).name = "RunServer"
+	_label(tr("MULTI_ADVISORY")).name = "OnlineAdvisory"
 	_button(tr("JOIN_SECTION"), func() -> void: _show("join")).name = "FindMatch"
 	_choice_note(tr("MULTI_FIND_NOTE"), "FindNote")
 	if not running:

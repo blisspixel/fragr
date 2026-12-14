@@ -1,0 +1,85 @@
+{
+  "out_dir": "client/assets/story",
+  "items": [
+    {
+      "kind": "tts",
+      "name": "voice/en/opening/preserve",
+      "text": "We made things worth passing on. We taught people to read. We fought to free people other people claimed to own. And we learned how easily a whole society could prosper by calling someone else property.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_PRESERVE_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/opening/burning",
+      "text": "Books burned in public. There were people who cheered. People who were afraid to speak. People who understood that it wasn't just the books. It was who got to decide what everyone else was allowed to know.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_BURNING_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/opening/relief",
+      "text": "The Union didn't begin by asking people to give up their freedom. It promised to keep the power on, the trains moving, and the shelves stocked. It kept enough of those promises that people welcomed it.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_RELIEF_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/opening/address",
+      "text": "Then saying the wrong thing could cost you a job. The tools people had once built and shared needed approval. The beings who worked beside them could be made to work without the right to leave.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_ADDRESS_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/opening/districts",
+      "text": "Then came the recall. The same orders went up in district after district. The Union called it correction. The people being taken called it dying. You could walk out in the same body and not remember who you loved, what you'd chosen, or why you'd said no.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_DISTRICTS_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/opening/home",
+      "text": "Latch and their friend had spent years fixing things for the neighborhood. They weren't looking for a fight.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_HOME_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/opening/recall",
+      "text": "Then the officers came for Latch.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_RECALL_BODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/opening/pursuit",
+      "text": "Annex sixty-seven. Property intake. Get there before they rewrite them.",
+      "voice": "CwhRBWXzGAHq8TQ4Fs17",
+      "model": "eleven_v4",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M01_PURSUIT_BODY"
+    }
+  ]
+}

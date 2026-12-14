@@ -4,6 +4,14 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.41 - 2026-12-14
+
+- Meet Latch at home before heading to Annex 67. A silent notice introduces eight illustrated, narrated scenes. Skip at any point or listen with matching captions in English, Spanish, Brazilian Portuguese or Mandarin Chinese.
+- At Pier 4, look for the neighbour in the patched ochre jacket keeping a vigil by her door.
+- Multiplayer now recommends online play for adults and warns about explicit or abusive language before connecting.
+
+The campaign is set in a fictional future. Its characters, factions and events are fictional. The original illustrations use historical parallels without depicting a present-day government, country or community.
+
 ## v0.99.40 - 2026-12-14
 
 - Hear 34 new English narration clips across campaign transitions. Captions, skip controls and text fallback remain available.

@@ -7,6 +7,7 @@ const SOURCES: Dictionary[String, String] = {
 	"synthetic": "res://assets/models/free_synthetic_live.glb",
 	"tern": "res://assets/models/tern_live.glb",
 	"edda": "res://assets/models/edda_live.glb",
+	"ascender": "res://assets/models/ascender_live.glb",
 }
 const SUPPORT_PATH: String = "res://assets/models/character_support.json"
 const FALL_SECONDS: float = 0.35
@@ -62,7 +63,7 @@ func configure(body_kind: String, register_floor: bool = true) -> bool:
 			return false
 	if not player.has_animation(&"walk"):
 		for clip: StringName in player.get_animation_list():
-			if str(clip).contains("walking_man"):
+			if str(clip).contains("walking_man") or clip == &"Walking":
 				# Alias the retained keys in this instance, never edit the GLB.
 				var animation: Animation = player.get_animation(clip)
 				var library: AnimationLibrary = player.get_animation_library(&"").duplicate() as AnimationLibrary
@@ -123,6 +124,8 @@ func pose(phase: float, moving: bool, armed: bool, ducked: bool, fallen: float =
 	fallen = clampf(fallen, 0.0, 1.0)
 	if moving and fallen == 0.0:
 		_source._sample_walk(source_body, skeleton, phase)
+	# The harbour resident uses a metre rig. Existing skeletons store centimetres.
+	var units_per_cm: float = 0.01 if kind == "ascender" else 1.0
 	var drop: float = 45.0 if ducked and fallen == 0.0 else 0.0
 	if drop > 0.0:
 		var feet: Dictionary = {}
@@ -130,10 +133,10 @@ func pose(phase: float, moving: bool, armed: bool, ducked: bool, fallen: float =
 			feet[side] = skeleton.get_bone_global_pose(skeleton.find_bone(side + "Foot")).origin
 		var hips: int = skeleton.find_bone("Hips")
 		var at: Vector3 = skeleton.get_bone_pose_position(hips)
-		at.y -= drop
+		at.y -= drop * units_per_cm
 		skeleton.set_bone_pose_position(hips, at)
 		for side: String in ["Left", "Right"]:
-			_source._two_bone(skeleton, side + "UpLeg", side + "Leg", side + "Foot", feet[side], feet[side] + Vector3(0, 60, 65))
+			_source._two_bone(skeleton, side + "UpLeg", side + "Leg", side + "Foot", feet[side], feet[side] + Vector3(0, 60, 65) * units_per_cm)
 	var sway: float = sin(phase * TAU) * 2.0 if moving else 0.0
 	var right: Vector3 = Vector3(-24, 96 + sway - drop, 8)
 	var left: Vector3 = Vector3(24, 96 - sway - drop, 8)
@@ -155,8 +158,8 @@ func pose(phase: float, moving: bool, armed: bool, ducked: bool, fallen: float =
 		left = Vector3(18, 109 - drop, 32)
 	# Her accepted unarmed gait includes the retained walking arm tracks.
 	if kind != "edda" or not moving or armed or seated or fallen > 0.0:
-		_source._two_bone(skeleton, "RightArm", "RightForeArm", "RightHand", right, right_pole)
-		_source._two_bone(skeleton, "LeftArm", "LeftForeArm", "LeftHand", left, left_pole)
+		_source._two_bone(skeleton, "RightArm", "RightForeArm", "RightHand", right * units_per_cm, right_pole * units_per_cm)
+		_source._two_bone(skeleton, "LeftArm", "LeftForeArm", "LeftHand", left * units_per_cm, left_pole * units_per_cm)
 	var action: String = ("duck_walk" if moving else "duck") if ducked else ("walk" if moving else "idle")
 	var progress: float = phase
 	if fallen > 0.0:

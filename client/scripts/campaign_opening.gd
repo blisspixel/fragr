@@ -2,11 +2,11 @@ class_name CampaignOpening
 extends ScenePlayer
 
 ## The M01 opening: the `opening` scene manifest on the shared scene player.
-## Reader-paced until narration exists. Completion is a request, never mission
+## A silent notice precedes the eight narrated beats. Completion is a request, never mission
 ## authority; GameManager owns the readiness handoff.
 
 const SCENE_ID: String = "opening"
-const BEATS: Array[String] = ["HOME", "ADDRESS", "RECALL", "PURSUIT"]
+const BEATS: Array[String] = ["NOTICE", "PRESERVE", "BURNING", "RELIEF", "ADDRESS", "DISTRICTS", "HOME", "RECALL", "PURSUIT"]
 
 func _init() -> void:
 	var manifest: Dictionary = StoryScene.load_scene(SCENE_ID)

@@ -36,12 +36,12 @@ camera: Latch waits behind the car's bars, and once the record is read the car
 sinks toward the correction ward with a hoist clunk (the Turn). A continue
 brings the car back to the landing; a player who joins after the record sees
 the empty shaft. Warm caged service lamps work under the cold institutional
-strips. The opening's ADDRESS and RECALL pages show authored pixel stills (Voss
+strips. The opening's ADDRESS and RECALL pages show illustrated stills (Voss
 at the podium; the sealed workshop door and the custody van with Latch behind
 its bars). `client/qa/m01-golden.json` frames every room,
 `m01-golden-guards.json` the placed guards and `m01-records.json` the full
 route through the Turn. Still open: painted Clerk and Sweeper art beyond the
-current atlases, opening narration, fresh-player pacing and GPU performance.
+current atlases, fresh-player pacing and GPU performance.
 
 The current [map document](../../server/maps/m01-recall-notice.json) connects the
 route below with both walking stairs, the balcony underpass and indoor spawns.
@@ -58,6 +58,9 @@ weapon, or mission objective. The alcove's south pocket also holds the
 [secret Shiv](../plans/m01-secret-shiv.md), found by walking in.
 
 ## Story and cast
+
+The [voiced campaign prologue](../plans/m01-campaign-prologue.md) frames the
+national recall before this arrival without changing the rescue or mission route.
 
 The player reaches the intake annex that processed their companion's seizure. The
 relationship already exists. An opening panel and brief seizure image establish

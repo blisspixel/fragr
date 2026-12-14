@@ -36,7 +36,7 @@ text whenever an asset is missing. Video is much later and has its own plan,
 |---|---|---|
 | Manifest format and validation | `client/scripts/story_scene.gd` | Strict JSON under `client/assets/story/scenes/<id>.json`; unknown fields, unsafe paths and out-of-range values are refused |
 | Scene player | `client/scripts/scene_player.gd` | Stills with nearest filtering and a subtle pan or zoom, keyed captions with speaker labels, narration on the `Voice` bus, optional music and ambience beds, a progress row |
-| M01 opening | `client/scripts/campaign_opening.gd`, `scenes/opening.json` | The four keyed beats on the shared player, reader paced until narration exists; HOME shows the painted workshop, ADDRESS and RECALL show authored pixel stills, PURSUIT the painted annex; unchanged readiness handoff through GameManager |
+| M01 opening | `client/scripts/campaign_opening.gd`, `scenes/opening.json` | A silent notice precedes eight illustrated, voiced beats. The last waits for confirmation before GameManager hands off to M01. |
 | Departure hook | `GameManager.play_departure_scene` | Once the server reports a mission `departed`, the local campaign plays the scene named in `StoryScene.AFTER_MISSION`, once per mission per session. It sends nothing to the server |
 | First interlude | `scenes/l01_l02.json`, keys in `story.en.po` | Recall Notice to Persons Unknown, three captioned shots. The ward has narration. The first two shots keep reader control when clips are absent. |
 | M03/M04 transitions | `scenes/l03_l04.json`, `m04_arrival.json`, `l04_l05.json` | Six exact-caption neutral narration clips on Voice; M04 arrival has restrained runoff on Effects. Missing audio falls back to readable text; the final page waits for input |
@@ -73,7 +73,7 @@ both caption preferences, mid-clip mute and the pending-hold transition.
 Fallback. A missing still gives the plain text page the opening has today. A
 missing clip gives a reader-paced shot. An invalid manifest reports a warning
 and completes at once, so a broken file never holds a player or a party. The
-opening additionally rebuilds its four keyed pages if its manifest cannot load.
+opening additionally rebuilds its nine keyed pages if its manifest cannot load.
 
 Evidence: `test_story_scene`, `test_scene_player` and the unchanged
 `test_campaign_opening` harnesses, the full `tools/godot_check.sh` run and
@@ -348,14 +348,9 @@ and a README.
 
 The stills were reduced to 637 by 360 without quantizing against
 `docs/palette.json`; flat swatches destroyed the lighting in review. That is a
-recorded exception to step 3 above, not the rule for new stills. Since
-2026-10-24 ADDRESS and RECALL play authored 160 by 90 pixel stills
-(`client/scripts/m01_opening_art.gd`, baked by `tools/bake_opening_stills.gd`)
-in the records screen's broadcast look, at no spend. A painted S1 pass may
-replace them with the same compositions; it is no longer a gap.
+recorded exception to step 3 above, not the rule for new stills. The original ADDRESS and RECALL drawings now serve as references for the illustrated [prologue](m01-campaign-prologue.md).
 
-**Narration.** No clip matches the current keyed copy, so none is wired and
-none landed; captions stay the source of truth. The takes were written for an
+**Earlier narration auditions.** These unused takes predate the current opening. The takes were written for an
 earlier, longer opening that explained the Union in narration, which the
 writing rules above now forbid. The closest lines:
 

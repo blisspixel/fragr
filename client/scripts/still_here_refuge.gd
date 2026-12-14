@@ -1102,7 +1102,7 @@ func _person(person: Dictionary) -> Node3D:
 	var accent: Color = Color(0, 0, 0, 0)
 	var look: String = SAME_PERSON.get(id, id)
 	match id:
-		"edda", "tern":
+		"edda", "tern", "ascender":
 			kind = id
 		"orrin":
 			kind = "synthetic"
@@ -1128,8 +1128,6 @@ func _person(person: Dictionary) -> Node3D:
 		var coat: Color = palette[index % palette.size()]
 		if id == "mara":
 			coat = MARA_COAT
-		elif id == "ascender":
-			coat = Color("c8a048")
 		elif id == "kneeler":
 			coat = Color("5a5a6a")
 		var tone: Color = M20Waterworks.PLATE_WARMTH if synthetic else M20Waterworks.SKIN_TONES[(index * 7 + 2) % M20Waterworks.SKIN_TONES.size()]

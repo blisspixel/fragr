@@ -1512,8 +1512,7 @@ fn sabotage_routes_meet_the_timing_targets() {
     // The attack reaches either site in 15 to 20 seconds from the yard on the
     // straight Mid Doors line (88 to 94 metres, 17.7 to 18.8 s). The navigator's two
     // metre grid adds two to three seconds of cornering, which bots also pay.
-    for slot in 0..layout.spawns[1].len() {
-        let [x, floor, z, _] = layout.spawns[1][slot];
+    for (slot, &[x, floor, z, _]) in layout.spawns[1].iter().enumerate() {
         for site in [a, b] {
             let t = seconds([x, floor, z], site);
             eprintln!("attacker {slot} -> {site:?}: {t:.1} s");
@@ -1524,8 +1523,7 @@ fn sabotage_routes_meet_the_timing_targets() {
         }
     }
     // The defence reaches its nearer site in under 8 seconds.
-    for slot in 0..layout.spawns[0].len() {
-        let [x, floor, z, _] = layout.spawns[0][slot];
+    for (slot, &[x, floor, z, _]) in layout.spawns[0].iter().enumerate() {
         let near = if z <= 0.0 { a } else { b };
         let t = seconds([x, floor, z], near);
         eprintln!("defender {slot} -> {near:?}: {t:.1} s");

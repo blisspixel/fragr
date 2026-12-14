@@ -80,6 +80,8 @@ func _run() -> void:
 	_check(not refuge_view.people["car_family_a"].find_children("CarTag", "MeshInstance3D", true, false).is_empty(), "the recall car family still wears its tags")
 	_check(not refuge_view.people["mara"].find_children("RouteCase", "BoneAttachment3D", true, false).is_empty(), "Mara carries her route case")
 	_check(refuge_view.people["splice"] is SpliceCharacter, "Splice stands in their own body, not a recoloured stand-in")
+	var neighbour: SkinnedCharacter = refuge_view.people["ascender"] as SkinnedCharacter
+	_check(neighbour != null and neighbour.kind == "ascender" and neighbour.skeleton != null, "the Ascender keeps her own face and patched work coat at the door")
 	_check(not refuge_view.people.has("lamp_keeper"), "Edda lit the lamp herself")
 	_check(refuge_view.find_children("NamedNote*", "MeshInstance3D", true, false).is_empty(), "nobody this run saw again is on the missing board")
 	var children: int = 0
