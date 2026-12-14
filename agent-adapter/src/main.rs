@@ -33,6 +33,7 @@ struct Args {
 
 #[derive(Subcommand, Debug, PartialEq, Eq)]
 enum Commands {
+    /// Serve MCP tools over stdio for a local or running game server.
     Mcp {
         /// Existing game server. Omit to use ws://127.0.0.1:6767. Conflicts with --local.
         #[arg(long, conflicts_with = "local")]
@@ -69,6 +70,7 @@ enum Commands {
         watch: bool,
     },
 
+    /// Connect a scripted player to a running game server.
     ScriptedBot {
         #[arg(long, default_value = "ws://127.0.0.1:6767")]
         server: String,
@@ -2752,6 +2754,15 @@ mod tests {
             .look_at
             .and_then(|aim| aim.player_id);
         assert_eq!(aimed, None);
+    }
+
+    #[test]
+    fn help_describes_both_commands() {
+        let help = Args::try_parse_from(["localexception-agent-adapter", "--help"])
+            .unwrap_err()
+            .to_string();
+        assert!(help.contains("Serve MCP tools over stdio"));
+        assert!(help.contains("Connect a scripted player"));
     }
 
     #[test]
