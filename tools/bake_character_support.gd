@@ -52,6 +52,9 @@ func _run() -> void:
 		for action: String in ["idle", "walk", "duck", "duck_walk", "fall"]:
 			var curve: Array[float] = []
 			var count: int = SAMPLES if action in ["walk", "duck_walk", "fall"] else 1
+			# The Kneeler changes supporting feet sharply in the crouched stride.
+			if kind == "kneeler" and action == "duck_walk":
+				count *= 2
 			for sample: int in range(count + 1):
 				var phase: float = float(sample) / count
 				view.pose(phase, action in ["walk", "duck_walk"], false, action in ["duck", "duck_walk"], 1.0 if action == "fall" else 0.0)
@@ -81,7 +84,7 @@ func _run() -> void:
 		quit(1)
 		return
 	file.close()
-	print("bake_character_support: PASS %d retained skins, 128-phase weighted support curves" % document.bodies.size())
+	print("bake_character_support: PASS %d retained skins, weighted support curves" % document.bodies.size())
 	quit(0)
 
 static func weighted_bounds(view: Node3D) -> AABB:

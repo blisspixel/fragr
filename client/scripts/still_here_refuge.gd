@@ -25,7 +25,6 @@ const DISPLAY_TEXT: Color = Color("a9d4cc")
 const FERRY_TEXT: Color = Color("ffc27a")
 const ORRIN: Color = Color("c89058")
 const SORREL: Color = Color("a87a8a")
-const MARA_COAT: Color = Color("8a4a2e")
 ## Lines a person says once per world when you walk within this of them.
 const HEAR_DISTANCE: float = 3.4
 ## Some people are heard from further: Latch looks up from the ledger as you
@@ -269,6 +268,8 @@ func configure_map(info: Dictionary) -> void:
 	_static.add_child(backdrop)
 	var town: TownDressing = TownDressing.new()
 	town.mood = "later" if later else "aftermath"
+	# Neighbours stand 1.2 m from the glass. Keep the light behind them.
+	town.window_spill_depth = 0.35
 	town.layout = {"faces": FACES, "tanks": TANKS, "trams": TRAMS, "planters": PLANTERS, "rails": RAILS,
 		"lamps": [], "awnings": [], "wells": [], "roofs": [], "aerials": []}
 	town.build(_static, info)
@@ -1102,7 +1103,7 @@ func _person(person: Dictionary) -> Node3D:
 	var accent: Color = Color(0, 0, 0, 0)
 	var look: String = SAME_PERSON.get(id, id)
 	match id:
-		"edda", "tern", "ascender":
+		"edda", "tern", "ascender", "kneeler", "mara":
 			kind = id
 		"orrin":
 			kind = "synthetic"
@@ -1126,10 +1127,6 @@ func _person(person: Dictionary) -> Node3D:
 		var synthetic: bool = kind == "synthetic"
 		var palette: Array[Color] = M20Waterworks.SYNTHETIC_PANELS if synthetic else M20Waterworks.COATS
 		var coat: Color = palette[index % palette.size()]
-		if id == "mara":
-			coat = MARA_COAT
-		elif id == "kneeler":
-			coat = Color("5a5a6a")
 		var tone: Color = M20Waterworks.PLATE_WARMTH if synthetic else M20Waterworks.SKIN_TONES[(index * 7 + 2) % M20Waterworks.SKIN_TONES.size()]
 		# The morning after, everyone is a little greyer for the night.
 		var lift: float = 1.05 if not later else 1.25
@@ -1217,7 +1214,7 @@ func _person(person: Dictionary) -> Node3D:
 		_hand_case(body)
 	return body
 
-## Mara's folded route case in the right hand, in skeleton centimetres.
+## Mara's folded route case in the right hand, in skeleton metres.
 func _hand_case(body: SkinnedCharacter) -> void:
 	if body.skeleton == null or body.skeleton.find_bone("RightHand") < 0:
 		return
@@ -1225,15 +1222,19 @@ func _hand_case(body: SkinnedCharacter) -> void:
 	grip.name = "RouteCase"
 	grip.bone_name = "RightHand"
 	body.skeleton.add_child(grip)
-	var case: MeshInstance3D = MeshInstance3D.new()
-	case.name = "Case"
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(30.0, 22.0, 6.0)
-	case.mesh = box
-	case.layers = ArenaSky.ACTOR_LAYERS
-	case.material_override = _material(Color("4a3a2a"))
-	case.position = Vector3(0.0, -14.0, 0.0)
-	grip.add_child(case)
+	# Fit the handle at the fingers in her current pose. Keep the broad
+	# face outside her thigh as the attachment follows her breathing.
+	var wrist: Transform3D = body.skeleton.get_bone_global_pose(grip.bone_idx)
+	var leather: StandardMaterial3D = _material(Color("624231"))
+	var case: MeshInstance3D = _box("Case", Vector3.ZERO, Vector3(0.30, 0.22, 0.06), leather, grip)
+	case.transform = wrist.affine_inverse() * Transform3D(Basis(Vector3.UP, -PI * 0.5), wrist.origin + Vector3(0.018, -0.25, 0.04))
+	for x: float in [-0.06, 0.06]:
+		_box("Loop", Vector3(x, 0.14, 0), Vector3(0.018, 0.06, 0.018), leather, case)
+	_box("Handle", Vector3(0, 0.17, 0), Vector3(0.138, 0.02, 0.018), leather, case)
+	_box("Flap", Vector3(0, 0.06, 0.034), Vector3(0.30, 0.10, 0.01), _material(Color("906144")), case)
+	_box("Clasp", Vector3(0, 0.01, 0.043), Vector3(0.04, 0.048, 0.01), _material(Color("c39655")), case)
+	for part: MeshInstance3D in grip.find_children("*", "MeshInstance3D", true, false):
+		part.layers = ArenaSky.ACTOR_LAYERS
 
 func _latch(feet: Vector3, facing: float, seated: bool) -> Node3D:
 	var latch: LatchView = LatchView.new()

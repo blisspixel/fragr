@@ -4,6 +4,11 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.43 - 2026-12-14
+
+- Meet the Kneeler two doors down from the Ascender in Still Here. His worn violet coat and lined face set him apart from the crowd.
+- Recognize Mara by her repaired rust jacket and folded route case at first light and again at the tram years later.
+
 ## v0.99.42 - 2026-12-14
 
 - Follow the recorded campaign narration through both endings in Spanish, Brazilian Portuguese and Mandarin. The 138 new clips use the original narrator. All twenty mission titles now follow the language setting.

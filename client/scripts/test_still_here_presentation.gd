@@ -78,7 +78,13 @@ func _run() -> void:
 	for who: String in ["edda", "splice", "orrin", "sorrel", "latch", "mara", "tern", "ascender", "kneeler", "car_family_a"]:
 		_check(refuge_view.people.has(who), who + " stands in the first light")
 	_check(not refuge_view.people["car_family_a"].find_children("CarTag", "MeshInstance3D", true, false).is_empty(), "the recall car family still wears its tags")
-	_check(not refuge_view.people["mara"].find_children("RouteCase", "BoneAttachment3D", true, false).is_empty(), "Mara carries her route case")
+	_check_mara(refuge_view)
+	var kneeler: SkinnedCharacter = refuge_view.people["kneeler"] as SkinnedCharacter
+	_check(kneeler != null and kneeler.kind == "kneeler" and kneeler.skeleton != null, "the Kneeler has his own body at the second door")
+	if kneeler != null:
+		var face: Vector3 = kneeler.global_position + Vector3.UP * 1.65
+		for lamp: OmniLight3D in refuge_view.find_children("*", "OmniLight3D", true, false):
+			_check(lamp.global_position.distance_to(face) > 0.65, "the window light stays clear of the Kneeler’s face")
 	_check(refuge_view.people["splice"] is SpliceCharacter, "Splice stands in their own body, not a recoloured stand-in")
 	var neighbour: SkinnedCharacter = refuge_view.people["ascender"] as SkinnedCharacter
 	_check(neighbour != null and neighbour.kind == "ascender" and neighbour.skeleton != null, "the Ascender keeps her own face and patched work coat at the door")
@@ -152,6 +158,7 @@ func _run() -> void:
 			later_message = message
 			break
 	refuge_view.apply_state(later_message["state"])
+	_check_mara(refuge_view)
 	await process_frame
 	var bicycles: Array[Node3D] = _bicycles(refuge_view)
 	_check(bicycles.size() == 2, "two bicycles stand in the years-later court")
@@ -468,3 +475,19 @@ func _run() -> void:
 	if failures == 0:
 		print("test_still_here_presentation: PASS")
 	quit(1 if failures > 0 else 0)
+
+func _check_mara(view: StillHereRefuge) -> void:
+	var body: SkinnedCharacter = view.people.get("mara") as SkinnedCharacter
+	_check(body != null and body.kind == "mara" and body.skeleton != null, "Mara keeps her own body across visits")
+	if body == null or body.skeleton == null:
+		return
+	var grip: BoneAttachment3D = body.skeleton.get_node_or_null("RouteCase") as BoneAttachment3D
+	_check(grip != null and grip.bone_name == &"RightHand" and grip.bone_idx >= 0, "Mara carries her route case in her right hand")
+	if grip != null:
+		var case: MeshInstance3D = grip.get_node_or_null("Case") as MeshInstance3D
+		_check(case != null and case.mesh.get_aabb().size.is_equal_approx(Vector3(0.30, 0.22, 0.06)), "the folded case fits the metre rig")
+		if case != null:
+			var wrist: Transform3D = body.skeleton.get_bone_global_pose(grip.bone_idx)
+			var held: Transform3D = wrist * case.transform
+			_check(held.origin.y < wrist.origin.y - 0.20 and held.origin.x < -0.25, "the route case hangs below the hand and outside the thigh")
+			_check(held.basis.y.dot(Vector3.UP) > 0.99 and held.basis.z.dot(Vector3.LEFT) > 0.99, "the flap faces out and the handle stays upright")

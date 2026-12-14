@@ -195,10 +195,11 @@ name what the anomaly is. They stay unused until a deliberate asset decision.
 
 The Ascender at the door wears a patched ochre work jacket. The cut of the
 coat and the silver hair distinguish her from the Kneeler. The [model record](../../client/assets/models/ascender_live.glb.json) identifies the walking source.
+The [Kneeler](../../client/assets/models/kneeler_live.glb.json) wears a faded violet coat with square patches. [Mara](../../client/assets/models/mara_live.glb.json) carries the same folded case in her right hand on both visits. The pale stitches on her rust jacket pick her out at the tram.
 
 ## Owed to the next asset round
 
-The five pages have illustrations and English narration. The Last Page uses two
+The five pages have illustrations and narration in all four campaign languages. The Last Page uses two
 instrumental takes in `score/cue-last-page`. Its score stops before the coda.
 Without audible narration the pages wait for the reader. The repaired chair
 at the meal table stays empty on both visits. Its cup appears years later.
@@ -206,8 +207,8 @@ The [original round](../plans/asset-round-20261023.md) contains the briefs.
 
 | Need | Round entry | Integration slot |
 |---|---|---|
-| Crowd variety: women, elders and children among free humans, starting with the Kneeler and Mara after the Ascender | H-8, [`c-civilian-ensembles`](../plans/meshy-assets/c-civilian-ensembles.md) | body kinds in `StillHereRefuge._person` |
-| Mara, Orrin and Sorrel in their own bodies | [`c-mara`](../plans/meshy-assets/c-mara.md), [`c-orrin`](../plans/meshy-assets/c-orrin.md), [`c-sorrel`](../plans/meshy-assets/c-sorrel.md), H-11 | `StillHereRefuge._person` |
+| Crowd variety: women, elders and children among free humans | H-8, [`c-civilian-ensembles`](../plans/meshy-assets/c-civilian-ensembles.md) | body kinds in `StillHereRefuge._person` |
+| Orrin and Sorrel in their own bodies | [`c-orrin`](../plans/meshy-assets/c-orrin.md), [`c-sorrel`](../plans/meshy-assets/c-sorrel.md), H-11 | `StillHereRefuge._person` |
 | Review the Still Here bed and finish the credits transition | E-15 | coda credits |
 
 ```text

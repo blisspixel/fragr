@@ -147,6 +147,7 @@ var _materials: Dictionary[String, Material] = {}
 var _avoid: Array[Rect2] = []
 var _seed: int = 0
 var _window_lights: int = 0
+var window_spill_depth: float = 1.2
 var root: Node3D
 ## Interrupted lights for the presenter: {mesh, lit, dark, light?, energy, rate, phase, duty}.
 var flicker: Array[Dictionary] = []
@@ -595,7 +596,7 @@ func _window_light(basis: Basis, origin: Vector3, u: float, sill: float, level: 
 	light.omni_range = 6.5
 	light.omni_attenuation = 1.4
 	light.shadow_enabled = false
-	light.position = origin + basis.x * u + basis.y * (sill + 0.6) + basis.z * 1.2
+	light.position = origin + basis.x * u + basis.y * (sill + 0.6) + basis.z * window_spill_depth
 	root.add_child(light)
 	return light
 

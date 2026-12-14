@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "mara",
+  "file": "mara_live.glb",
+  "runtime_selected": true,
+  "sha256": "8e93cb6e247a66b1310ba3288da266ed945d4eca338a70c13c9c9a836b9ff3cd",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          2048,
+          2048
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11044,
+    "vertices": 8192
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "7deae05f87725c6cc4f9df3c7e291b24741e838c2b184e84b74661b63feabd09",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., Mara Venn, practical human neighborhood logistics organizer in her early forties. Strong square face, warm medium brown skin, serious eyes with a friendly glint, short dark curly hair swept back in a tidy compact bun. Straight backed and athletic. Short rust orange work jacket with sleeves to wrists, beige diagonal repair stitching on one shoulder, two large square patch pockets, worn dark charcoal work shirt tucked into charcoal cargo trousers, dark brown sturdy ankle boots. Empty visible hands well apart from body in neutral A pose. No strap, bag or tool. No uniform, stripes or insignia., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 691
+    },
+    "base_model_sha256": "d01e255110bcaea563b5061561e0b99fb1c903195c60f1dd63c3280527c05c8d",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-mara-20261214",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-mara-rig-20261214",
+      "kind": "rig",
+      "input_task_id": "01a2755c-91cb-7217-a761-32324e2f8b5f",
+      "height_meters": 1.74
+    },
+    "rig_output": 1
+  }
+}

@@ -25,6 +25,7 @@ Scale grows with evidence: small squads (four to twelve fighters) for 1.0, then 
 The four-language opening, distinct Ascender and multiplayer advisory shipped
 in v0.99.41. The first campaign translation pass now covers all 54 recorded
 narration beats. Character dialogue and the remaining UI still have gaps.
+The Kneeler and Mara now have their own faces and work clothes at Pier 4.
 
 - **Desktop builds.** The v0.99.40 wave adds campaign narration, ending illustrations and reconnect fixes. See the [changelog](../CHANGELOG.md). [Latest downloads and checksums](https://github.com/blisspixel/fragr/releases/latest) cover Windows, Linux and macOS. The v0.99.35 benchmark changes keep controller focus on the first-launch prompt, confirm the tier the game selects and avoid calculating a full benchmark report during play. Real Windows controller play and RTX 4090 measurements are open in [the hardware playtest](https://github.com/blisspixel/fragr/issues/472). The v0.99.36 Level 8 intake camera is the first prop from the [v2 model pipeline](plans/meshy-pipeline.md). The [desktop guide](DESKTOP.md) covers verifying the release build provenance. See the [changelog](../CHANGELOG.md) for release history. Gameplay contract 70 requires matching builds.
 - **Campaign.** Levels 1 to 20 are connected development missions with mission-entry saves (one current save schema, no migration), finite ammunition and three continues per episode; surviving Level 20 records the campaign's survival, which opens the Still Here epilogue (capability 57) from the menu, and a run exhausted in levels 18 to 20 gets its own ending and credits. Level 1, Recall Notice, is dressed as the golden slice (#461). Level 19, Planned Works (#465), adds the jetpack and the Paver; Level 20, Local Exception (#466), adds the Surveyor; both machines carry final Inheritance models from wave 11. Level 5 teaches the grenade on its lone Heavy: one cook and one lob after the participant steps out of sight (#556). Art, pacing and fresh-player review are open on every level.
@@ -51,8 +52,8 @@ every wave without holding up implementation or automated verification.
 
 | Delivery | Scope | Exit check |
 |---|---|---|
-| 42. Campaign narration (#607) | Follow the opening through the existing voiced transitions and both endings in Spanish, Brazilian Portuguese and Mandarin. | Resolve each regional voice, compare its recording request with the displayed translation, inspect layout and retain readable fallback. |
-| 43. Pier 4 neighbours | Apply the Ascender fit to the Kneeler and Mara. Keep personal silhouettes and the route case readable before expanding the shared roster (#530). | Inspect the people in the court, test joint motion and foot placement, and preserve the original server bodies. |
+| 42. Campaign narration (v0.99.42, #607) | Follow the opening through the existing voiced transitions and both endings in Spanish, Brazilian Portuguese and Mandarin. | Resolve each regional voice, compare its recording request with the displayed translation, inspect layout and retain readable fallback. |
+| 43. Pier 4 neighbours (v0.99.43) | The Kneeler and Mara have individual bodies. Keep personal silhouettes and the route case readable before expanding the shared roster (#530). | Inspect the people in the court, test joint motion and foot placement, and preserve the original server bodies. |
 | 44. Spawn evidence (#624) | Apply wave B's measurement work before another round of map tuning. | Distinguish observed misses, under-sampled matches and supported results. Replaying one seed cannot establish safety. |
 
 Treat December 27 as the working cutoff for ElevenLabs and Meshy. Access
@@ -68,8 +69,8 @@ story beat and voice to an existing reference and its in-game neighbour.
 
 | Service | Next work in order | Verification |
 |---|---|---|
-| Meshy | After the repaired chair and the Ascender at Pier 4, compare the [refuge cast](campaign/epilogue-still-here.md#owed-to-the-next-asset-round) against the #530 roster. Use the measured civilian fit for the Kneeler, then Mara, Orrin and Sorrel. Use successful fits to finish the civilian groups. | Inspect silhouette and joint motion at play distance, material cost, placement and both visits to the court. |
-| ElevenLabs | The Last Page score and 34 English narration clips are integrated. Reconcile the interrupted Level 17 request before retrying. Fill remaining character lines with their own voices, compare the existing #548 takes in the live mix, then prioritize absent world and movement cues. Use the same prompts for #640. | Check each line against its caption, each event against its gameplay trigger, and the mix with voice, score and radio toggled. Test skipping and silent fallback. |
+| Meshy | Compare the [refuge cast](campaign/epilogue-still-here.md#owed-to-the-next-asset-round) against the #530 roster. Give Orrin and Sorrel their own frames next. Use successful fits to finish the civilian groups. | Inspect silhouette and joint motion at play distance, material cost, placement and both visits to the court. |
+| ElevenLabs | The Last Page score and 54 narration clips in each of four languages are integrated. Reconcile the interrupted Level 17 request before retrying. Fill remaining character lines with their own voices, compare the existing #548 takes in the live mix, then prioritize absent world and movement cues. Use the same prompts for #640. | Check each line against its caption, each event against its gameplay trigger, and the mix with voice, score and radio toggled. Test skipping and silent fallback. |
 | Higgsfield | Supply model references as needed. The four missing ending illustrations are in the local build. Follow the illustrated opening in #642 to finish uncovered campaign transitions. | Inspect framing, caption space and motion at narrow and wide sizes. Keep provenance with each selected image. |
 
 ### B. Make measurements reliable and finish the first session
