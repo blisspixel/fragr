@@ -51,6 +51,7 @@ impl Setting {
 pub struct Observer {
     setting: Setting,
     live: bool,
+    in_muster: bool,
     finished: bool,
     first_round_tick: Option<u64>,
     last_tick: u64,
@@ -127,6 +128,7 @@ impl Observer {
         let mut observer = Self {
             setting: Setting::of(session),
             live: false,
+            in_muster: false,
             finished: false,
             first_round_tick: None,
             last_tick: session.state.tick,
@@ -320,9 +322,12 @@ impl Observer {
             self.first_round_tick = Some(session.state.tick);
         }
         self.tally.rounds += 1;
-        let ids: Vec<Uuid> = session.state.players.iter().map(|p| p.id).collect();
-        for id in ids {
-            self.spawn(id, session.state.tick);
+        self.in_muster = self.setting.mode == GameMode::Sabotage;
+        self.live = !self.in_muster;
+        if self.live {
+            for player in &session.state.players {
+                self.spawn(player.id, session.state.tick);
+            }
         }
     }
 
@@ -355,22 +360,26 @@ impl Observer {
             // Sabotage plays rounds: live from each round's go to its end,
             // so the muster freeze is not live play.
             GameEvent::Sabotage { kind, .. } if rounds => match kind {
-                SabotageEventKind::Live => self.live = true,
+                SabotageEventKind::Live if self.in_muster => {
+                    self.in_muster = false;
+                    self.live = true;
+                    // Placement precedes RoundStart and the roster can change
+                    // during muster. Start each opening life at the signal.
+                    for player in state.players.iter().filter(|p| p.standing()) {
+                        self.spawn(player.id, tick);
+                    }
+                }
                 SabotageEventKind::Planted if self.live => self.tally.sabotage.plants += 1,
                 _ => {}
             },
-            GameEvent::RoundStart { .. } => {
-                self.round_started(session);
-                if self.setting.mode != GameMode::Sabotage {
-                    self.live = true;
-                }
-            }
+            GameEvent::RoundStart { .. } => self.round_started(session),
             GameEvent::RoundEnd {
                 sabotage,
                 winning_team,
                 ..
             } => {
                 if rounds {
+                    self.in_muster = false;
                     self.live = false;
                     if let Some(result) = sabotage {
                         let tally = &mut self.tally.sabotage;

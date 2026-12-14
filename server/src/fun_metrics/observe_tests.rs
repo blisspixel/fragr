@@ -207,6 +207,59 @@ fn kill_time_spawn_deaths_distance_and_contact_follow_the_events() {
 }
 
 #[test]
+fn sabotage_opening_lives_start_once_at_live_after_muster() {
+    let mut session = arcade(MapKind::Sector9, GameMode::Sabotage, None, 4);
+    let mut observer = Observer::new(&session);
+    let mut signal = None;
+    for _ in 0..600 {
+        let messages = session.tick_messages(0.05);
+        observer.observe(&session, &messages);
+        if observer.live() {
+            signal = messages.into_iter().find(|message| {
+                matches!(
+                    message,
+                    ServerMessage::Event(GameEvent::Sabotage {
+                        kind: SabotageEventKind::Live,
+                        ..
+                    })
+                )
+            });
+            break;
+        }
+        assert_eq!(observer.tally().spawns, 0, "placement is not live");
+    }
+    let signal = signal.expect("the seeded round reached Live");
+    let start = session.state.tick;
+    assert_eq!(observer.tally().rounds, 1);
+    assert_eq!(observer.tally().spawns, 4);
+    session.state.tick += 1;
+    observer.message(&session, &signal);
+    assert_eq!(observer.tally().spawns, 4);
+
+    // Supply known frag times after the real opening, independent of bot aim.
+    let killer = &session.state.players[0];
+    for (index, age, deaths) in [(1, 59, 1), (2, 60, 2), (3, 61, 2)] {
+        session.state.tick = start + age;
+        let victim = &session.state.players[index];
+        observer.message(
+            &session,
+            &event(GameEvent::Frag {
+                killer: killer.name.clone(),
+                victim: victim.name.clone(),
+                killer_score: index as u32,
+                killer_id: Some(killer.id),
+                victim_id: Some(victim.id),
+                weapon: None,
+                killer_team: killer.team,
+                victim_team: victim.team,
+            }),
+        );
+        assert_eq!(observer.tally().spawn_deaths, deaths, "Live + {age}");
+    }
+    assert_eq!(observer.tally().respawn_to_hit_ticks.0, [59, 60, 61]);
+}
+
+#[test]
 fn sabotage_rounds_are_read_by_the_attack_and_the_deciding_round_ends_the_match() {
     let session = arcade(MapKind::Sector9, GameMode::Sabotage, None, 0);
     let mut observer = Observer::new(&session);
@@ -240,8 +293,11 @@ fn sabotage_rounds_are_read_by_the_attack_and_the_deciding_round_ends_the_match(
         )),
     );
     assert!(!observer.finished() && !observer.live());
+    observer.message(&session, &sabotage(SabotageEventKind::Live));
+    assert!(!observer.live(), "a late duplicate cannot reopen a round");
     observer.message(&session, &event(round_start()));
     observer.message(&session, &sabotage(SabotageEventKind::Live));
+    assert!(observer.live(), "a new round can go live on the same tick");
     observer.message(
         &session,
         &event(round_end(
