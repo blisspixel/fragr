@@ -1708,8 +1708,9 @@ mod tests {
         assert_eq!(v["type"], "welcome");
         assert!(v["player_id"].is_string(), "player_id={}", v["player_id"]);
 
-        // A joiner is told the arena's shape once, then the tick broadcasts
-        // begin. Read a few messages so the test does not depend on the order.
+        let player_id = &v["player_id"];
+        // A private equipment update can win the race with the first
+        // broadcast. Neither may precede the session's initial map.
         let mut saw_map = false;
         let mut saw_tick = false;
         for _ in 0..8 {
@@ -1724,11 +1725,20 @@ mod tests {
             let v: serde_json::Value = serde_json::from_str(&text).expect("json");
             match v["type"].as_str().unwrap_or("") {
                 "map_info" => {
+                    assert!(!saw_map, "duplicate initial map");
                     assert!(v["solids"].is_array(), "map_info carries solids: {text}");
                     assert!(v["half_extent"].as_f64().unwrap_or(0.0) > 0.0);
                     saw_map = true;
                 }
-                "snapshot" | "event" => saw_tick = true,
+                "loadout" => {
+                    assert!(saw_map, "equipment before map");
+                    assert_eq!(&v["player_id"], player_id, "another fighter's equipment");
+                    assert!(v["weapons"].as_array().unwrap().contains(&v["selected"]));
+                }
+                "snapshot" | "event" => {
+                    assert!(saw_map, "broadcast before map");
+                    saw_tick = true;
+                }
                 other => panic!("unexpected message type {other}: {text}"),
             }
             if saw_map && saw_tick {
