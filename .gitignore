@@ -1,5 +1,7 @@
 # Agent scratch (indexes, plans, receipts). Promote durable knowledge into docs/ or source.
 .agents/
+# Local reservations prevent repeats after an interrupted audio request.
+*.audiogen-pending
 .agent/
 
 # Rust

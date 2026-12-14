@@ -4,6 +4,8 @@ extends SceneTree
 ## Union's issued black, never red or cyan, and it follows a change of side.
 ## The contrast it buys is measured live by client/qa/contrast_scan.gd.
 
+const ContrastScan = preload("res://qa/contrast_scan.gd")
+
 var _failures: int = 0
 
 
@@ -30,7 +32,29 @@ func _pawn(team: String) -> Node3D:
 	return pawn
 
 
+func _check_contrast() -> void:
+	var background: Image = Image.create(32, 32, false, Image.FORMAT_RGB8)
+	background.fill(Color("3b3b3b"))
+	var plain: Image = Image.create_from_data(32, 32, false, Image.FORMAT_RGB8, background.get_data())
+	var silhouette: Rect2i = Rect2i(8, 8, 16, 16)
+	plain.fill_rect(silhouette, Color("848484"))
+	var near_miss: Dictionary = ContrastScan.measure(plain, background)
+	var contrast: float = near_miss.get("ratio", 0.0)
+	_check(snappedf(contrast, 0.01) == 3.0 and contrast < ContrastScan.TARGET_RATIO,
+		"the displayed 3.00 near miss stays below the contrast target")
+	var rim: Image = Image.create_from_data(32, 32, false, Image.FORMAT_RGB8, background.get_data())
+	rim.fill_rect(silhouette, Color("858585"))
+	var pair: Dictionary = ContrastScan.measure(rim, background, Rect2i(), plain)
+	_check(pair.get("ratio", 0.0) > ContrastScan.TARGET_RATIO and pair.get("ratio_no_rim") == contrast,
+		"one brighter step passes while the same mask without the rim still fails")
+	var small: Image = Image.create(1, 1, false, Image.FORMAT_RGB8)
+	_check(ContrastScan.measure(plain, small).is_empty(), "mismatched main reads cannot be measured")
+	var single: Dictionary = ContrastScan.measure(plain, background, Rect2i(-2, -2, 36, 36), small)
+	_check(single == near_miss, "clip the scan to the image and ignore a mismatched optional read")
+
+
 func _run() -> void:
+	_check_contrast()
 	_check(not FactionPalette.is_red(FighterRim.FREE) and not FactionPalette.is_cyan(FighterRim.FREE) and FighterRim.FREE.r > FighterRim.FREE.b,
 		"the free rim is warm, neither red nor cyan")
 	_check(not FactionPalette.is_red(FighterRim.UNION) and not FactionPalette.is_cyan(FighterRim.UNION) and FighterRim.UNION.b >= FighterRim.UNION.r,

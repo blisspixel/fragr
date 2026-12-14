@@ -7,7 +7,7 @@
     {
       "id": "HABITAT",
       "caption_key": "STORY_M12_ARRIVAL_LATE",
-      "timing": "reader",
+      "narration": "res://assets/story/voice/{locale}/m12_arrival/habitat.mp3", "timing": "narration",
       "hold": 1
     },
     {
@@ -19,7 +19,7 @@
     {
       "id": "AID",
       "caption_key": "STORY_M12_ARRIVAL_AID",
-      "timing": "reader",
+      "narration": "res://assets/story/voice/{locale}/m12_arrival/aid.mp3", "timing": "narration",
       "hold": 1
     }
   ]

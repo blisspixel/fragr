@@ -4,48 +4,43 @@
     "purpose":  "Offline illustrated stills for the M01 opening scene (client/assets/story/scenes/opening.json)",
     "entries":  [
                     {
-                        "scene":  "home",
-                        "file":  "workshop.png",
-                        "format":  "png",
-                        "width":  637,
-                        "height":  360,
-                        "source_frame":  "opening_home_latch_continuity_v1",
-                        "model":  "marketing-studio/image",
-                        "request_id":  "ec934426-8202-43c3-9e18-2685522e60bf",
-                        "estimated_usd":  0.094,
-                        "source_sha256":  "1d526f5f2fd841886641fb3e894dde1955ed483a6f81ee795d3dd011975350cf",
-                        "sha256":  "e7caf907a9dde4657c47a4a9370a820dc305921c598b9879f97547aa7709899d",
-                        "reviewed_on":  "2026-10-05",
-                        "purpose":  "Match canonical Latch while preserving the home, working action and story framing",
-                        "reference_files":  [
-                                                {
-                                                    "file":  "client/assets/story/stills/opening/workshop.png",
-                                                    "source_commit":  "d511a0ed14e0385c0f9a079917079b1b07537818",
-                                                    "sha256":  "9258247d09f7a046875b53f924d1e1c659182307e9162014314682d941bdddde",
-                                                    "role":  "existing scene"
-                                                },
-                                                {
-                                                    "file":  "client/art/characters/references/latch-stylized-v2.png",
-                                                    "sha256":  "0dfea3de518111bd761b7e8ae191d133aa3a7220d248c52f37eab16b948a4b72",
-                                                    "role":  "canonical identity"
-                                                }
-                                            ],
-                        "request":  {
-                                        "aspect_ratio":  "16:9",
-                                        "quality":  "medium",
-                                        "resolution":  "2k",
-                                        "enhance_prompt":  false,
-                                        "prompt":  "Edit the FIRST reference, the existing home workshop story illustration. Preserve its exact composition, room architecture, furniture placement, lighting, pixel illustration style and cinematic view. The SECOND reference is the precise canonical identity of Latch, the same conscious free civilian robot seen later in the game. Replace only the mismatched robot at the workbench with that exact recognizable character, expressed in the FIRST picture\u0027s deliberate painted pixel clusters and scene lighting. This is character continuity within the same scene, not a new home design or pasted studio photograph., The single robot at the bench is Latch, an ordinary adult-height roughly1.8metre lean civilian chassis, not a muscular security bot. Keep the relaxed working pose at the same bench and same approximate character framing. Slim articulated shoulders and lean torso, bone enamel over dark steel joints, broad copper-rust repair plate on anatomicalLEFT chest and LEFT shoulder, mostlyboneRIGHT forearm and copper-rustLEFT forearm, small muted cyan service cable accents. Head is an unmistakable tall rectangular portrait CRT-like screen slightly taller than wide, bone rectangular housing, dark charcoal face with two gentle cyan pixel eyes and a small friendly cyan pixel smile, recognizable as the exact second-reference face. One slender antenna rises from the anatomicalLEFT ear, viewerRIGHT when facing front. Head angled only slightly down toward the work so its actual front screen, eyes and friendly expression remain visible to the camera. Exactly two arms and two finely articulated robot hands calmly working on the communications unit, five distinct digits on each, no gloves or warbot weapon. Scale the shoulders, hands and bench naturally as an adult person at work. Keep the chest and shoulder shapes modest, retain individual unequal repairs and remove the old featureless rounded faceplate completely. Only a few broad painted repair marks, no dense gritty scratches. Warm work lamp illuminates the same individual who is later rescued in M02., Preserve the dusk window, quiet cooking corner, practical cupboards, two different seats, workbench, tools, ordinary communications equipment and warm work lamp. Maintain 16:9 landscape and dark visually quiet lower quarter for existing subtitles. Opaque full-frame environment, no border or interface. No player, another character, text, readable paper writing, insignia or logos. No photorealism, noise, heavy damage, random surface speckles or studio backdrop. Preserve the story of calm self-directed repair work at home.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery."
-                                    },
-                        "reduction":  {
-                                          "tool":  "tools/spritegen",
-                                          "height":  360,
-                                          "trim":  false,
-                                          "palette":  null,
-                                          "reason":  "Preserve scene illumination and the same painted pixel illustration style."
-                                      },
-                        "runtime_selected":  true,
-                        "story_render_acceptance":  "Ordinary HOME ScenePlayer inspected at three aspect ratios, clean zero exit; final integration CI remains separate"
+                      "scene": "home",
+                      "file": "workshop.png",
+                      "format": "png",
+                      "width": 640,
+                      "height": 360,
+                      "source_frame": "home_0",
+                      "model": "alibaba/qwen-image-3/edit",
+                      "request_id": "01a271ee-d512-739c-a109-fa9bd60347d9",
+                      "estimated_usd": 0.075,
+                      "source_sha256": "82e2cbe6dc9d4853cb7c52e357310e0c1141a5cac0579b3d40d3c26e2b0b726d",
+                      "sha256": "318e2a41b1ddc892f943a2e76dd07cd35cadf67cdb5dcd62aed627cf605db4c0",
+                      "reviewed_on": "2026-12-13",
+                      "purpose": "Match the warm CRT face in Recall while retaining the shared workshop at dusk.",
+                      "reference_files": [
+                        {
+                          "file": "client/assets/story/stills/opening/workshop.png",
+                          "source_commit": "4c7505a62eb1bead64efe2dce1547f15ea6c8725",
+                          "sha256": "e7caf907a9dde4657c47a4a9370a820dc305921c598b9879f97547aa7709899d",
+                          "role": "previous HOME composition and character"
+                        }
+                      ],
+                      "request": {
+                        "aspect_ratio": "16:9",
+                        "enable_thinking": false,
+                        "prompt": "Precise continuity correction to this painted pixel-art game still. Keep the original composition, lighting, textures, silhouette and every object exactly where they are., Change just the two turquoise glowing pixel eyes and smile on the little black screen face to warm golden amber CRT phosphor, a similar brightness to the work lamp. Keep the black screen black. Maintain the kind easy expression. Retain the single antenna on the right of the image, the tall rectangular head, the dark steel joints, the rusty brown and worn cream body panels, the hands repairing a water pump and the quiet blue evening window. Keep the player outside the frame., A 16:9 illustration. No words, no typography, no labels, no new subjects. No blue or cyan light from the face.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+                        "prompt_extend": false,
+                        "resolution": "2k",
+                        "seed": 119
+                      },
+                      "reduction": {
+                        "tool": "tools/spritegen",
+                        "height": 360,
+                        "trim": false,
+                        "palette": null,
+                        "reason": "Preserve scene illumination and the same painted pixel illustration style."
+                      },
+                      "runtime_selected": true
                     },
                     {
                         "scene":  "annex",

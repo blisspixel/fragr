@@ -16,8 +16,8 @@
         "kind": "zoom_in",
         "amount": 0.06
       },
-      "timing": "reader",
-      "hold": 2.0
+      "narration": "res://assets/story/voice/{locale}/m07_arrival/transit.mp3", "timing": "narration",
+      "hold": 1.0
     }
   ]
 }

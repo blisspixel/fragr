@@ -56,6 +56,8 @@ func _run() -> void:
 	refuge_view.configure_map(first)
 	await process_frame
 	_check(_bicycles(refuge_view).is_empty(), "the first-light court has no bicycles")
+	var chair: Node3D = refuge_view.find_child("EmptyChair", true, false) as Node3D
+	_check(chair != null and chair.scene_file_path.ends_with("/refuge_chair.glb") and is_zero_approx(chair.position.y), "the repaired empty chair stands on the court floor")
 	var motor: Node3D = refuge_view.find_child("TramMotor", true, false) as Node3D
 	_check(motor != null and motor.scene_file_path.ends_with("/tram_motor.glb"), "the workshop stand holds Splice's repaired motor")
 	refuge_view.show_fragment(true)

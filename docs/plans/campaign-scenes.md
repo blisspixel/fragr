@@ -38,8 +38,9 @@ text whenever an asset is missing. Video is much later and has its own plan,
 | Scene player | `client/scripts/scene_player.gd` | Stills with nearest filtering and a subtle pan or zoom, keyed captions with speaker labels, narration on the `Voice` bus, optional music and ambience beds, a progress row |
 | M01 opening | `client/scripts/campaign_opening.gd`, `scenes/opening.json` | The four keyed beats on the shared player, reader paced until narration exists; HOME shows the painted workshop, ADDRESS and RECALL show authored pixel stills, PURSUIT the painted annex; unchanged readiness handoff through GameManager |
 | Departure hook | `GameManager.play_departure_scene` | Once the server reports a mission `departed`, the local campaign plays the scene named in `StoryScene.AFTER_MISSION`, once per mission per session. It sends nothing to the server |
-| First interlude draft | `scenes/l01_l02.json`, keys in `story.en.po` | Recall Notice to Persons Unknown, three shots, text only |
+| First interlude | `scenes/l01_l02.json`, keys in `story.en.po` | Recall Notice to Persons Unknown, three captioned shots. The ward has narration. The first two shots keep reader control when clips are absent. |
 | M03/M04 transitions | `scenes/l03_l04.json`, `m04_arrival.json`, `l04_l05.json` | Six exact-caption neutral narration clips on Voice; M04 arrival has restrained runoff on Effects. Missing audio falls back to readable text; the final page waits for input |
+| Campaign and ending narration | `tools/audiogen/specs/story-narration.json` | 34 additional English clips use the existing narrator. Each clip follows its translated caption key. The final shot waits for input. |
 | Settings | `settings.gd`, `settings_panel.gd`, `default_bus_layout.tres` | Audio page gains VOICE (the new `Voice` bus) and STORY CAPTIONS |
 | Packaging | `export_presets.cfg`, `install_check.gd` | Manifests are in the export filter; the packaged install check fails if the opening manifest is missing |
 
@@ -55,8 +56,11 @@ record of which scenes a run has reached, so the menu cannot spoil later ones.
 Timing. A shot with `"timing": "narration"` advances itself when its clip ends,
 after `hold` seconds. A shot without a loadable clip is reader paced. The last
 shot never finishes itself: leaving a scene is always the player's input.
-Captions show by default and hide only while a clip is actually speaking; a
-text-only shot always shows its text.
+Captions show by default. A text-only shot always shows its text. When the
+clip language differs from the selected language, keep captions visible and
+disable the toggle during playback. Compare the playing resource to the full
+locale and its base language on each language change. An English fallback
+must leave the saved caption choice intact for the next matching clip.
 
 The October 17 repair also treats muted or zero-volume Voice, Master, or an
 intermediate Voice send bus as reader-paced text. This remains sticky for the

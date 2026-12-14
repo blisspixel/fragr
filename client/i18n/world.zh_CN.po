@@ -503,7 +503,7 @@ msgid "SETTINGS_GRAPHICS_NOTE_NO_FSR"
 msgstr "当前为标准缩放，FSR 需要 Forward+ 渲染器。\n世界像素化采用整数邻近缩放，菜单与 HUD 保持清晰。"
 
 msgid "MISSION_M04_TITLE"
-msgstr ""
+msgstr "搬迁通知"
 
 msgid "M04_RUN_DESCRIPTION"
 msgstr ""

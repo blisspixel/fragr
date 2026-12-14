@@ -812,8 +812,8 @@ async fn run_server_impl(
                     }
                     session.apply_command(cmd);
                 }
-                for (player_id, action) in game_tx.take_pending_actions() {
-                    session.apply_command(crate::net::GameCommand::Action { player_id, action });
+                for (client_id, action) in game_tx.take_pending_actions() {
+                    session.apply_command(crate::net::GameCommand::Action { client_id, action });
                 }
                 let expired = session.resume.expire(session.state.tick);
                 for player_id in expired {
@@ -1015,8 +1015,8 @@ async fn run_server_impl(
                     }
                     session.apply_command(cmd);
                 }
-                for (player_id, action) in game_tx.take_pending_actions() {
-                    session.apply_command(crate::net::GameCommand::Action { player_id, action });
+                for (client_id, action) in game_tx.take_pending_actions() {
+                    session.apply_command(crate::net::GameCommand::Action { client_id, action });
                 }
                 persist_local_run(&session.state, durable_run.as_mut())?;
                 let unicasts = session.take_unicasts();

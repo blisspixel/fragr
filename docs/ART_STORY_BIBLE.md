@@ -526,6 +526,30 @@ character references, then in motion beside existing game assets. Check pixel
 cluster size, texture density, proportions, pose registration and lighting.
 Downscaling a drifting photoreal clip does not establish coherent pixel art.
 
+### From the reading light to Pier 4
+
+Use the [cast](lore/cast.md#visual-continuity) and
+[character designs](design/characters.md) beside the actual game frame.
+Start each brief with a person doing something they care about. Carry one
+recognizable object or gesture into the next shot. Keep the shapes legible
+with speech muted and the caption panel open.
+
+| Sequence | What a player should recognize | What holds it together |
+|---|---|---|
+| Preserve, Burning, Relief (draft #642) | A reader shares a page. Among those watching the burning, someone saves a copy. Relief works because people and agents do the work together. | Follow the page and the hands. Frame participants and witnesses separately. Keep the historical date visual. Give the agent a decision the viewer can see. |
+| Home, Address, Districts, Recall, Pursuit | The Union offers dependable services, then makes work and memory conditional. Several households face the same recall. | Cut from Latch repairing the clinic pump to Voss at the podium. Repeat the official seal across distinct doors, occupations and bodies. Return to the workshop door and dropped mug. Match the service entrance to playable Annex 67. |
+| M01 and M02 | A friend needs help. The transfer record tells us where to go. The rescue follows in M02. | Keep the player's body open. Match Latch's warm CRT eyes, single left antenna and unequal repairs at home, in custody and after release. Keep the actor's dry delivery distinct from the narrator. |
+| Later crossings | Distance and pressure change how people act. Keep their identities legible through new gear. | Follow Mara's route case and Tern's harness. Show Orrin's restoration before introducing the repaired chassis. Preserve the memory gaps. Hold the Inheritance reveal for M18. |
+| Low Water and the two outcomes | A particular community lives here. The exception protects a recognizable place. | Compare the playable pier, FIRST_LIGHT and REFUGE side by side. Keep the industrial skyline, water level, rail spacing and amber dock lamps. In REFUGE the procession bends past the people. Leave the future open. |
+
+For #641, pair every provisional small panel with the adjacent painted
+still at delivery size. Reserve flat diagrammatic treatment for an actual
+broadcast or record. Match edge detail, light direction and scale across
+cuts in the same room. Check the start, middle and end of each camera move
+at 4:3, 16:9 and 21:9. Keep type level and localized outside the artwork.
+The League shares materials and character silhouettes with the campaign.
+Its team cues and spectator graphics belong to the match.
+
 ## Locked references
 
 - The [rendered boot menu](screenshots/tour_menu_16x9.png) shows the public

@@ -660,8 +660,12 @@ impl GameSession {
                 self.abort_resume(client_id, accepted);
             }
 
-            GameCommand::Action { player_id, action } => {
-                self.state.set_action(player_id, action);
+            GameCommand::Action { client_id, action } => {
+                // Overflow drains after lifecycle commands. A detached socket
+                // cannot control its old pawn, even if another resumed it.
+                if let Some(&player_id) = self.client_to_player.get(&client_id) {
+                    self.state.set_action(player_id, action);
+                }
             }
 
             GameCommand::MissionReady { player_id, ready } => {
@@ -2106,7 +2110,7 @@ mod session_tests {
         let _ = session.state.take_events();
 
         session.apply_command(GameCommand::Action {
-            player_id,
+            client_id,
             action: Action {
                 forward: true,
                 fire: true,
@@ -2834,7 +2838,7 @@ mod session_tests {
         assert_eq!(session.state.players.len(), 1);
         assert_eq!(session.state.players[0].id, new_player);
         session.apply_command(GameCommand::Action {
-            player_id: new_player,
+            client_id: new_client,
             action: Action {
                 fire: true,
                 ..Default::default()

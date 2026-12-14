@@ -6,21 +6,25 @@ Every item is **planned**, **in progress**, **shipped** (merged to `main`) or **
 
 ## The shape of the plan
 
-1. **Make it excellent locally.** Solo play, agents through the adapter, and small multiplayer on one machine or a LAN. Zero spend. Depth before breadth: one slice that looks, sounds and plays well sets the bar everything else is built to.
-2. **Prove it with people early.** Nick and friends on a LAN, then small rounds of fresh players, before the content is finished, so people steer what gets built.
-3. **Expose it.** A hardened server on a spare home machine or a small VM where strangers and their agents join and it does not fall over. Home is a complete host, not a lesser path.
-4. **Finish it to the 1.0 bar.** Every shipped level, map, sound and piece of art at the golden-slice bar, release candidates, then 1.0 only when [every gate](#the-10-bar) is proven.
-5. **Grow it after 1.0.** Deployed hosting once spend is approved ([server excellence plan](plans/server-excellence.md)), bigger nights and a bigger world, per [Beyond 1.0](#beyond-10).
+Start with the [current wave](#full-build-order). Recall Notice and Larak Lot
+set the standard for campaign and multiplayer. Local play, LAN matches and
+agents using local rules must keep working at zero cost. Invite players to
+try each build while the next work proceeds. Keep player observations
+separate from automated evidence.
+
+Validate a hardened home host before scaling up. The [server plan](plans/server-excellence.md)
+covers home and VM hosting. The [1.0 bar](#the-10-bar) defines release readiness
+and [Beyond 1.0](#beyond-10) covers larger matches and long-term growth.
 
 Scale grows with evidence: small squads (four to twelve fighters) for 1.0, then full servers (thirty-two to sixty-four) and large agent-heavy arenas after it. No rung is claimed until measured.
 
 <a id="now-in-development"></a>
 
-## Where we are (2026-12-05)
+## Where we are (2026-12-13)
 
-- **Desktop builds.** [Latest downloads and checksums](https://github.com/blisspixel/fragr/releases/latest) cover Windows, Linux and macOS. The v0.99.35 benchmark changes keep controller focus on the first-launch prompt, confirm the tier the game selects and avoid calculating a full benchmark report during play. Real Windows controller play and RTX 4090 measurements are open in [the hardware playtest](https://github.com/blisspixel/fragr/issues/472). The v0.99.36 Level 8 intake camera is the first prop from the [v2 model pipeline](plans/meshy-pipeline.md). The [desktop guide](DESKTOP.md) covers verifying the release build provenance. See the [changelog](../CHANGELOG.md) for release history. Gameplay contract 70 requires matching builds.
+- **Desktop builds.** The v0.99.40 wave adds campaign narration, ending illustrations and reconnect fixes. See the [changelog](../CHANGELOG.md). [Latest downloads and checksums](https://github.com/blisspixel/fragr/releases/latest) cover Windows, Linux and macOS. The v0.99.35 benchmark changes keep controller focus on the first-launch prompt, confirm the tier the game selects and avoid calculating a full benchmark report during play. Real Windows controller play and RTX 4090 measurements are open in [the hardware playtest](https://github.com/blisspixel/fragr/issues/472). The v0.99.36 Level 8 intake camera is the first prop from the [v2 model pipeline](plans/meshy-pipeline.md). The [desktop guide](DESKTOP.md) covers verifying the release build provenance. See the [changelog](../CHANGELOG.md) for release history. Gameplay contract 70 requires matching builds.
 - **Campaign.** Levels 1 to 20 are connected development missions with mission-entry saves (one current save schema, no migration), finite ammunition and three continues per episode; surviving Level 20 records the campaign's survival, which opens the Still Here epilogue (capability 57) from the menu, and a run exhausted in levels 18 to 20 gets its own ending and credits. Level 1, Recall Notice, is dressed as the golden slice (#461). Level 19, Planned Works (#465), adds the jetpack and the Paver; Level 20, Local Exception (#466), adds the Surveyor; both machines carry final Inheritance models from wave 11. Level 5 teaches the grenade on its lone Heavy: one cook and one lob after the participant steps out of sight (#556). Art, pacing and fresh-player review are open on every level.
-- **Multiplayer.** Larak Lot, the hero free-for-all map, holds map 1 (#464). Every free-for-all life starts on the Pistol, Fists and one grenade, with guns on timed pads and a 4 s respawn (#467, #556); fighters move at 6 m/s with a ground dodge (#463) and rocket-jump (#431); the Custody Plate is the lot's power item and Duel runs on it, with a fire-to-rematch podium (#431, wave 3); bots see before they fight (#468); the Host speaks rarely (#462). Team deathmatch, capture the flag and vehicle Conquest start each life with that same one grenade. 5v5 Sabotage keeps its own starts. Those modes stay on Holdfast Atoll, hosted from the menu or a dedicated server, with bot fill and agents on the same wire.
+- **Multiplayer.** Larak Lot, the hero free-for-all map, holds map 1 (#464). Every free-for-all life starts on the Pistol, Fists and one grenade, with guns on timed pads and a 4 s respawn (#467, #556); fighters move at 6 m/s with a ground dodge (#463) and rocket-jump (#431); the Custody Plate is the lot's power item and Duel runs on it, with a fire-to-rematch podium (#431, wave 3); bots see before they fight (#468); the Host speaks rarely (#462). Team deathmatch, capture the flag and vehicle Conquest start each life with that same one grenade. 5v5 Sabotage keeps its own starts. Sabotage runs on Sector 9 and Low Water. Vehicle Conquest runs on Holdfast Atoll.
 - **Honest assessment.** Nick's first Windows session on v0.90.0 filed #433 to #442. Waves 1 (#457) and 2 (#471) of the [October 23 round](plans/playtest-round-20261023.md) answer them and add the slice above, and wave 3 deepens it, with Linux evidence only: headless and Rust suites, coverage, playtest smokes and a rendered tour inspected on one Linux host. Windows human play, real pads and a fresh-player pass remain open evidence for the finished game. v0.92.0 packages passed automated install checks. Nick requested a development release after waves 4 and 5 on 2026-10-25.
 - **Is it fun yet? Not proven, and not yet the bar.** The goal is the loop that made Counter-Strike, Battlefield 1942 and GoldenEye: a match so good the player wants another one immediately. Most of the parts that the October 23 study of Doom, Quake, Unreal Tournament, Counter-Strike, Battlefield and Halo found missing now exist: equal starts with power on timed pads, dropped guns, dodge and rocket jumps, a voiced Host for rare moments, Duel rematches and sudden death instead of draws. Wave 19 added the between-match pull (nemesis and rivals on the podium, a map vote into the next match), watching a teammate after death, a Sabotage comeback ladder and rebuilt Compliance Yard and Low Water; wave 20 balances the guns and teaches bots to hunt. What still stops "one more game": Larak Lot remains the only map built to the full bar, and no one but Nick has played. Every fun number so far comes from bots.
 
@@ -28,22 +32,93 @@ Scale grows with evidence: small squads (four to twelve fighters) for 1.0, then 
 <a id="full-build-order-2026-09-27"></a>
 <a id="full-build-order-updated-2026-10-04"></a>
 
+<a id="next-steps"></a>
+
 ## Full build order
 
-This is the only active sequence. When the current rung changes, edit this section. Do not add a second list.
+Start with wave A. The letters distinguish this sequence from the numbered
+waves in the release history. Advance each independent task as soon as its
+inputs exist. If a service, device or reviewer is unavailable, record the
+missing evidence and pull the next ready task forward. Keep the best tested
+default and retain reversible alternatives. Human observations (#472) inform
+every wave without holding up implementation or automated verification.
 
-1. **October 23 playtest round, shipped with Linux evidence.** The [round plan](plans/playtest-round-20261023.md) ran in waves, each returning to one reviewed, green `main`. Wave 1 (#457) fixed the death lifecycle (#441), HUD layout and upright results (#437), menu focus and structure (#435, #436), reload readability (#440) and operator console output (#438), and added stutter traces (#434), the music review tool and asset-tool ceilings. Wave 2 (#471) added benchmark UX (#439), the console pad layout, radio dial and announcer setting (#442), the Pistol and Fists FFA start with a 4 s respawn, the feel pass, bot senses, the rare Host spine, one save schema, the faction readability contract and the bot roster. Owed: Windows human play and real pads. v0.92.0 packages passed automated install checks.
-2. **Golden slice and hero map, implemented, evaluation continuing.** [Larak Lot](plans/larak-lot.md), a five-level car park, replaced Arena Duel on map 1 (#464), and Recall Notice is dressed as the Level 1 golden slice (#461). Linux stills and motion have been inspected. In the next unassisted session on the latest desktop release, let the player skip the intro and ask what brought them to Annex 67 when they reach first control. Record their answer before explaining the rescue. [Windows and controller playtest](https://github.com/blisspixel/fragr/issues/472#issuecomment-7430456607). This slice is the quality bar for everything after it.
-3. **Episode V to that bar, acceptance continuing.** [Planned Works](campaign/l19-planned-works.md) and [Local Exception](campaign/l20-local-exception.md) are connected development levels. A standalone Level 19 trial now boards the tram and takes the waterworks exit on earned supplies. Observe the next Standard playtest from entry, starting with the concourse crossing. Ten of 18 first attempts ended there in the v0.99.32 survey. If the player reaches tram street, follow their route past the service pocket into the market. [Survey and observer prompts](https://github.com/blisspixel/fragr/issues/472#issuecomment-7415234453). The conditional [epilogue](campaign/epilogue-still-here.md), Still Here, has its arrival picture and two refuge sound beds. Four illustrated pages, voice, human listening and fresh-player timing remain open.
-4. **Raise the campaign to the bar, continuing.** Revisit levels 1 to 18 for layout, art, pacing, encounter readability and fresh-player review. Waves 13 to 17 dressed Levels 2 to 13; wave 18 rebuilt layouts where dressing could not help (Levels 9, 13 and 17) and gives the cast their own colours. Unfinished acceptance above stays explicit while local engineering progresses.
-5. **One more game, implemented in waves 19 and 20.** Make the multiplayer match loop the thing people come back for, and make the story hold together. See [Wave 19](#wave-19-one-more-game) below. This continues [multiplayer excellence](plans/multiplayer-excellence-20261017.md) (#431) and [bot and enemy AI](plans/bot-and-enemy-ai-excellence-20261017.md) (#432).
-6. **Campaign routes and combat craft, with human acceptance continuing.** Waves 21 to 28 are shipped. All twenty full-state authoring routes finish, including Level 8's hall approach and Level 9's berth crew (#527), with seeded failure-path regressions. These clears do not establish fresh-player pacing. Combat now presents the actual weapon cone (#554), deliberate arena weapon raises (#555) and nearby accepted reload and dry-trigger cues (#558). The Auditor's focused upper-gallery lesson demonstrates bounded repair and interruption before the mixed bridge encounter; killing the officer first remains valid. Continue engineering without waiting on human sessions. A kit-only team Pistol start (#561), measured on seeds 1 to 24, puts Larak Lot team deathmatch at 32 percent Rifle and 34 percent Pistol at 16.2 frags a minute, from 64 percent and 16.9. It was not kept. Sector 9 falls to 9.7 frags a minute and 20.2 seconds to the first landed shot. Holdfast's Pistol takes 60 percent of shots and pace falls from 60.4 to 18.8. The earlier bot-and-kit candidate stays unmerged for the same reasons. A separate pickup-priority experiment on the current kits also stayed unmerged: first-gun acquisition took longer on all three tested free-for-all maps. A narrower first-gun fallback also took longer and increased Pistol shot share on all three maps. The [paired pickup survey](https://github.com/blisspixel/fragr/issues/561#issuecomment-7438184373) records those results. All 16 Holdfast hangar starts favour the same Railgun. Moving a team Rifle cut the eastern fallback walk by 6.5 seconds, but the paired Pistol-kit matches still averaged 18.7 frags a minute and 59 percent Pistol shots. The move stays unmerged. Next, separate Pistol shots by primary ownership, ammunition and target range in the [team-start study](https://github.com/blisspixel/fragr/issues/561#issuecomment-7443654468). Use the [offline balance experiments](plans/agent-playtest-loop.md#offline-balance-experiments) for matched-seed comparisons and the Level 19 crossing review. On Severe, freeing the side ward in Persons Unknown and the siding car in Scheduled Service is required for departure (#560). Both rescues remain optional on Assisted and Standard. Constrained campaign profiles remain actionable too. Preserve lore, the golden-slice bar and inspected stills and motion. The LAN night with a friend, bots and an agent, followed by fresh players trying the opening and multiplayer, remains an independent acceptance gate; its findings steer later waves. See [After wave 23](#after-wave-23) for the remaining craft and acceptance work.
-7. **Network depth and the exposed server.** Validate the implemented prediction and bounded lag compensation in a two-machine LAN session with humans, rule bots and an agent. Measure WebSocket capacity before any UDP spike, per [TRANSPORT.md](TRANSPORT.md), then run a public week with strangers. #434's remaining field and transport evidence belongs here. The official server at `localexception.io` is planned inside this step ([#544](https://github.com/blisspixel/fragr/issues/544); see [Name, official server and store edition](#name-official-server-and-store-edition)).
-8. **Content complete to the bar.** Every campaign level, the epilogue and every multiplayer map that ships enabled by default meet the golden-slice bar; every weapon, fighter, surface and HUD element is final; the score, Host, barks and radio are picked by ear; nothing placeholder remains. Maps not yet at the bar may ship switched off.
-9. **Release candidates.** Versions 1.0.0-rc.N (development releases before them continue as 0.99.N): a full audit against [the 1.0 bar](#the-10-bar), a larger fresh-player round, clean-machine installs by people on Windows, macOS and Linux, the twenty-four hour soak and the public week. Fix what they find; do not add features.
-10. **1.0.** Tag 1.0 only when every gate in the 1.0 bar is proven with the evidence it names. Cloud apply stays plan-only until the public week is real and spend is approved.
+### A. Finish assets with expiring credits (in progress)
 
-<a id="next-steps"></a>
+Treat December 27 as the working cutoff for ElevenLabs and Meshy. Access
+may end before their January resets. Run both in parallel. Higgsfield can
+wait except for needed references and continuity repairs. Check live balances before every
+batch, reserve each operation once and reconcile actual usage under
+[AGENTS.md](../AGENTS.md). Keep uncertain holds. Save the approved inputs,
+provenance and usable outputs locally before access ends.
+
+Apply [the continuity guide](ART_STORY_BIBLE.md#from-the-reading-light-to-pier-4)
+before commissioning each batch. Match the proposed cast member, location,
+story beat and voice to an existing reference and its in-game neighbour.
+
+| Service | Next work in order | Verification |
+|---|---|---|
+| Meshy | After the repaired Pier 4 chair, compare the [refuge cast](campaign/epilogue-still-here.md#owed-to-the-next-asset-round) against the #530 roster. Fit one missing body first, then Mara, Orrin and Sorrel. Use successful fits to finish the civilian groups. | Inspect silhouette and joint motion at play distance, material cost, placement and both visits to the court. |
+| ElevenLabs | The Last Page score and 34 English narration clips are integrated. Reconcile the interrupted Level 17 request before retrying. Fill remaining character lines with their own voices, compare the existing #548 takes in the live mix, then prioritize absent world and movement cues. Use the same prompts for #640. | Check each line against its caption, each event against its gameplay trigger, and the mix with voice, score and radio toggled. Test skipping and silent fallback. |
+| Higgsfield | Supply model references as needed. The four missing ending illustrations are in the local build. Coordinate #641 art with draft [#642](https://github.com/blisspixel/fragr/pull/642), then finish uncovered campaign transitions. | Inspect framing, caption space and motion at narrow and wide sizes. Keep provenance with each selected image. |
+
+### B. Make measurements reliable and finish the first session
+
+Use the [multiplayer acceptance cases](plans/multiplayer-evidence.md) for
+waves B through D. Start the local correctness work alongside asset production.
+
+- The v0.99.40 wave updates the Serde lockfile (#643) and covers adapter
+  help, respawn observations and unknown tool handling (#644 to #646).
+  Verify the packaged agent quick start through a death and return.
+- Check stale input on resume, brief presses and buffered remote stance
+  (#434). Separate watcher delay from fighter visibility. Exercise the
+  percentile boundary with a single slow delivery among sixty samples.
+- Reconcile playable lives, incomplete windows and independent matches
+  with the 1.0 bar (#624) before tuning maps. Start Sabotage at Live.
+  Capture baseline runs with fixed seeds and reserve fresh seeds for confirmation.
+- Finish #641 from the draft. Exercise play, skip and retry into Recall
+  Notice. On Larak Lot trace boot, watch, join, fight, death, respawn and
+  results. Check legibility and colour accessibility (#528) in motion.
+
+### C. Carry the slice through campaign and multiplayer
+
+- Replay the Level 19 crossing first, then every episode with inherited kits,
+  retries and checkpoints (#527). Resolve enemy and companion readability
+  (#432) before changing difficulty. Verify both endings from earned saves.
+- Apply the corrected measurements to Low Water (#520), team starts (#561)
+  and the remaining arenas. Retest bots and mixed clients. Evaluate #431 and
+  #535 additions only after the base playlists meet their targets.
+- Review #546 before applying #547 to Union text. Finish catalog coverage
+  and long-string layout (#607) against settled copy, then repeat the asset
+  audit across all enabled maps, menus and languages.
+
+#### C1. Talk with a teammate in the level ([#648](https://github.com/blisspixel/fragr/issues/648))
+
+1. After the rescue, let players linger and talk with Latch while the world
+   keeps moving. Start with typed exchanges and an interruptible local voice.
+   Test a joke, a disagreement, a change of subject and a callback on a later
+   level. No dialogue wheel or required conversation.
+2. Compare local voice models on that same scene. Keep what each character
+   knows and remembers in the game. Carry the best result to Mara after
+   testing retries, forgetting, silent play and story interruptions.
+3. Separately, try opt-in team and lobby banter after channel isolation,
+   mute and host controls work. Test talkative bots and human voices apart.
+   Use the [conversation trials](plans/teammate-conversations.md) for both.
+   Keep these experiments off the critical path to a playable release.
+
+### D. Prove hosting and prepare release candidates
+
+Run #434 under shaped links, then on separate machines. Check admission,
+reconnect, privacy and long soaks before #544 exposure. Prepare the hosting
+runbook locally. Deployment and new charges need separate authorization.
+Complete identity and store checks (#543, #542), package all three platforms,
+and audit the [1.0 bar](#the-10-bar) on release builds. Keep development
+versions at 0.x until the measured gates pass.
+
+## Implementation history and evidence
+
+The sections below preserve earlier results and open observations. Use the
+[full build order](#full-build-order) above to choose work.
 
 ### Wave 18: layout, presentation and score, implemented
 
@@ -224,7 +299,7 @@ every map, then a human LAN night:
 
 If the numbers move and the people do not, trust the people.
 
-### After these waves
+### Campaign, network and release observations
 
 - **Continue campaign acceptance.** In the 27 matched Level 19 trials, one
   fighter departed, 24 exhausted their continues and two timed out. The two
@@ -240,9 +315,9 @@ If the numbers move and the people do not, trust the people.
   run can distinguish a difficult choice from one the player never saw.
   In Still Here, Tern keeps watch at first light and Splice's repaired tram
   motor sits on its stand. Years later, two repaired bicycles stand in the
-  court. Each visit has its own harbour sound. Human timing, voice and the remaining
-  [page stills](campaign/epilogue-still-here.md#owed-to-the-next-asset-round)
-  remain open.
+  court. Each visit has its own harbour sound. Check the timing of the
+  [illustrated pages](campaign/epilogue-still-here.md#owed-to-the-next-asset-round)
+  with captions and narration independently muted.
 - **Network field evidence (#434).** Two-machine jitter/loss, the real Godot
   client on a shaped link and stage 6's transport comparison remain open.
   Loopback simulation does not close them. Profile before pursuing more byte
@@ -309,8 +384,8 @@ Callum is already the selected Host; listening acceptance remains open.
 | Human play | Windows and real pads, Larak FFA and Duel, menus, Recall Notice, Persons Unknown and Sniper scope modes; two-human Duel hand-over; dedicated terminal in Windows Terminal and stutter traces if reproduced |
 
 The existing local audition/model pages and `localexception-audiogen review` hold
-candidates. A proposed combined review page is not yet delivered. Keep the
-current treatment until a choice is made; record defects as bounded work.
+candidates. A proposed combined review page is not yet delivered. Choose the best tested
+default and keep alternatives available while review continues.
 
 ### Implemented baseline and remaining acceptance
 
@@ -388,8 +463,7 @@ first, the narrated slideshow standing in until then, staged and capped per
 
 ## Beyond 1.0
 
-Direction, not promises. Each horizon starts only after the one before it is
-proven with people, and the fun bar applies to everything added.
+Direction, not promises. Start each horizon as its dependencies become ready. Apply the fun bar to every addition.
 
 | Horizon | Direction |
 |---|---|

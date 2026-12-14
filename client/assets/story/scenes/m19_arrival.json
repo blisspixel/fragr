@@ -7,7 +7,7 @@
     {
       "id": "ARRIVAL",
       "caption_key": "STORY_M19_ARRIVAL",
-      "timing": "reader",
+      "narration": "res://assets/story/voice/{locale}/m19_arrival/arrival.mp3", "timing": "narration",
       "hold": 1
     }
   ]

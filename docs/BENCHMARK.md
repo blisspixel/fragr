@@ -96,9 +96,19 @@ in-process reflex agents and also receive every broadcast, so a row has
 fighters plus spectators recipients. The server admits eight loopback
 spectators per address, so each eight watchers connect from the next 127/8
 source address (Linux routes all of 127/8 to loopback; elsewhere the
-sixteen-watcher rows fail at the bind). Report schema 3 carries the build
+sixteen-watcher rows fail at the bind). Report schema 4 carries the build
 commit and the host environment beside the rows, and names each row's
-`scenario`.
+`scenario`. It also includes linked watchers and whole and delta worlds.
+
+Fanout, peek and the playtest summary's `Quantiles` use the
+[inverse empirical CDF](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html)
+(type 1). Sort n samples and take the one-based rank ceil(n p). With 59
+fast deliveries and one stall, p99 includes the stall. At 100 samples a
+single stall appears only in max. Always retain count and max. Empty rows
+have no estimate. Older rows below rounded (n - 1) p to a zero-based index.
+Compare matched builds or recompute from samples before attributing a
+change to the server. The offline benchmark above also rounds values up
+to histogram bucket edges.
 
 `--fanout-stress` (with `--fanout-matrix`) runs the stress rows instead, all
 on Tripoint Works at seed 42 with sixteen reflex fighters and eight healthy
@@ -1018,16 +1028,18 @@ views rewound past 100 ms on a LAN" cannot be met at a 20 Hz tick: the
 Action's wait for the next tick (0 to 50 ms) plus a one-tick buffer already
 puts 38 percent of zero-latency views past 100 ms; only a faster tick moves it.
 
-**Peeker's advantage** (`--peek-probe --peek-trials 40 --seed 42 --assert`,
-busy shared machine, diagnostic; the before column is the same run's
-arrivals through the old buffer, so the difference is the robust part):
-two human clients join an in-process server through the loopback link shaper;
-the peeker strafes out at a seeded tick phase and the holder's stamped
-arrivals are replayed through its client's timeline at 60 Hz frames. The
-measure is the peeker's press to the first holder frame drawing it moved,
-an upper bound on the advantage (the peeker's own predicted move shows on
-its next frame, 8 to 33 ms in the photon rows below). "Two-tick client"
-replays the same arrivals through the old fixed buffer.
+**Watcher movement delay** (`--peek-probe --peek-trials 40 --seed 42 --assert`,
+busy shared machine, diagnostic). The current probe times a fighter's strafe
+press to first displacement on a simulated 60 Hz spectator timeline.
+A fighter can receive a different set of bodies. Measuring an advantage at
+a corner requires the visibility transition for both players. The two-tick
+comparison replays the same arrivals. In peek schema 2 each press has one
+entry in `observations` with a null delay on any timeline that missed it.
+The separate summaries describe each timeline's resolved trials.
+`paired_gain_ms` averages fixed minus adaptive delay only where both saw
+the same move. A positive gain means the adaptive timeline was earlier.
+No pairs gives null. The CLI shows the pair count. The historical rows
+below retain their original labels.
 
 | RTT | Jitter | Peeks seen | Press to holder frame p50 / mean / p95 / max ms | Holder buffer ms | Two-tick client mean / p95 ms |
 |---|---|---|---|---|---|
@@ -1042,8 +1054,7 @@ replays the same arrivals through the old fixed buffer.
 
 Over the same arrivals the adaptive client sees the peek sooner
 than the two-tick client in every row (27 to 50 ms). At 50 ms round trip the mean
-here is 120 ms against the 150 ms target (Valorant's published untuned
-baseline is about 141 ms); its p95 (159 ms) and the 20 ms jitter row's mean
+here is 120 ms against the 150 ms target. Its p95 (159 ms) and the 20 ms jitter row's mean
 (154 ms) are over it. One run of the unit test under a full parallel test
 suite also read 154 ms for two peeks, and the coverage job on the Auditor
 release read 156 ms. That is why only the CLI's `--assert`

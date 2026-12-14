@@ -1037,7 +1037,10 @@ pub fn estimate_credits(job: &Job) -> u64 {
         },
         Job::Music(params) => {
             let ms = params.length_ms.unwrap_or(MUSIC_DEFAULT_ESTIMATE_MS);
-            (f64::from(ms) / 60_000.0 * MUSIC_CREDITS_PER_MINUTE).ceil() as u64
+            // The account delta can exceed the duration quote. Reserve another
+            // second or 5% per track, whichever is greater, even in a batch.
+            let base = (f64::from(ms) / 60_000.0 * MUSIC_CREDITS_PER_MINUTE).ceil() as u64;
+            base + base.div_ceil(20).max(15)
         }
         // Speech is one credit per character; the flash models bill about half.
         Job::Tts(params) => {
@@ -2855,7 +2858,7 @@ mod tests {
         )
         .unwrap();
         let text = String::from_utf8(out).unwrap();
-        assert!(text.contains("batch: 1 to generate, ~75 credits estimated"));
+        assert!(text.contains("batch: 1 to generate, ~90 credits estimated"));
         assert!(text.contains("wrote b -> "));
         assert!(dir.join("b.mp3").exists());
         assert!(!dir.join("a.wav").exists());
@@ -2939,12 +2942,12 @@ mod tests {
             ..sfx("x")
         };
         assert_eq!(estimate_credits(&Job::Sfx(open_ended)), 200);
-        assert_eq!(estimate_credits(&Job::Music(music("x"))), 150);
+        assert_eq!(estimate_credits(&Job::Music(music("x"))), 165);
         let unknown = MusicParams {
             length_ms: None,
             ..music("x")
         };
-        assert_eq!(estimate_credits(&Job::Music(unknown)), 2700);
+        assert_eq!(estimate_credits(&Job::Music(unknown)), 2835);
     }
 
     #[test]
@@ -3052,7 +3055,7 @@ mod tests {
         )
         .unwrap();
         let text = String::from_utf8(out).unwrap();
-        assert!(text.contains("batch: 1 to generate, ~900 credits estimated"));
+        assert!(text.contains("batch: 1 to generate, ~945 credits estimated"));
         assert!(dir.join("radio/rock/01.mp3").exists());
         assert!(!dir.join("radio/rock/02.mp3").exists());
         // Second wave: the existing file is skipped and the next one is generated.
@@ -3082,9 +3085,9 @@ mod tests {
         let text = String::from_utf8(out).unwrap();
         assert!(text.contains("skip radio/rock/01"));
         assert!(dir.join("radio/rock/02.mp3").exists());
-        // The whole spec has one pending track at 900 credits; a cap of 100 refuses to start.
+        // The whole spec has one pending track with a base cost of 900. The cap must also cover the reserve.
         let capped = RunOptions {
-            max_credits: Some(100),
+            max_credits: Some(900),
             ..options.clone()
         };
         let command = Command::Batch {
@@ -3102,7 +3105,7 @@ mod tests {
             &mut no_sleep(),
         )
         .unwrap_err();
-        assert!(err.to_string().contains("exceeds --max-credits 100"));
+        assert!(err.to_string().contains("exceeds --max-credits 900"));
         assert!(!dir.join("radio/edm/01.mp3").exists());
         let none = Command::Batch {
             spec,

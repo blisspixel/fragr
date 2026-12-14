@@ -986,7 +986,7 @@ impl ClientSession {
 
 const GAME_COMMAND_CAPACITY: usize = 256;
 
-/// Bounded game commands. A full queue keeps the latest action for each player,
+/// Bounded game commands. A full queue keeps the latest action for each socket,
 /// preserves session lifecycle commands in FIFO order so teardown never drops,
 /// and drops other transient chatter. The socket never waits on this send.
 #[derive(Clone)]
@@ -1034,11 +1034,11 @@ impl GameSender {
         match self.tx.try_send(command) {
             Ok(()) => Ok(()),
             Err(mpsc::error::TrySendError::Closed(_)) => Err(mpsc::error::SendError(())),
-            Err(mpsc::error::TrySendError::Full(GameCommand::Action { player_id, action })) => {
+            Err(mpsc::error::TrySendError::Full(GameCommand::Action { client_id, action })) => {
                 self.pending
                     .lock()
                     .unwrap_or_else(|error| error.into_inner())
-                    .insert(player_id, action);
+                    .insert(client_id, action);
                 Ok(())
             }
             Err(mpsc::error::TrySendError::Full(_)) => Err(mpsc::error::SendError(())),
@@ -1250,7 +1250,7 @@ pub enum GameCommand {
         id: Uuid,
     },
     Action {
-        player_id: Uuid,
+        client_id: Uuid,
         action: crate::protocol::Action,
     },
     MissionReady {
@@ -2320,7 +2320,7 @@ async fn read_session(
                 if policy.client_aim && role == Role::Human {
                     action.look_at = None;
                 }
-                GameCommand::Action { player_id, action }
+                GameCommand::Action { client_id, action }
             }
             ClientMessage::MissionReady(ready) => GameCommand::MissionReady { player_id, ready },
             ClientMessage::MissionContinue(request) => {

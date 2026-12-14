@@ -274,7 +274,7 @@ struct Cli {
     /// and retransmission stalls (`localexception_playtest::rewind::JITTER_LINKS`).
     #[arg(long, requires = "rewind_matrix")]
     rewind_jitter: bool,
-    /// Peeker's advantage over real sockets: two human clients join an
+    /// Watcher movement delay over real sockets. A fighter and spectator join an
     /// in-process server through the loopback link shaper at 0, 50, 100 and
     /// 150 ms round trips; the peeker strafes out at a seeded tick phase and
     /// the holder's client is replayed over its stamped arrivals. Writes
@@ -374,10 +374,18 @@ async fn peek_report(cli: &Cli) -> Result<(), String> {
     )
     .await
     .map_err(|e| e.to_string())?;
-    println!("rtt_ms | jitter_ms | peeks seen | press to holder frame p50/mean/p95/max ms | holder buffer ms | two-tick client mean/p95 ms | starved frames");
+    println!("rtt_ms | jitter_ms | watcher moves seen | press to watcher frame p50/mean/p95/max ms | buffer ms | two-tick mean/p95 ms | paired gain ms (n) | starved frames");
     for row in &report.rows {
+        let pairs = row
+            .observations
+            .iter()
+            .filter(|o| o.adaptive_ms.is_some() && o.fixed_ms.is_some())
+            .count();
+        let gain = row
+            .paired_gain_ms
+            .map_or_else(|| "n/a".to_string(), |ms| format!("{ms:.1}"));
         println!(
-            "{} | {} | {}/{} | {:.0}/{:.0}/{:.0}/{:.0} | {:.0} | {:.0}/{:.0} | {}",
+            "{} | {} | {}/{} | {:.0}/{:.0}/{:.0}/{:.0} | {:.0} | {:.0}/{:.0} | {gain} ({pairs}) | {}",
             row.rtt_ms,
             row.jitter_ms,
             row.measured,
@@ -1771,6 +1779,14 @@ mod tests {
             serde_json::from_str(&std::fs::read_to_string(&cli.report).unwrap()).unwrap();
         assert_eq!(written["rows"].as_array().unwrap().len(), 2);
         assert_eq!(written["rows"][0]["rtt_ms"], 50);
+        assert_eq!(
+            written["schema"],
+            localexception_playtest::peek::PEEK_SCHEMA
+        );
+        assert_eq!(
+            written["rows"][0]["observations"].as_array().unwrap().len(),
+            2
+        );
         assert_eq!(written["rows"][0]["jitter_ms"], 0);
         assert_eq!(written["rows"][1]["jitter_ms"], 5);
         cli.map = "nowhere".into();

@@ -105,6 +105,8 @@ Low Water), Holdfast Atoll vehicle Conquest, a five-tier rule-bot skill ladder
 Simplified Chinese UI localization. See [Campaign](docs/CAMPAIGN.md) and
 [Multiplayer modes](docs/MODES.md) for full details.
 
+Follow the [build order](docs/ROADMAP.md#full-build-order) from the current asset pass through first-session polish, campaign and multiplayer testing, and release candidates.
+
 The game stays at `0.x` until every measured 1.0 gate passes: shot/movement
 latency, time-to-kill and weapon-share bands, directional audio, fair maps,
 three-minute checkpoint spacing, frame-rate targets, 24-hour soak stability,

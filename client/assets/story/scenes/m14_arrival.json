@@ -4,7 +4,7 @@
   "title_key": "MISSION_M14_TITLE",
   "skip_key": "STORY_SKIP_SCENE",
   "shots": [
-    {"id": "WORKS", "caption_key": "STORY_M14_ARRIVAL_WORKS", "timing": "reader", "hold": 1},
-    {"id": "DEPOT", "caption_key": "STORY_M14_ARRIVAL_DEPOT", "timing": "reader", "hold": 1}
+    {"id": "WORKS", "caption_key": "STORY_M14_ARRIVAL_WORKS", "narration": "res://assets/story/voice/{locale}/m14_arrival/works.mp3", "timing": "narration", "hold": 1},
+    {"id": "DEPOT", "caption_key": "STORY_M14_ARRIVAL_DEPOT", "narration": "res://assets/story/voice/{locale}/m14_arrival/depot.mp3", "timing": "narration", "hold": 1}
   ]
 }

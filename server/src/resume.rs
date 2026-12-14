@@ -285,7 +285,7 @@ mod tests {
             player_id: Some(player),
         });
         session.apply_command(GameCommand::Action {
-            player_id: player,
+            client_id: client,
             action: Action {
                 fire: true,
                 ..Action::default()
@@ -354,6 +354,87 @@ mod tests {
         );
     }
 
+    #[test]
+    fn saturated_actions_cannot_follow_a_pawn_through_detach_or_resume() {
+        use crate::net::{game_channel, GameCommand};
+        use crate::protocol::{Action, BodyKind};
+        use crate::session::GameSession;
+
+        for resume in [false, true] {
+            let mut session = GameSession::new();
+            let (tx, mut rx) = game_channel();
+            let client = Uuid::from_u128(1);
+            let next = Uuid::from_u128(2);
+            let player = Uuid::from_u128(3);
+            session.apply_command(GameCommand::Connected {
+                id: client,
+                role: Role::Human,
+                name: "Patch".into(),
+                player_id: Some(player),
+                body: BodyKind::Human,
+            });
+            let token = session.resume.arm(player, Role::Human);
+            let (_, _, nonce) = session.resume.open(&token).unwrap();
+            for _ in 0..rx.max_capacity() {
+                tx.send(GameCommand::Action {
+                    client_id: client,
+                    action: Action::default(),
+                })
+                .unwrap();
+            }
+            tx.send(GameCommand::Action {
+                client_id: client,
+                action: Action {
+                    seq: Some(100),
+                    forward: true,
+                    ..Action::default()
+                },
+            })
+            .unwrap();
+            session.resume.park(player, None, 0);
+            tx.send(GameCommand::Detached { id: client }).unwrap();
+            let (reply, accepted) = tokio::sync::oneshot::channel();
+            if resume {
+                tx.send(GameCommand::Resume {
+                    client_id: next,
+                    player_id: player,
+                    nonce,
+                    role: Role::Human,
+                    reply,
+                })
+                .unwrap();
+            }
+
+            // Both run loop branches drain lifecycle before deferred input.
+            while let Ok(command) = rx.try_recv() {
+                session.apply_command(command);
+            }
+            for command in tx.take_lifecycle_commands() {
+                session.apply_command(command);
+            }
+            let pending = tx.take_pending_actions();
+            assert_eq!(pending.len(), 1);
+            for (client_id, action) in pending {
+                session.apply_command(GameCommand::Action { client_id, action });
+            }
+            assert_eq!(session.state.players[0].detached, !resume);
+            assert!(!session.state.players[0].pending_action.forward);
+            if resume {
+                assert_eq!(accepted.blocking_recv().unwrap().unwrap().player_id, player);
+                // The old socket must not advance the input sequence either.
+                session.apply_command(GameCommand::Action {
+                    client_id: next,
+                    action: Action {
+                        seq: Some(1),
+                        back: true,
+                        ..Action::default()
+                    },
+                });
+                assert!(session.state.players[0].pending_action.back);
+            }
+        }
+    }
+
     fn park_fighter(
         session: &mut crate::session::GameSession,
         client: Uuid,
@@ -370,7 +451,7 @@ mod tests {
             player_id: Some(player),
         });
         session.apply_command(GameCommand::Action {
-            player_id: player,
+            client_id: client,
             action: Action {
                 fire: true,
                 ..Action::default()

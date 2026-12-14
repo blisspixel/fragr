@@ -9,7 +9,7 @@ Use: Outcome-aware epilogue.
 
 Simple original marker in the same repaired community. A construction kit or derived effect can produce many runtime pieces; this brief is not one paid generation.
 
-Owners: [ART_STORY_BIBLE.md](../../../docs/ART_STORY_BIBLE.md), [MAP-DESIGN.md](../../../docs/MAP-DESIGN.md), [earth.md](../../../docs/design/earth.md), [moon.md](../../../docs/design/moon.md), [space.md](../../../docs/design/space.md), [mars.md](../../../docs/design/mars.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in a practical circa-2070 world.
+Owners: [ART_STORY_BIBLE.md](../../../docs/ART_STORY_BIBLE.md), [MAP-DESIGN.md](../../../docs/MAP-DESIGN.md), [earth.md](../../../docs/design/earth.md), [moon.md](../../../docs/design/moon.md), [space.md](../../../docs/design/space.md), [mars.md](../../../docs/design/mars.md). All briefs also follow the [art bible](../../ART_STORY_BIBLE.md), [palette](../../palette.json) and [character continuity](../../design/characters.md). Black/red identifies Union issue; free people and buildings keep individual, place-specific materials. Use angular painted forms and coherent pixel clusters in the practical mid-2050s setting of the art bible.
 
 ## References
 

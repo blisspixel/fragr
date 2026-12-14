@@ -5,6 +5,6 @@
   "skip_key": "STORY_SKIP_SCENE",
   "music": {"path": "res://assets/audio/score/cue-l17/a.mp3", "volume_db": -12.0},
   "shots": [
-    {"id": "SQUARE", "caption_key": "STORY_M18_ARRIVAL_SQUARE", "timing": "reader"}
+    {"id": "SQUARE", "caption_key": "STORY_M18_ARRIVAL_SQUARE", "narration": "res://assets/story/voice/{locale}/m18_arrival/square.mp3", "timing": "narration", "hold": 1.0}
   ]
 }

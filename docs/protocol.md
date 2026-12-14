@@ -67,6 +67,16 @@ before initializing position or aim. Match by UUID, never roster index or name.
 
 **MCP agent-adapter session tools:** boot Hello-on-start remains valid. First-class tools `join` (Hello/Welcome, optional name, idempotent), `leave` (clean WebSocket disconnect; `isError` if not connected), and `round_state` (round fields from last snapshot + recent `round_start` / `round_end`) are documented in `agent-adapter/README.md`. Leave sends `{"type":"leave"}` and closes the WebSocket, marking that teardown as nonresumable.
 
+An MCP `tools/call` with an unknown, empty or invalid tool name returns
+JSON-RPC `error.code = -32602` with the original request ID and no result.
+Known tools report argument or gameplay refusals in `result.isError`.
+
+The adapter retains a `frag` with the joined fighter's `victim_id` across
+event drains. While the body is absent, brief and full `observe` include
+`self_status: "dead"` and `act` refuses with the same reason. A returning
+body, new round, map replacement or Welcome clears the marker. Names alone
+never establish death. There is no change to the server wire format.
+
 Admission and terminal connection failures are retained separately from the
 adapter's event ring. Full `observe` returns `status: "disconnected"` with
 `connection_error: {"code": string, "message": string}`; brief observe names

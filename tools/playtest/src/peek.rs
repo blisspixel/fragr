@@ -1,27 +1,12 @@
 //! Peeker's advantage over real sockets with an injected link (#525).
 //!
-//! Two human clients join one in-process server through the loopback link
-//! shaper (`crate::link`), each direction delayed by half the round trip.
-//! The peeker rests, then at a seeded phase of the tick presses a strafe and
-//! holds it, as a fighter stepping out from a corner. The holder only
-//! watches. Every snapshot the holder's socket delivers is stamped on
-//! arrival; afterwards the holder's own client is replayed over those
-//! arrivals: it reads its socket at 60 Hz frames and draws the peeker with
-//! `RemotePresentation`'s adaptive timeline (`crate::presentation`).
+//! A fighter strafes at a seeded tick phase. A watcher receives worlds over
+//! the shaped loopback link. Replay those arrivals at 60 Hz through the
+//! presentation model and time press to first displayed displacement.
 //!
-//! The measure is the time from the peeker's press to the first holder frame
-//! that draws the peeker moved. The peeker sees its own body move on its next
-//! frame through prediction (about 8 to 25 ms, `tools/qa_feel.sh`), so this
-//! is the upper bound of the peeker's advantage: the head start a peeker has
-//! before the player holding the angle can see it. Valorant's published
-//! baseline for the same quantity is about 141 ms; localexception's target is under
-//! 150 ms at a 50 ms round trip.
-//!
-//! What it is not: one machine, a modelled link on loopback, and a modelled
-//! holder frame clock rather than a rendered frame. The holder joins as a watcher:
-//! since gameplay 66 a fighter's socket withholds a body it cannot see yet
-//! (`localexception_playtest::interest` measures that), and the stream's timing is
-//! the same either way.
+//! A watcher receives bodies that fighter interest management may withhold.
+//! This measures modelled movement delay for resolved trials only. Fighter
+//! visibility around a corner and rendered input latency need separate probes.
 
 use crate::link::LinkProfile;
 use crate::presentation::{Timeline, TICK_USEC};
@@ -38,8 +23,8 @@ use tokio::sync::{oneshot, watch};
 use tokio_tungstenite::{client_async, tungstenite::Message};
 use uuid::Uuid;
 
-/// Report schema.
-pub const PEEK_SCHEMA: u32 = 1;
+/// Version 2 keeps press order and compares only matched trials.
+pub const PEEK_SCHEMA: u32 = 2;
 /// The round trips the probe covers by default.
 pub const RTTS_MS: [u32; 4] = [0, 50, 100, 150];
 /// Default one-way jitter rows (ms): clean link and a small real-world jitter (#626).
@@ -74,8 +59,30 @@ pub struct PeekRow {
     /// The same arrivals drawn by the client before #525, two ticks behind.
     pub before_mean_ms: f64,
     pub before_p95_ms: f64,
+    /// One slot per press, including unresolved observations.
+    pub observations: Vec<Observation>,
+    /// Positive when the adaptive timeline displayed movement sooner.
+    pub paired_gain_ms: Option<f64>,
     /// Holder frames that starved during the peeks.
     pub starved_frames: u32,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Observation {
+    pub adaptive_ms: Option<f64>,
+    pub fixed_ms: Option<f64>,
+}
+
+fn paired_gain(observations: &[Observation]) -> Option<f64> {
+    let mut total = 0.0;
+    let mut count = 0;
+    for trial in observations {
+        if let (Some(adaptive), Some(fixed)) = (trial.adaptive_ms, trial.fixed_ms) {
+            total += fixed - adaptive;
+            count += 1;
+        }
+    }
+    (count > 0).then(|| total / f64::from(count))
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -84,13 +91,6 @@ pub struct PeekReport {
     pub seed: u64,
     pub map: String,
     pub rows: Vec<PeekRow>,
-}
-
-fn quantile(sorted: &[f64], q: f64) -> f64 {
-    if sorted.is_empty() {
-        return 0.0;
-    }
-    sorted[((sorted.len() - 1) as f64 * q).round() as usize]
 }
 
 /// One snapshot as the holder's socket delivered it.
@@ -111,17 +111,21 @@ pub fn holder_delays(
     presses: &[i64],
     phase_usec: i64,
 ) -> (Vec<(f64, f64)>, u32) {
-    holder_delays_on(Timeline::default(), arrivals, presses, phase_usec)
+    let (samples, starved) = holder_delays_on(Timeline::default(), arrivals, presses, phase_usec);
+    (samples.into_iter().flatten().collect(), starved)
 }
+
+type Trial = Option<(f64, f64)>;
 
 fn holder_delays_on(
     mut timeline: Timeline,
     arrivals: &[Arrival],
     presses: &[i64],
     phase_usec: i64,
-) -> (Vec<(f64, f64)>, u32) {
+) -> (Vec<Trial>, u32) {
+    let mut delays = vec![None; presses.len()];
     let Some(first) = arrivals.first() else {
-        return (Vec::new(), 0);
+        return (delays, 0);
     };
     let end = arrivals.last().map_or(0, |a| a.usec) + 500_000;
     let mut next = 0usize;
@@ -147,9 +151,8 @@ fn holder_delays_on(
         ));
         now += FRAME_USEC;
     }
-    let mut delays = Vec::new();
     let mut starved = 0u32;
-    for &press in presses {
+    for (&press, result) in presses.iter().zip(&mut delays) {
         let Some(start) = drawn.iter().position(|frame| frame.0 >= press) else {
             continue;
         };
@@ -166,7 +169,7 @@ fn holder_delays_on(
             };
             let moved = ((at[0] - rest[0]).powi(2) + (at[2] - rest[2]).powi(2)).sqrt();
             if moved > MOVED_M {
-                delays.push(((frame.0 - press) as f64 / 1000.0, frame.2));
+                *result = Some(((frame.0 - press) as f64 / 1000.0, frame.2));
                 break;
             }
         }
@@ -404,7 +407,7 @@ pub async fn run_row(
     let (ready_tx, ready_rx) = oneshot::channel();
     // The holder watches: a fighter's socket withholds a peeker it cannot see
     // yet (gameplay 66, measured by `--interest-survey`), and these spawns
-    // need not see each other. A watcher's stream has the same timing.
+    // need not see each other. This probe isolates delivery to a watcher.
     let holder_socket = connect(relay.addr, &url, "Holder", Role::Spectator).await?;
     let holder = tokio::spawn(holder_task(holder_socket, epoch, id_rx, stop_rx, ready_tx));
     tokio::time::timeout(Duration::from_secs(20), ready_rx)
@@ -418,25 +421,37 @@ pub async fn run_row(
     let _ = shutdown_tx.send(());
     let _ = server.await;
     let presses = presses?;
-    let (delays, starved_frames) = holder_delays(&arrivals, &presses, seed as i64);
-    let mut sorted: Vec<f64> = delays.iter().map(|d| d.0).collect();
+    let (delays, starved_frames) =
+        holder_delays_on(Timeline::default(), &arrivals, &presses, seed as i64);
+    let mut sorted: Vec<f64> = delays.iter().flatten().map(|d| d.0).collect();
     sorted.sort_by(f64::total_cmp);
-    let n = delays.len().max(1) as f64;
+    let n = sorted.len().max(1) as f64;
     let (before, _) = holder_delays_on(Timeline::pinned(2.0), &arrivals, &presses, seed as i64);
-    let mut before: Vec<f64> = before.iter().map(|d| d.0).collect();
+    let observations: Vec<_> = delays
+        .iter()
+        .zip(&before)
+        .map(|(a, b)| Observation {
+            adaptive_ms: a.map(|d| d.0),
+            fixed_ms: b.map(|d| d.0),
+        })
+        .collect();
+    let mut before: Vec<f64> = before.iter().flatten().map(|d| d.0).collect();
     before.sort_by(f64::total_cmp);
     Ok(PeekRow {
         rtt_ms,
         jitter_ms,
         trials,
-        measured: delays.len() as u32,
-        p50_ms: quantile(&sorted, 0.5),
+        measured: sorted.len() as u32,
+        paired_gain_ms: paired_gain(&observations),
+        observations,
+        p50_ms: crate::nearest_rank(&sorted, 50),
         mean_ms: sorted.iter().sum::<f64>() / n,
-        p95_ms: quantile(&sorted, 0.95),
+        p95_ms: crate::nearest_rank(&sorted, 95),
         max_ms: sorted.last().copied().unwrap_or(0.0),
-        mean_buffer_ms: delays.iter().map(|d| d.1).sum::<f64>() / n * TICK_USEC as f64 / 1000.0,
+        mean_buffer_ms: delays.iter().flatten().map(|d| d.1).sum::<f64>() / n * TICK_USEC as f64
+            / 1000.0,
         before_mean_ms: before.iter().sum::<f64>() / before.len().max(1) as f64,
-        before_p95_ms: quantile(&before, 0.95),
+        before_p95_ms: crate::nearest_rank(&before, 95),
         starved_frames,
     })
 }
@@ -486,7 +501,7 @@ pub fn check(report: &PeekReport) -> Vec<String> {
         }
         if row.rtt_ms == 50 && row.jitter_ms <= JITTER_GATE_MS && row.mean_ms >= TARGET_MS {
             problems.push(format!(
-                "peeker's advantage at 50 ms round trip ({} ms jitter) is {:.0} ms mean (p95 {:.0} ms), target under {TARGET_MS:.0}",
+                "watcher movement delay at 50 ms round trip ({} ms jitter) is {:.0} ms mean (p95 {:.0} ms), target under {TARGET_MS:.0}",
                 row.jitter_ms, row.mean_ms, row.p95_ms
             ));
         }
@@ -530,9 +545,35 @@ mod tests {
         );
         let (before, _) = holder_delays_on(Timeline::pinned(2.0), &arrivals(25_000), &[press], 0);
         assert!(
-            (before[0].0 - delay - 40.0).abs() <= 16.7,
+            (before[0].unwrap().0 - delay - 40.0).abs() <= 16.7,
             "{before:?} against {delay}"
         );
+    }
+
+    #[test]
+    fn missing_trials_never_shift_a_timeline_comparison() {
+        let (empty, _) = holder_delays_on(Timeline::default(), &[], &[1, 2], 0);
+        assert_eq!(empty, [None, None]);
+        let trials = [
+            Observation {
+                adaptive_ms: Some(5.0),
+                fixed_ms: None,
+            },
+            Observation {
+                adaptive_ms: None,
+                fixed_ms: Some(200.0),
+            },
+            Observation {
+                adaptive_ms: Some(80.0),
+                fixed_ms: Some(120.0),
+            },
+            Observation {
+                adaptive_ms: Some(100.0),
+                fixed_ms: Some(90.0),
+            },
+        ];
+        assert_eq!(paired_gain(&trials[..2]), None);
+        assert_eq!(paired_gain(&trials), Some(15.0));
     }
 
     #[test]
@@ -568,6 +609,8 @@ mod tests {
                     mean_buffer_ms: 60.0,
                     before_mean_ms: 200.0,
                     before_p95_ms: 210.0,
+                    observations: vec![],
+                    paired_gain_ms: None,
                     starved_frames: 0,
                 },
                 PeekRow {
@@ -582,6 +625,8 @@ mod tests {
                     mean_buffer_ms: 67.0,
                     before_mean_ms: 184.0,
                     before_p95_ms: 205.0,
+                    observations: vec![],
+                    paired_gain_ms: None,
                     starved_frames: 0,
                 },
             ],
@@ -607,6 +652,7 @@ mod tests {
         // the gap falls onto the 60 Hz frame. The old draw must not come out
         // ahead of the adaptive one.
         let frame_ms = FRAME_USEC as f64 / 1000.0;
-        assert!(row.before_mean_ms + frame_ms > row.mean_ms, "{row:?}");
+        assert_eq!(row.observations.len(), 3);
+        assert!(row.paired_gain_ms.unwrap() > -frame_ms, "{row:?}");
     }
 }

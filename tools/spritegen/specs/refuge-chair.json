@@ -1,0 +1,25 @@
+{
+  "model": "alibaba/qwen-image-3/text-to-image",
+  "params": {
+    "aspect_ratio": "1:1",
+    "resolution": "2k",
+    "enable_thinking": false,
+    "prompt_extend": false,
+    "seed": 61
+  },
+  "style": "Isolated 3D game prop concept, clean three quarter view from just above seat height, hand-painted blocky retro game textures with broad chunky brush marks",
+  "technical": "Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar",
+  "frames": [
+    {
+      "id": "empty_chair",
+      "subject": "One sturdy modest handmade wooden kitchen chair, squat square seat of worn honey-brown oak boards, four thick straight square legs, two wide horizontal back slats, faded muted teal paint on the two tall back posts rubbed through at the edges, a repair of three tight wraps of ochre cord around one rear post just below seat. An ordinary working harbour family's treasured chair repaired by hand. Plain and empty, no cushion, no arms, no decoration"
+    }
+  ],
+  "out_dir": "art/raw/refuge-chair",
+  "model_stage": {
+    "ai_model": "meshy-t2",
+    "texture_resolution": "2k",
+    "geometry_resolution": "standard",
+    "target_polycount": 1800
+  }
+}

@@ -53,6 +53,8 @@ pub struct ToolState {
     /// Dropped requests to name on the next brief, then forget.
     pub ignored_notices: Vec<Value>,
     pub player_id: Option<Uuid>,
+    /// A server frag survives get_events drains until this seat returns.
+    pub fragged_player: Option<Uuid>,
     /// Tick of last MCP speak that was accepted for send (rate-limit honesty).
     pub last_speak_tick: Option<u64>,
     /// True after Welcome / successful join; false after leave or before join.
@@ -98,6 +100,7 @@ impl Default for ToolState {
             recent_events: Vec::new(),
             ignored_notices: Vec::new(),
             player_id: None,
+            fragged_player: None,
             last_speak_tick: None,
             connected: false,
             connection_error: None,
@@ -598,6 +601,10 @@ fn joined_fighter(state: &ToolState) -> bool {
         })
 }
 
+fn waiting_after_frag(state: &ToolState) -> bool {
+    state.connected && state.player_id.is_some() && state.fragged_player == state.player_id
+}
+
 pub fn build_observe_result(state: &ToolState) -> Value {
     if let Some(error) = &state.connection_error {
         return serde_json::json!({
@@ -610,6 +617,9 @@ pub fn build_observe_result(state: &ToolState) -> Value {
         Some(snapshot) => {
             let mut observation = snapshot.clone();
             if let Some(obj) = observation.as_object_mut() {
+                if waiting_after_frag(state) && !joined_fighter(state) {
+                    obj.insert("self_status".into(), Value::from("dead"));
+                }
                 obj.insert(
                     "recent_events".to_string(),
                     serde_json::json!(state.recent_events.clone()),
@@ -1385,6 +1395,10 @@ pub(crate) fn observe_brief(state: &mut ToolState) -> (String, Value) {
             player.score,
             top_rival
         )),
+        None if waiting_after_frag(state) => text.push_str(&format!(
+            "SELF id={} dead; observe again after respawn or the next round\n",
+            state.player_id.unwrap()
+        )),
         None => text.push_str(&format!(
             "SELF id={} missing\n",
             state
@@ -1498,6 +1512,9 @@ pub(crate) fn observe_brief(state: &mut ToolState) -> (String, Value) {
             "fighters": fighters,
         }
     });
+    if me.is_none() && waiting_after_frag(state) {
+        structured["self_status"] = Value::from("dead");
+    }
     let notices = std::mem::take(&mut state.ignored_notices);
     for notice in &notices {
         let field = notice
@@ -1743,18 +1760,36 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                     match validate_act_arguments(&arguments) {
                         Ok(_) if state.connection_error.is_some() => {
                             let error = state.connection_error.as_ref().unwrap();
-                            tool_error_result(&format!("act rejected: {}: {}", error.code, error.message))
+                            tool_error_result(&format!(
+                                "act rejected: {}: {}",
+                                error.code, error.message
+                            ))
                         }
                         Ok(_) if !state.connected || state.player_id.is_none() => {
                             tool_error_result("act rejected: not connected; join and observe first")
                         }
-                        Ok(_) if state.last_snapshot.is_none() => {
-                            tool_error_result("act rejected: connecting; wait for a snapshot and observe again")
-                        }
-                        Ok(_) if !state.last_snapshot.as_ref().and_then(|snapshot| snapshot["players"].as_array()).is_some_and(|players| {
-                            players.iter().any(|player| player["id"].as_str().and_then(|id| Uuid::parse_str(id).ok()) == state.player_id)
-                        }) => {
-                            tool_error_result("act rejected: not seated in this match; your body is absent from the latest snapshot")
+                        Ok(_) if state.last_snapshot.is_none() => tool_error_result(
+                            "act rejected: connecting; wait for a snapshot and observe again",
+                        ),
+                        Ok(_)
+                            if !state
+                                .last_snapshot
+                                .as_ref()
+                                .and_then(|snapshot| snapshot["players"].as_array())
+                                .is_some_and(|players| {
+                                    players.iter().any(|player| {
+                                        player["id"]
+                                            .as_str()
+                                            .and_then(|id| Uuid::parse_str(id).ok())
+                                            == state.player_id
+                                    })
+                                }) =>
+                        {
+                            if waiting_after_frag(state) {
+                                tool_error_result("act rejected: dead; observe again after respawn or the next round")
+                            } else {
+                                tool_error_result("act rejected: not seated in this match; your body is absent from the latest snapshot")
+                            }
                         }
                         Ok(action) => match reject_impossible_act(&action, state) {
                             Err(message) => tool_error_result(&message),
@@ -1918,7 +1953,21 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                     build_get_events_result(state, should_clear)
                 }
 
-                _ => tool_error_result(&format!("Unknown tool: {tool_name}")),
+                _ => {
+                    return empty_outcome(McpResponse {
+                        jsonrpc: "2.0".into(),
+                        id,
+                        result: None,
+                        error: Some(McpError {
+                            code: -32602,
+                            message: if tool_name.is_empty() {
+                                "tools/call requires a nonempty tool name".into()
+                            } else {
+                                format!("Unknown tool: {tool_name}")
+                            },
+                        }),
+                    })
+                }
             };
 
             HandleOutcome {
@@ -2095,6 +2144,13 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
                 return Ok(());
             }
             state.pads.observe(&snapshot, state.player_id);
+            if snapshot
+                .players
+                .iter()
+                .any(|p| Some(p.id) == state.player_id)
+            {
+                state.fragged_player = None;
+            }
             if let Ok(snapshot_value) = serde_json::to_value(snapshot) {
                 state.last_snapshot = Some(snapshot_value);
             }
@@ -2375,15 +2431,26 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
             {
                 state.last_snapshot = None;
             }
+            state.fragged_player = None;
             state.map = Some(map);
         }
         Ok(protocol::ServerMessage::Event(event)) => {
+            if let protocol::GameEvent::Frag {
+                victim_id: Some(id),
+                ..
+            } = &event
+            {
+                if Some(*id) == state.player_id {
+                    state.fragged_player = Some(*id);
+                }
+            }
             if matches!(event, protocol::GameEvent::InputIgnored { .. }) {
                 if let Ok(notice) = serde_json::to_value(&event) {
                     push_ignored_notice(state, notice);
                 }
             }
             if matches!(event, protocol::GameEvent::RoundStart { .. }) {
+                state.fragged_player = None;
                 state.pads.reset_round();
             }
             // A joined fighter does not hear a dropped gun taken out of its
@@ -2411,6 +2478,7 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
             ..
         }) => {
             state.fun_metrics = fun_metrics;
+            state.fragged_player = None;
             state.connection_error = None;
             state.map = None;
             state.last_snapshot = None;
@@ -4106,6 +4174,53 @@ mod mcp_tests {
             .and_then(Value::as_bool)
             .unwrap_or(false);
         (out.pending_action, text, error)
+    }
+
+    #[test]
+    fn self_frag_survives_event_drain_until_the_body_returns() {
+        let id = Uuid::from_u128(25);
+        let mut state = ToolState {
+            connected: true,
+            player_id: Some(id),
+            ..Default::default()
+        };
+        let mut game = localexception_server::sim::GameState::new();
+        let snapshot = |game: &localexception_server::sim::GameState| {
+            serde_json::to_string(&protocol::ServerMessage::Snapshot(game.snapshot())).unwrap()
+        };
+        ingest_server_text(&mut state, &snapshot(&game)).unwrap();
+        let frag = |victim: Option<Uuid>| {
+            serde_json::json!({
+                "type":"event", "event":"frag", "killer":"Other", "killer_score":1,
+                "victim":"Agent", "victim_id":victim
+            })
+            .to_string()
+        };
+        for other in [None, Some(Uuid::from_u128(26))] {
+            ingest_server_text(&mut state, &frag(other)).unwrap();
+            assert!(observe_brief(&mut state).0.contains("missing"));
+            assert!(build_observe_result(&state).get("self_status").is_none());
+        }
+        ingest_server_text(&mut state, &frag(Some(id))).unwrap();
+        build_get_events_result(&mut state, true);
+        assert!(state.recent_events.is_empty());
+        let (brief, structured) = observe_brief(&mut state);
+        assert!(
+            brief.contains("dead") && brief.contains("respawn"),
+            "{brief}"
+        );
+        assert_eq!(structured["self_status"], "dead");
+        assert!(structured["self"].is_null());
+        assert_eq!(build_observe_result(&state)["self_status"], "dead");
+        let movement = serde_json::json!({"forward":true});
+        let (action, message, refused) = act_text(&mut state, movement.clone());
+        assert!(action.is_none() && refused && message.contains("dead"));
+        game.add_player(id, "Agent".into(), protocol::Role::Agent);
+        game.tick += 1;
+        ingest_server_text(&mut state, &snapshot(&game)).unwrap();
+        assert!(state.fragged_player.is_none());
+        assert!(observe_brief(&mut state).1.get("self_status").is_none());
+        assert!(act_text(&mut state, movement).0.is_some());
     }
 
     #[test]
@@ -5986,12 +6101,21 @@ mod mcp_tests {
             ),
             &mut state,
         );
-        let unknown = unknown.response.result.unwrap();
-        assert_eq!(unknown["isError"], true);
-        assert!(unknown["content"][0]["text"]
-            .as_str()
-            .unwrap()
-            .contains("Unknown tool"));
+        assert!(unknown.pending_action.is_none());
+        let wire = serde_json::to_value(unknown.response).unwrap();
+        assert_eq!(wire["id"], 1);
+        assert!(wire.get("result").is_none());
+        assert_eq!(wire["error"]["code"], -32602);
+        assert_eq!(wire["error"]["message"], "Unknown tool: not_a_tool");
+        for params in [
+            serde_json::json!({}),
+            serde_json::json!({"name": 12}),
+            serde_json::json!({"name": ""}),
+        ] {
+            let out = handle_mcp_request(req("tools/call", Some(params)), &mut state);
+            assert_eq!(out.response.error.unwrap().code, -32602);
+            assert!(out.response.result.is_none());
+        }
 
         let ping = handle_mcp_request(req("ping", None), &mut state);
         assert!(ping.respond);
