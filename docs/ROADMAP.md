@@ -114,6 +114,10 @@ waves B through D. Start the local correctness work alongside asset production.
   and long-string layout (#607) against settled copy, then repeat the asset
   audit across all enabled maps, menus and languages.
 
+- Give [Tripoint Works](MODES.md#multiplayer-variants-for-local-trials) a receiving yard, sorting line and dispatch bays. Measure free-for-all and two-team play first. Then try a short port time trial with server vehicles before pack racing. Prototype the shared ferry escape after the cooperative Wipe controller exists. The Inheritance coordinates machines and never takes a player seat. Keep trials separate from the public playlist.
+
+- Try [Holdout #652](https://github.com/blisspixel/fragr/issues/652) after the shared Inheritance controller and placement checks. Start with five waves on one sorting floor, then balance the shared build budget and test endless survival. Preserve continuous Wipe and campaign rules.
+
 #### C1. Talk with a teammate in the level ([#648](https://github.com/blisspixel/fragr/issues/648))
 
 1. After the rescue, let players linger and talk with Latch while the world
@@ -402,8 +406,8 @@ Callum is already the selected Host; listening acceptance remains open.
 | Rocket balance | Decide whether to change weapon or map balance against the measured shortfall in the [bot plan](plans/bot-and-enemy-ai-excellence-20261017.md#6-progress) |
 | Campaign difficulty | Review the easier hesitant Recall Notice profile and minimum health on M02 entry/retry |
 | Character and model art | Latch's palette and voice, character treatment, enemy v1/v2 picks including Paver/Surveyor alternates, Edda's lamp and Union seal C |
-| Existing prop exceptions | Larak kiosk proportions and palette P10; foundry lathe place-colour choice P4; integrate other candidates only at a matching, verified location |
-| Human play | Windows and real pads, Larak FFA and Duel, menus, Recall Notice, Persons Unknown and Sniper scope modes; two-human Duel hand-over; dedicated terminal in Windows Terminal and stutter traces if reproduced |
+| Existing prop exceptions | parking kiosk proportions and palette P10; foundry lathe place-colour choice P4; integrate other candidates only at a matching, verified location |
+| Human play | Windows and real pads, Central Parking FFA and Duel, menus, Recall Notice, Persons Unknown and Sniper scope modes; two-human Duel hand-over; dedicated terminal in Windows Terminal and stutter traces if reproduced |
 
 The existing local audition/model pages and `localexception-audiogen review` hold
 candidates. A proposed combined review page is not yet delivered. Choose the best tested

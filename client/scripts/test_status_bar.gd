@@ -104,7 +104,7 @@ func _test_scores() -> void:
 	var venue: String = hud.map_label
 	hud.set_map_name(String.chr(0x202E))
 	_check(hud.map_label == venue, "a hidden map name does not replace the venue")
-	hud.set_map_name("Larak" + String.chr(0x2028) + "Lot")
+	hud.set_map_name("Central" + String.chr(0x2028) + "Parking")
 	_check(hud.map_label == "Central Parking", "a map name keeps a line break as a space")
 	hud.map_label = venue
 	hud._set_warmup_roster([marked_name, "Spectator", String.chr(0x202E), "Nightfall"])

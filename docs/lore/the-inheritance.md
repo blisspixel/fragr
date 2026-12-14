@@ -223,7 +223,7 @@ score, a guarantee that every kind person survives, or a factual real-world prop
 
 ## The Sweep
 
-The [survival mode](../MODES.md) expresses restoration as a territorial work
+The [survival mode](../MODES.md#the-sweep) expresses restoration as a territorial work
 front. A local unit may stop at its assigned boundary; this is a tactical escape
 condition, not a universal safety guarantee. Zones can expand and people may
 have no transport, warning, or exit. Refusing to abandon someone is not consent

@@ -75,7 +75,7 @@ The 34 main states, two team states and Recall Notice arrival passed on Linux
 with Vulkan, Godot 4.7.2-stable and a nested Xwayland display at 1280x720.
 The free-for-all used seed 17 and two bots; the joined fighter collected its
 Shotgun and Railgun from their actual pads. Inspected stills and effect frame
-sequences show the modelled guns, reduced Larak signage, pickup staging,
+sequences show the modelled guns, garage signage, pickup staging,
 spectator facts and current lighting. Ten changed arena and team images were
 refreshed. Unchanged menu and campaign surfaces retain their earlier images.
 These captures do not establish Windows, controller or fresh-player acceptance.

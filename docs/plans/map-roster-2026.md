@@ -1,5 +1,7 @@
 # Plan: the 2026 map roster
 
+The [current multiplayer direction](../MODES.md#multiplayer-variants-for-local-trials) supersedes the three-playable-faction proposal below. Keep the three compounds. The Inheritance controls the swarm.
+
 **Status:** shipped, with the gaps below named (2026-09-19)
 **Branch:** `feat/map-roster-2026`
 **Spend:** $0. Loopback only.
