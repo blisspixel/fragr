@@ -164,7 +164,7 @@ msgid "STORY_SPEAKER_MARA"
 msgstr ""
 
 msgid "STORY_L02_TITLE"
-msgstr ""
+msgstr "身份不明"
 
 msgid "STORY_L01_L02_LEDGER"
 msgstr ""
@@ -173,7 +173,7 @@ msgid "STORY_L01_L02_SHIFT"
 msgstr ""
 
 msgid "STORY_L01_L02_WARD"
-msgstr ""
+msgstr "矫正病区，第二班。机架已经热了。"
 
 msgid "SETTINGS_VOICE"
 msgstr "剧情配音"
@@ -428,13 +428,13 @@ msgid "STORY_M03_ARRIVAL_YARD"
 msgstr ""
 
 msgid "STORY_M03_DEPARTURE_TITLE"
-msgstr ""
+msgstr "货运线"
 
 msgid "STORY_M03_DEPARTURE_TRAIN"
-msgstr ""
+msgstr "火车头驶出车场大门。\n\n时刻表一翻，所有班次都变成了“已取消”。\n\n“所有班次均已取消。对于取消一事，我们深表遗憾。”"
 
 msgid "STORY_M03_DEPARTURE_HOME"
-msgstr ""
+msgstr "召回列车成了你回家的车。\n\n穿过田野就是低水区。"
 
 msgid "STORY_M04_ARRIVAL_HOME"
 msgstr "低水区。当天下午。\n\n玛拉的警告传到了。大家都在收拾行李。自由联军还在投票决定是否派出卡车。\n\n家里只剩一个小时了。快让大家动身。"
@@ -443,79 +443,79 @@ msgid "STORY_M04_ARRIVAL_MARKET"
 msgstr "埃达的诊所还开着。有人在电车站旁数着举起的手。另一个人正讨回自己的充电线。\n\n遮阳篷那头，一台风扇转了起来。\n\n公告栏就在前面。"
 
 msgid "STORY_M04_DEPARTURE_TITLE"
-msgstr ""
+msgstr "上屋顶"
 
 msgid "STORY_M04_DEPARTURE_STAIRS"
-msgstr ""
+msgstr "居民楼的院子安静下来。通往屋顶的楼梯已经畅通。\n\n街坊们能带多少就带多少。已经没有什么表决值得等了。"
 
 msgid "STORY_M04_DEPARTURE_ROOFS"
-msgstr ""
+msgstr "雨棚上方立着水箱。街道已经被搜捕队封锁了。\n\n要离开低水区，得从屋顶走。"
 
 msgid "STORY_M05_ARRIVAL_ROOFS"
-msgstr ""
+msgstr "十分钟后，低水区的屋顶。\n\n搜捕队封锁了街道。要到货运站台，只能翻过水箱，再下到电车沟里。斯普莱斯还在工坊。\n\n把其他人带出去。"
 
 msgid "STORY_M05_DEPARTURE_TITLE"
-msgstr ""
+msgstr "唯一的承运人"
 
 msgid "STORY_M06_ARRIVAL_MOON"
-msgstr ""
+msgstr "三天后，月球。引擎还没凉，港口就宣布扣押特恩的飞船。特恩让我们从货运气闸出去，自己留下陪乘客。"
 
 msgid "STORY_M06_ARRIVAL_PORT"
-msgstr ""
+msgstr "街坊们在环形山的另一边。先过海关。"
 
 msgid "STORY_M06_DEPARTURE_TITLE"
-msgstr ""
+msgstr "申报物品"
 
 msgid "STORY_L06_L07_TRANSIT"
-msgstr ""
+msgstr "交通隧道通往月球城镇。特恩和乘客还守着那艘被扣的船。收押站在环形山的另一边。"
 
 msgid "STORY_L05_L06_CARRIER"
-msgstr ""
+msgstr "玛拉找到了一艘愿意来接我们的货船。\n\n货运站台渐渐远去。低水区留在了脚下。"
 
 msgid "STORY_L05_L06_RECORDS"
-msgstr ""
+msgstr "转运记录上写着月球收押站。\n\n低水区失踪的街坊已经在去那里的路上了。"
 
 msgid "STORY_M08_ARRIVAL_DEPOT"
-msgstr ""
+msgstr "一小时后，收押站。\n\n低水区有些街坊就在里面。"
 
 msgid "STORY_M08_ARRIVAL_ORDERS"
-msgstr ""
+msgstr "击败审计官。打开舱门。"
 
 msgid "STORY_M08_DEPARTURE_TITLE"
-msgstr ""
+msgstr "乘客名册"
 
 msgid "STORY_L08_L09_FREIGHT"
-msgstr ""
+msgstr "没人叫车。货车还是沿着货运线开往泊位。\n\n货单上提到了火星，还有好几个阵营共同建造的系统。"
 
 msgid "STORY_M07_DEPARTURE_TITLE"
-msgstr ""
+msgstr "登记保管人"
 
 msgid "MISSION_M09_TITLE"
-msgstr ""
+msgstr "乘客名册"
 
 msgid "STORY_M09_ARRIVAL_BERTH"
-msgstr ""
+msgstr "发射泊位。那辆没人派出的货车停在特恩的飞船下。飞船还在支架上，封条还在。"
 
 msgid "STORY_M09_ARRIVAL_CREW"
-msgstr ""
+msgstr "特恩和乘客都在泊位办公室。救出船员，占领栈桥，让大家登船。"
 
 msgid "STORY_M09_DEPARTURE_TITLE"
-msgstr ""
+msgstr "公共承运号"
 
 msgid "STORY_L09_L10_PASSAGE"
-msgstr ""
+msgstr "被扣的飞船离开了月球。到火星还有十一天。\n\n转运证据藏在特恩的铺位底下。"
 
 msgid "STORY_M10_ARRIVAL_SHIP"
-msgstr ""
+msgstr "出发第四天。公共承运号上弥漫着电线发热的气味，还有谁重新热过的晚饭味。特恩在驾驶。货运井贯穿三层甲板，楼梯还能用。"
 
 msgid "STORY_M10_ARRIVAL_BOARDERS"
-msgstr ""
+msgstr "联盟的一艘补给船发现了我们。清理船头货运通道、设备甲板和船尾走廊。留一条回乘客大厅的路。"
 
 msgid "STORY_M10_DEPARTURE_SECURED"
 msgstr ""
 
 msgid "MISSION_M11_TITLE"
-msgstr ""
+msgstr "搜查权"
 
 msgid "M11_PROTOTYPE_TITLE"
 msgstr ""
@@ -569,7 +569,7 @@ msgid "M11_RECORDS_COPIED"
 msgstr ""
 
 msgid "STORY_M11_ARRIVAL_TENDER"
-msgstr ""
+msgstr "一小时后，特恩靠上了那艘派人登船的补给船。舰桥还能呼叫火星封锁舰队。进去的路上会经过军械库。"
 
 msgid "STORY_M11_ARRIVAL_TERN"
 msgstr ""
@@ -683,7 +683,7 @@ msgid "REWARD_NOTICE"
 msgstr ""
 
 msgid "MISSION_M12_TITLE"
-msgstr ""
+msgstr "合作条款"
 
 msgid "M12_PROTOTYPE_TITLE"
 msgstr ""
@@ -743,16 +743,16 @@ msgid "M12_AID_SIGN"
 msgstr ""
 
 msgid "STORY_M11_DEPARTURE_MARS"
-msgstr ""
+msgstr "补给船落在了身后。前方，火星的独立聚居地正遭受联盟炮击。\n\n接近火星时，拉奇一直和补给船上的人待在货舱里，几乎没说话。"
 
 msgid "STORY_M12_ARRIVAL_LATE"
-msgstr ""
+msgstr "离开月球十一天后，火星。温室破了。人们试着往里运食物，走过的路上结了一层白霜。"
 
 msgid "STORY_M12_ARRIVAL_AID"
-msgstr ""
+msgstr "救援卡车还在外面。打通前往避难所的路，赶到车队仓库。"
 
 msgid "MISSION_M13_TITLE"
-msgstr ""
+msgstr "许可的分量"
 
 msgid "M13_PROTOTYPE_TITLE"
 msgstr ""
@@ -764,7 +764,7 @@ msgid "M13_RUN_DESCRIPTION"
 msgstr ""
 
 msgid "MISSION_M14_TITLE"
-msgstr ""
+msgstr "发射许可"
 
 msgid "M14_PROTOTYPE_TITLE"
 msgstr ""
@@ -815,7 +815,7 @@ msgid "M14_MACHINE_FALLEN"
 msgstr ""
 
 msgid "MISSION_M15_TITLE"
-msgstr ""
+msgstr "社会减压阀"
 
 msgid "M15_PROTOTYPE_TITLE"
 msgstr ""
@@ -872,7 +872,7 @@ msgid "M15_BROADCAST_TAKEN"
 msgstr ""
 
 msgid "MISSION_M16_TITLE"
-msgstr ""
+msgstr "通行自由"
 
 msgid "M16_PROTOTYPE_TITLE"
 msgstr ""
@@ -935,7 +935,7 @@ msgid "M16_CHAMBER_DOORS_OPEN"
 msgstr ""
 
 msgid "MISSION_M17_TITLE"
-msgstr ""
+msgstr "不间断的和平"
 
 msgid "M17_PROTOTYPE_TITLE"
 msgstr ""
@@ -1007,7 +1007,7 @@ msgid "M17_VOSS_RUN_IT"
 msgstr ""
 
 msgid "MISSION_M18_TITLE"
-msgstr ""
+msgstr "一切正常"
 
 msgid "M18_PROTOTYPE_TITLE"
 msgstr ""
@@ -1094,22 +1094,22 @@ msgid "STORY_L17_L18_KEYS"
 msgstr ""
 
 msgid "STORY_M18_ARRIVAL_SQUARE"
-msgstr ""
+msgstr "六周后。沃斯正等待审判。你和拉奇又开始送货了。这次是给重建广场送一件电车零件。"
 
 msgid "STORY_L18_L19_MOON"
-msgstr ""
+msgstr "月球，入境港。同一分钟，所有货梯一起停下，又重新启动。"
 
 msgid "STORY_L18_L19_MARS"
-msgstr ""
+msgstr "火星上的一处聚居地。穹顶里所有的灯一起闪动。三短一长。"
 
 msgid "STORY_L18_L19_HERE"
-msgstr ""
+msgstr "观景台下，街区电网仍然显示“一切正常”。"
 
 msgid "STORY_M07_ARRIVAL"
-msgstr ""
+msgstr "气闸旁，一名海关职员发现密封圈漏气。所有人都顺利通过。她的货单上，那家人的智能体却算作货物。\n\n低水区的街坊就在环形山对面的收押站。"
 
 msgid "STORY_L07_L08_CUSTODY"
-msgstr ""
+msgstr "通道尽头就是收押站的货梯。最后一批运送的人，货梯记录里只写了重量。"
 
 msgid "STORY_L10_L11_MESSAGE"
 msgstr ""
@@ -1118,10 +1118,10 @@ msgid "STORY_M12_ARRIVAL_MARA"
 msgstr ""
 
 msgid "STORY_M15_ARRIVAL"
-msgstr ""
+msgstr "地球。离开火星九天后，首都。\n\n自由联军回家了。起义还缺一颗火星。今晚，官方比赛将如期举行。选手手中只有号码牌。\n\n拉奇找到了一箱武器。分给他们。"
 
 msgid "STORY_M16_ARRIVAL"
-msgstr ""
+msgstr "当晚，典礼大道。起义正从外围向中心瓦解执法力量。天亮前，自由联军必须在永恒事务局站稳脚跟。\n\n联盟修这条路是为了阅兵。拉奇坐在一名盟友后座上，不负责驾驶。出发。"
 
 msgid "M16_MARA_NOT_US"
 msgstr ""
@@ -1196,7 +1196,7 @@ msgid "M13_HAZARD_ACTIVE"
 msgstr ""
 
 msgid "STORY_M13_ARRIVAL"
-msgstr ""
+msgstr "三天后，火星铸造厂。各聚居地投了票，这回随表决结果一起来的还有卡车。能为自由社区提供武器的工厂仍归联盟所有。拿下工厂。"
 
 msgid "STORY_M13_WORKERS"
 msgstr ""
@@ -1208,22 +1208,22 @@ msgid "M13_RELAY_OFFLINE"
 msgstr ""
 
 msgid "STORY_M14_ARRIVAL_WORKS"
-msgstr ""
+msgstr "当天下午，发射场。盟友正在进攻平原上另外四处基地。自由联军要靠这些发射台上的飞船返回地球。"
 
 msgid "STORY_M14_ARRIVAL_DEPOT"
-msgstr ""
+msgstr "先拿下仓库。掩体下有辆联盟的吉普车，也可以走壕沟。再往前，延续型步行机守着发射架。摧毁它。"
 
 msgid "STORY_M14_DEPARTURE_CARGO"
-msgstr ""
+msgstr "发射台的灯转白了。各聚居地的货物终于能运走了。滤芯、工具、维修备件。平原上，其他发射场也亮灯回应。"
 
 msgid "STORY_M14_DEPARTURE_TERN"
 msgstr ""
 
 msgid "STORY_M14_DEPARTURE_EARTH"
-msgstr ""
+msgstr "自由联军的舰队升空，飞往地球。一路上，大家修修补补，一起吃饭，为货单争个不休。离开火星九天后，首都就在脚下。"
 
 msgid "MISSION_M19_TITLE"
-msgstr ""
+msgstr "计划施工"
 
 msgid "M19_PROTOTYPE_TITLE"
 msgstr ""
@@ -1235,7 +1235,7 @@ msgid "M19_RUN_DESCRIPTION"
 msgstr ""
 
 msgid "STORY_M19_ARRIVAL"
-msgstr ""
+msgstr "几分钟后，疏散大厅。\n\n特恩在频道里只报了一个目的地。四号码头。去那里必须穿过低水区。"
 
 msgid "M19_WAITING"
 msgstr ""
@@ -1322,7 +1322,7 @@ msgid "M19_LATCH_TANK_GOING"
 msgstr ""
 
 msgid "MISSION_M20_TITLE"
-msgstr ""
+msgstr "局部例外"
 
 msgid "M20_PROTOTYPE_TITLE"
 msgstr ""
@@ -1412,10 +1412,10 @@ msgid "M20_HOLD_BREATH"
 msgstr ""
 
 msgid "STORY_M20_DEPARTURE_LINE"
-msgstr ""
+msgstr "机器到了避难所的边界，停了下来。随后，它们像流水绕过石头一样绕了过去，朝下一个街区走去。"
 
 msgid "STORY_M20_DEPARTURE_CROSSING"
-msgstr ""
+msgstr "大门打开了。码头上的人都过来了。"
 
 msgid "STILL_HERE_WALK"
 msgstr ""

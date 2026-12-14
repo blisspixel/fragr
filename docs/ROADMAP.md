@@ -20,7 +20,11 @@ Scale grows with evidence: small squads (four to twelve fighters) for 1.0, then 
 
 <a id="now-in-development"></a>
 
-## Where we are (2026-12-13)
+## Where we are (2026-12-14)
+
+The four-language opening, distinct Ascender and multiplayer advisory shipped
+in v0.99.41. The first campaign translation pass now covers all 54 recorded
+narration beats. Character dialogue and the remaining UI still have gaps.
 
 - **Desktop builds.** The v0.99.40 wave adds campaign narration, ending illustrations and reconnect fixes. See the [changelog](../CHANGELOG.md). [Latest downloads and checksums](https://github.com/blisspixel/fragr/releases/latest) cover Windows, Linux and macOS. The v0.99.35 benchmark changes keep controller focus on the first-launch prompt, confirm the tier the game selects and avoid calculating a full benchmark report during play. Real Windows controller play and RTX 4090 measurements are open in [the hardware playtest](https://github.com/blisspixel/fragr/issues/472). The v0.99.36 Level 8 intake camera is the first prop from the [v2 model pipeline](plans/meshy-pipeline.md). The [desktop guide](DESKTOP.md) covers verifying the release build provenance. See the [changelog](../CHANGELOG.md) for release history. Gameplay contract 70 requires matching builds.
 - **Campaign.** Levels 1 to 20 are connected development missions with mission-entry saves (one current save schema, no migration), finite ammunition and three continues per episode; surviving Level 20 records the campaign's survival, which opens the Still Here epilogue (capability 57) from the menu, and a run exhausted in levels 18 to 20 gets its own ending and credits. Level 1, Recall Notice, is dressed as the golden slice (#461). Level 19, Planned Works (#465), adds the jetpack and the Paver; Level 20, Local Exception (#466), adds the Surveyor; both machines carry final Inheritance models from wave 11. Level 5 teaches the grenade on its lone Heavy: one cook and one lob after the participant steps out of sight (#556). Art, pacing and fresh-player review are open on every level.
@@ -44,6 +48,12 @@ default and retain reversible alternatives. Human observations (#472) inform
 every wave without holding up implementation or automated verification.
 
 ### A. Finish assets with expiring credits (in progress)
+
+| Delivery | Scope | Exit check |
+|---|---|---|
+| 42. Campaign narration (#607) | Follow the opening through the existing voiced transitions and both endings in Spanish, Brazilian Portuguese and Mandarin. | Resolve each regional voice, compare its recording request with the displayed translation, inspect layout and retain readable fallback. |
+| 43. Pier 4 neighbours | Apply the Ascender fit to the Kneeler and Mara. Keep personal silhouettes and the route case readable before expanding the shared roster (#530). | Inspect the people in the court, test joint motion and foot placement, and preserve the original server bodies. |
+| 44. Spawn evidence (#624) | Apply wave B's measurement work before another round of map tuning. | Distinguish observed misses, under-sampled matches and supported results. Replaying one seed cannot establish safety. |
 
 Treat December 27 as the working cutoff for ElevenLabs and Meshy. Access
 may end before their January resets. Run both in parallel. Higgsfield can

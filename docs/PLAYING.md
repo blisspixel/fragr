@@ -484,6 +484,12 @@ catalogs. Changing the language updates menus and HUD immediately without a
 restart; unreviewed entries fall back to English. You can also override the
 locale for a session with `--locale <code>`.
 
+The opening, recorded campaign transitions and endings use the selected
+language for speech as well as subtitles. Simplified Chinese selects Mandarin.
+Changing languages during a line leaves its audio playing and shows the new
+text. The next line switches voices. Missing speech leaves the text readable.
+Character dialogue and radio have separate recordings.
+
 Settings > Accessibility > Blood is On by default. Off turns a hit on a human
 body into a grey dust and lint puff and makes your own damage edge flash bone
 instead of red; Screen Flashes still decides whether that edge shows at all.

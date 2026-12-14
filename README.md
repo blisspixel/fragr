@@ -107,6 +107,11 @@ Low Water), Holdfast Atoll vehicle Conquest, a five-tier rule-bot skill ladder
 Simplified Chinese UI localization. See [Campaign](docs/CAMPAIGN.md) and
 [Multiplayer modes](docs/MODES.md) for full details.
 
+Recorded campaign narration plays in English, Spanish, Brazilian Portuguese
+or Mandarin with Simplified Chinese captions. Choose **Settings > Accessibility >
+Language**. A language change during a line updates its text immediately.
+The next line uses the new voice.
+
 Follow the [build order](docs/ROADMAP.md#full-build-order) from the current asset pass through first-session polish, campaign and multiplayer testing, and release candidates.
 
 The game stays at `0.x` until every measured 1.0 gate passes: shot/movement

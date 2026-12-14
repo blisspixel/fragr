@@ -41,6 +41,7 @@ text whenever an asset is missing. Video is much later and has its own plan,
 | First interlude | `scenes/l01_l02.json`, keys in `story.en.po` | Recall Notice to Persons Unknown, three captioned shots. The ward has narration. The first two shots keep reader control when clips are absent. |
 | M03/M04 transitions | `scenes/l03_l04.json`, `m04_arrival.json`, `l04_l05.json` | Six exact-caption neutral narration clips on Voice; M04 arrival has restrained runoff on Effects. Missing audio falls back to readable text; the final page waits for input |
 | Campaign and ending narration | `tools/audiogen/specs/story-narration.json` | 34 additional English clips use the existing narrator. Each clip follows its translated caption key. The final shot waits for input. |
+| Localized narration | `tools/audiogen/specs/campaign-localized.json`, `recall-notice-localized.json` | Each of the 54 recorded English beats has Spanish, Brazilian Portuguese and Mandarin audio. Roger reads the opening and River reads the remaining narration. Regional language settings resolve to the base voice folder. |
 | Settings | `settings.gd`, `settings_panel.gd`, `default_bus_layout.tres` | Audio page gains VOICE (the new `Voice` bus) and STORY CAPTIONS |
 | Packaging | `export_presets.cfg`, `install_check.gd` | Manifests are in the export filter; the packaged install check fails if the opening manifest is missing |
 

@@ -293,10 +293,10 @@ msgid "MISSION_M02_GRAYBOX"
 msgstr ""
 
 msgid "MISSION_M02_TITLE"
-msgstr ""
+msgstr "身份不明"
 
 msgid "MISSION_M03_TITLE"
-msgstr ""
+msgstr "定期服务"
 
 msgid "MENU_M02_DEVELOPMENT"
 msgstr ""
@@ -638,7 +638,7 @@ msgid "WORLD_M04_ROOF_DEPARTURE"
 msgstr ""
 
 msgid "MISSION_M05_TITLE"
-msgstr ""
+msgstr "无转寄地址"
 
 msgid "M05_PROTOTYPE_TITLE"
 msgstr ""
@@ -710,7 +710,7 @@ msgid "WORLD_M05_SHIP_DEPARTURE"
 msgstr ""
 
 msgid "MISSION_M06_TITLE"
-msgstr ""
+msgstr "入境港"
 
 msgid "M06_PROTOTYPE_TITLE"
 msgstr ""
@@ -851,7 +851,7 @@ msgid "M05_LATCH_SORREL"
 msgstr ""
 
 msgid "MISSION_M08_TITLE"
-msgstr ""
+msgstr "登记保管人"
 
 msgid "M08_PROTOTYPE_TITLE"
 msgstr ""
@@ -983,7 +983,7 @@ msgid "WORLD_M07_LATCH_LINE"
 msgstr ""
 
 msgid "MISSION_M07_TITLE"
-msgstr ""
+msgstr "申报物品"
 
 msgid "M07_PROTOTYPE_TITLE"
 msgstr ""
@@ -1109,7 +1109,7 @@ msgid "WORLD_M09_IMPOUND_NOTICE"
 msgstr ""
 
 msgid "MISSION_M10_TITLE"
-msgstr ""
+msgstr "公共承运号"
 
 msgid "M10_PROTOTYPE_TITLE"
 msgstr ""
