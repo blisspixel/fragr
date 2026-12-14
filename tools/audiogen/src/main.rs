@@ -139,7 +139,7 @@ enum Cmd {
         #[arg(long)]
         title: Option<String>,
     },
-    /// Turn a scripts file (see specs/radio-news-scripts.json) into a batch spec with voices cast.
+    /// Turn a scripts file into a batch spec with voices cast.
     Scripts {
         /// Path to the scripts file.
         #[arg(long)]

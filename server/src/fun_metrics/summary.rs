@@ -12,6 +12,8 @@ use crate::sim::{BotSkill, MapKind};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
+mod spawn;
+pub use spawn::{SpawnEvidence, SpawnMatch, SpawnVerdict};
 
 /// Where a fighter stood still or stood inside geometry, for a hunt.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
@@ -39,6 +41,7 @@ pub struct ScenarioReport {
     pub spawn_deaths: u64,
     /// Deaths inside three seconds of the victim's own spawn, per spawn.
     pub spawn_deaths_per_spawn: f64,
+    pub spawn_evidence: SpawnEvidence,
     pub hits: u64,
     /// Hits on a body while two or more other shooters also hit it inside one
     /// second: three guns on one target at once.
@@ -269,6 +272,12 @@ pub fn shared_row(label: String, matches: u32, shared: &MatchTally) -> ScenarioR
         spawns: shared.spawns,
         spawn_deaths: shared.spawn_deaths,
         spawn_deaths_per_spawn: share(shared.spawn_deaths, shared.spawns),
+        spawn_evidence: SpawnEvidence::assess(
+            shared.spawn_deaths,
+            shared.spawns,
+            matches,
+            Vec::new(),
+        ),
         hits: shared.hits,
         pickups: shared.pickups,
         pickups_per_minute: per_minute(shared.pickups, live),
@@ -393,18 +402,8 @@ pub fn check_map_targets(row: &ScenarioReport, mode: GameMode) -> Vec<String> {
             row.scenario, MAP_MEDIAN_KILL_SECONDS.0, MAP_MEDIAN_KILL_SECONDS.1
         ));
     }
-    if row.spawns > 0 {
-        let rate = share(row.spawn_deaths, row.spawns);
-        let upper = wilson_upper_95(row.spawn_deaths, row.spawns);
-        if rate >= MAP_SPAWN_DEATH_SHARE {
-            misses.push(format!(
-                "{}: {:.1} percent of spawns die within 3 s (95% upper {:.1}%), want under {:.0}",
-                row.scenario,
-                rate * 100.0,
-                upper * 100.0,
-                MAP_SPAWN_DEATH_SHARE * 100.0
-            ));
-        }
+    if row.spawns > 0 && share(row.spawn_deaths, row.spawns) >= MAP_SPAWN_DEATH_SHARE {
+        misses.push(row.spawn_finding());
     }
     misses
 }
@@ -644,6 +643,9 @@ pub fn table(summary: &Summary) -> String {
                 "{}: Conquest won by the Union {} and the coalition {}",
                 row.scenario, summary_row.conquest_union_wins, summary_row.conquest_coalition_wins
             );
+        }
+        if row.spawn_evidence.verdict != SpawnVerdict::ObservedMiss {
+            let _ = writeln!(out, "spawn: {}", row.spawn_finding());
         }
         for miss in &summary_row.targets {
             let _ = writeln!(out, "target: {miss}");

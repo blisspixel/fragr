@@ -57,6 +57,22 @@ Watch by default, join anytime, leave anytime:
 
 ## Quick start
 
+Install or update the latest release for your user. Both scripts verify the
+archive against the release checksums and print the client and server paths.
+Read [install.sh](install.sh) or [install.ps1](install.ps1) before running remote code.
+
+Linux, SteamOS Desktop Mode and macOS
+
+```bash
+installer=$(curl -fsSL --proto '=https' https://raw.githubusercontent.com/blisspixel/fragr/main/install.sh) && bash -c "$installer"
+```
+
+Windows PowerShell
+
+```powershell
+& ([scriptblock]::Create((Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/blisspixel/fragr/main/install.ps1')))
+```
+
 **Desktop release:** Download and extract the
 [latest release](https://github.com/blisspixel/fragr/releases/latest) (Windows,
 Linux or macOS; the matching server and MCP adapter are bundled). Launch the

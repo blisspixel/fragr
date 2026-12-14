@@ -1,0 +1,313 @@
+{
+  "out_dir": "art/raw/perimeter-talk",
+  "items": [
+    {
+      "kind": "tts",
+      "name": "radio/news/01-window-rent",
+      "title": "Window Rent",
+      "stability": 0.5,
+      "lines": [
+        {
+          "text": "Read me the bit about the view again.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "Every apartment enjoys a permanent, unobstructed view of Earth.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "Now read the bit at the bottom.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "Display subscription sold separately. Oh, that's beautiful.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "Second Reading, and our thanks to the tenant who sent us the lease. She's had a bucket under the window for a month. The building manager says the leak is real.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        }
+      ]
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/02-the-return-fare",
+      "title": "The Return Fare",
+      "stability": 0.5,
+      "lines": [
+        {
+          "text": "They've cut the price of a return ticket to the Moon in half. You can stop writing to me. I was wrong.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "When do you get to come back?",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "On the first available sailing.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "Which is when?",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "Ah. Well. If you're listening on the ferry, would you mind asking up front?",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        }
+      ]
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/03-the-quiet-car",
+      "title": "The Quiet Car",
+      "stability": 0.5,
+      "lines": [
+        {
+          "text": "You're on with us. What did they take off the train?",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "The quiet car. And my daughter works nights. That forty minutes was the only sleep she'd get till I picked up the little ones.",
+          "voice_id": "IKne3meq5aSn9XLyUdCD"
+        },
+        {
+          "text": "They say nobody used it.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "Of course nobody tapped in. The blooming reader beeped. We went through the dining car.",
+          "voice_id": "IKne3meq5aSn9XLyUdCD"
+        },
+        {
+          "text": "Hang on. You may have just solved their passenger survey.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        }
+      ]
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/04-the-other-kitchen",
+      "title": "The Other Kitchen",
+      "stability": 0.5,
+      "lines": [
+        {
+          "text": "We asked what you miss about Earth. Go ahead.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "Being in somebody else's kitchen. My mum would turn up at my sister's house and start peeling something. Didn't matter what.",
+          "voice_id": "EXAVITQu4vr4xnSDxMaL"
+        },
+        {
+          "text": "How long have you been on Mars?",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "Eleven years in May. I've got better tomatoes than she ever had. I just want somebody to come in here and tell me I'm cutting them wrong.",
+          "voice_id": "EXAVITQu4vr4xnSDxMaL"
+        },
+        {
+          "text": "Yeah. I get that.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        }
+      ]
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/05-two-birthdays",
+      "title": "Two Birthdays",
+      "stability": 0.5,
+      "lines": [
+        {
+          "text": "Is this the birthday party that went on for three days?",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "Two. My dad's ship runs on port time. Mum's on Mars. They both booked the same room for my twenty first, a day apart.",
+          "voice_id": "FGY2WhTYpPnrIDTdsKH5"
+        },
+        {
+          "text": "And neither one would move it?",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "They haven't spoken in nine years. I wore the same dress. Same cake, too. Just turned it round.",
+          "voice_id": "FGY2WhTYpPnrIDTdsKH5"
+        },
+        {
+          "text": "You've got a future in diplomacy.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        }
+      ]
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/06-the-away-end",
+      "title": "The Away End",
+      "stability": 0.5,
+      "lines": [
+        {
+          "text": "I've got the league's statement. They say the crowd noise was authentic.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "That's my uncle coughing. Listen just before the penalty. That man has been dead for six years.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "Perhaps they mean historically authentic.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "We sent the clip to his widow. She wants royalties.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "Quite right. We'll put her letter up with the rest of this week's Second Reading.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        }
+      ]
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/07-freight-allowance",
+      "title": "Freight Allowance",
+      "stability": 0.5,
+      "lines": [
+        {
+          "text": "The port has increased the personal freight allowance by a generous twelve kilos.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "What does the new compulsory case weigh?",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "Thirteen kilos, empty. You know, I used to enjoy good news.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "You still can. Thanks to the people on the late shift who fixed our transmitter for the price of dinner.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "And to whoever put the hot sauce in with the spare parts. Found it eventually.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        }
+      ]
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/08-after-the-wedding",
+      "title": "After the Wedding",
+      "stability": 0.5,
+      "lines": [
+        {
+          "text": "Why did you send the toast backwards?",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "My brother wanted me to have the last word at his wedding. By the time the picture got out to Mars I'd missed the whole thing. So I recorded the end first. Sent the rest later.",
+          "voice_id": "pFZP5JQG7iQjIQuC4Bku"
+        },
+        {
+          "text": "And what was the last word?",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        },
+        {
+          "text": "Finally.",
+          "voice_id": "pFZP5JQG7iQjIQuC4Bku"
+        },
+        {
+          "text": "Oh, I bet his wife loved you.",
+          "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+        }
+      ]
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/09-laundry-day",
+      "title": "Laundry Day",
+      "stability": 0.5,
+      "lines": [
+        {
+          "text": "Now, you say the whole ship smells like peaches.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "Yeah, and there's a couple of hundred of us aboard. One bloke brings a bottle of laundry perfume and suddenly every shirt, every towel, every pillow on the ship smells like a little girl's birthday.",
+          "voice_id": "IKne3meq5aSn9XLyUdCD"
+        },
+        {
+          "text": "Have you spoken to him?",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        },
+        {
+          "text": "Mate, it's the captain.",
+          "voice_id": "IKne3meq5aSn9XLyUdCD"
+        },
+        {
+          "text": "Right. Enjoy the peaches.",
+          "voice_id": "CwhRBWXzGAHq8TQ4Fs17"
+        }
+      ]
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/10-the-spare-shelf",
+      "title": "The Spare Shelf",
+      "stability": 0.5,
+      "voice": "nPczCjzI2devNBz1zQrb",
+      "text": "Open your cupboard. Go on, I'll wait. You see that nice big empty space where your coffee used to be? The freight office calls that a temporary adjustment. I call it a morning without coffee. This hour of Emergency Inventory is paid for by Abbot and Sons. Whole beans in a tin you can open with a spoon. Yes, I tried it. No, you can't have the spoon back."
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/11-fine-print",
+      "title": "Fine Print",
+      "stability": 0.5,
+      "voice": "nPczCjzI2devNBz1zQrb",
+      "text": "Before you buy that new water filter, ask the salesman what happens on day ninety one. Mine sent me a little note. Filter life extended pending payment. Same filter. Didn't touch the thing. Now who's deciding what's in my glass? You're listening to Emergency Inventory. After the break, a man who got the same note from his piano."
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/12-night-service",
+      "title": "Night Service",
+      "stability": 0.5,
+      "voice": "onwK4e9ZLuTAKqWW03F9",
+      "text": "The last two ferries will leave from the south landing tonight. The north concourse remains closed after an attack nearby. Tickets are good tomorrow as well. And a correction to our earlier bulletin. The woman who swam the harbour on Sunday is seventy six, not sixty seven. Her sister was very keen we get that right."
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/13-lost-property",
+      "title": "Lost Property",
+      "stability": 0.5,
+      "voice": "Xb7hH8MSUJpSbSDYk0k2",
+      "text": "If you came in on the overnight from the Moon with a blue fiddle case, please check inside. There's a very anxious young man at arrivals with a fiddle and an audition at noon. He says you can keep the sandwiches. The desk is open all morning."
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/14-garden-exchange",
+      "title": "Garden Exchange",
+      "stability": 0.5,
+      "voice": "Xb7hH8MSUJpSbSDYk0k2",
+      "text": "The greenhouse exchange on Mars is taking cuttings again from Saturday. Bring something rooted and take something rooted. They've asked me to be quite clear that a potato counts once, however many eyes it has. They know who you are."
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/15-sunday-lunch",
+      "title": "Sunday Lunch",
+      "stability": 0.5,
+      "voice": "JBFqnCBsd6RMkjVDRZzb",
+      "text": "At the Albion we do Sunday lunch every eight hours so that whichever watch you're on, you can bring the family. Two sittings in the dining room and one in the bar. Children eat free. If you want the table by the window, ask for it when you book. There's only one, and it's a very good window."
+    },
+    {
+      "kind": "tts",
+      "name": "radio/news/16-the-parcel",
+      "title": "The Parcel",
+      "stability": 0.5,
+      "voice": "EXAVITQu4vr4xnSDxMaL",
+      "text": "You can send a message home in minutes. The jumper your dad left on your chair takes a little longer. Bell Street Parcels will keep it with us until there's room on a sailing. We charge by weight, not by the week. Find us under the stairs at the passenger terminal."
+    }
+  ]
+}

@@ -1272,6 +1272,11 @@ async fn main() {
         }
         if cli.survey_maps {
             for (row, scenario) in report.scenarios.iter().zip(&config.scenarios) {
+                if row.spawn_evidence.verdict
+                    != localexception_playtest::bot_survey::SpawnVerdict::ObservedMiss
+                {
+                    println!("spawn: {}", row.spawn_finding());
+                }
                 for miss in
                     localexception_playtest::bot_survey::check_map_targets(row, scenario.mode)
                 {

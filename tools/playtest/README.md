@@ -471,3 +471,15 @@ percent or more of its windows. The Sabotage survey runs numbered fighters, so
 a seed always plays the same match, splits the attack's round share and round
 counts by the site it went for, and accepts `--survey-max-seconds` (default
 2400) to separate long matches from true stalls.
+
+## Three-second spawn survey
+
+```sh
+cargo run -p localexception-playtest --release --locked -- --bot-survey --survey-maps --survey-only larak --survey-seeds 2 --seed 42 --time-limit-seconds 30 --report .agents/playtest/larak.json
+```
+
+Remove the name filter for all maps. Each map, mode and roster reports one
+verdict. A small sample can show an observed miss but even zero deaths can
+leave insufficient evidence. Inspect `spawn_evidence.blocks` in the JSON
+before using the [conditional seed bound](../../docs/plans/multiplayer-evidence.md).
+The two-second CI alarm is separate.

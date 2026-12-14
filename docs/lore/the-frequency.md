@@ -22,7 +22,7 @@ Contested Frequency name, taglines or frequency puns.
 
 ## Two distinct talk shows
 
-Working show names, with local pilots under review and neither format shipped. Both discuss conspiracies and
+Second Reading and Emergency Inventory share the dial with callers, notices and ads. They can discuss conspiracies and
 occasionally get consequential things right. Their certainty never tells the
 listener which claims deserve belief. They can disagree with each other and
 be right or wrong for different reasons.
@@ -32,8 +32,8 @@ be right or wrong for different reasons.
 | Emergency Inventory | One alarmist presenter, paid reads and product sales: gold, vitamins, water filters and preparedness goods | An urgent revelation becomes a sales pitch without losing intensity. Commercial motives coexist with real discoveries; not every warning is invented to sell something |
 | Second Reading | Two conversational presenters, listener-supported value for value; money, useful work, research, parts and creative contributions | Replay a public statement, argue over its wording, spot a real contradiction, then overinterpret it. Dry disagreement, listener notes and support acknowledgments; no disguised supplement advertisement |
 
-The first may be the Host's off-match program; casting is still a proposal.
-The second needs two original personalities: one eager to connect evidence,
+The first sells supplies in the same breath as a warning.
+The second has two original personalities: one eager to connect evidence,
 one skeptical of that connection but overconfident about their own explanation.
 They share affection and sometimes change their minds. Neither is an infallible
 analyst or a copy of a real broadcaster. Original voices, names and phrases.
@@ -85,13 +85,29 @@ Both shows may discuss gold, bitcoin or dubious theories. Only the commercial
 show turns that subject into a paid sales read. Absurd claims can sit beside
 accurate observations; the game does not certify real-world conspiracies.
 
-## Existing broadcast furniture
+## Records in circulation
 
-The Dead Air Bell, numbers-station spawn weather, fake product reads and music
-stations remain part of the existing library. The eight current categories are
-lock-in, rock, dance, hip-hop, chill, country, world and news. New talk programs
-need a deliberate slot and script/asset audit, not an invented ninth shipped
-station. Important objectives never depend on listening through a playlist.
+Only **Perimeter Talk** carries news and callers. Let someone argue about a lease, send a correction or miss home. An attack might explain a ferry diversion in one sentence. Keep the rest of the bulletin about daily life.
+Keep plot, character names, league slang and mission cues out of music. A
+record should make sense to somebody who has never heard of the campaign.
+
+A friend sends a set home. A ship takes a copy on departure. Somebody at the
+next port likes the second song enough to track down the rest of the album.
+These pirate stations can play anything. Their taste comes from the people
+who keep choosing the next record. Local relays can run a tape weeks later.
+
+Westbound and Velvet Room have records in rotation. The other five are briefs for future sessions.
+
+| Station | Regulars and favourites |
+|---|---|
+| Westbound | The night ferry crew put on soul and unhurried funk after the last crossing. |
+| The Marlowe | Upstairs at a lunar port, local guitar bands share a bill with touring acts. Somebody always tapes it. |
+| Velvet Room | A dance night on Mars with a following in the dorms. The long mixes get passed around first. |
+| Side A | Repair market stalls trade beat tapes, rap singles and arguments about who had the better verse. |
+| Night Swim | On long passages, the late shift likes a quiet voice and room between the notes. |
+| Copper County | A family collection of country and western swing keeps picking up new records. |
+| Port Aurora | Crews bring back the dance music they grew up with. Their relatives send the latest songs from home. |
+
 
 The station may comment on the war but is never the only evidence of it. Radio
 quietens around essential dialogue and the opening address. Show cards and

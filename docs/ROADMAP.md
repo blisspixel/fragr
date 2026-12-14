@@ -57,7 +57,7 @@ every wave without holding up implementation or automated verification.
 |---|---|---|
 | 42. Campaign narration (v0.99.42, #607) | Follow the opening through the existing voiced transitions and both endings in Spanish, Brazilian Portuguese and Mandarin. | Resolve each regional voice, compare its recording request with the displayed translation, inspect layout and retain readable fallback. |
 | 43. Pier 4 neighbours (v0.99.43) | The Kneeler and Mara have individual bodies. Keep personal silhouettes and the route case readable before expanding the shared roster (#530). | Inspect the people in the court, test joint motion and foot placement, and preserve the original server bodies. |
-| 44. Install and host (#542, #624) | Install the matching desktop and server builds together, document host defaults and apply wave B measurement before map tuning. | Distinguish observed misses, under-sampled matches and supported results. Replaying one seed cannot establish safety. |
+| 44. Install, host and radio (v0.99.44, #542, #624) | Install the matching desktop and server builds together, document host defaults and apply wave B measurement before map tuning. Replace the music library with a new [dial](lore/the-frequency.md#records-in-circulation). | Distinguish observed misses, under-sampled matches and supported results. Replaying one seed cannot establish safety. Keep campaign references brief and on Perimeter Talk alone. |
 
 Treat December 27 as the working cutoff for ElevenLabs and Meshy. Access
 may end before their January resets. Run both in parallel. Higgsfield can
@@ -81,6 +81,7 @@ story beat and voice to an existing reference and its in-game neighbour.
 |---|---|---|
 | Meshy | Compare the [refuge cast](campaign/epilogue-still-here.md#owed-to-the-next-asset-round) against the #530 roster. Give Orrin and Sorrel their own frames next. Use successful fits to finish the civilian groups. | Inspect silhouette and joint motion at play distance, material cost, placement and both visits to the court. |
 | ElevenLabs | The Last Page score and 54 narration clips in each of four languages are integrated. Reconcile the interrupted Level 17 request before retrying. Fill remaining character lines with their own voices, compare the existing #548 takes in the live mix, then prioritize absent world and movement cues. Use the same prompts for #640. | Check each line against its caption, each event against its gameplay trigger, and the mix with voice, score and radio toggled. Test skipping and silent fallback. |
+| Radio | Westbound, Velvet Room and a rebuilt Perimeter Talk are active. Keep the other five [station briefs](lore/the-frequency.md#records-in-circulation) off the dial until they have records. | Next music allowance, fill the smallest rotations first. Pair vocal and instrumental songs. Vary lengths across three to six minutes. Audition each station through the local reviewer and expand the pool before final selection. |
 | Higgsfield | Supply model references as needed. The four missing ending illustrations are in the local build. Follow the illustrated opening in #642 to finish uncovered campaign transitions. | Inspect framing, caption space and motion at narrow and wide sizes. Keep provenance with each selected image. |
 
 ### B. Make measurements reliable and finish the first session

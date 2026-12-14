@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.44 - 2026-12-14
+
+- Install the client, matching server and agent adapter together with the [one-line installers](https://github.com/blisspixel/fragr#quick-start). See [SteamOS setup](https://github.com/blisspixel/fragr/blob/main/docs/DESKTOP.md) and [hosting defaults](https://github.com/blisspixel/fragr/blob/main/docs/HOSTING.md).
+- Hear soul and funk on Westbound and an extended house mix on Velvet Room. Perimeter Talk has new hosts, callers, local notices and sponsors. Music levels now adjust between records.
+- Check three-second spawn outcomes by map and mode. Surveys separate observed misses from small samples and report uncertainty across seeds. Match rules are unchanged.
+
 ## v0.99.43 - 2026-12-14
 
 - Meet the Kneeler two doors down from the Ascender in Still Here. His worn violet coat and lined face set him apart from the crowd.

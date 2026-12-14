@@ -79,8 +79,7 @@ cargo run -p localexception-audiogen -- tts --name radio/news/generic-01-count -
 `voices` prints the account's default voices with ids. ElevenLabs states that every default voice expires on 2026-12-31, so a lasting role needs a voice the account keeps: a designed voice saved to the account, or a shared library voice with a long notice period (see Casting below). Spec items of kind `tts` take `text`, `voice`, optional `model`, `stability`, `format`, `title`. The scripts for the news station live in `specs/radio-news-scripts.json`. Cast the speakers and convert them into a batch spec (no credits spent), then generate:
 
 ```bash
-cargo run -p localexception-audiogen -- scripts --scripts tools/audiogen/specs/radio-news-scripts.json \n  --voice host=<id> --voice tina=<id> --voice phil=<id> --voice caller=<id1>,<id2>,<id3> \n  --out tools/audiogen/specs/radio-news.json
-cargo run -p localexception-audiogen -- batch --spec tools/audiogen/specs/radio-news.json --max-credits 20000
+cargo run -p localexception-audiogen -- batch --spec tools/audiogen/specs/perimeter-talk.json --dry-run
 ```
 
 Caller clips (lines starting with `HOST:` and `CALLER:`) become multi-voice dialogues through the text-to-dialogue endpoint; spec items may also carry `lines` of `{voice_id, text}` directly. Match templates with `{placeholders}` are skipped until round-end data exists. Beds and the sung station ID are music items in `specs/radio-news-beds.json`.
@@ -132,10 +131,12 @@ Batch runs work in waves: `--prefix radio/rock/` selects a folder, `--limit 5` g
 Spec items may carry a `title` (recorded in the manifest and shown by the in-game radio) and, for music, `length_range_ms: [lo, hi]` instead of `length_ms`; the tool then picks a fixed length per track name inside the range, so a spec of 2 to 6 minute tracks stays varied and reproducible.
 
 ## Review radio music
+Use [the current dial](../../docs/lore/the-frequency.md#records-in-circulation). For new batches pair vocal and instrumental briefs within each station. Use `"length_range_ms": [180000, 360000]` and inspect the actual spread before reserving. Include longer arrangements, avoid repeating short songs to fill time. Check the separate monthly music generation limit as well as credits. The extended sides retain their exact production lengths in their spec.
+
 
 The in-game radio is a side feature: seven music stations and the news and chat station listed in `client/assets/audio/radio/stations.json`. New takes are generated into ignored candidate folders first. The `review` command opens a local page for listening to them next to the shipped tracks and marking each one keep or reject. It needs no key, spends no credits, and talks to nothing but loopback.
 
-Generate candidates with an out dir whose `radio/<station>/` folders sit beside an `audiogen-manifest.json`, for example a batch spec with `"out_dir": ".agents/asset-round-20261023/audio"` and names such as `radio/rock/neon-rain`. Then run from the repository root:
+Generate candidates with an out dir whose `radio/<station>/` folders sit beside an `audiogen-manifest.json`, for example a batch spec with `"out_dir": "art/raw/radio-next"` and names such as `radio/rock/neon-rain`. Then run from the repository root:
 
 ```bash
 cargo run -p localexception-audiogen -- review
@@ -152,7 +153,7 @@ It binds `127.0.0.1:6780` (`--port 0` picks a free port), prints the URL and ope
 | `Left` / `Right` | Seek 5 seconds, 30 with `Shift` |
 | `1` to `9` | Jump to a station |
 
-Click the waveform to seek. Decisions are written on every mark to `.agents/asset-round-20261023/music-review.json` (`--decisions`), so closing the page or restarting the command loses nothing. Shipped tracks come from `client/assets/audio/radio/<station>/` (`--radio-dir`); candidates from `.agents/asset-round-20261023/audio/radio/<station>/` (`--candidates`). The server serves only audio files it listed from those two roots, answers only `Host: 127.0.0.1` or `localhost` on its own port, and accepts decisions only as same-origin JSON.
+Click the waveform to seek. Decisions are written on every mark to `art/raw/radio-next/decisions.json` (`--decisions`), so closing the page or restarting the command loses nothing. Shipped tracks come from `client/assets/audio/radio/<station>/` (`--radio-dir`); candidates from `art/raw/radio-next/radio/<station>/` (`--candidates`). The server serves only audio files it listed from those two roots, answers only `Host: 127.0.0.1` or `localhost` on its own port, and accepts decisions only as same-origin JSON.
 
 When the listening is done, preview the promotion:
 

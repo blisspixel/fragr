@@ -21,9 +21,9 @@ pub const DEFAULT_STATIONS_FILE: &str = "client/assets/audio/radio/stations.json
 /// Shipped station folders. Its parent holds the provenance manifest.
 pub const DEFAULT_RADIO_DIR: &str = "client/assets/audio/radio";
 /// Ignored candidate folders from the 2026-10-23 asset round.
-pub const DEFAULT_CANDIDATES_DIR: &str = ".agents/asset-round-20261023/audio/radio";
+pub const DEFAULT_CANDIDATES_DIR: &str = "art/raw/radio-next/radio";
 /// Where review decisions persist.
-pub const DEFAULT_DECISIONS_FILE: &str = ".agents/asset-round-20261023/music-review.json";
+pub const DEFAULT_DECISIONS_FILE: &str = "art/raw/radio-next/decisions.json";
 /// Keepers wanted per station.
 pub const DEFAULT_TARGET: usize = 30;
 /// `radio.gd` avoids repeating the last 12 tracks, so fewer than that repeats audibly.

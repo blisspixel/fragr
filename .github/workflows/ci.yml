@@ -33,6 +33,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Test Linux installer offline
+        run: bash tools/test_install.sh
+
       # Clippy, tests and release builds share this runner's disk.
       - name: Free runner disk
         run: |
@@ -214,6 +217,10 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Workspace tests
         run: cargo test --workspace --locked
+      - name: Test desktop installer offline
+        shell: pwsh
+        run: |
+          if ($IsWindows) { & ./tools/test_install.ps1 } else { bash tools/test_install.sh }
       - name: Build owned local server for client lifecycle checks
         run: cargo build -p localexception-server --release --locked
       - name: Download Godot 4.7.2-stable

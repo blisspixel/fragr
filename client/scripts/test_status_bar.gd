@@ -232,7 +232,7 @@ func _test_regions() -> void:
 		{"team":"coalition", "status":"dropped", "return_ticks":39, "position":[10,0,-10]}
 	], {"union":1, "coalition":2}, 3, [{"id":"p", "name":"Long Unicode 名字 carrier", "x":0, "y":0, "z":0}], "p")
 	hud.set_followed_weapon("Rail", "Long Unicode 名字 carrier", "Defensive", "union")
-	hud.show_now_playing({"state": "playing", "station": "Larak Lot Rock", "badge": "LR", "title": "The Sky Is Wrong Again"})
+	hud.show_now_playing({"state": "playing", "station": "Velvet Room", "badge": "VR", "title": "Silk"})
 	for i: int in range(3):
 		hud.combat_feed.push("Accepted notice %d with a longer participant name" % i)
 	await _settle()
@@ -349,7 +349,7 @@ func _test_vehicle_regions() -> void:
 		hud.set_vehicle_seat(vehicle.seat)
 		if vehicle.seat.is_empty():
 			hud.equipment_hud.show()
-		hud.show_now_playing({"state": "playing", "station": "Larak Lot Rock", "badge": "LR", "title": "The Sky Is Wrong Again"})
+		hud.show_now_playing({"state": "playing", "station": "Velvet Room", "badge": "VR", "title": "Silk"})
 		await _settle()
 		var rect: Rect2 = vehicle.occupied_region()
 		_check(rect.has_area() and hud.radio_card.get_global_rect().end.y + 16 <= rect.position.y, "radio clears measured vehicle content: " + scenario)

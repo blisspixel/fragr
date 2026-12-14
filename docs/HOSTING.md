@@ -9,6 +9,26 @@ service or API key. The current game transport is WebSocket JSON over TCP
 today does not make gameplay use UDP. The [infrastructure guide](../infra/README.md)
 keeps cloud deployment at plan-only status.
 
+## Choosing a starting configuration
+
+For solo practice, keep the desktop host local. For a small LAN, start with
+four total fighters and automatic fill so friends can replace bots. Run
+the bundled server from its directory, substituting the host's LAN interface
+address for loopback only when ready to share.
+
+```sh
+./localexception-server --bind 127.0.0.1:6767 --bot-policy auto --fill-target 4 --output log --status-every-s 30
+```
+
+On Windows use `.\localexception-server.exe`. Check
+`curl -fsS http://127.0.0.1:6767/status` locally. For LAN play use wired
+Ethernet where possible and restrict inbound TCP 6767 to the trusted subnet.
+Keep the game process away from builds and video encoding. At 20 ticks per
+second each tick has 50 ms. Check tick timing and slow clients during a full
+round before increasing population. If the host falls behind, reduce bots
+and close competing jobs first. For a public host follow the access and
+network guidance below before exposing a listener.
+
 ## Start a match
 
 In a build containing the desktop Host controls, choose **Multiplayer > Run a match**.

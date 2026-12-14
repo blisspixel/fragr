@@ -113,19 +113,8 @@ acceptance remains separate from these measurements.
 
 Loading paths: `client/scripts/player_pawn.gd` (per-weapon fire and hit, pump, melee, tells and falls), `client/scripts/game_manager.gd` (frag, round, Crawler, pickup and dry-trigger cues, and resolved-shot impacts), `client/scripts/hit_chime.gd` (hit confirm tiers, through `hud.gd`), `client/scripts/host_voice.gd` (Host calls), `client/scripts/grenade_effects.gd` (throw, bounce and blast), `client/scripts/m02_ward.gd` (ward and processing-floor cues), `client/scripts/radio.gd` (radio tracks, discovered through the manifest, never by directory listing). Import presets: keep WAV as samples, MP3 as streams, loop flags off unless the manifest marks a file as looping.
 
-The 2026-10-28 radio pass took the station's lore name and frequency puns out
-of spoken audio. Nine Perimeter Talk clips lost one sentence: the "Frequency
-stays live" sign-off of three bulletins, the Host's opener on five calls and the
-opening line of the call-in PSA, each cut in a measured pause with a 15 ms fade
-and kept at the clip's previous loudness. The gold ad, the gold-refund call, the
-skill-issue PSA and two epilogue lines were re-recorded in their original voices
-and settings with corrected text, and the sung station ID now sings "Perimeter
-Talk, we are not on the air." Re-recorded speech sits at -17.9 LUFS (bulletins)
-and -17.8 LUFS (epilogue), the medians of the existing clips, and the ID at
--13.2 LUFS, all under -1 dBTP. Two songs whose sung hook was the pun left
-rotation; their specs carry new titles and hooks for a later regenerate. Each
-manifest prompt records the words the shipped file says. Selection was by
-transcript, clipping and level; listening acceptance is still owed.
+Two active [music stations](../../../docs/lore/the-frequency.md#records-in-circulation) carry records. Only Perimeter Talk carries spoken programming, including campaign references. The source MP3s stay intact. Each radio entry in stations.json records integrated loudness measured with FFmpeg ebur128. Playback targets -15 LUFS before the venue and ducking mix, with at most 3 dB boost or 6 dB attenuation. Speech targets -18 LUFS with the same trim limits.
+
 
 The 2026-10-02 [sound pass](../../../docs/plans/sound-pass-20261002.md)
 rebuilt the Shotgun from five full-band 48 kHz layers and added the pump cycle,
@@ -139,11 +128,11 @@ import, in `client/art/audio/shotgun/`. Listening and in-game mix acceptance
 remain separate from these measurements.
 
 Radio controls in the match: C next station, N skip track, M play or pause.
-Radio has no pad binding. A joined human reloads with R or D-pad down; the start
+Use D-pad left or right to tune, hold left for power or hold right to skip. A joined human reloads with R or D-pad down; the start
 and finish of an accepted reload each play once. The carried count includes
 rounds in each gun. Agents keep one count and do not reload.
 Every switch shows a station card above the track toast. Radio ducks under Host
-lines and sits lower while playing; LOCK IN never ducks for combat.
+lines and sits lower while playing; Westbound never ducks for combat.
 
 Footsteps, landing, lifts, gates, objective and menu cues are not built yet;
 the sound pass plan ranks them.

@@ -130,17 +130,11 @@ not make an in-world claim a factual assertion about a present-day group.
 The Union's historical echo stays subtext; the
 [Chancellery](./the-chancellery.md#felt-never-named) owns that rule.
 
-## Two notes on lines already in the world
+## Cultural references
 
-**"Shall not be infringed"** appears in existing songs. The primary in-world creed
-is **"shall not be metered"**, using the Office's own vocabulary. The earlier
-recording does not make either wording immutable: audit and replace conflicting
-lyrics through the [radio refresh](../plans/radio-refresh.md).
+The primary in-world creed is **"shall not be metered"**, using the Office's own vocabulary. The LAN church remains a small cultural thread. See
+[belief](./belief.md). Keep these references out of the [music dial](the-frequency.md#records-in-circulation).
 
-**The LAN church** appears in existing songs and remains a small cultural thread,
-not the organizing belief of every free community. See [belief](./belief.md).
-Earlier recordings and logos are migration constraints, not vetoes on current
-story or art direction.
 
 ## The street register
 
