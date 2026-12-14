@@ -489,7 +489,7 @@ msgid "SETTINGS_QUALITY_NOTE_POTATO"
 msgstr "Potato: hard shadows, lamps fade early, a quarter of the marks. Cooked, but it runs on anything the Office has not recalled yet."
 
 msgid "SETTINGS_QUALITY_NOTE_LOW"
-msgstr "Low: plain lamps, no lamp shadows, half the marks. Larak probably signed for this machine."
+msgstr "Low: plain lamps, no lamp shadows, half the marks."
 
 msgid "SETTINGS_QUALITY_NOTE_MEDIUM"
 msgstr "Medium: lamp shadows, contact shading and lamp glow. Certified mid, which on a Union form is the top grade."
@@ -1276,7 +1276,7 @@ msgid "PRESET_HINT_RAIL_ONLY"
 msgstr "Railguns for everyone, cells without end. Lead your shots."
 
 msgid "HOST_KIT_DUEL"
-msgstr "One versus one on Larak Lot. Pistol and Fists, guns and the Plate on timed pads. Both press fire on the podium for an instant rematch; others watch until a seat opens."
+msgstr "One versus one on Central Parking. Pistol and Fists, guns and the Plate on timed pads. Both press fire on the podium for an instant rematch; others watch until a seat opens."
 
 msgid "HOST_KIT_SIDEARM"
 msgstr "Every life starts with the Pistol and Fists. The Rifle, Shotgun and Railgun wait on timed pads."
@@ -1414,7 +1414,7 @@ msgid "M14_SETTLEMENT_CARGO"
 msgstr "SETTLEMENT STORES / FILTERS AND REPAIR STOCK"
 
 msgid "WORLD_LARAK_NEON"
-msgstr "LARAK"
+msgstr "PARK"
 
 msgid "WORLD_LARAK_LEVEL_1"
 msgstr "1"
@@ -1438,7 +1438,7 @@ msgid "WORLD_LARAK_FARE_PAID"
 msgstr "FARE ASSESSED\nPAID IN FULL"
 
 msgid "WORLD_LARAK_TOLL_ONE_LIFE"
-msgstr "TOLL\nONE LIFE\nNO CHANGE GIVEN"
+msgstr "PAY ON EXIT\nKEEP TICKET"
 
 msgid "WORLD_LARAK_SIGNATURE"
 msgstr "APPROVED\nLARAK"
@@ -1522,13 +1522,13 @@ msgid "WORLD_LARAK_DIRECTORY"
 msgstr "VEHICLE STORAGE\nLEVELS 1 TO 3 + ROOF\nLEVEL 1 IS THE LOWEST LEVEL"
 
 msgid "WORLD_LARAK_FACILITY"
-msgstr "FACILITY [REDACTED]\nVEHICLE STORAGE\nPROCUREMENT: LARAK"
+msgstr "CENTRAL PARKING\nSTAFF ENTRANCE"
 
 msgid "WORLD_LARAK_DECOMMISSION"
 msgstr "DECOMMISSIONING\nAWAITING APPROVAL\nFILED 2031"
 
 msgid "WORLD_LARAK_HALFWAY"
-msgstr "HALFWAY TO A LEVEL\nTHAT ISN'T THERE"
+msgstr "SERVICE ACCESS\nSTAFF ONLY"
 
 msgid "WORLD_LARAK_PLEASE_PAY"
 msgstr "PLEASE PAY"
@@ -1851,7 +1851,7 @@ msgid "BENCH_TUNE_COMPAT"
 msgstr "Measuring again under the Compatibility renderer, to keep whichever is faster."
 
 msgid "BENCH_TUNE_BODY"
-msgstr "About {seconds} seconds. Ten bots fight on Larak Lot while the game tries settings and keeps the best look that holds {fps} frames a second. Your fan may spin up. {back} stops it; nothing changes until it finishes, and then Crackpot sings your hardware its compliance certificate."
+msgstr "About {seconds} seconds. Ten bots fight on Central Parking while the game tries settings and keeps the best look that holds {fps} frames a second. Your fan may spin up. {back} stops it; nothing changes until it finishes, and then Crackpot sings your hardware its compliance certificate."
 
 msgid "BENCH_TUNE_START"
 msgstr "Start now"
@@ -1920,7 +1920,7 @@ msgid "BENCH_ROW_SCENE"
 msgstr "Scene"
 
 msgid "BENCH_SCENE_DESC"
-msgstr "Larak Lot, ten bots. One recorded fight, replayed for each preset under an automated camera."
+msgstr "Central Parking, ten bots. One recorded fight, replayed for each preset under an automated camera."
 
 msgid "BENCH_ROW_SCORED"
 msgstr "Scored"

@@ -5,7 +5,7 @@ class_name ArenaBackdrop
 ## markings; none of this supplies cover, a platform, or an interaction target.
 ## Nor does it cast a shadow: a venue key light is aimed to rake the playable
 ## square, and on Forward+ a low key behind a 30 m city block or the viaduct
-## put most of Larak Lot in shade (#540); the Compatibility captures never
+## put most of Central Parking in shade (#540); the Compatibility captures never
 ## showed it.
 const FONT: Font = preload("res://assets/fonts/silkscreen/Silkscreen-Regular.ttf")
 ## Stencil paint on venue walls, and spray paint for free-side slogans.
@@ -144,7 +144,7 @@ func _build_mars(half: float, habitat: bool) -> void:
 	_box(Vector3(half + 8, 9, -half * 0.4), Vector3(0.8, 18, 0.8), frame)
 	_box(Vector3(half + 8, 17, -half * 0.4), Vector3(4, 0.7, 0.7), shell)
 
-## The Perimeter round Larak Lot, all beyond the wall bands: an office block
+## The Perimeter round Central Parking, all beyond the wall bands: an office block
 ## behind the north facade, dark but for the corridor lights the lot's
 ## presenter switches on a floor at a time, a transit viaduct past the
 ## Stands, and the city's sodium grid beyond the Roof. The tower crane, the

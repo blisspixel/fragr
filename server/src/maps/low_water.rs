@@ -80,7 +80,7 @@ pub(crate) const SPAWNS: [[f32; 4]; 16] = [
     [18.0, 0.0, 2.0, 0.0],
 ];
 
-/// The slot for a ring angle, as Larak Lot's table does.
+/// The slot for a ring angle, as Central Parking's table does.
 pub(crate) fn spawn(angle: f32) -> (f32, f32, f32, f32) {
     let count = SPAWNS.len();
     let slot = (angle.rem_euclid(2.0 * PI) / (2.0 * PI) * count as f32).round() as usize % count;

@@ -12,7 +12,7 @@ are Recall Notice gameplay from
 `FRAGR_QA_BOTS=0 FRAGR_QA_MAP_FILE=server/maps/m01-recall-notice.json FRAGR_QA_MANIFEST=res://qa/m01-rooms.json tools/qa_tour.sh`.
 Inspect every frame before it is named anywhere. A nonblank image is not
 proof of good art. The README uses at most four stills: the boot menu,
-first-person Larak Lot, Recall Notice intake and watched Larak Lot match. Refresh a selected still
+first-person Central Parking, Recall Notice intake and watched Central Parking match. Refresh a selected still
 when its presentation changes; the remaining files (including the multiplayer menu) stay as dated tour evidence.
 The project tour runs the engine binary. Packaged desktop games use the original
 game icon checked by the release workflow; these stills do not prove taskbar icons.
@@ -75,7 +75,7 @@ The 34 main states, two team states and Recall Notice arrival passed on Linux
 with Vulkan, Godot 4.7.2-stable and a nested Xwayland display at 1280x720.
 The free-for-all used seed 17 and two bots; the joined fighter collected its
 Shotgun and Railgun from their actual pads. Inspected stills and effect frame
-sequences show the modelled guns, reduced Larak signage, pickup staging,
+sequences show the modelled guns, garage signage, pickup staging,
 spectator facts and current lighting. Ten changed arena and team images were
 refreshed. Unchanged menu and campaign surfaces retain their earlier images.
 These captures do not establish Windows, controller or fresh-player acceptance.
@@ -96,15 +96,15 @@ boot menu and multiplayer page came out byte for byte the same. Captured at
 
 | README image | Actual state |
 |---|---|
-| `tour_first_person_16x9.png` | Joined free-for-all life on Larak Lot on the Pistol start, after a clear frame |
+| `tour_first_person_16x9.png` | Joined free-for-all life on Central Parking on the Pistol start, after a clear frame |
 | `m01_intake_16x9.png` | Recall Notice arrival at the Annex 67 property intake, Fists only, objective shown |
 | `tour_menu_16x9.png` | Boot menu |
 | `tour_multiplayer_16x9.png` | Multiplayer choice page: find or join a match, or run one |
-| `tour_combat_follow_16x9.png` | Chase view of a live Larak Lot free-for-all between rule bots, after a clear frame |
+| `tour_combat_follow_16x9.png` | Chase view of a live Central Parking free-for-all between rule bots, after a clear frame |
 
 ## October 24, 2026 wave 3 tour
 
-The wave-end publish for the wave 3 integration: Larak Lot's boxes are now
+The wave-end publish for the wave 3 integration: Central Parking's boxes are now
 modelled props (the toll booths, THE STACK, the burnt and clamped cars, the
 kiosk, the pay machines and the rest), and the Rocket waits in the Pit. The
 first publish attempt failed when a bot's rocket outlived its owner and the
@@ -121,10 +121,10 @@ distance. Presentation only; no Windows frames.
 
 ## October 24, 2026 wave 2 tour
 
-The wave-end publish for the wave 2 integration: map 1 is now Larak Lot, a
+The wave-end publish for the wave 2 integration: map 1 is now Central Parking, a
 free-for-all life starts on the Pistol and Fists, and the Host speaks rarely.
 The tour's weapon states take their guns from the pads, so `client/qa/tour.json`
-now carries Larak Lot routes for the Rail and the Shotgun, one per spawn
+now carries Central Parking routes for the Rail and the Shotgun, one per spawn
 quarter. The 34 arena states and both team states were captured at 1280x720 on
 a nested Xwayland display with OpenGL Compatibility on the GPU, and the 12
 changed stills were inspected at full size. The boot menu, multiplayer page,

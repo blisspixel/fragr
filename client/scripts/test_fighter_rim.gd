@@ -86,7 +86,7 @@ func _run() -> void:
 	FighterRim.set_venue(ArenaSky.holdfast().fighter_rim)
 	_check(lit_rim != null and is_zero_approx(float(lit_rim.get_shader_parameter("rim_strength"))), "Holdfast Atoll turns the rim off")
 	FighterRim.set_venue(ArenaSky.larak_lot().fighter_rim)
-	_check(lit_rim != null and is_equal_approx(float(lit_rim.get_shader_parameter("rim_strength")), FighterRim.STRENGTH), "Larak Lot restores it")
+	_check(lit_rim != null and is_equal_approx(float(lit_rim.get_shader_parameter("rim_strength")), FighterRim.STRENGTH), "Central Parking restores it")
 	FighterRim.set_venue(NAN)
 	_check(FighterRim.venue == 1.0, "a malformed share falls back to full")
 	lit.free()

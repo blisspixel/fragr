@@ -213,7 +213,7 @@ func _is_allowed_literal(text: String) -> bool:
 		return true
 	if t.begins_with("ws://") or t.begins_with("127.0.0.1") or t.contains("127.0.0.1"):
 		return true
-	if t in ["Larak Lot", "Sector 9", "Low Water", "Holdfast Atoll", "Directive 17", "Compliance Yard", "Tripoint Works", "Reclamation Gulch"]:
+	if t in ["Central Parking", "Sector 9", "Low Water", "Holdfast Atoll", "Directive 17", "Compliance Yard", "Tripoint Works", "Reclamation Gulch"]:
 		return true
 	var num_rx: RegEx = RegEx.new()
 	num_rx.compile("^[0-9.,:%+\\-/ xXmsFPSHP°#]+$")

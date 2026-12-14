@@ -820,14 +820,14 @@ No fields. Unknown fields -> schema error (`isError: true`).
   "round_time_left": 90,
   "frag_limit": 10,
   "mode_name": "Scrap League",
-  "playlist": "Larak Lot",
-  "host_line": "HOST: LARAK LOT IS LIVE. FIGHT!",
+  "playlist": "Central Parking",
+  "host_line": "HOST: CENTRAL PARKING IS LIVE. FIGHT!",
   "pressure": null,
   "mvp": null,
   "mvp_frags": null,
   "podium": null,
   "map_id": 1,
-  "map_name": "Larak Lot",
+  "map_name": "Central Parking",
   "rules": {"mode": "tdm", "name": "Team Deathmatch: Rail Only", "mutators": ["rail-only"]},
   "team_scores": {"union": 4, "coalition": 6},
   "self_team": "coalition",
@@ -861,7 +861,7 @@ the snapshot itself.
 Fields come from the last snapshot plus the most recent `round_start` /
 `round_end` in the events buffer. While Ended, Snapshot `mvp` / `mvp_frags` /
 sticky `host_line` rehydrate mid-join even if `round_end` was missed. `map_id` /
-`map_name` are always present (defaulting to Larak Lot if the snapshot omitted
+`map_name` are always present (defaulting to Central Parking if the snapshot omitted
 them). `podium` is null mid-round; while Ended it is the Snapshot's podium:
 `again` (ids that pressed `act.again`), `voters` (seated people and agents
 waited on), in a Duel `duel` (both fighters' round wins in this series),

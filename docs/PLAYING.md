@@ -164,7 +164,7 @@ host.
 
 **Benchmark**, on the main menu, times the frames drawn on this computer. Run
 the current preset (about a minute) or compare all three (about two). It
-records 28 seconds of its own Larak Lot match with ten bots on a port this
+records 28 seconds of its own Central Parking match with ten bots on a port this
 computer picks, then replays that same fight for each preset under an
 automated orbit camera. A server you already left running for other people
 stays up. Vertical sync and the frame cap turn off for the run, then your
@@ -461,7 +461,7 @@ play and in the match menu. Save applies a draft; Cancel discards it. The
 The default Host mix reserves recordings for first blood, triple frags and
 higher, the highest spree, the last fighter standing, captures, plants,
 low tickets, match point and sudden death. **On** also voices regular sprees,
-ended sprees, comebacks and the Larak Lot special. Double frags, lead changes,
+ended sprees, comebacks and the garage call. Double frags, lead changes,
 lifted flags and the golden Railgun have captions only. In multiplayer the
 radio makes room for nearby fighting and audible Host clips. Silent captions
 leave the station playing at its current level. Your saved levels and announcer

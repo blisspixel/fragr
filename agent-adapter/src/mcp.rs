@@ -1449,7 +1449,7 @@ pub(crate) fn observe_brief(state: &mut ToolState) -> (String, Value) {
         dist_text(nearest("health")),
         dist_text(nearest("armor"))
     ));
-    // The power item, where the map has one (Larak Lot's Custody Plate).
+    // The power item, where the map has one (Central Parking's Custody Plate).
     if let Some(dist) = nearest("plate") {
         text.push_str(&format!(" plate={dist:.1}"));
     }

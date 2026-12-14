@@ -2,7 +2,7 @@ extends SceneTree
 
 # Tip screenshot helper. Run under Xvfb + opengl3 (see tools/capture_tip_screenshots.sh).
 # Bare --headless has no framebuffer; do not use it for pixel captures.
-# Timed stills: Calibration/Larak Lot chrome, Host bumper, killfeed/scoreboard, mid-join Host flash.
+# Timed stills: Calibration/Central Parking chrome, Host bumper, killfeed/scoreboard, mid-join Host flash.
 
 func _initialize() -> void:
 	set_meta("fragr_automated", true)
@@ -28,7 +28,7 @@ func _run_capture() -> void:
 	# Unmissable Warmup TV bumper still (forced chrome so capture always lands).
 	await _capture_warmup_tv_bumper(out_dir)
 
-	# Solo Broadcast Episode 0 title + objective chip (Calibration / Larak Lot).
+	# Solo Broadcast Episode 0 title + objective chip (Calibration / Central Parking).
 	await _capture_calibration_larak(out_dir)
 
 	# Seconds after scene load (warmup ~2s; compliance ~15s into Active).
@@ -83,7 +83,7 @@ func _run_capture() -> void:
 	quit(0)
 
 func _capture_warmup_tv_bumper(out_dir: String) -> void:
-	# Full-frame Scrap League Warmup TV: Larak Lot face, roster chips, GOES LIVE IN N.
+	# Full-frame Scrap League Warmup TV: Central Parking face, roster chips, GOES LIVE IN N.
 	var gm: Node = _find_game_manager()
 	if gm == null:
 		push_warning("tip_capture: GameManager missing; skip Warmup TV bumper shot")
@@ -97,9 +97,9 @@ func _capture_warmup_tv_bumper(out_dir: String) -> void:
 		return
 
 	if hud.has_method("set_map_name"):
-		hud.set_map_name("Larak Lot")
+		hud.set_map_name("Central Parking")
 	if hud.has_method("set_league_identity"):
-		hud.set_league_identity("Scrap League", "Larak Lot")
+		hud.set_league_identity("Scrap League", "Central Parking")
 	if hud.has_method("set_episode_chrome"):
 		hud.set_episode_chrome(
 			"ep0",
@@ -115,7 +115,7 @@ func _capture_warmup_tv_bumper(out_dir: String) -> void:
 		"NODS-3",
 		"NODS-4",
 	]
-	var host_line: String = "HOST: LARAK LOT. NODS-1, NODS-2, +2 ON THE SCRAP. GOES LIVE IN 2."
+	var host_line: String = "HOST: CENTRAL PARKING. NODS-1, NODS-2, +2 ON THE SCRAP. GOES LIVE IN 2."
 	hud.show_warmup_bumper(host_line, 2, roster)
 	await create_timer(0.25).timeout
 	await RenderingServer.frame_post_draw
@@ -145,7 +145,7 @@ func _capture_warmup_tv_bumper(out_dir: String) -> void:
 
 
 func _capture_calibration_larak(out_dir: String) -> void:
-	# Solo Broadcast Episode 0 face: title card + objective + Larak Lot line.
+	# Solo Broadcast Episode 0 face: title card + objective + Central Parking line.
 	var gm: Node = _find_game_manager()
 	if gm == null:
 		push_warning("tip_capture: GameManager missing; skip Calibration still")
@@ -156,9 +156,9 @@ func _capture_calibration_larak(out_dir: String) -> void:
 		return
 
 	if hud.has_method("set_map_name"):
-		hud.set_map_name("Larak Lot")
+		hud.set_map_name("Central Parking")
 	if hud.has_method("set_league_identity"):
-		hud.set_league_identity("Scrap League", "Larak Lot")
+		hud.set_league_identity("Scrap League", "Central Parking")
 	if "episode_title_shown" in hud:
 		hud.episode_title_shown = false
 	if hud.has_method("set_episode_chrome"):
@@ -260,7 +260,7 @@ func _force_live_jammer_dish(gm: Node) -> void:
 		gm.tip_force_jammer_dish = true
 	var hud: Node = gm.get_node_or_null("HUD")
 	if hud != null and hud.has_method("set_map_name"):
-		hud.set_map_name("Larak Lot")
+		hud.set_map_name("Central Parking")
 	if hud != null and hud.has_method("set_episode_chrome"):
 		hud.set_episode_chrome(
 			"ep0",

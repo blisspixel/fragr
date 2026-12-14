@@ -67,7 +67,7 @@ static func valid_settings(value: Variant) -> bool:
 		return false
 	if data["mode"] == "ctf" and data["map_id"] not in [3, 4]:
 		return false
-	# A duel is two seats on Larak Lot: at most one bot beside you when
+	# A duel is two seats on Central Parking: at most one bot beside you when
 	# fixed, two that give their seats up to people when automatic.
 	if data["mode"] == "duel" and (data["map_id"] != 1 or data["bots"] > 1 or data["fill_target"] > 2):
 		return false

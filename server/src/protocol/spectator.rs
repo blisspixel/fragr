@@ -9,7 +9,7 @@ use uuid::Uuid;
 /// Ticks between two booth fact messages: four a second, enough to count a
 /// clock down smoothly between them.
 pub const SPECTATOR_FACTS_EVERY_TICKS: u64 = 5;
-/// Pads a booth message lists at most. Larak Lot has fewer than twenty.
+/// Pads a booth message lists at most. Central Parking has fewer than twenty.
 pub const MAX_SPECTATOR_PADS: usize = 64;
 /// Sprees and chains a booth message lists at most, longest first.
 pub const MAX_SPECTATOR_RUNS: usize = 16;

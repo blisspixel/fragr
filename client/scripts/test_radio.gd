@@ -16,6 +16,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _initialize() -> void:
 	_test_build_stations()
+	_test_dial()
 	_test_start_variation()
 	_test_pick_next_no_repeat()
 	_test_station_cycle_and_toggle()
@@ -48,8 +49,8 @@ func _fake_entries(station_id: String, count: int) -> Dictionary:
 
 func _test_build_stations() -> void:
 	var station_list := [
-		{"id": "rock", "name": "Larak Lot Rock", "tagline": "loud", "ducks_in_combat": true, "badge": "LR", "color": "#7A3A22"},
-		{"id": "lockin", "name": "LOCK IN", "ducks_in_combat": false},
+		{"id": "rock", "name": "The Marlowe", "tagline": "loud", "ducks_in_combat": true, "badge": "MR", "color": "#7A3A22"},
+		{"id": "westbound", "name": "Westbound", "ducks_in_combat": false},
 		{"name": "no id, must be skipped"},
 	]
 	var entries := _fake_entries("rock", 3)
@@ -63,12 +64,12 @@ func _test_build_stations() -> void:
 	_check(stations[0]["tracks"][0]["path"] == "res://assets/audio/radio/rock/01-track.mp3", "track path uses the audio root")
 	_check(stations[0]["tracks"][0]["title"] == "Track 1", "title comes from the manifest")
 	_check(stations[0]["tracks"][3]["title"] == "untitled", "missing title falls back to the file stem")
-	_check(stations[1]["tracks"].is_empty(), "lockin has no tracks in this manifest")
+	_check(stations[1]["tracks"].is_empty(), "westbound has no tracks in this manifest")
 	_check(stations[1]["ducks_in_combat"] == false, "ducks_in_combat is read from stations.json")
 	_check(stations[0]["ducks_in_combat"] == true, "default ducks_in_combat is true")
-	_check(stations[0]["badge"] == "LR", "badge comes from stations.json")
+	_check(stations[0]["badge"] == "MR", "badge comes from stations.json")
 	_check(stations[0]["color"] == "#7A3A22", "color comes from stations.json")
-	_check(stations[1]["badge"] == "LO", "badge defaults to the first two letters of the id")
+	_check(stations[1]["badge"] == "WE", "badge defaults to the first two letters of the id")
 	_check(stations[1]["color"] == "#5A554F", "color defaults to gunmetal")
 
 
@@ -251,14 +252,14 @@ func _test_missing_track_stops_previous() -> void:
 	var radio: Node = RadioScript.new()
 	root.add_child(radio)
 	await process_frame
-	radio.stations = RadioScript.build_stations([{"id": "lockin", "name": "LOCK IN"}, {"id": "ghost", "name": "Ghost"}], {
-		"radio/lockin/01-push": {"file": "radio/lockin/01-push.mp3", "title": "Push Push Push Push"},
+	radio.stations = RadioScript.build_stations([{"id": "westbound", "name": "Westbound"}, {"id": "ghost", "name": "Ghost"}], {
+		"radio/westbound/05-tuesday": {"file": "radio/westbound/05-tuesday.mp3", "title": "Tuesday"},
 		"radio/ghost/01-missing": {"file": "radio/ghost/01-missing.mp3", "title": "Never Shipped"},
 	})
 	radio.station_index = 0
 	radio.enabled = true
 	radio.play_random()
-	_check(radio.player.stream != null and radio.now_playing()["state"] == "playing" and radio.now_playing()["title"] == "Push Push Push Push",
+	_check(radio.player.stream != null and radio.now_playing()["state"] == "playing" and radio.now_playing()["title"] == "Tuesday",
 		"a committed track loads and is named")
 	radio.next_station()
 	var info: Dictionary = radio.now_playing()
@@ -274,8 +275,8 @@ func _test_scene_hold() -> void:
 	var radio: Node = RadioScript.new()
 	root.add_child(radio)
 	await process_frame
-	radio.stations = RadioScript.build_stations([{"id": "lockin", "name": "LOCK IN"}], {
-		"radio/lockin/01-push": {"file": "radio/lockin/01-push.mp3", "title": "Push Push Push Push"},
+	radio.stations = RadioScript.build_stations([{"id": "westbound", "name": "Westbound"}], {
+		"radio/westbound/05-tuesday": {"file": "radio/westbound/05-tuesday.mp3", "title": "Tuesday"},
 	})
 	radio.station_index = 0
 	radio.enabled = true
@@ -299,8 +300,8 @@ func _test_volume_table() -> void:
 	_check(is_equal_approx(RadioScript.target_db(true, false, true), -7.0), "playing keeps music present at -7 dB")
 	_check(is_equal_approx(RadioScript.target_db(false, true, true), -10.0), "spectating plus duck is -10 dB")
 	_check(is_equal_approx(RadioScript.target_db(true, true, true), -11.0), "playing plus duck is -11 dB")
-	_check(is_equal_approx(RadioScript.target_db(true, true, false), -7.0), "LOCK IN does not duck while playing")
-	_check(is_equal_approx(RadioScript.target_db(false, true, false), -10.0), "LOCK IN still ducks under the Host while spectating")
+	_check(is_equal_approx(RadioScript.target_db(true, true, false), -7.0), "Westbound does not duck while playing")
+	_check(is_equal_approx(RadioScript.target_db(false, true, false), -10.0), "Westbound still ducks under the Host while spectating")
 
 
 func _test_power_on_mix() -> void:
@@ -312,14 +313,14 @@ func _test_power_on_mix() -> void:
 	radio.set_human_mode(true)
 	radio.venue_db = -3.0
 	radio.toggle()
-	_check(radio.player.playing and is_equal_approx(radio.player.volume_db, RadioScript.PLAYING_DB - 3.0),
+	_check(radio.player.playing and is_equal_approx(radio.player.volume_db, RadioScript.PLAYING_DB - 3.0 + radio.track_gain_db),
 		"switching on starts the song at the player's venue level")
 	radio.toggle()
 	radio._process(0.1)
 	radio.set_human_mode(false)
 	radio.duck(2.0)
 	radio.next_station()
-	_check(radio.player.playing and is_equal_approx(radio.player.volume_db, RadioScript.SPECTATE_DB + RadioScript.DUCK_DB - 3.0),
+	_check(radio.player.playing and is_equal_approx(radio.player.volume_db, RadioScript.SPECTATE_DB + RadioScript.DUCK_DB - 3.0 + radio.track_gain_db),
 		"turning the dial from off starts the song under an active Host call")
 	root.remove_child(radio)
 	radio.free()
@@ -338,11 +339,11 @@ func _test_playback_retirement() -> void:
 			radio.free()
 			return
 		if iteration == 0:
-			_check(TourScript.fixed_radio_track(radio, "radio/lockin/missing").is_empty(),
+			_check(TourScript.fixed_radio_track(radio, "radio/westbound/missing").is_empty(),
 				"QA comparison rejects a track outside the committed station catalog")
-			var selected: Dictionary = TourScript.fixed_radio_track(radio, "radio/lockin/01-push")
-			_check(selected.get("title") == "Push Push Push Push"
-				and selected.get("path") == "res://assets/audio/radio/lockin/01-push.mp3"
+			var selected: Dictionary = TourScript.fixed_radio_track(radio, "radio/westbound/05-tuesday")
+			_check(selected.get("title") == "Tuesday"
+				and selected.get("path") == "res://assets/audio/radio/westbound/05-tuesday.mp3"
 				and TourScript.radio_comparison_matches(radio, selected),
 				"QA comparison plays the fixed committed track on the ordinary radio")
 			radio.play_random()
@@ -368,3 +369,50 @@ func _test_playback_retirement() -> void:
 		while playback.get_ref() != null and Time.get_ticks_msec() < deadline:
 			await create_timer(0.01).timeout
 		_check(playback.get_ref() == null, "radio %d decoder retires" % iteration)
+
+
+func _test_dial() -> void:
+	var radio: Node = RadioScript.new()
+	radio.load_catalog()
+	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(RadioScript.MANIFEST_PATH))
+	if not manifest is Dictionary or not manifest.get("entries") is Dictionary:
+		_check(false, "missing dial manifest")
+		radio.free()
+		return
+	var titles: Dictionary[String, bool] = {}
+	radio.rng.seed = 7
+	var offset: float = radio.tune_offset("edm", 351.0)
+	_check(offset > 0.0 and offset <= 291.0, "tuning catches music with a minute left")
+	_check(radio.tune_offset("news", 180.0) == 0.0 and radio.tune_offset("edm", 20.0) == 0.0, "speech and short clips start intact")
+	var talk: int = 0
+	var shortest: float = INF
+	var longest: float = 0.0
+	for station: Dictionary in radio.stations:
+		var spoken: bool = station["id"] == "news"
+		if spoken:
+			talk += 1
+		_check(not station["tracks"].is_empty(), "empty station " + str(station["id"]))
+		for track: Dictionary in station["tracks"]:
+			var key: String = track["name"]
+			var entry: Dictionary = manifest["entries"][key]
+			_check(entry["kind"] == ("tts" if spoken else "music"), "wrong program on " + key)
+			var stream: AudioStreamMP3 = load(track["path"]) as AudioStreamMP3
+			_check(stream != null, "cannot play " + key)
+			if stream == null:
+				continue
+			if not spoken:
+				var seconds: float = stream.get_length()
+				shortest = minf(shortest, seconds)
+				longest = maxf(longest, seconds)
+				_check(seconds >= 120.0 and seconds <= 361.0, "expected a full length record " + key)
+				_check(absf(seconds - float(track["length_ms"]) / 1000.0) < 1.0, "duration mismatch " + key)
+				_check(not titles.has(track["title"]), "duplicate record " + key)
+				titles[track["title"]] = true
+				_check(absf(track["gain_db"]) <= 6.0, "unsafe trim " + key)
+			else:
+				_check(absf(track["gain_db"]) <= 6.0, "speech trim stays bounded")
+	_check(longest - shortest >= 120.0, "music rotation needs varied lengths")
+	_check(talk == 1 and radio.stations.size() == 3, "one talk and two populated music stations")
+	var fixture: Array = RadioScript.build_stations([{"id": "s", "lufs": {"radio/s/01-track": -12.0, "radio/s/02-track": -30.0}}], _fake_entries("s", 2))
+	_check(fixture[0]["tracks"][0]["gain_db"] == -3.0 and fixture[0]["tracks"][1]["gain_db"] == 3.0, "match levels with limited boost")
+	radio.free()

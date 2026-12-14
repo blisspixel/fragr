@@ -307,7 +307,7 @@ const SERVICE_LAMP_COLOR: Color = Color(1.0, 0.74, 0.46)
 ## interiors, so they do not inherit the outdoor scrap fill.
 static func preset_for(map_name: String) -> Preset:
 	var key: String = map_name.strip_edges().to_lower()
-	if key.contains("larak"):
+	if key == "central parking":
 		return larak_lot()
 	if key in ["launch authority", "launch authority (development)", "continuance walker (development)"]:
 		return mars_launch()
@@ -663,7 +663,7 @@ static func no_forwarding_address() -> Preset:
 	preset.key_rotation_degrees = Vector3(-18.0, -112.0, 0.0)
 	return preset
 
-## Larak Lot: an old range's car park at night. Deep indigo over a sodium
+## Central Parking: an old range's car park at night. Deep indigo over a sodium
 ## haze, a cool city glow from the south-west across the Roof and into the Pit
 ## (40 degrees up: at 24 the deck walls put the whole lot in shade once
 ## Forward+ drew the shadows, #540), and warm sodium practicals in the covered bays: warm outside the

@@ -31,3 +31,16 @@ Humans, agents and spectators share the server. Temporary host bans are
 documented in [fair play](docs/plans/fair-play.md). Cloud and paid services
 require separate cost authorization. The project uses [Apache 2.0](LICENSE);
 packaged dependencies retain their required legal notices.
+
+## Run from source
+
+For development install [Rust stable](https://rustup.rs/) and Godot
+4.7.2-stable. Run these commands from the repository root.
+
+```bash
+cargo build -p localexception-server -p localexception-agent-adapter --release --locked
+godot --path client
+```
+
+For regular play or hosting, the [release installer](README.md#quick-start)
+provides all three executables together.

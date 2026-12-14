@@ -835,7 +835,7 @@ fn the_pit_rocket_is_found_in_free_for_all_and_never_eaten_by_an_arsenal() {
     assert!(arsenal.weapon_pad_useful(WeaponType::Rail));
 }
 
-/// The free-for-all floor is Larak Lot's mix on every map: the Rifle is the
+/// The free-for-all floor is Central Parking's mix on every map: the Rifle is the
 /// common gun, never more than one weapon pad in three, so a Pistol start
 /// finds the Shotgun, the Railgun and the Rocket as often as it finds the
 /// workhorse (#516: the Rifle took 50 to 73 percent of shots where it was

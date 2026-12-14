@@ -104,8 +104,8 @@ func _test_scores() -> void:
 	var venue: String = hud.map_label
 	hud.set_map_name(String.chr(0x202E))
 	_check(hud.map_label == venue, "a hidden map name does not replace the venue")
-	hud.set_map_name("Larak" + String.chr(0x2028) + "Lot")
-	_check(hud.map_label == "Larak Lot", "a map name keeps a line break as a space")
+	hud.set_map_name("Central" + String.chr(0x2028) + "Parking")
+	_check(hud.map_label == "Central Parking", "a map name keeps a line break as a space")
 	hud.map_label = venue
 	hud._set_warmup_roster([marked_name, "Spectator", String.chr(0x202E), "Nightfall"])
 	_check(hud.warmup_tv_roster_names == ["Adax", "Nightfall"], "the warmup roster drops a hidden name and a bidirectional mark")
@@ -232,7 +232,7 @@ func _test_regions() -> void:
 		{"team":"coalition", "status":"dropped", "return_ticks":39, "position":[10,0,-10]}
 	], {"union":1, "coalition":2}, 3, [{"id":"p", "name":"Long Unicode 名字 carrier", "x":0, "y":0, "z":0}], "p")
 	hud.set_followed_weapon("Rail", "Long Unicode 名字 carrier", "Defensive", "union")
-	hud.show_now_playing({"state": "playing", "station": "Larak Lot Rock", "badge": "LR", "title": "The Sky Is Wrong Again"})
+	hud.show_now_playing({"state": "playing", "station": "Velvet Room", "badge": "VR", "title": "Silk"})
 	for i: int in range(3):
 		hud.combat_feed.push("Accepted notice %d with a longer participant name" % i)
 	await _settle()
@@ -297,7 +297,7 @@ func _test_regions() -> void:
 	conquest.apply({})
 	hud.set_match_rules(MatchRules.parse({"mode":"sabotage"}))
 	hud.set_sabotage_state({"round":1, "score":{"union":1,"coalition":2}, "phase":"live", "clock_ticks":100, "alive":{"union":3,"coalition":2}}, "union", 600, false, false)
-	hud.set_map_name("Larak Lot")
+	hud.set_map_name("Central Parking")
 	hud.set_mode("SPECTATING")
 	hud.set_round_info("Active", 5, 0)
 	await _settle()
@@ -349,7 +349,7 @@ func _test_vehicle_regions() -> void:
 		hud.set_vehicle_seat(vehicle.seat)
 		if vehicle.seat.is_empty():
 			hud.equipment_hud.show()
-		hud.show_now_playing({"state": "playing", "station": "Larak Lot Rock", "badge": "LR", "title": "The Sky Is Wrong Again"})
+		hud.show_now_playing({"state": "playing", "station": "Velvet Room", "badge": "VR", "title": "Silk"})
 		await _settle()
 		var rect: Rect2 = vehicle.occupied_region()
 		_check(rect.has_area() and hud.radio_card.get_global_rect().end.y + 16 <= rect.position.y, "radio clears measured vehicle content: " + scenario)

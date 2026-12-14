@@ -41,7 +41,7 @@ The names are short on purpose and carry just enough backstory to make you wonde
 
 **Diego Far**: Outdoor range, high walls, dust and sun glare. Named after a base that officially does not exist and a codename that officially was never used. Sniper heaven. Close quarters specialists call it cheap. Rail mains call it honest.
 
-**Larak Lot**: Parking structure, five levels, ramps and tight corners. Named for some procurement officer whose signature is on every defunct piece of hardware in the facility. Scatter gun paradise. Very loud. Host calls it "the Larak Lot special" whenever frag count spikes.
+**Central Parking** serves the old offices. Drivers paid at the booths on the way out. A pay machine still carries the procurement officer’s signature. Ask a regular for directions and you might hear "Larak’s". The public sign simply reads PARK.
 
 ## Rare rotation
 
@@ -54,13 +54,13 @@ The names are short on purpose and carry just enough backstory to make you wonde
 
 ## What is actually built
 
-The server roster is Larak Lot, Compliance Yard, Directive 17 Substation,
+The server roster is Central Parking, Compliance Yard, Directive 17 Substation,
 Sector 9 Transit Hall, Reclamation Gulch, Tripoint Works, Holdfast Atoll and
-Low Water. These are arena layouts, not completed campaign levels. Larak Lot
+Low Water. These are arena layouts, not completed campaign levels. Central Parking
 replaced the Arena Duel field on map 1 (2026-10-23): five levels round a
 collapsed Pit, the Custody Plate on the Roof, the Rail down the Low Ramp, and
 a repossessed Union cruiser hung over the middle. It is the Episode 0 venue and
-the FFA and Duel home. Never label different geometry as Larak Lot, because
+the FFA and Duel home. Never label different geometry as Central Parking, because
 learned routes must agree with the name a player sees.
 
 As built, the lot is an old black-budget range that nobody will sign off, with

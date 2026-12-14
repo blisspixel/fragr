@@ -810,7 +810,7 @@ func _handle_message(text: String):
 			_awaiting_presentation_map = presents_world and presentation
 			_fun_metrics_notice = tally
 			duck_supported = data.get("duck") == true
-			print("Welcome received! Role: ", data.get("role"), " Player ID: ", player_id, " Mode: ", data.get("mode_name", "Scrap League"), "/", data.get("playlist", "Larak Lot"))
+			print("Welcome received! Role: ", data.get("role"), " Player ID: ", player_id, " Mode: ", data.get("mode_name", "Scrap League"), "/", data.get("playlist", "Central Parking"))
 		
 		"map_info":
 			var problem: String = MapGeometry.validation_error(data)

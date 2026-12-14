@@ -52,9 +52,9 @@ if [ "$SOLO_BROADCAST" = "1" ] || [ "$SOLO_BROADCAST" = "true" ]; then
   MAP_ARGS+=(--solo-broadcast)
 fi
 
-# Map face must match geometry: map 1 Arena Duel faces as Larak Lot; map 2 stays Compliance Yard.
+# Map face must match geometry: map 1 Arena Duel faces as Central Parking; map 2 stays Compliance Yard.
 if [ "$MAP" = "1" ] || [ "$MAP" = "arena" ] || [ "$MAP" = "arena-duel" ]; then
-  MAP_FACE="Larak Lot"
+  MAP_FACE="Central Parking"
 else
   MAP_FACE="Compliance Yard (map $MAP)"
 fi

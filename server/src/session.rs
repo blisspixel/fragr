@@ -117,7 +117,7 @@ impl GameSession {
     }
 
     /// Night list: every arena's navigation is ready, and the first show is
-    /// Larak Lot free-for-all. Map rotation stays off.
+    /// Central Parking free-for-all. Map rotation stays off.
     pub fn with_playlist() -> Self {
         Self::with_playlist_friendly_fire(false)
     }
@@ -247,7 +247,7 @@ impl GameSession {
         self.refresh_roster_host_line();
     }
 
-    /// Arm Solo Broadcast Episode 0 after bots are spawned (Calibration / Larak Lot).
+    /// Arm Solo Broadcast Episode 0 after bots are spawned (Calibration / Central Parking).
     pub fn enable_solo_broadcast_ep0(&mut self) {
         self.state.enable_solo_broadcast_ep0();
         self.refresh_roster_host_line();
@@ -2300,13 +2300,13 @@ mod session_tests {
         );
         assert!(snap.host_line.contains(&first));
         assert!(
-            snap.host_line.starts_with("HOST: LARAK LOT."),
+            snap.host_line.starts_with("HOST: CENTRAL PARKING."),
             "Warmup should open with the plain arena intro: {}",
             snap.host_line
         );
         assert!(!snap.host_line.contains("FREQUENCY"), "{}", snap.host_line);
         assert!(
-            snap.host_line.contains("LARAK LOT"),
+            snap.host_line.contains("CENTRAL PARKING"),
             "Warmup Host line should name the map: {}",
             snap.host_line
         );
@@ -2327,7 +2327,7 @@ mod session_tests {
             .expect("RoundStart");
         assert!(start.contains("ON THE SCRAP"));
         assert!(start.contains("FIGHT!"));
-        assert!(start.contains("LARAK LOT"));
+        assert!(start.contains("CENTRAL PARKING"));
     }
 
     #[test]

@@ -9,6 +9,26 @@ service or API key. The current game transport is WebSocket JSON over TCP
 today does not make gameplay use UDP. The [infrastructure guide](../infra/README.md)
 keeps cloud deployment at plan-only status.
 
+## Choosing a starting configuration
+
+For solo practice, keep the desktop host local. For a small LAN, start with
+four total fighters and automatic fill so friends can replace bots. Run
+the bundled server from its directory, substituting the host's LAN interface
+address for loopback only when ready to share.
+
+```sh
+./localexception-server --bind 127.0.0.1:6767 --mode tdm --bots 0 --bot-policy auto --fill-target 4 --output log --status-every-s 30
+```
+
+On Windows use `.\localexception-server.exe`. Check
+`curl -fsS http://127.0.0.1:6767/status` locally. For LAN play use wired
+Ethernet where possible and restrict inbound TCP 6767 to the trusted subnet.
+Keep the game process away from builds and video encoding. At 20 ticks per
+second each tick has 50 ms. Check tick timing and slow clients during a full
+round before increasing population. If the host falls behind, reduce bots
+and close competing jobs first. For a public host follow the access and
+network guidance below before exposing a listener.
+
 ## Start a match
 
 In a build containing the desktop Host controls, choose **Multiplayer > Run a match**.
@@ -74,7 +94,7 @@ cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767 --map 4 --mod
 # Optional ten-seat Sabotage, five per side; four bots leave six seats.
 cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767 --map 4 --mode sabotage --sabotage-five-v-five --bots 4
 
-# Duel on Larak Lot: two seats, a rule bot in each until people take them.
+# Duel on Central Parking: two seats, a rule bot in each until people take them.
 # Both fighters press fire on the podium for an instant rematch.
 cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767 --map 1 --mode duel --bots 0 --bot-policy auto --fill-target 2
 
@@ -102,7 +122,7 @@ the existing round rules. Fixed bots retain their existing seat behavior.
 
 A server started with one mode repeats that show until it stops or the
 attached desk queues another. `--playlist` keeps the process up and moves through the
-built-in night list when the current show ends. The order is Larak Lot
+built-in night list when the current show ends. The order is Central Parking
 free-for-all, Compliance Yard free-for-all, Directive 17 team deathmatch,
 Sector 9 capture the flag, Reclamation Gulch team deathmatch, Directive 17
 capture the flag, Tripoint Works free-for-all, and Sector 9 Sabotage. Sabotage
@@ -126,7 +146,7 @@ the game looks for `localexception-server.exe` beside itself.
 | Program | What it starts | What you see | What ends it |
 |---|---|---|---|
 | `localexception.exe` | The game: menus, campaign, and Multiplayer (watch, join, **Run a match**). | The game window. | Quitting the game. A match started with **Run a match** ends with the game or with **Stop server**. |
-| `localexception-server.exe` | A dedicated server. With no options: Larak Lot free-for-all, four fixed rule bots, TCP 6767 on every network address. | A console window with the operator overview. There is no game view. | Ctrl-C in that window, or closing the window. |
+| `localexception-server.exe` | A dedicated server. With no options: Central Parking free-for-all, four fixed rule bots, TCP 6767 on every network address. | A console window with the operator overview. There is no game view. | Ctrl-C in that window, or closing the window. |
 | `localexception-agent-adapter.exe` | The MCP bridge an agent host starts over stdio. | Nothing useful on its own. | Its agent host. Do not double-click it. |
 
 Double-clicking `localexception-server.exe` serves at once. The bots fight inside the
@@ -175,9 +195,9 @@ The overview prints the unchanged `ready ws://... Ctrl-C stops` line, then a
 card:
 
 ```text
-ready ws://192.168.1.20:6767 Larak Lot Free-for-all Ctrl-C stops
+ready ws://192.168.1.20:6767 Central Parking Free-for-all Ctrl-C stops
 localexception dedicated server v0.99.38. No game window: the match runs in this process, and bots fight whether or not anyone watches.
-  Match   Larak Lot, Free-for-all. Bots: 4 fixed rule bots (--bots). People join beside them.
+  Match   Central Parking, Free-for-all. Bots: 4 fixed rule bots (--bots). People join beside them.
   Join    LAN     ws://192.168.1.20:6767 answered here; computers on the same network
           overlay ws://100.64.0.7:6767   answered here; only computers on that private overlay
           local   ws://127.0.0.1:6767    answered here; this computer only
@@ -188,7 +208,7 @@ localexception dedicated server v0.99.38. No game window: the match runs in this
   Desk    Off. Restart with --console to type status, who, kick, ban, say, stats, shows, next and map here.
   Stop    Ctrl-C, or close this window. Either ends the match for everyone connected.
   Output  Overview. A status line follows every 60 s and when the room changes. Bot frags, pickups and spawns are hidden; --output log prints every event.
-+00:00:01 running | Larak Lot, Free-for-all, before round 1 | 0 humans, 0 agents, 4 bots, 0 watching | tick warming up | ok
++00:00:01 running | Central Parking, Free-for-all, before round 1 | 0 humans, 0 agents, 4 bots, 0 watching | tick warming up | ok
 ```
 
 Join addresses are grouped by scope: LAN (private 10/8, 172.16/12,
@@ -232,13 +252,13 @@ office behind one public address stops at 32. Someone past that needs
 another address. Spectators count toward both caps. `GET /status` does
 not.
 
-A straight run is 6 m/s. Larak Lot, the five-level car park on map 1, is
+A straight run is 6 m/s. Central Parking, the five-level car park on map 1, is
 72 by 56 m and about 16 s corner to corner by its stairs. The other floors,
 side to side, are Compliance Yard 110 m (about 18 s), Directive 17 150 m
 (about 25 s), Sector 9 200 m (about 33 s), Reclamation Gulch 280 m
 (about 47 s), and Tripoint Works 320 m (about 53 s). A handful of
 fighters on the longer floors is a walk. The same people on Compliance
-Yard, Larak Lot, or Directive 17 is a scrap. The map rule sheet keeps
+Yard, Central Parking, or Directive 17 is a scrap. The map rule sheet keeps
 a large battle at 16 to 32 until a map is drawn for it and the tick is
 measured. Sixty-four fighters is that later claim. It is not a bot
 count in this build.
@@ -483,7 +503,7 @@ LOCALEXCEPTION_RUN_DIR=/srv/localexception cargo run -p localexception-server --
 | `--bot-policy <POLICY>` | `fixed` (default), `none` or `auto`. None and auto require `--bots 0`. |
 | `--fill-target <N>` | Auto's desired total fighters, 1 through 10; zero for fixed/none. Auto is limited to plain TDM, Sabotage, Duel (1 or 2), and Conquest, without mutators. |
 | `--bot-skill <RUNG>` | How good the rule bots are: `tourist`, `walk-in`, `regular` (default), `headliner` or `no-crumbs`. Every rung keeps the same 120 degree view, line of sight and a reaction of at least 150 ms; the rungs differ in reaction, aim error, turn speed, how far they see and how well they choose. The desktop host's Bot skill row sets it. |
-| `--map <ID>` | Arena ID or name; map 1 is Larak Lot (`larak`, `lot`; `arena` and `duel` still work). |
+| `--map <ID>` | Arena ID or name; map 1 is Central Parking (`larak`, `lot`; `arena` and `duel` still work). |
 | `--map-rotate` | Move map between rounds with a podium vote on the next three. The mode stays the one chosen at launch; only maps that can host it are visited, and Sabotage keeps its map for the whole match. |
 | `--map-off <MAP>` | Repeatable, with `--map-rotate`: keep this map out of the rotation and the vote. Refuses switching every map off or starting on a map that is off. |
 | `--map-file <PATH>` | Authored development map; requires `--bots 0` and no arcade overrides. |
@@ -491,7 +511,7 @@ LOCALEXCEPTION_RUN_DIR=/srv/localexception cargo run -p localexception-server --
 | `--desktop-host` | App-owned TDM or 5v5 Sector 9 arena with typed readiness and a stdin lease; the desktop menu sets this flag. |
 | `--run-mode <MODE>` | `new` or `resume` for a local mission run. |
 | `--local-run-preview` | Read-only campaign save compatibility for the menu. |
-| `--solo-broadcast` | Episode 0 Calibration in Larak Lot. |
+| `--solo-broadcast` | Episode 0 Calibration in Central Parking. |
 | `--playlist` | Stay up and rotate the built-in night list of maps and modes. Combines with `--friendly-fire` to enable friendly fire on every team-mode show; refuses a fixed map, mode, mutator, or limit. |
 | `--mode <MODE>` | `ffa`, `tdm`, `ctf`, `sabotage`, `duel`, or `conquest`. CTF runs on Directive 17 or Sector 9. Sabotage runs on Sector 9 or Low Water. Conquest runs on Holdfast Atoll. A fixed objective mode has no `--map-rotate`. |
 | `--sabotage-five-v-five` | Optional Sabotage shared ten-seat profile, at most five per side, with pistol starts and map weapon upgrades. |

@@ -59,7 +59,7 @@ const WAIT_COST: f32 = crate::movement::TOP_SPEED / 20.0;
 /// Closer than this a bot never fires the Rocket. The splash reaches four
 /// metres, but in the arena a fighter takes 0.6 of its own, so a blast three
 /// metres off costs the shooter a few points and the target the rocket's
-/// whole weight. On Larak Lot at six bots, rockets fired inside 6.5 m hurt
+/// whole weight. On Central Parking at six bots, rockets fired inside 6.5 m hurt
 /// someone four times in five, for about 50 damage each: the best shots the
 /// launcher has, and the range where a holder was dying with it holstered.
 const ROCKET_SAFE: f32 = 3.0;
@@ -69,7 +69,7 @@ const ROCKET_SAFE: f32 = 3.0;
 /// `ROCKET_SURE` (or from height, `ROCKET_FROM_ABOVE`).
 const ROCKET_BAND: (f32, f32) = (3.5, 32.0);
 /// The furthest a bot fires the Rocket at a body on its own floor. Measured
-/// on Larak Lot at six bots, a rocket fired from 20 to 32 m hurt nobody four
+/// on Central Parking at six bots, a rocket fired from 20 to 32 m hurt nobody four
 /// times in five; inside 16 m two in three found a body. Past this a holder
 /// closes in with the launcher up instead of spending its rack.
 const ROCKET_SURE: f32 = 16.0;

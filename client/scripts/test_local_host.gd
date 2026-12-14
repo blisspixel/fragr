@@ -177,12 +177,12 @@ func _run() -> void:
 	duel["map_id"] = 1
 	duel["bots"] = 1
 	_check(LocalHost.valid_settings(duel) and "duel" in LocalHost.arguments_for(duel),
-		"a duel hosts on Larak Lot with one bot beside you")
+		"a duel hosts on Central Parking with one bot beside you")
 	duel["bots"] = 2
 	_check(not LocalHost.valid_settings(duel), "two fixed bots would leave the host no seat")
 	duel["bots"] = 1
 	duel["map_id"] = 3
-	_check(not LocalHost.valid_settings(duel), "a duel is fought on Larak Lot")
+	_check(not LocalHost.valid_settings(duel), "a duel is fought on Central Parking")
 	var record: Dictionary = _ready_record(config)
 	for item: Dictionary in [{"key": "version", "value": 2}, {"key": "kind", "value": "campaign"},
 		{"key": "url", "value": "ws://0.0.0.0:32123"}, {"key": "url", "value": "wss://127.0.0.1:32123"},
