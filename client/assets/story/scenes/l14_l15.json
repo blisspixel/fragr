@@ -4,8 +4,8 @@
   "title_key": "MISSION_M14_TITLE",
   "skip_key": "STORY_SKIP_SCENE",
   "shots": [
-    {"id": "CARGO", "caption_key": "STORY_M14_DEPARTURE_CARGO", "timing": "reader", "hold": 1},
+    {"id": "CARGO", "caption_key": "STORY_M14_DEPARTURE_CARGO", "narration": "res://assets/story/voice/{locale}/l14_l15/cargo.mp3", "timing": "narration", "hold": 1},
     {"id": "INVOICE", "caption_key": "STORY_M14_DEPARTURE_TERN", "timing": "reader", "hold": 1},
-    {"id": "EARTH", "caption_key": "STORY_M14_DEPARTURE_EARTH", "timing": "reader", "hold": 1}
+    {"id": "EARTH", "caption_key": "STORY_M14_DEPARTURE_EARTH", "narration": "res://assets/story/voice/{locale}/l14_l15/earth.mp3", "timing": "narration", "hold": 1}
   ]
 }

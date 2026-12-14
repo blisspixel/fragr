@@ -4,6 +4,16 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.40 - 2026-12-14
+
+- Hear 34 new English narration clips across campaign transitions. Captions, skip controls and text fallback remain available.
+- See four new ending illustrations and hear the new score for The Last Page. Latch's workshop and the refuge at Pier 4 now carry the same visual details across scenes.
+- Reconnecting players are protected from delayed input left behind by a disconnected session.
+- Spanish, Brazilian Portuguese and Simplified Chinese readers get translated captions at the Low Water arrival and both endings. Captions stay visible during English voice fallback.
+- The agent adapter explains both commands in its top-level help, distinguishes death from a missing seat and reports an unknown tool as JSON-RPC error `-32602`.
+
+Sabotage opening-life statistics start when play goes live. Delivery reports preserve small-sample stalls. The watcher probe pairs matching trials and records missing observations in report schema 2. The game protocol is unchanged.
+
 ## v0.99.39 - 2026-12-08
 
 - **Bot combat craft and tactics:** Upgraded rule-bot navigation and gunplay (aim-preserving combat paths, CTF stand-defense holds, asymmetric mutual-sighting reaction draws (#625), five-tier skill ladder calibrated to 69% to 75% across 1,200 Duels per adjacent step on seeds 1..100 and 101..200 (#628) with a 150 ms reaction floor and sub-4% dither, post-plant Sabotage guard facing, blast-safe sensed cover-flush grenade throws, live grenade sidestep evasion, and preserved `PadMemory` timers across dynamic dropped-weapon pickups).

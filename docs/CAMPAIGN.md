@@ -12,7 +12,7 @@ the research and reasoning behind the twenty levels and is now **planned**
 work, not a proposal awaiting a decision. [Detailed level plans](campaign/README.md)
 own room and encounter staging for every level. No complete level is finished.
 Level 1 (M01, Recall Notice) has a playable development slice with discovery,
-introductory enemies, a transfer/lift sequence and a reader-paced text opening.
+introductory enemies, a transfer/lift sequence and a skippable illustrated opening.
 Solo level 1 now has three explicit continues and exhaustion;
 M01 entry persistence and M01-to-M02 carry are integrated. The local M03
 Scheduled Service prototype adds a daylight yard, Jammer encounters, shootable
@@ -65,7 +65,7 @@ by Assisted, Standard, and Severe. Standard tell timing stays exact. Local stand
 ordinary-input development routes; they do not advance the saved campaign.
 These development routes do not certify a finished mission.
 Scene art, named-character performances and final encounter acceptance remain
-unfinished. Nine prototype transition narration clips are implemented with text
+unfinished. The story manifest records 46 English narration clips with text
 fallback. Current local presentation also selects live human/synthetic player
 bodies and Tern in M09/M10, with [bounded model and mission evidence](evidence/live-buildout-composition-20261008.md).
 [M01 completion](plans/m01-completion.md) retains that level's acceptance

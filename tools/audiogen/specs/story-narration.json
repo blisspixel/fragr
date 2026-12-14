@@ -1,0 +1,345 @@
+{
+  "out_dir": "client/assets/story",
+  "items": [
+    {
+      "kind": "tts",
+      "name": "voice/en/l01_l02/ward",
+      "text": "Correction ward, second shift. The frame is already warm.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L01_L02_WARD"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l07_l08/depot",
+      "text": "The cut ends under the depot's freight lift. The lift's log lists its last load by weight.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L07_L08_CUSTODY"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l08_l09/freight",
+      "text": "Nobody called the car. It ran the freight lane toward the berth anyway.\n\nThe manifests name Mars, and systems several sides built.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L08_L09_FREIGHT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l09_l10/passage",
+      "text": "The impounded ship leaves the Moon. Eleven days to Mars.\n\nThe transfer evidence goes under Tern's bunk.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L09_L10_PASSAGE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l11_l12/mars",
+      "text": "The tender is behind you. Ahead, Mars's independent habitats are under Union fire.\n\nLatch spends the approach in the hold with the people from the tender, saying very little.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M11_DEPARTURE_MARS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l14_l15/cargo",
+      "text": "The pad lamps turn white. The settlements' cargo can finally move: filters, tools, repair stock. Across the plain, the other launch sites answer.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_DEPARTURE_CARGO"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l14_l15/earth",
+      "text": "The coalition fleet lifts for Earth. Repairs, shared meals and arguments over the cargo lists fill the journey. Nine days after Mars, the capital waits below.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_DEPARTURE_EARTH"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l18_l19/moon",
+      "text": "Port of Entry, the Moon. The same minute. Every cargo lift stops at once, and starts again.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_MOON"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l18_l19/mars",
+      "text": "A habitat on Mars. Every light in the domes changes together, three short and one long.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_MARS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l18_l19/here",
+      "text": "Below the overlook the district grid still reads ALL SYSTEMS NORMAL.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_L18_L19_HERE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l20_still_here/line",
+      "text": "The machines reached the refuge line and stopped. Then they went around it, like water around a stone, and on to the next district.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M20_DEPARTURE_LINE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/l20_still_here/crossing",
+      "text": "The gate opened. Everyone on the pier crossed.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M20_DEPARTURE_CROSSING"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m07_arrival/transit",
+      "text": "At the lock a customs clerk catches a leaking seal. Everyone gets through. On her manifest, the family's agent travels as freight.\n\nLow Water's neighbours are in the depot across the crater.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M07_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m08_arrival/depot",
+      "text": "The custody depot. An hour later.\n\nSome of Low Water is in here.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M08_ARRIVAL_DEPOT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m08_arrival/orders",
+      "text": "Beat the Auditor. Open the bays.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M08_ARRIVAL_ORDERS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m09_arrival/berth",
+      "text": "The launch berth. The car nobody sent stopped under Tern's ship, still in its cradle, still sealed.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M09_ARRIVAL_BERTH"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m09_arrival/crew",
+      "text": "Tern and the passengers are in the berth office. Free the crew. Take the gantries. Get everyone aboard.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M09_ARRIVAL_CREW"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m10_arrival/ship",
+      "text": "Four days out. The Common Carrier smells of warm wiring and somebody's reheated supper. Tern is at the controls. The freight shaft runs through three decks; the stairs still work.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M10_ARRIVAL_SHIP"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m10_arrival/boarders",
+      "text": "A Union tender has found the ship. Clear the forward cargo approach, the service deck, and the aft galleries. Keep a way back to the passenger hall.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M10_ARRIVAL_BOARDERS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m11_arrival/tender",
+      "text": "An hour later, Tern draws alongside the tender that boarded you. Its bridge can still call the Mars blockade. The armory is on your way in.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M11_ARRIVAL_TENDER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m12_arrival/habitat",
+      "text": "Mars, eleven days from the Moon. The greenhouse is broken. Frost marks the paths where people tried to carry food inside.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M12_ARRIVAL_LATE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m12_arrival/aid",
+      "text": "The relief trucks are still outside. Clear the shelter route and reach their depot.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M12_ARRIVAL_AID"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m13_arrival/foundry",
+      "text": "The Martian foundry, three days later. The habitats voted, and this time the vote came with trucks. The works that can arm free communities are still Union property. Take the works.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M13_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m14_arrival/works",
+      "text": "The launch works, the same afternoon. Allies are hitting four other sites across the plain. The ships on these pads are the coalition's way back to Earth.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_ARRIVAL_WORKS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m14_arrival/depot",
+      "text": "Take the depot first. A Union jeep waits under cover; the trenches offer another route. Beyond them, the Continuance Walker guards the gantry. Break the Walker.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M14_ARRIVAL_DEPOT"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m15_arrival/arrival",
+      "text": "Earth. The capital, nine days after Mars.\n\nThe coalition is home, and the uprising needs a first spark. The sanctioned games run tonight, as scheduled. The entrants hold numbered placards and nothing else.\n\nLatch has found a crate of guns. Arm them.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M15_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m16_arrival/arrival",
+      "text": "The ceremonial avenue, that night. The uprisings are breaking enforcement from the edges in, and the coalition needs a foothold at the Forever Office before dawn.\n\nThe Union built this road to march on. Latch rides behind an ally and does not steer. Ride.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M16_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m18_arrival/square",
+      "text": "Six weeks later. Voss awaits trial. You and Latch are back on deliveries. One tram part for the recovery square.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M18_ARRIVAL_SQUARE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/m19_arrival/arrival",
+      "text": "The evacuation concourse, minutes later.\n\nTern, on the channel, names one place to make for: Pier 4. The only way to the pier runs through Low Water.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_M19_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/still_here_arrival/first_light",
+      "text": "The first light at the end of Pier 4. Everyone who crossed is still here. Nobody slept much.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_STILL_HERE_ARRIVAL"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/still_here_later/later",
+      "text": "The same court at the end of Pier 4. An ordinary morning.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_STILL_HERE_LATER"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/wipe_failure/refuge",
+      "text": "Latch and the free agents won an exception for one refuge, at Pier 4 in Low Water. The machines stopped at the line and went around it.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_REFUGE"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/wipe_failure/worlds",
+      "text": "The Union did not come back. Free people live on the Moon, on Mars, on the ships and on an Earth that is growing back. You are not among them.",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_WORLDS"
+    },
+    {
+      "kind": "tts",
+      "name": "voice/en/wipe_failure/ledger",
+      "text": "Latch kept the ledger. The last page has one more line in Latch's hand, and no score: \"You came back for me.\"",
+      "voice": "SAz9YHcvj6GT2YYXdXww",
+      "model": "eleven_v3",
+      "stability": 0.5,
+      "format": "mp3_44100_128",
+      "title": "STORY_WIPE_FAILURE_LEDGER"
+    }
+  ]
+}

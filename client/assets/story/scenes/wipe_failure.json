@@ -3,9 +3,10 @@
   "id": "wipe_failure",
   "title_key": "STORY_WIPE_FAILURE_TITLE",
   "skip_key": "STORY_SKIP_SCENE",
+  "music": {"path": "res://assets/audio/score/cue-last-page/a.mp3", "volume_db": -12.0},
   "shots": [
-    {"id": "REFUGE", "caption_key": "STORY_WIPE_FAILURE_REFUGE", "timing": "reader", "hold": 1},
-    {"id": "WORLDS", "caption_key": "STORY_WIPE_FAILURE_WORLDS", "timing": "reader", "hold": 1},
-    {"id": "LEDGER", "caption_key": "STORY_WIPE_FAILURE_LEDGER", "timing": "reader", "hold": 1}
+    {"id": "REFUGE", "image": "res://assets/story/stills/epilogue/refuge.png", "caption_key": "STORY_WIPE_FAILURE_REFUGE", "narration": "res://assets/story/voice/{locale}/wipe_failure/refuge.mp3", "timing": "narration", "hold": 1},
+    {"id": "WORLDS", "image": "res://assets/story/stills/epilogue/worlds.png", "caption_key": "STORY_WIPE_FAILURE_WORLDS", "narration": "res://assets/story/voice/{locale}/wipe_failure/worlds.mp3", "timing": "narration", "hold": 1},
+    {"id": "LEDGER", "image": "res://assets/story/stills/epilogue/last_entry.png", "caption_key": "STORY_WIPE_FAILURE_LEDGER", "narration": "res://assets/story/voice/{locale}/wipe_failure/ledger.mp3", "timing": "narration", "hold": 1}
   ]
 }

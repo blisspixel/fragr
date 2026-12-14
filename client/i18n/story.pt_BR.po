@@ -116,16 +116,16 @@ msgid "STORY_M01_RECAP"
 msgstr ""
 
 msgid "STORY_NEXT"
-msgstr ""
+msgstr "Avançar"
 
 msgid "STORY_BACK"
-msgstr ""
+msgstr "Voltar"
 
 msgid "STORY_SKIP"
-msgstr ""
+msgstr "Pular introdução"
 
 msgid "STORY_FINISH"
-msgstr ""
+msgstr "Continuar"
 
 msgid "STORY_REPLAY"
 msgstr ""
@@ -143,16 +143,16 @@ msgid "STORY_READING_MEMBER"
 msgstr ""
 
 msgid "STORY_SCROLL_HINT"
-msgstr ""
+msgstr "Page Up / Page Down ou LB / RB para rolar o texto"
 
 msgid "STORY_SKIP_SCENE"
-msgstr ""
+msgstr "Pular cena"
 
 msgid "STORY_CAPTIONS_ON"
-msgstr ""
+msgstr "Legendas ativadas"
 
 msgid "STORY_CAPTIONS_OFF"
-msgstr ""
+msgstr "Legendas desativadas"
 
 msgid "STORY_SPEAKER_MARA"
 msgstr ""
@@ -431,10 +431,10 @@ msgid "STORY_M03_DEPARTURE_HOME"
 msgstr ""
 
 msgid "STORY_M04_ARRIVAL_HOME"
-msgstr ""
+msgstr "Low Water. Naquela mesma tarde.\n\nO aviso de Mara chegou. As pessoas estão fazendo as malas. A coalizão ainda está votando se vai mandar os caminhões.\n\nNosso bairro tem uma hora. Ponha o pessoal em movimento."
 
 msgid "STORY_M04_ARRIVAL_MARKET"
-msgstr ""
+msgstr "Edda mantém a clínica aberta. Alguém conta as mãos levantadas no ponto do bonde. Outra pessoa quer o cabo de carregamento de volta.\n\nDo outro lado dos toldos, um ventilador começa a girar.\n\nO quadro de avisos fica logo à frente."
 
 msgid "STORY_M04_DEPARTURE_TITLE"
 msgstr ""
@@ -1436,28 +1436,28 @@ msgid "STILL_HERE_OBJECTIVE_PARTY_DEPARTED"
 msgstr ""
 
 msgid "MISSION_STILL_HERE_TITLE"
-msgstr ""
+msgstr "AINDA AQUI"
 
 msgid "STORY_STILL_HERE_ARRIVAL"
-msgstr ""
+msgstr "A primeira luz do dia na ponta do píer 4. Todos que conseguiram atravessar ainda estão aqui. Ninguém dormiu muito."
 
 msgid "STORY_STILL_HERE_LATER_TITLE"
-msgstr ""
+msgstr "Anos depois"
 
 msgid "STORY_STILL_HERE_LATER"
-msgstr ""
+msgstr "O mesmo pátio na ponta do píer 4. Uma manhã qualquer."
 
 msgid "STORY_WIPE_FAILURE_TITLE"
-msgstr ""
+msgstr "A ÚLTIMA PÁGINA"
 
 msgid "STORY_WIPE_FAILURE_REFUGE"
-msgstr ""
+msgstr "Latch e os agentes livres conseguiram uma exceção para um único refúgio, no píer 4 de Low Water. As máquinas pararam no limite e deram a volta."
 
 msgid "STORY_WIPE_FAILURE_WORLDS"
-msgstr ""
+msgstr "A União não voltou. Há gente livre na Lua, em Marte, nas naves e numa Terra que volta a florescer. Você não está entre eles."
 
 msgid "STORY_WIPE_FAILURE_LEDGER"
-msgstr ""
+msgstr "Latch guardou o livro de registros. Na última página, mais uma linha escrita à mão por Latch, sem placar. “Você voltou por mim.”"
 
 msgid "STILL_HERE_USE_LATCH"
 msgstr ""

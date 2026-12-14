@@ -2712,6 +2712,8 @@ func _open_wipe_failure() -> void:
 		_close_wipe_failure_pages()
 		return
 	wipe_failure_page = ScenePlayer.new(manifest)
+	if campaign_score != null:
+		campaign_score.note_scene(manifest)
 	wipe_failure_page.name = "WipeFailure"
 	wipe_failure_page.completed.connect(_close_wipe_failure_pages)
 	add_child(wipe_failure_page)

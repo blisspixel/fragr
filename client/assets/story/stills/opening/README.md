@@ -20,7 +20,7 @@ catalog key in `client/i18n/story.en.po`.
 
 `manifest.json` records each file's provenance and hash. `workshop.png` and
 `annex.png` are paid generations: the manifest keeps each exact prompt, model,
-request and source hash, and the sources were reduced to 637 by 360 through
+request and source hash. The workshop is 640 by 360 and the annex is 637 by 360. Both use
 `tools/spritegen reduce --height 360 --no-trim` without palette quantization,
 which kept the scene lighting that flat base swatches removed. Other stills
 from that batch are held out of the game in `client/art/story/opening/`.

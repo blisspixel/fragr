@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "kind": "music",
+      "name": "score/cue-last-page/a",
+      "title": "The Last Page (take A)",
+      "length_ms": 45000,
+      "model": "music_v2_5",
+      "instrumental": true,
+      "format": "mp3_44100_64",
+      "prompt": "Original instrumental miniature, 45 seconds, for three quiet pages at the end of a story. The harbour survived. A friend is missing. Close felt upright piano plays a plain descending three-note figure over warm low tape organ, slow and spacious from the first second. Around 14 seconds the organ falls away, the piano repeats the figure with the middle note missing. At 28 seconds a single plucked cello answers from across the room like a friend finishing the phrase. Leave the last chord hanging into natural silence. Tender, restrained, small, audible key mechanics. No voices, percussion, swell or dramatic sting."
+    },
+    {
+      "kind": "music",
+      "name": "score/cue-last-page/b",
+      "title": "The Last Page (take B)",
+      "length_ms": 45000,
+      "model": "music_v2_5",
+      "instrumental": true,
+      "format": "mp3_44100_64",
+      "prompt": "Original 45 second instrumental chamber elegy. A repaired harbour, a ledger kept by a friend. Start immediately with a soft three-note descending motif on a muted electric guitar, warm worn amplifier tone, long spaces. A low bowed viola enters after the first phrase like the hum of a distant ferry and holds still under a small change to a brighter chord. By 28 seconds only the guitar remains, answering its opening with two high harmonics. Let the strings decay to silence. Intimate and dry, ordinary kindness after terrible loss. No vocals, drums, beat, crescendos or trailer effects."
+    }
+  ]
+}

@@ -1290,7 +1290,7 @@ fn test_net_game_command_disconnected() {
 fn test_net_game_command_action() {
     use crate::net::GameCommand;
 
-    let player_id = Uuid::new_v4();
+    let client_id = Uuid::new_v4();
     let action = Action {
         forward: true,
         fire: true,
@@ -1298,16 +1298,16 @@ fn test_net_game_command_action() {
     };
 
     let cmd = GameCommand::Action {
-        player_id,
+        client_id,
         action: action.clone(),
     };
 
     match cmd {
         GameCommand::Action {
-            player_id: pid,
+            client_id: id,
             action: a,
         } => {
-            assert_eq!(pid, player_id);
+            assert_eq!(id, client_id);
             assert!(a.forward);
             assert!(a.fire);
         }
@@ -3118,7 +3118,11 @@ async fn test_net_ws_action_forwarded_for_agent() {
     let (ws, _) = connect_async(format!("ws://{}", addr))
         .await
         .expect("connect");
-    let (mut sink, mut stream) = ws.split();
+    let (mut sink, stream) = ws.split();
+    // Tungstenite answers heartbeats during reads. A ping may arrive between
+    // any two game messages while the test builds the session.
+    let mut stream =
+        stream.filter(|frame| std::future::ready(!matches!(frame, Ok(Message::Ping(_)))));
     sink.send(Message::Text(
         r#"{"type":"hello","role":"human","name":"Shooter"}"#.into(),
     ))
@@ -3138,11 +3142,12 @@ async fn test_net_ws_action_forwarded_for_agent() {
     .unwrap()
     .unwrap();
     let mut session = GameSession::new();
-    let player_id = match &connected {
+    let client_id = match &connected {
         GameCommand::Connected {
-            player_id: Some(pid),
+            id,
+            player_id: Some(_),
             ..
-        } => *pid,
+        } => *id,
         other => panic!("{}", other_debug(other)),
     };
     session.apply_command(connected);
@@ -3173,10 +3178,10 @@ async fn test_net_ws_action_forwarded_for_agent() {
     .unwrap();
     match action_cmd {
         GameCommand::Action {
-            player_id: pid,
+            client_id: id,
             action,
         } => {
-            assert_eq!(pid, player_id);
+            assert_eq!(id, client_id);
             assert!(action.forward);
             assert!(action.fire);
         }

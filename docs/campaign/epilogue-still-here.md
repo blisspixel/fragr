@@ -118,8 +118,7 @@ faces and one prop, each a proposal:
 
 Built 2026-10-24 for development play and judged from inspected Linux stills of
 every beat, for a run that carried every rescue and for the development walk
-that carries none. Nick's play, a fresh-player timing, and the voice, ambience
-and art [owed below](#owed-to-the-next-asset-round) are still to come.
+that carries none. Human timing and the remaining [cast work](#owed-to-the-next-asset-round) are open.
 
 The first-light workshop holds Splice's repaired tram motor on its tagged stand.
 A twenty-four-second recording plays on the Effects bus as you walk through
@@ -138,7 +137,7 @@ rust enamel frames, green chain guards and dark tyres read from the walkway.
 - **Pages.** The arrival page shows Tern watching the lamps along Pier 4 at first light. The
   turn between the two worlds is a page that says years have passed, over a
   cover that waits for the server's later world before it lifts. Both are
-  reader-paced, with captions drawn from the story translations.
+  illustrated and narrated, with translated captions. Each final page waits for input.
 - **The first light.** The refuge court on map 1021: the pier landing and the
   gate from the pier, the clinic awning with cots and Edda's lamp, the level 4
   meal table and its empty chair, a "HAVE YOU SEEN" board, rubble, the stalled
@@ -196,22 +195,22 @@ name what the anomaly is. They stay unused until a deliberate asset decision.
 
 ## Owed to the next asset round
 
-Each line is a brief for a later batch, not a request: no paid call is made or
-reserved here, and each waits on the gate its round already names. Existing
-round entries are in the [October 23 asset round](../plans/asset-round-20261023.md).
+The five pages have illustrations and English narration. The Last Page uses two
+instrumental takes in `score/cue-last-page`. Its score stops before the coda.
+Without audible narration the pages wait for the reader. The repaired chair
+at the meal table stays empty on both visits. Its cup appears years later.
+The [original round](../plans/asset-round-20261023.md) contains the briefs.
 
 | Need | Round entry | Integration slot |
 |---|---|---|
-| Stills for the years-later page and three Last Page pages | H-5b scenes 21 and 22 (brief below) | `image` on each shot of `still_here_later` and `wipe_failure` |
-| Narration for the arrival, years-later and three Last Page pages | New (brief below) | `narration` plus `"timing": "narration"` on each shot |
 | Crowd variety: women, elders and children among free humans, so the Ascender, the Kneeler and Mara do not share the default human's face | H-8, [`c-civilian-ensembles`](../plans/meshy-assets/c-civilian-ensembles.md) | body kinds in `StillHereRefuge._person` |
 | Mara, Orrin and Sorrel in their own bodies | [`c-mara`](../plans/meshy-assets/c-mara.md), [`c-orrin`](../plans/meshy-assets/c-orrin.md), [`c-sorrel`](../plans/meshy-assets/c-sorrel.md), H-11 | `StillHereRefuge._person` |
-| Still Here theme, credits and the wipe-failure cue | E-15 | coda credits |
+| Review the Still Here bed and finish the credits transition | E-15 | coda credits |
 
 ```text
 id:                 still-still-here (five stills: arrival, later, refuge, worlds, ledger)
 tool and stage:     spritegen gen, medium 16:9 with references, after low explorations
-status:             arrival illustrated and ready for Nick's taste review; four stills owed
+status:             five illustrated shots integrated
 FACTION:            free humans and free agents; Inheritance machines only at a distance (refuge)
 PLACE:              Earth, the refuge at the end of Pier 4 by Low Water; years later for one still
 LEVEL / MODE:       epilogue pages and the exhaustion ending; after the wipe
@@ -228,7 +227,7 @@ NEGATIVES ADDED:    green wash, a grave, a cheering crowd, a face or avatar for 
 INTEGRATION SLOT:   the five shot `image` keys named above
 COLLISION:          n/a, story stills
 CEILING:            H-5b's ceiling; preflight receipt in that round's ledger
-NICK GATE:          yes: story stills
+REVIEW:             story stills in context
 ```
 
 ```text
@@ -244,7 +243,7 @@ CANON LINES:        - "Between levels, a short audio cutscene frames the story" 
 MEASURE:            the sound-pass ladder; peak at or below -1 dBTP
 INTEGRATION SLOT:   res://assets/story/voice/{locale}/<scene>/<shot>.mp3 on the Voice bus
 CEILING:            the round's ElevenLabs ceiling; dry-run receipt first
-NICK GATE:          emotional-peak narration
+REVIEW:             emotional-peak narration in context
 ```
 
 ```text

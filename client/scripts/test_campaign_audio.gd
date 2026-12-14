@@ -24,20 +24,33 @@ func _run() -> void:
 	root.size = Vector2i(1600, 900)
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIRECTORY + "audiogen-manifest.json"))
 	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/campaign-transitions-20260930.json"))
-	_check(manifest["entries"].size() == 18 and spec["items"].size() == 7, "twelve narrations, four ambiences and two grenade effects are committed")
+	_check(manifest["entries"].size() == 52 and spec["items"].size() == 7, "forty-six narrations, four ambiences and two grenade effects are committed")
 	var requests: Dictionary[String, Dictionary] = {}
 	var m05_spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/m05-transitions-20260930.json"))
 	spec["items"].append_array(m05_spec["items"])
 	var m06_spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/m06-port-20261001.json"))
 	spec["items"].append_array(m06_spec["items"])
+	var narration: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://../tools/audiogen/specs/story-narration.json"))
+	_check(narration["items"].size() == 34, "all new campaign recordings have matching requests")
+	spec["items"].append_array(narration["items"])
 	for item: Dictionary in spec["items"]:
 		requests[item["name"]] = item
 	_check_key_images()
-	for scene_id: String in SCENES:
+	var scenes: Array[String] = SCENES.duplicate()
+	for request: Dictionary in narration["items"]:
+		var id: String = str(request["name"]).get_slice("/", 2)
+		if id not in scenes:
+			scenes.append(id)
+	var recorded: Dictionary[String, bool] = {}
+	for scene_id: String in scenes:
 		var scene: Dictionary = StoryScene.load_scene(scene_id)
-		_check(scene["shots"].size() == (1 if scene_id in ["m05_arrival", "l06_l07"] else 2), "bounded scene structure retained: " + scene_id)
+		if scene_id in SCENES:
+			_check(scene["shots"].size() == (1 if scene_id in ["m05_arrival", "l06_l07"] else 2), "bounded scene structure retained: " + scene_id)
 		for shot: Dictionary in scene["shots"]:
 			var name: String = "voice/en/%s/%s" % [scene_id, str(shot["id"]).to_lower()]
+			if scene_id not in SCENES and not requests.has(name):
+				continue
+			recorded[name] = true
 			var receipt: Dictionary = manifest["entries"][name]
 			var request: Dictionary = requests[name]
 			var caption: String = TranslationServer.translate(shot["caption_key"])
@@ -50,6 +63,7 @@ func _run() -> void:
 			_check(stream != null and not stream.loop and stream.get_length() > 1.0 and stream.get_length() < 30.0, "narration decodes with finite positive bounded duration")
 			_check(FileAccess.get_file_as_bytes(path).size() == int(receipt["bytes"]), "committed narration bytes match generation receipt")
 			_measure(stream, name)
+	_check(recorded.size() == 46, "each submitted narration has a distinct playback slot")
 	var ambience_path: String = DIRECTORY + "ambience/low_water_runoff.wav"
 	var ambience: AudioStreamWAV = load(ambience_path) as AudioStreamWAV
 	var bed: Dictionary = manifest["entries"]["ambience/low_water_runoff"]

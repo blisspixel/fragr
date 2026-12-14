@@ -1,0 +1,86 @@
+{
+  "excluded_classes": [
+    "cyan"
+  ],
+  "faction": "free",
+  "faction_colour": {
+    "area_shares": {
+      "bone": 0.0,
+      "cyan": 0.0,
+      "dark": 0.0,
+      "green": 0.342,
+      "magenta": 0.0,
+      "pale": 0.0,
+      "red": 0.0,
+      "steel": 0.017,
+      "warm": 0.64
+    },
+    "problems": [],
+    "verdict": "faction colour ok"
+  },
+  "fit": {
+    "basis": "intended 0.9 on longest m",
+    "fill_ratio_xyz": [],
+    "fitted_m": [
+      0.435313761234283,
+      0.899999976158142,
+      0.482146143913269
+    ],
+    "scale": 0.9,
+    "slot_or_intended_m": [],
+    "worst_log_mismatch": 0.0,
+    "yaw_degrees": 0.0
+  },
+  "id": "empty-chair",
+  "metres_per_source_unit": 0.9,
+  "normal_map_px": 128,
+  "orm_maps": false,
+  "paint_locked_px": 64,
+  "paint_presented_px": 1024,
+  "paint_source_px": [
+    2048,
+    2048
+  ],
+  "palette": "docs/palette.json x shades [0.7, 1.0, 1.2] + shipped M05 rust/green/ochre",
+  "prepared_bounds_m": [
+    0.435313761234283,
+    0.899999976158142,
+    0.482146143913269
+  ],
+  "prepared_sha256": "ea35451830060ccb28945916e323053858f764c68baf4e87c1567fd27c60cbdb",
+  "provenance": {
+    "format": "glb",
+    "job": "refuge-empty-chair-20261213",
+    "model": "meshy-t2",
+    "reference": "tools/spritegen/specs/refuge-chair.json",
+    "prompt": "Isolated 3D game prop concept, clean three quarter view from just above seat height, hand-painted blocky retro game textures with broad chunky brush marks, One sturdy modest handmade wooden kitchen chair, squat square seat of worn honey-brown oak boards, four thick straight square legs, two wide horizontal back slats, faded muted teal paint on the two tall back posts rubbed through at the edges, a repair of three tight wraps of ochre cord around one rear post just below seat. An ordinary working harbour family's treasured chair repaired by hand. Plain and empty, no cushion, no arms, no decoration, Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+    "reference_sha256": "95299fdb95aba005c8269a4388259b4fe5c79e0397a1c2c63cc4a667c5d72b22",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_format": "png",
+    "reference_request": "01a271d8-f852-7119-b217-599ef618a35c"
+  },
+  "raw_bounds_units": [
+    0.483681976795197,
+    1.0,
+    0.535717964172363
+  ],
+  "raw_file": "refuge-empty-chair-20261213-0.glb",
+  "raw_sha256": "df0e664ea96476d4eae4e9941a4ca3a54a8b6b8e5a8330064d32b8ffa739a34f",
+  "runtime_selected": true,
+  "schema": 1,
+  "surface_area_m2": 1.56188994690228,
+  "texels_per_metre": 46.081187360147,
+  "texture_filter": "nearest",
+  "topology": {
+    "boundary_edges": 0,
+    "boundary_loops": 0,
+    "degenerate_triangles": 0,
+    "largest_loops_edges": [],
+    "nonmanifold_edges": 0,
+    "watertight": true,
+    "welded_vertices": 980
+  },
+  "triangles": 1904,
+  "uv_coverage": 0.809725475843969,
+  "vertices": 1417
+}

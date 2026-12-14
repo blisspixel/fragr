@@ -28,7 +28,7 @@
 			"caption_key": "STORY_L01_L02_WARD",
 			"image": "res://assets/story/stills/l01_l02/key.png",
 			"motion": {"kind": "zoom_in", "amount": 0.08},
-			"timing": "reader"
+			"narration": "res://assets/story/voice/{locale}/l01_l02/ward.mp3", "timing": "narration", "hold": 1.0
 		}
 	]
 }

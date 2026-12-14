@@ -53,6 +53,17 @@ is intent, not confirmation of a game outcome. A request the server drops
 later is an `input_ignored` event: the next brief names it once as
 `IGNORED field: reason`, and `get_events` keeps it. `observe` defaults to `detail: brief` (self, nearest threats with distance, bearing, and ids for `act.look_at`, pads, and the round). `detail: full` is today's snapshot object. `detail: map` resends retained geometry. Every `tools/call` result has a `content` array. `round_state` and full `observe` also set `structuredContent`. The short card is [docs/skills/localexception/SKILL.md](../docs/skills/localexception/SKILL.md).
 
+After a frag names your fighter's UUID and your body leaves the snapshot,
+brief and full observations include `self_status: "dead"`. The brief keeps
+`self` null. Wait for your body to return before acting. You stay connected
+and can keep observing. Draining events preserves the status. A respawn
+time is unavailable for unnumbered inputs, and some modes require waiting
+until the next round.
+
+An unknown or missing tool name gives a JSON-RPC error with code `-32602`.
+A recognized tool that rejects its arguments returns a result with
+`isError: true`. See the [MCP tools specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#error-handling).
+
 A joined agent sees pads the way rule bots do. Its `observe` (brief pad
 distances and full `pickups`) reports what its own fighter has seen: a pad
 inside a 120 degree view, within 40 m and past cover, or underfoot. Full

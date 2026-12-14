@@ -95,7 +95,7 @@ fn probe_planner_stalls_on_directive_17() {
             if snapshot.round_state.as_deref() != Some("Active") {
                 continue;
             }
-            for (id, policy) in &fighters {
+            for (n, (id, policy)) in fighters.iter().enumerate() {
                 let Some(me) = snapshot.players.iter().find(|p| p.id == *id) else {
                     last.remove(id);
                     continue;
@@ -207,7 +207,7 @@ fn probe_planner_stalls_on_directive_17() {
                     );
                 }
                 session.apply_command(GameCommand::Action {
-                    player_id: *id,
+                    client_id: Uuid::from_u128(2000 + n as u128),
                     action,
                 });
             }

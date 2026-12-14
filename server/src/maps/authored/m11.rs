@@ -223,12 +223,12 @@ impl Definition {
                 "M11 spine patrol requires a bounded northbound file and cadence",
             ));
         }
-        for index in 0..3 {
+        for (index, enemy) in definitions[0].enemies.iter().enumerate() {
             let mut from = patrol.from;
             let mut to = patrol.to;
             from[2] -= index as f32 * patrol.spacing;
             to[2] -= index as f32 * patrol.spacing;
-            if definitions[0].enemies[index].feet != from
+            if enemy.feet != from
                 || !reachable(from)
                 || !reachable(to)
                 || !navigation.walkable(from, to)

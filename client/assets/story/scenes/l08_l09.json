@@ -4,6 +4,6 @@
   "title_key": "STORY_M08_DEPARTURE_TITLE",
   "skip_key": "STORY_SKIP_SCENE",
   "shots": [
-    {"id": "FREIGHT", "caption_key": "STORY_L08_L09_FREIGHT", "timing": "reader", "hold": 1.0}
+    {"id": "FREIGHT", "caption_key": "STORY_L08_L09_FREIGHT", "narration": "res://assets/story/voice/{locale}/l08_l09/freight.mp3", "timing": "narration", "hold": 1.0}
   ]
 }

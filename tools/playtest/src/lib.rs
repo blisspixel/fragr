@@ -312,6 +312,18 @@ pub struct Quantiles {
     pub mean: f64,
 }
 
+/// Inverse empirical CDF on sorted samples. Callers report the sample
+/// count separately so the empty sentinel cannot imply a measured zero.
+fn nearest_rank(sorted: &[f64], percent: usize) -> f64 {
+    assert!((1..=100).contains(&percent));
+    if sorted.is_empty() {
+        return 0.0;
+    }
+    let n = sorted.len();
+    let rank = (n / 100) * percent + ((n % 100) * percent).div_ceil(100);
+    sorted[rank - 1]
+}
+
 impl Quantiles {
     /// From values in any order. Empty gives zeros and a count of zero, which
     /// is how a reader knows there is nothing to read.
@@ -321,15 +333,11 @@ impl Quantiles {
             return Quantiles::default();
         }
         sorted.sort_by(|a, b| a.total_cmp(b));
-        let pick = |q: f64| -> f64 {
-            let idx = ((sorted.len() as f64 - 1.0) * q).round() as usize;
-            sorted[idx.min(sorted.len() - 1)]
-        };
         Quantiles {
             count: sorted.len() as u64,
             min: sorted[0],
-            p50: pick(0.5),
-            p90: pick(0.9),
+            p50: nearest_rank(&sorted, 50),
+            p90: nearest_rank(&sorted, 90),
             max: sorted[sorted.len() - 1],
             mean: sorted.iter().sum::<f64>() / sorted.len() as f64,
         }
@@ -4337,6 +4345,17 @@ mod combat_tests {
                 ..
             }
         ));
+    }
+
+    #[test]
+    fn nearest_rank_preserves_small_sample_tails_and_exact_boundaries() {
+        assert_eq!(nearest_rank(&[], 99), 0.0);
+        assert_eq!(nearest_rank(&[1.0, 2.0], 50), 1.0);
+        let samples: Vec<_> = (1..=1200).map(f64::from).collect();
+        assert_eq!(nearest_rank(&samples[..60], 99), 60.0);
+        assert_eq!(nearest_rank(&samples[..100], 99), 99.0);
+        assert_eq!(nearest_rank(&samples, 99), 1188.0);
+        assert_eq!(nearest_rank(&samples, 100), 1200.0);
     }
 
     #[test]

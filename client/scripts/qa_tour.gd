@@ -3965,19 +3965,23 @@ func _write_manifest(tour: Dictionary) -> void:
 ## One sheet, every state, in tour order, so a pass over the whole game is one
 ## look rather than a folder opened a file at a time.
 func _write_contact_sheet() -> void:
-	if _results.is_empty():
-		return
+	if not _results.is_empty() and write_contact_sheet(_out_dir, _results) != OK:
+		push_error("qa_tour: could not write the contact sheet")
+
+static func write_contact_sheet(directory: String, results: Array) -> Error:
+	if results.is_empty():
+		return ERR_INVALID_DATA
 	var thumbs: Array[Image] = []
-	for row in _results:
-		var img: Image = Image.load_from_file(_out_dir.path_join(row["file"]))
+	for row: Dictionary in results:
+		var img: Image = Image.load_from_file(directory.path_join(row["file"]))
 		if img == null:
-			continue
+			return ERR_FILE_UNRECOGNIZED
 		var height: int = int(round(float(THUMB_WIDTH) * float(img.get_height()) / float(img.get_width())))
 		img.resize(THUMB_WIDTH, height, Image.INTERPOLATE_BILINEAR)
 		img.convert(Image.FORMAT_RGBA8)
 		thumbs.append(img)
 	if thumbs.is_empty():
-		return
+		return ERR_INVALID_DATA
 	var thumb_height: int = thumbs[0].get_height()
 	var columns: int = mini(CONTACT_COLUMNS, thumbs.size())
 	var rows: int = int(ceil(float(thumbs.size()) / float(columns)))
@@ -3991,9 +3995,7 @@ func _write_contact_sheet() -> void:
 			Rect2i(Vector2i.ZERO, thumbs[i].get_size()),
 			Vector2i(col * THUMB_WIDTH, row_index * thumb_height)
 		)
-	var err: Error = sheet.save_png(_out_dir.path_join("contact.png"))
-	if err != OK:
-		push_error("qa_tour: contact sheet failed (%s)" % str(err))
+	return sheet.save_png(directory.path_join("contact.png"))
 
 func _m05_local_body() -> Dictionary:
 	var manager: Node = _game_manager()

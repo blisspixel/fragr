@@ -346,7 +346,9 @@ static func measure(with_body: Image, without: Image, region: Rect2i = Rect2i(),
 	var count: int = 0
 	var body_sum: float = 0.0
 	var plain_sum: float = 0.0
-	var scan: Rect2i = region if region.has_area() else Rect2i(0, 0, width, height)
+	var paired: bool = no_rim != null and no_rim.get_size() == with_body.get_size()
+	var bounds: Rect2i = Rect2i(0, 0, width, height)
+	var scan: Rect2i = region.intersection(bounds) if region.has_area() else bounds
 	for y: int in range(scan.position.y, scan.end.y):
 		for x: int in range(scan.position.x, scan.end.x):
 			var a: Color = with_body.get_pixel(x, y)
@@ -355,7 +357,7 @@ static func measure(with_body: Image, without: Image, region: Rect2i = Rect2i(),
 				mask[y * width + x] = 1
 				count += 1
 				body_sum += luminance(a)
-				if no_rim != null:
+				if paired:
 					plain_sum += luminance(no_rim.get_pixel(x, y))
 				low = Vector2i(mini(low.x, x), mini(low.y, y))
 				high = Vector2i(maxi(high.x, x), maxi(high.y, y))
@@ -363,7 +365,7 @@ static func measure(with_body: Image, without: Image, region: Rect2i = Rect2i(),
 		return {}
 	var box: Rect2i = Rect2i(low, high - low + Vector2i.ONE)
 	var ring: int = maxi(RING_MIN, int(roundf(float(box.size.y) * RING_SHARE)))
-	var area: Rect2i = box.grow(ring).intersection(Rect2i(0, 0, width, height))
+	var area: Rect2i = box.grow(ring).intersection(bounds)
 	var ring_sum: float = 0.0
 	var ring_count: int = 0
 	for y: int in range(area.position.y, area.end.y):
@@ -385,10 +387,11 @@ static func measure(with_body: Image, without: Image, region: Rect2i = Rect2i(),
 		return {}
 	var body: float = body_sum / float(count)
 	var background: float = ring_sum / float(ring_count)
+	# _write_scan counts passes from these ratios. Rounding can promote a near miss.
 	var row: Dictionary = {"pixels": count, "box": box, "body_luminance": snappedf(body, 0.0001),
-		"background_luminance": snappedf(background, 0.0001), "ratio": snappedf(ratio(body, background), 0.01)}
-	if no_rim != null and no_rim.get_size() == with_body.get_size():
-		row["ratio_no_rim"] = snappedf(ratio(plain_sum / float(count), background), 0.01)
+		"background_luminance": snappedf(background, 0.0001), "ratio": ratio(body, background)}
+	if paired:
+		row["ratio_no_rim"] = ratio(plain_sum / float(count), background)
 	return row
 
 

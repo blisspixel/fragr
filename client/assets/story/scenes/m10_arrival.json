@@ -2,13 +2,13 @@
   "format": 1,
   "shots": [
     {
-      "timing": "reader",
+      "narration": "res://assets/story/voice/{locale}/m10_arrival/ship.mp3", "timing": "narration",
       "caption_key": "STORY_M10_ARRIVAL_SHIP",
       "id": "SHIP",
       "hold": 1.0
     },
     {
-      "timing": "reader",
+      "narration": "res://assets/story/voice/{locale}/m10_arrival/boarders.mp3", "timing": "narration",
       "caption_key": "STORY_M10_ARRIVAL_BOARDERS",
       "id": "BOARDERS",
       "hold": 1.0

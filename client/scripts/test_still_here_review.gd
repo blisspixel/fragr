@@ -41,6 +41,7 @@ func _check(value: bool, message: String) -> void:
 		push_error("test_still_here_review: " + message)
 
 func _tests() -> void:
+	_summary_test()
 	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://qa/still-here-review.json"))
 	_check(manifest is Dictionary and valid_states(manifest.get("states")), "the current review manifest remains valid")
 	_check(not valid_states([{"name":"unknown_caption", "caption":"UNKNOWN"}]), "a capture cannot request a line outside the refuge")
@@ -96,3 +97,20 @@ func _tests() -> void:
 	if failures == 0:
 		print("test_still_here_review: PASS prerequisite, arrival, capture and cleanup failures")
 	quit(1 if failures > 0 else 0)
+
+func _summary_test() -> void:
+	_out_dir = ProjectSettings.globalize_path("user://still-review-%d" % OS.get_process_id())
+	_check(DirAccess.make_dir_recursive_absolute(_out_dir) == OK, "temporary review directory")
+	_check(_write_summary([]) != OK, "an empty review never produces a successful summary")
+	var sample: Image = Image.create(16, 9, false, Image.FORMAT_RGB8)
+	sample.fill(Color.GREEN)
+	_check(sample.save_png(_out_dir.path_join("court.png")) == OK, "sample review capture")
+	_check(_write_summary([{"name": "court"}]) == OK, "completed review writes the tour artifacts")
+	var sheet: Image = Image.load_from_file(_out_dir.path_join("contact.png"))
+	_check(sheet != null and sheet.get_pixel(0, 0) == Color.GREEN, "contact sheet contains the captured image")
+	var receipt: Variant = JSON.parse_string(FileAccess.get_file_as_string(_out_dir.path_join("manifest.json")))
+	_check(receipt is Dictionary and receipt.get("states") == [{"name": "court", "file": "court.png"}]
+		and receipt.get("renderer") == RenderingServer.get_current_rendering_method(), "review reports the actual renderer and files")
+	for filename: String in ["court.png", "contact.png", "manifest.json"]:
+		DirAccess.remove_absolute(_out_dir.path_join(filename))
+	DirAccess.remove_absolute(_out_dir)

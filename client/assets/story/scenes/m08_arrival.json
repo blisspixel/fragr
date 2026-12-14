@@ -4,7 +4,7 @@
   "title_key": "MISSION_M08_TITLE",
   "skip_key": "STORY_SKIP_SCENE",
   "shots": [
-    {"id": "DEPOT", "caption_key": "STORY_M08_ARRIVAL_DEPOT", "timing": "reader", "hold": 1.0},
-    {"id": "ORDERS", "caption_key": "STORY_M08_ARRIVAL_ORDERS", "timing": "reader", "hold": 1.0}
+    {"id": "DEPOT", "caption_key": "STORY_M08_ARRIVAL_DEPOT", "narration": "res://assets/story/voice/{locale}/m08_arrival/depot.mp3", "timing": "narration", "hold": 1.0},
+    {"id": "ORDERS", "caption_key": "STORY_M08_ARRIVAL_ORDERS", "narration": "res://assets/story/voice/{locale}/m08_arrival/orders.mp3", "timing": "narration", "hold": 1.0}
   ]
 }

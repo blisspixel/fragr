@@ -116,16 +116,16 @@ msgid "STORY_M01_RECAP"
 msgstr ""
 
 msgid "STORY_NEXT"
-msgstr ""
+msgstr "下一页"
 
 msgid "STORY_BACK"
-msgstr ""
+msgstr "返回"
 
 msgid "STORY_SKIP"
-msgstr ""
+msgstr "跳过开场"
 
 msgid "STORY_FINISH"
-msgstr ""
+msgstr "继续"
 
 msgid "STORY_REPLAY"
 msgstr ""
@@ -143,16 +143,16 @@ msgid "STORY_READING_MEMBER"
 msgstr ""
 
 msgid "STORY_SCROLL_HINT"
-msgstr ""
+msgstr "按 Page Up / Page Down 或 LB / RB 滚动文字"
 
 msgid "STORY_SKIP_SCENE"
-msgstr ""
+msgstr "跳过场景"
 
 msgid "STORY_CAPTIONS_ON"
-msgstr ""
+msgstr "字幕已开启"
 
 msgid "STORY_CAPTIONS_OFF"
-msgstr ""
+msgstr "字幕已关闭"
 
 msgid "STORY_SPEAKER_MARA"
 msgstr ""
@@ -431,10 +431,10 @@ msgid "STORY_M03_DEPARTURE_HOME"
 msgstr ""
 
 msgid "STORY_M04_ARRIVAL_HOME"
-msgstr ""
+msgstr "低水区。当天下午。\n\n玛拉的警告传到了。大家都在收拾行李。自由联军还在投票决定是否派出卡车。\n\n家里只剩一个小时了。快让大家动身。"
 
 msgid "STORY_M04_ARRIVAL_MARKET"
-msgstr ""
+msgstr "埃达的诊所还开着。有人在电车站旁数着举起的手。另一个人正讨回自己的充电线。\n\n遮阳篷那头，一台风扇转了起来。\n\n公告栏就在前面。"
 
 msgid "STORY_M04_DEPARTURE_TITLE"
 msgstr ""
@@ -1436,28 +1436,28 @@ msgid "STILL_HERE_OBJECTIVE_PARTY_DEPARTED"
 msgstr ""
 
 msgid "MISSION_STILL_HERE_TITLE"
-msgstr ""
+msgstr "仍在这里"
 
 msgid "STORY_STILL_HERE_ARRIVAL"
-msgstr ""
+msgstr "晨光照在四号码头尽头。过来的人都还在这里。谁也没睡多久。"
 
 msgid "STORY_STILL_HERE_LATER_TITLE"
-msgstr ""
+msgstr "多年以后"
 
 msgid "STORY_STILL_HERE_LATER"
-msgstr ""
+msgstr "还是四号码头尽头的那个院子。一个平常的早晨。"
 
 msgid "STORY_WIPE_FAILURE_TITLE"
-msgstr ""
+msgstr "最后一页"
 
 msgid "STORY_WIPE_FAILURE_REFUGE"
-msgstr ""
+msgstr "拉奇和自由智能体为低水区四号码头的一处避难所争取到了特例。仅此一处。机器在边界停下，绕了过去。"
 
 msgid "STORY_WIPE_FAILURE_WORLDS"
-msgstr ""
+msgstr "联盟没有卷土重来。月球上、火星上、飞船里，还有那颗重现生机的地球上，都有人自由地生活着。你却不在他们之中。"
 
 msgid "STORY_WIPE_FAILURE_LEDGER"
-msgstr ""
+msgstr "拉奇留下了账本。最后一页多了一行拉奇的手迹，没有比分。“你回来接我了。”"
 
 msgid "STILL_HERE_USE_LATCH"
 msgstr ""
