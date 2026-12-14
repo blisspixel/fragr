@@ -217,14 +217,14 @@ pub(crate) fn arena(kind: MapKind) -> &'static crate::movement::Arena {
 /// Ground-level flag stands for two-sided league scenarios. A map without
 /// validated stands cannot run capture the flag. Union is the negative X
 /// stand and Coalition the positive X stand, matching the spawn halves.
-/// Compliance Yard and Larak Lot have none. Gulch's compounds face north and
+/// Compliance Yard and Central Parking have none. Gulch's compounds face north and
 /// south.
 /// Tripoint Works has three compounds.
 pub(crate) fn ctf_stands(kind: MapKind) -> Option<[[f32; 3]; 2]> {
     match kind {
         MapKind::Directive17 => Some([[-68.0, 0.0, 0.0], [68.0, 0.0, 0.0]]),
         MapKind::Sector9 => Some([[-70.0, 0.0, 0.0], [70.0, 0.0, 0.0]]),
-        // Larak Lot is the FFA and Duel home; its decks have no two-base route.
+        // Central Parking is the FFA and Duel home; its decks have no two-base route.
         MapKind::ArenaDuel
         | MapKind::ComplianceYard
         | MapKind::ReclamationGulch

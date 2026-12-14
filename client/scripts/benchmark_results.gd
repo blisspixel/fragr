@@ -245,10 +245,10 @@ func _summary(body: VBoxContainer) -> void:
 	var size_text: String = "%d x %d" % [int(first["output_size"][0]), int(first["output_size"][1])]
 	# One line each at 1080p, so the cards, the whole timeline and the actions
 	# share one screen there; smaller windows scroll the body, never the actions.
-	var scope: String = "One recorded Larak Lot fight per preset. %d s scored after %d s warm-up. %s." % [
+	var scope: String = "One recorded Central Parking fight per preset. %d s scored after %d s warm-up. %s." % [
 		int(report.get("score_seconds", BenchmarkRun.SCORE_SECONDS)), int(report.get("warmup_seconds", BenchmarkRun.PRIME_SECONDS)), size_text]
 	if report.get("auto_tune") is Dictionary:
-		scope = "One recorded Larak Lot fight, replayed for each candidate with the local server running. %d s scored each after shaders settle. %s." % [int(AutoTune.SCORE_SECONDS), size_text]
+		scope = "One recorded Central Parking fight, replayed for each candidate with the local server running. %d s scored each after shaders settle. %s." % [int(AutoTune.SCORE_SECONDS), size_text]
 	_label(body, scope, MenuTheme.BODY, MenuTheme.BONE).name = "Scope"
 	var cards: HFlowContainer = HFlowContainer.new()
 	cards.name = "Presets"
@@ -510,7 +510,7 @@ func summary_text() -> String:
 	if report.get("auto_tune") is Dictionary:
 		for line: Variant in (report["auto_tune"] as Dictionary).get("lines", []):
 			lines.append(str(line))
-	lines.append("Larak Lot, ten bots, recorded fight, %d s scored per preset after %d s warm-up" % [int(report.get("score_seconds", 0)), int(report.get("warmup_seconds", 0))])
+	lines.append("Central Parking, ten bots, recorded fight, %d s scored per preset after %d s warm-up" % [int(report.get("score_seconds", 0)), int(report.get("warmup_seconds", 0))])
 	var first: Dictionary = report["runs"][0]
 	lines.append("%s, %s, %s, %d x %d, engine %s %s" % [report.get("adapter", ""), RenderQuality.renderer_name(str(report.get("renderer", ""))), report.get("os", ""),
 		int(first["output_size"][0]), int(first["output_size"][1]), report.get("engine", ""), report.get("build", "")])

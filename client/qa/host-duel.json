@@ -5,6 +5,6 @@
   "states": [
     {"name": "host_duel", "scene": "res://scenes/boot_menu.tscn", "at_seconds": 1.5, "camera": "none",
      "menu_page": "host", "host_mode": "duel",
-     "note": "Duel on Larak Lot, at most two bots, and the hint naming the rematch."}
+     "note": "Duel on Central Parking, at most two bots, and the hint naming the rematch."}
   ]
 }

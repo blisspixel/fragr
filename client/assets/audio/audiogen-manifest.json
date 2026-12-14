@@ -796,41 +796,41 @@
     "host/larak_lot_special_0": {
       "kind": "tts",
       "file": "host/larak_lot_special_0.mp3",
-      "prompt": "[deadpan] The Larak Lot special.",
+      "prompt": "[deadpan] They heard that upstairs.",
       "model": "eleven_v4",
-      "format": "pcm_44100",
-      "title": "Host call larak_lot_special_0 (tools/audiogen/specs/host-calls-callum-20261027.json take b; mono 44.1 kHz, DC removed, 70 Hz high-pass, trimmed to 1.8461 s from 0.1197 s, 80 ms fade, +4.59 dB to K50 -12 into a -3 dBFS peak limiter, measured K50 -12.45, -3.7 dBTP, MP3 128 kbps)",
+      "format": "mp3_44100_128",
+      "title": "Central Parking host call 0 (mono 44.1 kHz, 70 Hz high-pass, -20 LUFS target, -3.5 dBTP ceiling, MP3 128 kbps)",
       "voice": "N2lVS1w4EtoT3dr4eOWO",
       "looping": false,
       "channels": 1,
-      "bytes": 30530,
-      "generated_unix": 1793121496
+      "bytes": 36824,
+      "generated_unix": 1797275291
     },
     "host/larak_lot_special_1": {
       "kind": "tts",
       "file": "host/larak_lot_special_1.mp3",
-      "prompt": "[deadpan] There it is. The Larak Lot special.",
+      "prompt": "[dryly] There go the car alarms.",
       "model": "eleven_v4",
-      "format": "pcm_44100",
-      "title": "Host call larak_lot_special_1 (tools/audiogen/specs/host-calls-callum-20261027.json take b; mono 44.1 kHz, DC removed, 70 Hz high-pass, trimmed to 3.218 s from 0.0847 s, 80 ms fade, +3.39 dB to K50 -12 into a -3 dBFS peak limiter, measured K50 -12.51, -3.4 dBTP, MP3 128 kbps)",
+      "format": "mp3_44100_128",
+      "title": "Central Parking host call 1 (mono 44.1 kHz, 70 Hz high-pass, -20 LUFS target, -3.5 dBTP ceiling, MP3 128 kbps)",
       "voice": "N2lVS1w4EtoT3dr4eOWO",
       "looping": false,
       "channels": 1,
-      "bytes": 52681,
-      "generated_unix": 1793121499
+      "bytes": 33062,
+      "generated_unix": 1797275292
     },
     "host/larak_lot_special_2": {
       "kind": "tts",
       "file": "host/larak_lot_special_2.mp3",
-      "prompt": "[deadpan] Very loud. The Larak Lot special, all five levels.",
+      "prompt": "[deadpan] All five levels heard that.",
       "model": "eleven_v4",
-      "format": "pcm_44100",
-      "title": "Host call larak_lot_special_2 (tools/audiogen/specs/host-calls-callum-20261027.json take a; mono 44.1 kHz, DC removed, 70 Hz high-pass, trimmed to 4.6049 s from 0.0897 s, 80 ms fade, +2.84 dB to K50 -12 into a -3 dBFS peak limiter, measured K50 -12.5, -3.2 dBTP, MP3 128 kbps)",
+      "format": "mp3_44100_128",
+      "title": "Central Parking host call 2 (mono 44.1 kHz, 70 Hz high-pass, -20 LUFS target, -3.5 dBTP ceiling, MP3 128 kbps)",
       "voice": "N2lVS1w4EtoT3dr4eOWO",
       "looping": false,
       "channels": 1,
-      "bytes": 74833,
-      "generated_unix": 1793121502
+      "bytes": 40586,
+      "generated_unix": 1797275293
     },
     "host/last_standing_0": {
       "kind": "tts",

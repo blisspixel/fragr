@@ -136,7 +136,7 @@ func _net_client() -> void:
 	# A map starts a new world: the held one is forgotten.
 	client._handle_message(JSON.stringify(fought.get("base", {}), "", true, true))
 	var map: FileAccess = FileAccess.open("res://golden/larak_lot_map_info.json", FileAccess.READ)
-	_check(map != null, "the Larak Lot map golden loads")
+	_check(map != null, "the Central Parking map golden loads")
 	if map != null:
 		client._handle_message(map.get_as_text())
 	_check(errors.is_empty(), "the map is accepted: %s" % [errors])

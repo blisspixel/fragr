@@ -7,7 +7,7 @@ const PLASTER_DETAIL: Texture2D = preload("res://assets/environment/low_water/pl
 const STEEL_DETAIL: Texture2D = preload("res://assets/environment/low_water/steel_repairs.png")
 static var _moon_textures: Dictionary[String, Texture2D] = {}
 
-## Larak Lot's surface classes: one 64 px tile each at 16 texels per metre
+## Central Parking's surface classes: one 64 px tile each at 16 texels per metre
 ## (tools/larak_surfaces_20261025.json). A class names its top tile and its
 ## side tile; the shader reads them as the whole albedo and adds only light.
 const LARAK: String = "res://assets/environment/larak/"
@@ -30,7 +30,7 @@ const LARAK_CLASSES: Dictionary[String, Array] = {
 }
 static var _larak_classes: Dictionary[String, ShaderMaterial] = {}
 
-## The shared material for one Larak Lot surface class, or null when its tiles
+## The shared material for one Central Parking surface class, or null when its tiles
 ## are missing from the build.
 static func larak_class(id: String) -> ShaderMaterial:
 	if _larak_classes.has(id):

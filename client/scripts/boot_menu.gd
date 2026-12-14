@@ -64,7 +64,7 @@ var _host_map: OptionButton
 var _host_rotate: CheckButton
 var _host_rotation: HFlowContainer
 var _host_rotation_maps: Dictionary[int, CheckButton] = {}
-const ROSTER_NAMES: Array[String] = ["Larak Lot", "Compliance Yard", "Directive 17", "Sector 9", "Reclamation Gulch", "Tripoint Works", "Holdfast Atoll", "Low Water"]
+const ROSTER_NAMES: Array[String] = ["Central Parking", "Compliance Yard", "Directive 17", "Sector 9", "Reclamation Gulch", "Tripoint Works", "Holdfast Atoll", "Low Water"]
 var _host_bots: SpinBox
 var _host_bot_policy: OptionButton
 var _host_bot_skill: OptionButton
@@ -1612,18 +1612,18 @@ func _fill_host_maps() -> void:
 		_host_map.add_item("Holdfast Atoll", 7)
 		return
 	if _host_mode.selected == 5:
-		# A duel is fought on Larak Lot, the Duel home.
-		_host_map.add_item("Larak Lot", 1)
+		# A duel is fought on Central Parking, the Duel home.
+		_host_map.add_item("Central Parking", 1)
 		return
 	if _host_mode.selected == 4:
-		# Larak Lot is the FFA and Duel home; it has no flag stands.
+		# Central Parking is the FFA and Duel home; it has no flag stands.
 		_host_map.add_item("Directive 17", 3)
 		_host_map.add_item("Sector 9", 4)
 		var ctf_maps: Array[int] = [3, 4]
 		var sel_idx: int = ctf_maps.find(_host_settings["map_id"])
 		_host_map.select(sel_idx if sel_idx >= 0 else 0)
 		return
-	var names: Array[String] = ["Larak Lot", "Compliance Yard", "Directive 17", "Sector 9", "Reclamation Gulch", "Tripoint Works"]
+	var names: Array[String] = ["Central Parking", "Compliance Yard", "Directive 17", "Sector 9", "Reclamation Gulch", "Tripoint Works"]
 	for index: int in names.size():
 		_host_map.add_item(names[index], index + 1)
 	var selected: int = int(_host_settings["map_id"]) - 1

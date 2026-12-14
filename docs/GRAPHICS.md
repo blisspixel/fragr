@@ -10,7 +10,7 @@ hardware matrix) is in [BENCHMARK.md](BENCHMARK.md#tiers-and-auto-settings).
 The first time the game opens a window, a card says **Tuning graphics for this
 computer**, about 90 seconds, with **Start now** and **Skip**. It starts by
 itself after eight seconds. It plays a short local fight with ten bots on
-Larak Lot, tries a few settings while that fight replays, and keeps the best
+Central Parking, tries a few settings while that fight replays, and keeps the best
 look that still holds your target frame rate in the slowest moments. Then it
 shows one card that says what it chose and why. On a controller, use the
 D-pad to choose **Start now** or **Skip**. Back skips the prompt or cancels a

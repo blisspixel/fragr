@@ -1,4 +1,4 @@
-//! The Larak Lot design gates, measured with the server's own collision, line
+//! The Central Parking design gates, measured with the server's own collision, line
 //! of sight and movement step rather than a second model.
 //!
 //! Route times come from a layered Dijkstra over one-metre cells with
@@ -787,7 +787,7 @@ fn larak_measured_table() {
     println!("LARAK sign visible from {:.0}%", share(&sign) * 100.0);
 }
 
-/// The client's Larak Lot harness (`client/scripts/test_larak_surfaces.gd`)
+/// The client's Central Parking harness (`client/scripts/test_larak_surfaces.gd`)
 /// holds every visible body the presenter draws to a server solid, using this
 /// map's MapInfo from `client/golden/larak_lot_map_info.json`. The golden must
 /// be the server's own, or that check would pass against stale geometry.

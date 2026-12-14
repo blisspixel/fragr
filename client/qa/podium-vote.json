@@ -5,7 +5,7 @@
   "states": [
     {"name": "vote_live", "scene": "res://scenes/main.tscn", "at_seconds": 1, "join": "human", "camera": "first_person", "radio_off": true,
      "settle_seconds": 1.0,
-     "note": "A rotating free-for-all on Larak Lot before the result."},
+     "note": "A rotating free-for-all on Central Parking before the result."},
     {"name": "podium_story", "camera": "first_person", "await_round_state": "Ended", "await_timeout_seconds": 240, "settle_seconds": 0.8,
      "note": "The result card above, the board below: nemesis, the book, the three-map vote counting down and the ready-up."},
     {"name": "podium_voted", "camera": "first_person", "press_vote": "weapon_2", "settle_seconds": 0.6,

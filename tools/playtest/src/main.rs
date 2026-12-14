@@ -87,7 +87,7 @@ struct Cli {
     /// Rule bots in each surveyed match, split between the sides.
     #[arg(long, default_value_t = 8, value_parser = clap::value_parser!(u64).range(2..=16))]
     survey_bots: u64,
-    /// With --bot-survey: survey only Larak Lot (free-for-all at six and four,
+    /// With --bot-survey: survey only Central Parking (free-for-all at six and four,
     /// Duel at two). --assert then holds the six-bot row to the lot targets:
     /// Rocket frag share 15 to 25 percent, two or more Plate claims in three
     /// minutes, Flechette under 45 percent of shots, 18 or more frags a minute.
@@ -256,7 +256,7 @@ struct Cli {
     ])]
     map_timing: bool,
     /// The rule bots' difficulty ladder: seeded Duels between every pair of
-    /// rungs on Larak Lot, Compliance Yard and Low Water, both seat orders
+    /// rungs on Central Parking, Compliance Yard and Low Water, both seat orders
     /// per seed (--survey-seeds from --seed). Writes `--report` and prints
     /// the win matrix; --assert fails an adjacent step outside 65 to 80
     /// percent, a skipped rung losing its book, or a rung dithering in 5
@@ -2068,12 +2068,12 @@ mod tests {
             config_from(&ctf_without_stands).is_err(),
             "Compliance Yard has no flag stands"
         );
-        // Map 1 is Larak Lot, the FFA and Duel home: no flag stands.
+        // Map 1 is Central Parking, the FFA and Duel home: no flag stands.
         let ctf_default =
             Cli::try_parse_from(["localexception-playtest", "--mode", "ctf"]).unwrap();
         assert!(
             config_from(&ctf_default).is_err(),
-            "Larak Lot has no flag stands"
+            "Central Parking has no flag stands"
         );
         let ctf = Cli::try_parse_from([
             "localexception-playtest",
@@ -2259,11 +2259,11 @@ mod tests {
         audit.out_of_band_weapons.insert("Scatter".into(), 1);
         let report = localexception_playtest::bot_survey::BotSurveyReport {
             scenarios: vec![localexception_playtest::bot_survey::ScenarioReport {
-                scenario: "ffa-larak-lot-6".into(),
+                scenario: "ffa-central-parking-6".into(),
                 ..Default::default()
             }],
             pistol_audit: Some(
-                [("ffa-larak-lot-6".to_string(), audit)]
+                [("ffa-central-parking-6".to_string(), audit)]
                     .into_iter()
                     .collect(),
             ),

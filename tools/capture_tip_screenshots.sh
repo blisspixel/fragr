@@ -55,7 +55,7 @@ if [ ! -d "$ROOT/client/.godot/imported" ]; then
   "$GODOT_BIN" --path "$ROOT/client" --rendering-driver opengl3 --import --headless --quit-after 120 || true
 fi
 
-# Timed stills: Calibration/Larak Lot, Host bumper / Contested Frequency, scoreboard+killfeed, mid-join Host flash.
+# Timed stills: Calibration/Central Parking, Host bumper / Contested Frequency, scoreboard+killfeed, mid-join Host flash.
 # Expect localexception-server with --solo-broadcast so episode chrome matches tip face.
 # --quit-after is frames; give headroom for ~20s of wall clock.
 # gl_compatibility / opengl3: Vulkan on Xvfb needs lavapipe; keep the simple path.

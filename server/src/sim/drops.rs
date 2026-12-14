@@ -10,7 +10,7 @@ use crate::protocol::{GameEvent, PickupState, SupplyClaim, WeaponType};
 
 /// How long a dropped gun lies before it is gone: long enough for the
 /// fight's winner to walk over it, short enough that the floor never fills.
-/// Tuned on the six-bot Larak Lot survey (`docs/plans/weapon-economy.md`).
+/// Tuned on the six-bot Central Parking survey (`docs/plans/weapon-economy.md`).
 pub const DROPPED_GUN_TICKS: u32 = 20 * 15;
 /// At most this many guns lie on the floor at once; a new drop past it
 /// takes the place of the oldest, so a long brawl never grows the snapshot

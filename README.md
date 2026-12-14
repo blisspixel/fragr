@@ -36,9 +36,9 @@ Actual captures from the development build (provisional art and menus). Full
 capture provenance and additional views live in the
 [visual tour](docs/screenshots/README.md).
 
-First-person free-for-all on Larak Lot (Pistol, Fists and a grenade on start; bigger guns on timed pads):
+First-person free-for-all on Central Parking (Pistol, Fists and a grenade on start; bigger guns on timed pads):
 
-![First-person free-for-all on Larak Lot on the Pistol start, with the status bar and frag feed](docs/screenshots/tour_first_person_16x9.png)
+![First-person free-for-all on Central Parking on the Pistol start, with the status bar and frag feed](docs/screenshots/tour_first_person_16x9.png)
 
 Campaign Level 1, **Recall Notice**, arriving at Annex 67 property intake:
 
@@ -46,7 +46,7 @@ Campaign Level 1, **Recall Notice**, arriving at Annex 67 property intake:
 
 Watch by default, join anytime, leave anytime:
 
-![A live watched Larak Lot fight between rule bots](docs/screenshots/tour_combat_follow_16x9.png)
+![A live watched Central Parking fight between rule bots](docs/screenshots/tour_combat_follow_16x9.png)
 
 ## Overheard in the scrap
 

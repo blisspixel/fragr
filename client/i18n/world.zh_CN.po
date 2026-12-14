@@ -1847,7 +1847,7 @@ msgid "BENCH_TUNE_COMPAT"
 msgstr "正在 Compatibility 渲染器下复测，以保留更流畅的方案。"
 
 msgid "BENCH_TUNE_BODY"
-msgstr "约 {seconds} 秒。十名机器人在拉拉克停车场交战，游戏会自动尝试多组画质并保留能稳定 {fps} 帧的最佳配置。风扇可能加速，按 {back} 可随时取消；完成前不会改动设置。"
+msgstr "约 {seconds} 秒。十名机器人在中央停车场交战，游戏会自动尝试多组画质并保留能稳定 {fps} 帧的最佳配置。风扇可能加速，按 {back} 可随时取消；完成前不会改动设置。"
 
 msgid "BENCH_TUNE_START"
 msgstr "立即开始"
@@ -1916,7 +1916,7 @@ msgid "BENCH_ROW_SCENE"
 msgstr "测试场景"
 
 msgid "BENCH_SCENE_DESC"
-msgstr "拉拉克停车场，十名机器人。同一场录制战斗在各画质下自动镜头回放。"
+msgstr "中央停车场，十名机器人。同一场录制战斗在各画质下自动镜头回放。"
 
 msgid "BENCH_ROW_SCORED"
 msgstr "计分时长"

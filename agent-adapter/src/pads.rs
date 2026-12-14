@@ -366,7 +366,7 @@ mod tests {
         let mut away = mine.clone();
         away.yaw = PI;
         assert!(!sees(&[], &away, &pad), "a pad behind the agent is not");
-        // Map 1's first pad (Larak Lot's Plate) sits on the Roof, so the wall
+        // Map 1's first pad (Central Parking's Plate) sits on the Roof, so the wall
         // stands taller than the pad rather than at the default wall height.
         let wall = [Solid::from_center_top(
             pad.x - 3.0,

@@ -151,7 +151,7 @@ func _test_nameplate_blockers() -> void:
 	_busy_top()
 	hud.weapon_label.text = "FOLLOWING: AUNT LINDA [BAL]\nRIFLE"
 	hud.weapon_label.show()
-	hud.map_chip_label.text = "LARAK LOT"
+	hud.map_chip_label.text = "CENTRAL PARKING"
 	hud.map_chip_label.show()
 	hud.round_message.hide()
 	await _settle()

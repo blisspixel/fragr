@@ -1319,7 +1319,7 @@ also send `map_info` before shared progress, even when the map ID stays the same
 {
   "type": "map_info",
   "map_id": 1,
-  "map_name": "Larak Lot",
+  "map_name": "Central Parking",
   "half_extent": 38.0,
   "geometry_version": 2,
   "solids": [
@@ -1675,7 +1675,7 @@ Server response to `Hello`. Confirms connection and provides player ID.
   "player_id": "550e8400-e29b-41d4-a716-446655440000" | null,
   "role": "spectator" | "human" | "agent",
   "mode_name": "Scrap League",
-  "playlist": "Larak Lot",
+  "playlist": "Central Parking",
   "body": "human" | "synthetic",
   "duck": true,
   "fun_metrics": false
@@ -1702,7 +1702,7 @@ Server response to `Hello`. Confirms connection and provides player ID.
   the MCP adapter returns it from `round_state`. A reader refuses a value that
   is not a boolean; absence reads `false`. Campaign missions never record.
 - `mode_name`: Named scrap-league identity (default Scrap League)
-- `playlist`: The current map's display name (default Larak Lot).
+- `playlist`: The current map's display name (default Central Parking).
 
 #### Error
 
@@ -1782,7 +1782,7 @@ instead (see "Snapshot deltas (capability 63)").
     }
   ],
   "mode_name": "Scrap League",
-  "playlist": "Larak Lot",
+  "playlist": "Central Parking",
   "pressure": "compliance",
   "host_line": "HOST: CONTINUANCE COMPLIANCE PING. APPROVED LANES ONLY.",
   "pickups": [
@@ -1939,7 +1939,7 @@ instead (see "Snapshot deltas (capability 63)").
 - `flags`: (CTF only) exactly two entries, Union then Coalition. Each has `team`, `stand` and `position` as `[x, floor, z]` metres, `status` (`home`, `carried`, `dropped`), optional `carrier` UUID only when carried, and `return_ticks` only when dropped. Stands stay fixed for the round; carried positions follow the authoritative fighter. Present during warmup, active play and intermission.
 - `capture_scores`: (CTF only) side capture counts, independent of fighter and team frags. `capture_limit` is the host's capture target (default 3).
 - `mvp` / `mvp_frags`: (optional, present while Ended) Structured round MVP name and frag count for mid-join / `round_state` rehydrate. Omitted during Warmup and Active. Same selection as `round_end` MVP (top score / frags).
-- `pickups`: (optional, omitted when empty) Scrap layout: `map_id` (1 Larak Lot / 2 Compliance Yard) and `map_name`. Mid-map pads (weapons, health, armor, the Custody Plate). Each entry: `id`, `kind` (`"weapon"` / `"health"` / `"armor"` / `"plate"`, default `"weapon"`), optional `weapon` (weapon pads), optional `amount` (health, armor and plate pads), `x`/`y`/`z`, `available`. The shared world carries no live return clock: a fighter learns the published clocks below the way a regular does, and only the booth (`spectator_facts`) reports the time left. Health pads heal +40 (cap max HP); armor scrap grants +25 (cap 100) and is no use above 100. The Custody Plate (`plate`, Larak Lot's `larak_custody_plate` in the Roof's valet circle) adds 100 armour to a cap of 150; armour over 100 drains back one point a second. Clocks follow the rule sheet (`crate::rules`): the Plate 35 s in every mode; in free-for-all and Duel the Rail, Sniper, Arc and Rocket 25 s, other guns 15 s, a spare Pistol 8 s, health and armour 25 s; team modes 30 s for guns and 15 s for health and armour. Larak Lot lays a Rocket pad in the Pit behind the Stack (`larak_rocket_pit`) only where lives start on the Pistol (free-for-all and Duel without Full Arsenal or Golden Rail), because an arsenal bag cannot hold the Rocket. An arsenal fighter never takes a pad for a gun it cannot hold. Touch claim is authoritative on the server; clients only render. **Dropped guns (gameplay 59).** Where lives start on the Pistol (the same free-for-all and Duel rule, never a weapon-only mutator, Golden Rail, Full Arsenal, a team mode, Sabotage, the campaign or the benchmark), a fragged fighter leaves the gun in their hands where they fell: `id` `drop_<n>`, `kind` `"weapon"`, `weapon`, `amount` the rounds it carries (what they still had for its ammunition type, at most that gun's pad grant), `available` true, and `dropped: true` (omitted on every pad). The Pistol, Fists, the Shiv, the Article Blade, the Flechette (the common pad gun) and a gun with no rounds left are not dropped. It lies 15 s (`sim::drops::DROPPED_GUN_TICKS`), then is gone; it never returns. At most 16 lie at once (`MAX_DROPPED_GUNS`); a new drop past that replaces the oldest. The first fighter on it who can use it takes it as a weapon pad grant, with an ordinary `pickup` event naming the `drop_<n>` id. Rule bots and joined MCP agents know a drop only once they have seen it and keep believing it lies there, as last seen, until they see its spot empty or 15 s from first sight pass; a joined agent's `observe` shows exactly that belief, and its events leave out the claim of a drop it cannot see. The row carries no expiry timer, like a pad's: the native client blinks a drop for its last 3 s from the time it first drew it.
+- `pickups`: (optional, omitted when empty) Scrap layout: `map_id` (1 Central Parking / 2 Compliance Yard) and `map_name`. Mid-map pads (weapons, health, armor, the Custody Plate). Each entry: `id`, `kind` (`"weapon"` / `"health"` / `"armor"` / `"plate"`, default `"weapon"`), optional `weapon` (weapon pads), optional `amount` (health, armor and plate pads), `x`/`y`/`z`, `available`. The shared world carries no live return clock: a fighter learns the published clocks below the way a regular does, and only the booth (`spectator_facts`) reports the time left. Health pads heal +40 (cap max HP); armor scrap grants +25 (cap 100) and is no use above 100. The Custody Plate (`plate`, Central Parking's `larak_custody_plate` in the Roof's valet circle) adds 100 armour to a cap of 150; armour over 100 drains back one point a second. Clocks follow the rule sheet (`crate::rules`): the Plate 35 s in every mode; in free-for-all and Duel the Rail, Sniper, Arc and Rocket 25 s, other guns 15 s, a spare Pistol 8 s, health and armour 25 s; team modes 30 s for guns and 15 s for health and armour. Central Parking lays a Rocket pad in the Pit behind the Stack (`larak_rocket_pit`) only where lives start on the Pistol (free-for-all and Duel without Full Arsenal or Golden Rail), because an arsenal bag cannot hold the Rocket. An arsenal fighter never takes a pad for a gun it cannot hold. Touch claim is authoritative on the server; clients only render. **Dropped guns (gameplay 59).** Where lives start on the Pistol (the same free-for-all and Duel rule, never a weapon-only mutator, Golden Rail, Full Arsenal, a team mode, Sabotage, the campaign or the benchmark), a fragged fighter leaves the gun in their hands where they fell: `id` `drop_<n>`, `kind` `"weapon"`, `weapon`, `amount` the rounds it carries (what they still had for its ammunition type, at most that gun's pad grant), `available` true, and `dropped: true` (omitted on every pad). The Pistol, Fists, the Shiv, the Article Blade, the Flechette (the common pad gun) and a gun with no rounds left are not dropped. It lies 15 s (`sim::drops::DROPPED_GUN_TICKS`), then is gone; it never returns. At most 16 lie at once (`MAX_DROPPED_GUNS`); a new drop past that replaces the oldest. The first fighter on it who can use it takes it as a weapon pad grant, with an ordinary `pickup` event naming the `drop_<n>` id. Rule bots and joined MCP agents know a drop only once they have seen it and keep believing it lies there, as last seen, until they see its spot empty or 15 s from first sight pass; a joined agent's `observe` shows exactly that belief, and its events leave out the claim of a drop it cannot see. The row carries no expiry timer, like a pad's: the native client blinks a drop for its last 3 s from the time it first drew it.
 
 **Notes:**
 - Ordinary dead fighters are omitted; campaign corpses remain for their bounded
@@ -2426,8 +2426,8 @@ caption even when the recording is missing or audio is muted.
   "players": ["Bot1", "Bot2", "Bot3", "Bot4"],
   "previous_winner": "Bot1",
   "mode_name": "Scrap League",
-  "playlist": "Larak Lot",
-  "host_line": "HOST: LARAK LOT. GRANDMA RIZZ, NIGHTFALL ON THE SCRAP. FIGHT!"
+  "playlist": "Central Parking",
+  "host_line": "HOST: CENTRAL PARKING. GRANDMA RIZZ, NIGHTFALL ON THE SCRAP. FIGHT!"
 }
 ```
 
@@ -2723,12 +2723,12 @@ not block a ground bay. No new action or snapshot field is added.
   fighters play on (`podium.duel` below) and opens a rematch with the Host's
   `host_line` on it, such as `HOST: REMATCH. NIGHTFALL LEADS 2 TO 1.` Before
   the pair has a series, warmup and the round opening carry the Duel intro
-  instead: `HOST: LARAK LOT DUEL. NIGHTFALL AGAINST MEAT PROXY. NIGHTFALL
+  instead: `HOST: CENTRAL PARKING DUEL. NIGHTFALL AGAINST MEAT PROXY. NIGHTFALL
   LEADS THE BOOK 7 TO 4.` (or `FIRST TIME ON THE BOOK.`, or `THE BOOK IS
   LEVEL AT 3.`), with `GOES LIVE IN 3.` appended during warmup. The book is
   the server's head-to-head frag count between the two callsigns; it is not
   on the wire as data. Spree tiers step every 3 frags. The desktop host runs
-  it on Larak Lot only.
+  it on Central Parking only.
 - **Team deathmatch.** Sides are `union` and `coalition`. Every join, human,
   agent or rule bot, takes the smaller side (ties go to the side behind on
   frags, then the coalition). At a round start a side two or more ahead gives
@@ -2743,7 +2743,7 @@ not block a ground bay. No new action or snapshot field is added.
   respawn after 30 s in team modes. `PlayerState` hostility helpers treat a
   teammate as not hostile.
 - **Capture the flag.** A staged league scenario on Directive 17 or Sector 9.
-  Larak Lot (map 1) is the FFA and Duel home and has no stands. Each of those maps has a Union stand in the negative X back
+  Central Parking (map 1) is the FFA and Duel home and has no stands. Each of those maps has a Union stand in the negative X back
   third and a Coalition stand in the positive X back third. Compliance Yard,
   Reclamation Gulch and Tripoint Works have no stands, and a rotating playlist
   is refused. Touch the enemy flag to carry it. A
@@ -2998,7 +2998,7 @@ any call, so a caption never holds back a big moment and two voices never
 stack. `golden_rail`, `sudden_death` and `next_up` are information and are never
 held back. A scored frag makes at most one call, the first that applies of: first
 blood, a multikill of three or more, a comeback, a spree tier, an ended spree,
-the Larak Lot special, a double, a new leader. A held-back match point is tried again each tick while
+the garage call, a double, a new leader. A held-back match point is tried again each tick while
 the position holds.
 
 The client plays a big moment's recording from the name-free slot
@@ -3029,7 +3029,7 @@ in Sabotage.
 | `match_point` | yes | Once per round each: a side one frag or capture from the limit, a Sabotage side one round win from the match, or the first free-for-all fighter one frag from the limit | Free-for-all: `player`, `team`. Otherwise `team` the side |
 | `sudden_death` | yes | The clock ran out level and stopped, or a level Sabotage match starts its deciding round | None |
 | `golden_rail` | no | Somebody takes the golden Railgun | `player` the holder, `team` their side |
-| `larak_lot_special` | yes | Larak Lot (map 1) only: four frags land across the lot within four seconds; at most once every 45 seconds of a round. Four by one fighter are a multikill instead | `player` the fighter whose frag tipped it, `team` their side |
+| `larak_lot_special` | yes | Central Parking (map 1) only: four frags land across the lot within four seconds; at most once every 45 seconds of a round. Four by one fighter are a multikill instead | `player` the fighter whose frag tipped it, `team` their side |
 | `next_up` | no | Gameplay 59, Duel: the head of the line is called to a seat. Never held back | `player` the watcher called, `other` the winner who stays when a round passed the seat (absent for a free seat, which keys `HOST_REACTION_NEXT_UP_OPEN_<VARIANT>`) |
 | `tickets_low` | yes | Gameplay 59, Conquest: a side falls under `CONQUEST_BLEED_TICKETS` (25), once per side per round; a call held back by the spacing is made when the spacing allows | `team` the side (keys `_SIDE`) |
 | `filing_incident` | no | Friendly fire team kill: a fighter drops a teammate when `friendly_fire` is enabled | `player` the shooter, `other` the teammate, `team` their side |
@@ -4593,7 +4593,7 @@ could perceive. Owner: `server/src/interest.rs`; the Godot reader is
     on a fresh fuse and a rocket launch only on a young one.
   - A `pickup` event for a fighter it does not see is not sent to its
     socket, except the Custody Plate (`kind` `plate`), which the whole venue
-    answers (Larak Lot's light bar).
+    answers (Central Parking's light bar).
 - **Still in every world.** Explosions, stuck mines, vehicles, pads (their
   `available` state), flags, the charge, the kill feed (`frag`, `hit`) and
   every other event.

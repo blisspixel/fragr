@@ -174,7 +174,7 @@ impl GameState {
         }
         // Keep the original bays whenever one still fits. A crowded motorpool
         // may block all of them, so try a small supported area in the same half.
-        // A map with a short explicit table (Larak Lot's twelve slots) can also
+        // A map with a short explicit table (Central Parking's twelve slots) can also
         // have every bay standing occupied by more fighters than slots; then
         // the same bounded search finds clear floor beside them rather than
         // putting two bodies on one point. This work is bounded by 24 samples

@@ -132,7 +132,7 @@ fn zone_name(zone: localexception_server::protocol::HitZone) -> &'static str {
     }
 }
 
-/// The lane targets for rule bots on Larak Lot's free-for-all at six bots:
+/// The lane targets for rule bots on Central Parking's free-for-all at six bots:
 /// the Rocket does a real share of the work, the Plate is fought over, the
 /// Flechette is not the only gun anybody fires, and fights keep coming.
 pub const LOT_ROCKET_FRAG_SHARE: (f64, f64) = (0.15, 0.25);
@@ -140,7 +140,7 @@ pub const LOT_PLATE_CLAIMS_PER_3MIN: f64 = 2.0;
 pub const LOT_FLECHETTE_SHOT_SHARE: f64 = 0.45;
 pub const LOT_FRAGS_PER_MINUTE: f64 = 18.0;
 
-/// The Larak Lot free-for-all at six rule bots, the row the targets read.
+/// The Central Parking free-for-all at six rule bots, the row the targets read.
 pub fn lot_scenario() -> Scenario {
     Scenario {
         mode: GameMode::Ffa,
@@ -149,7 +149,7 @@ pub fn lot_scenario() -> Scenario {
     }
 }
 
-/// Larak Lot at the sizes it hosts: the target row, a smaller free-for-all
+/// Central Parking at the sizes it hosts: the target row, a smaller free-for-all
 /// and Duel.
 pub fn lot_scenarios() -> Vec<Scenario> {
     let lot = lot_scenario();
@@ -194,7 +194,7 @@ pub fn map_scenarios(map: MapKind) -> Vec<Scenario> {
     rows
 }
 
-/// Problems against the Larak Lot targets, for the lot's six-bot row.
+/// Problems against the Central Parking targets, for the lot's six-bot row.
 pub fn check_lot_targets(row: &ScenarioReport) -> Vec<String> {
     let mut problems = Vec::new();
     let (low, high) = LOT_ROCKET_FRAG_SHARE;
@@ -1233,7 +1233,11 @@ mod tests {
         let labels: Vec<String> = lot_scenarios().iter().map(Scenario::label).collect();
         assert_eq!(
             labels,
-            ["ffa-larak-lot-6", "ffa-larak-lot-4", "duel-larak-lot-2"]
+            [
+                "ffa-central-parking-6",
+                "ffa-central-parking-4",
+                "duel-central-parking-2"
+            ]
         );
         let good = ScenarioReport {
             scenario: lot_scenario().label(),

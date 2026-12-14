@@ -6,6 +6,7 @@ Release history, newest first. Planned work stays in
 
 ## v0.99.44 - 2026-12-14
 
+- Map 1 is now Central Parking. Look for the amber PARK sign above the garage entrance. The layout and map number are unchanged.
 - Install the client, matching server and agent adapter together with the [one-line installers](https://github.com/blisspixel/fragr#quick-start). See [SteamOS setup](https://github.com/blisspixel/fragr/blob/main/docs/DESKTOP.md) and [hosting defaults](https://github.com/blisspixel/fragr/blob/main/docs/HOSTING.md).
 - Hear soul and funk on Westbound and an extended house mix on Velvet Room. Perimeter Talk has new hosts, callers, local notices and sponsors. Music levels now adjust between records.
 - Check three-second spawn outcomes by map and mode. Surveys separate observed misses from small samples and report uncertainty across seeds. Match rules are unchanged.

@@ -192,9 +192,9 @@ These strings are sung, shipped, or asserted by tests. Do not silently reword a
 runtime string while retaining mismatched audio. Current canon can supersede a
 recording through a tracked migration:
 
-skill issue, peace without interruption, denied, scout ant deleted, 67, dead air bell, hangar candy, water filter, alpha seven, not for public release, sugar supply adequate, same rules, the larak lot special, ten in the box, the pipe stayed open, approved lane, gold nugget, shall not be infringed, fish oil, frag for frag, amen fistbump, value for value, in the morning, chemclean, open weights closed continuance, eyes only, base that does not exist, LAN 1993.
+skill issue, peace without interruption, denied, scout ant deleted, 67, dead air bell, hangar candy, water filter, alpha seven, not for public release, sugar supply adequate, same rules, ten in the box, the pipe stayed open, approved lane, gold nugget, shall not be infringed, fish oil, frag for frag, amen fistbump, value for value, in the morning, chemclean, open weights closed continuance, eyes only, base that does not exist, LAN 1993.
 
-Also included in the migration inventory: the eighty fighter callsigns and their taunts in `server/src/roster.rs`, the eight station names and their disc jockeys, the one hundred and forty track titles, and any Host string a test asserts on.
+Also included in the migration inventory: the eighty fighter callsigns and their taunts in `server/src/roster.rs`, the active radio dial, and any Host string a test asserts on.
 
 ## The Host's match calls
 

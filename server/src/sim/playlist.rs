@@ -15,7 +15,7 @@ pub(crate) struct PlaylistSlot {
 }
 
 /// Scrap, then a team round, then an objective, and Sabotage last so a short
-/// match can finish before the night returns to Larak Lot. Larak Lot is the
+/// match can finish before the night returns to Central Parking. Central Parking is the
 /// FFA and Duel home; its flags moved to Sector 9 and Directive 17.
 pub(crate) const NIGHT: [PlaylistSlot; 8] = [
     PlaylistSlot {

@@ -1,7 +1,7 @@
 class_name LarakLot
 extends Node3D
 
-## Larak Lot's presentation: the landmarks, light plan and set dressing of the
+## Central Parking's presentation: the landmarks, light plan and set dressing of the
 ## car park on map 1, an old black-budget range nobody will sign off, with the
 ## power still on, where the league settles debts. The server's solids stay the only collision;
 ## everything here is paint, fixtures and scenery. Some plain boxes (the
@@ -155,7 +155,7 @@ var _office_windows: Array[MeshInstance3D] = []
 var _neon_light: OmniLight3D
 var _neon_letters: Array[Label3D] = []
 var _train: Node3D
-## At most six reading stops including the LARAK neon and the van's mark. Small canon marks are kept
+## At most six reading stops including the PARK neon and the van's mark. Small canon marks are kept
 ## separately; the cars, tent, crane and deck colours carry the other places.
 const READING_STOPS: Array[String] = ["WORLD_LARAK_PIT",
 	"WORLD_LARAK_LOW_RAMP", "WORLD_LARAK_SIGNATURE"]
@@ -232,10 +232,10 @@ func _process(delta: float) -> void:
 			_office_windows[index].visible = climb > on and climb < on + 3.4
 	if not _neon_letters.is_empty():
 		# The K has a bad transformer: it drops out for a beat now and then,
-		# so the sign often reads LARA.
+		# leaving three steady letters and the entrance arrow.
 		var phase: float = fmod(_clock, 5.3)
 		var k_on: bool = not (phase > 3.9 and phase < 4.6) and not (phase > 4.75 and phase < 4.85)
-		_neon_letters[4].visible = k_on
+		_neon_letters.back().visible = k_on
 		if is_instance_valid(_neon_light):
 			_neon_light.light_energy = 2.6 if k_on else 2.2
 	if is_instance_valid(_train):
@@ -1476,8 +1476,8 @@ func _crane(cable: Material) -> void:
 	# The trolley above the hook.
 	_box("crane_cab", _mat("crane_cab", Color("c49a3a")), Vector3(0.0, height + 0.6, 0.0), Vector3(1.2, 0.6, 1.4))
 
-## THE LARAK SIGN: a vertical blade on the east wall band behind the valet
-## circle. Sodium-orange neon spells the procurement officer's name; the K
+## THE PARKING SIGN: a vertical blade on the east wall band behind the valet
+## circle. The original amber parking blade still works, though the K
 ## has a bad transformer. Under it, the lot's LEVEL FULL board, re-lettered
 ## with the night's debts. League extension cables run up to it from the
 ## stairwell: the facility's supply was never cut, and the bill goes to a
@@ -1499,8 +1499,8 @@ func _larak_sign() -> void:
 		_box("sign_bulb", bulb, Vector3(36.7, 7.85, z), Vector3(0.08, 0.16, 0.16))
 	var letters: String = WorldSign.localized("WORLD_LARAK_NEON")
 	if letters.is_empty():
-		letters = "LARAK"
-	for i: int in range(mini(letters.length(), 5)):
+		letters = "PARK"
+	for i: int in range(mini(letters.length(), 4)):
 		var label: Label3D = Label3D.new()
 		label.name = "Neon%d" % i
 		label.text = letters[i]
@@ -1515,7 +1515,11 @@ func _larak_sign() -> void:
 		label.rotation.y = -PI * 0.5
 		add_child(label)
 		_neon_letters.append(label)
-	# The dead tube: the second A burns at half.
+	# The enamel arrow below the tubes points down to the entrance.
+	for step: int in range(4):
+		for side: int in [-1, 1]:
+			_box("sign_arrow", bulb, Vector3(36.67, 8.85 + step * 0.24, -20.0 + side * (0.12 + step * 0.24)), Vector3(0.06, 0.32, 0.24))
+	# The last tube burns dim even when the transformer catches.
 	if _neon_letters.size() > 3:
 		_neon_letters[3].modulate = Color(NEON.r * 1.2, NEON.g * 0.8, NEON.b * 0.7, 1.0)
 	_neon_light = OmniLight3D.new()

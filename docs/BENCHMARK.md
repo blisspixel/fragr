@@ -82,7 +82,7 @@ Recording still affects caches and wall-clock load, so compare like configuratio
 
 The playtest harness has a separate live WebSocket matrix for 4 or 16 fighters
 and 1, 8, or 16 spectators on map 1 and Tripoint Works, all at seed 42. Map 1
-has been Larak Lot since 2026-10-23; matrix rows recorded before that date ran
+has been Central Parking since 2026-10-23; matrix rows recorded before that date ran
 on the retired Arena Duel field and are not comparable:
 
 ```bash
@@ -174,12 +174,12 @@ shared with other builds (load average 4.5 to 12), so tail latency is noisy.
 
 | Row (fighters / watchers) | Serialization ms/s | Writer encodes/s | Enqueue p50 ms | Enqueue p99 ms | Tick to watcher p50 ms | Tick to watcher p99 ms | Watcher KiB/s |
 |---|---|---|---|---|---|---|---|
-| Larak Lot 4 / 1 | 1.40 / 0.34 | 115 / 5 | 0.030 / 0.010 | 0.111 / 0.019 | 0.23 / 0.19 | 0.35 / 0.29 | 41 / 41 |
-| Larak Lot 4 / 8 | 2.63 / 0.35 | 268 / 5 | 0.057 / 0.014 | 0.188 / 0.031 | 0.30 / 0.25 | 0.93 / 0.47 | 331 / 331 |
-| Larak Lot 4 / 16 | 3.93 / 0.37 | 443 / 6 | 0.086 / 0.018 | 0.221 / 0.059 | 0.36 / 0.31 | 0.58 / 0.61 | 662 / 662 |
-| Larak Lot 16 / 1 | 6.58 / 0.63 | 651 / 37 | 0.106 / 0.018 | 0.475 / 0.066 | 0.46 / 0.32 | 0.99 / 0.92 | 87 / 87 |
-| Larak Lot 16 / 8 | 8.46 / 0.67 | 909 / 38 | 0.180 / 0.023 | 0.721 / 0.078 | 0.56 / 0.43 | 1.19 / 0.92 | 699 / 699 |
-| Larak Lot 16 / 16 | 12.24 / 0.59 | 1192 / 37 | 0.377 / 0.024 | 1.966 / 0.070 | 0.69 / 0.46 | 5.19 / 1.01 | 1397 / 1386 |
+| Central Parking 4 / 1 | 1.40 / 0.34 | 115 / 5 | 0.030 / 0.010 | 0.111 / 0.019 | 0.23 / 0.19 | 0.35 / 0.29 | 41 / 41 |
+| Central Parking 4 / 8 | 2.63 / 0.35 | 268 / 5 | 0.057 / 0.014 | 0.188 / 0.031 | 0.30 / 0.25 | 0.93 / 0.47 | 331 / 331 |
+| Central Parking 4 / 16 | 3.93 / 0.37 | 443 / 6 | 0.086 / 0.018 | 0.221 / 0.059 | 0.36 / 0.31 | 0.58 / 0.61 | 662 / 662 |
+| Central Parking 16 / 1 | 6.58 / 0.63 | 651 / 37 | 0.106 / 0.018 | 0.475 / 0.066 | 0.46 / 0.32 | 0.99 / 0.92 | 87 / 87 |
+| Central Parking 16 / 8 | 8.46 / 0.67 | 909 / 38 | 0.180 / 0.023 | 0.721 / 0.078 | 0.56 / 0.43 | 1.19 / 0.92 | 699 / 699 |
+| Central Parking 16 / 16 | 12.24 / 0.59 | 1192 / 37 | 0.377 / 0.024 | 1.966 / 0.070 | 0.69 / 0.46 | 5.19 / 1.01 | 1397 / 1386 |
 | Tripoint Works 4 / 1 | 1.77 / 0.38 | 105 / 4 | 0.039 / 0.012 | 1.311 / 0.049 | 0.28 / 0.21 | 3.20 / 0.51 | 46 / 46 |
 | Tripoint Works 4 / 8 | 3.08 / 0.38 | 246 / 4 | 0.082 / 0.015 | 0.205 / 0.057 | 0.30 / 0.29 | 0.57 / 1.08 | 370 / 370 |
 | Tripoint Works 4 / 16 | 6.05 / 0.39 | 410 / 4 | 0.188 / 0.019 | 0.655 / 0.055 | 0.43 / 0.35 | 1.54 / 0.56 | 740 / 740 |
@@ -201,7 +201,7 @@ What this shows, and what it does not:
 - Watcher bytes per second match within game-state variance in every row, and
   no run missed a tick, dropped a watcher or overflowed a queue, before or after.
 - The median tick-to-watcher time falls in every row; the p99 rises in three
-  (Larak Lot 4 / 16, Tripoint Works 4 / 8 and 16 / 16), so no tail latency win
+  (Central Parking 4 / 16, Tripoint Works 4 / 8 and 16 / 16), so no tail latency win
   is claimed on this shared host. The serialization saved was at most
   about 1.2 percent of one core, so this removes repeated work rather than
   fixing a measured bottleneck. It is not evidence of 32 to 64 player
@@ -268,7 +268,7 @@ Retained contention result (load 24 to 52): the same rows reported tick p99
 in the baseline, and healthy tick-to-read p99 25 to 71 ms. Identical rows at
 low load had none, so those misses track the host, not the roster.
 
-**Memory per connection.** `--traffic`, Larak Lot, no bots, 15 s held, load
+**Memory per connection.** `--traffic`, Central Parking, no bots, 15 s held, load
 12 to 36. Resident set of the server process in MiB.
 
 | Roster | Connections | Before clients | Connected | End | After leave | Per connection, connected minus before | Server CPU, cores | Kernel socket memory at end |
@@ -339,12 +339,12 @@ fighters farther away than each radius, straight-line distance only.
 
 | Map and roster | Fighters | Snapshot KB | Beyond 16 / 32 / 64 m |
 |---|---|---|---|
-| Larak Lot, 32 bots | 18.9 | 7.9 | 82 / 56 / 5 % |
-| Larak Lot, 48 synthetic fighters, 16 spectators | 45 | 13.5 | 79 / 60 / 8 % |
+| Central Parking, 32 bots | 18.9 | 7.9 | 82 / 56 / 5 % |
+| Central Parking, 48 synthetic fighters, 16 spectators | 45 | 13.5 | 79 / 60 / 8 % |
 | Tripoint Works, 32 bots | 27.3 | 9.8 | 99 / 92 / 81 % |
 | Tripoint Works, 64 bots | 49.1 | 16.8 | 98 / 91 / 79 % |
 
-(Larak Lot holds fewer bots alive at once than it was given: fighters waiting
+(Central Parking holds fewer bots alive at once than it was given: fighters waiting
 to respawn are not in the count.) A `players` entry is 250 to 300 bytes of
 JSON: the UUID `id` alone is 44, `name`, `behavior`, `just_fired`,
 `collidable`, `body` and `weapon` 15 to 22 each, each coordinate 8 to 14, and
@@ -359,7 +359,7 @@ reasons to cull per recipient:
   encoding does not limit 32 to 64 players. Culling would trade the one
   encode for one per recipient.
 - Bytes: per-recipient bytes do matter at 48 fighters and 64 connections
-  (17 MiB/s, past most home uplinks). But on Larak Lot, the hero arena, only
+  (17 MiB/s, past most home uplinks). But on Central Parking, the hero arena, only
   5 to 8 percent of fighters are beyond 64 m of each other, and nearer radii
   (56 to 60 percent beyond 32 m) would hide fighters in plain sight across
   the lot: distance is not visibility. Only Tripoint Works, not yet authored
@@ -498,7 +498,7 @@ rebuilds every world byte for byte. The server parses JSON with
 shortest text of the full world.
 
 Measured 2026-10-28 with the traffic generator against the `localexception-server`
-binary: Larak Lot, human fighters at 60 Hz plus spectators, no bots, 15 s
+binary: Central Parking, human fighters at 60 Hz plus spectators, no bots, 15 s
 held, seed 42, one run per row. Before is `009797ce` (load 12 to 17); after
 is the branch head (load 14 to 15, with a workspace test run on the same
 host). Bytes per client are every text frame a connection read, divided by
@@ -576,7 +576,7 @@ Two server-side changes ride with it, neither a wire change:
   deltas of fought worlds against it.
 
 Measured 2026-10-28 with the traffic generator against the `localexception-server`
-binary, the same setup as the table above: Larak Lot, human fighters at
+binary, the same setup as the table above: Central Parking, human fighters at
 60 Hz plus spectators, no bots, 15 s held, seed 42. Three interleaved runs
 per row on an AMD Ryzen 7 7840U shared with other sessions (load 3 to 4).
 Before is `1a8574c8` (gameplay 62), after is the wave 15 branch. Values are
@@ -600,7 +600,7 @@ cargo run -p localexception-playtest --release --locked -- --traffic --map 1 --t
 - **Encode.** The tick encode (every broadcast of a tick, worlds included)
   fell by more than half at every size, p50 0.38 to 0.17 ms at 48 fighters.
   Release microbench (`delta_encode_cost_at_48_fighters`, ignored test, three
-  interleaved runs, 46 fighters on Larak Lot): observing one world, delta
+  interleaved runs, 46 fighters on Central Parking): observing one world, delta
   included, took 100 to 102 us before and 41 to 42 us after; serializing the
   world itself is 13 us. Parsing a world into a `Value` alone costs 60 us,
   which is why the first text version, which read both worlds into ordered
@@ -649,7 +649,7 @@ can change a replayed contact step by that much until the next `Ack`
 corrects it.
 
 Measured 2026-10-28 with the traffic generator against the `localexception-server`
-binary, the same setup as the wave 15 table: Larak Lot, human fighters at
+binary, the same setup as the wave 15 table: Central Parking, human fighters at
 60 Hz plus spectators, no bots, 15 s held, seed 42. Three interleaved runs
 per row on an AMD Ryzen 7 7840U shared with other sessions (load 4 to 8).
 Before is `989d9b68` (main, gameplay 63), after is the wave 16 branch.
@@ -861,7 +861,7 @@ volumes = 12,800 bytes, reused in place every tick (asserted in
 `rewind::tests`). Release microbench (`rewind_cost_at_64_fighters`, ignored
 test, two runs): recording 64 bodies 211 to 213 ns per tick; one body
 lookup 74 to 75 ns; one fully rewound shot against 63 targets about 4.7 us.
-Offline CPU benchmark, `--bench 64 --bench-ticks 2400 --seed 42` (Larak Lot,
+Offline CPU benchmark, `--bench 64 --bench-ticks 2400 --seed 42` (Central Parking,
 64 rule bots, so recording runs every tick but no shot rewinds), three
 interleaved runs each on an AMD Ryzen 7 7840U shared with other sessions
 (load 4 to 5):
@@ -994,7 +994,7 @@ The Rust mirror `tools/playtest/src/presentation.rs` drives the probes;
 144 fps, 20 ms jitter, a 250 ms stall) that both languages replay to 1e-6.
 
 **Remote buffer and render time against server time.** Rendered feel probe
-(`tools/qa_feel.sh`, Larak Lot, loopback, no bots), every frame of the
+(`tools/qa_feel.sh`, Central Parking, loopback, no bots), every frame of the
 session, two runs on the busy shared machine (diagnostic):
 
 | Run | Buffer p50 / p99 / max ms | Drawn time behind newest snapshot p50 / p99 ms | Starved frames |
@@ -1110,7 +1110,7 @@ before the #538 fixes (no reach or tread rule, false hope to 1.41 m):
 
 | Map | Name | Step-plus 0.60 to 0.75 | Marginal 1.11 to 1.26 | False hope 1.26 to 1.41 | Ambiguous edge m |
 |---|---|---|---|---|---|
-| Map 1 | Larak Lot | 0 | 0 | 31 | 100.5 |
+| Map 1 | Central Parking | 0 | 0 | 31 | 100.5 |
 | Map 2 | Compliance Yard | 0 | 0 | 4 | 5.0 |
 | Map 5 | Reclamation Gulch | 0 | 16 | 0 | 40.0 |
 | Map 7 | Holdfast Atoll | 4 | 4 | 0 | 2.0 |
@@ -1138,7 +1138,7 @@ wall (the Holdfast and Level 14 rows are the allow-list):
 
 | Map | Name | Solids | Step-plus 0.60 to 0.75 | Jump 0.75 to 1.11 | Marginal 1.11 to 1.26 | False hope 1.26 to 1.50 | Ambiguous edge m |
 |---|---|---|---|---|---|---|---|
-| Map 1 | Larak Lot | 98 | 0 | 0 | 0 | 0 | 0.0 |
+| Map 1 | Central Parking | 98 | 0 | 0 | 0 | 0 | 0.0 |
 | Map 2 | Compliance Yard | 125 | 0 | 24 | 0 | 0 | 0.0 |
 | Map 3 | Directive 17 Substation | 208 | 0 | 0 | 0 | 0 | 0.0 |
 | Map 4 | Sector 9 Transit Hall | 110 | 0 | 0 | 0 | 0 | 0.0 |
@@ -1170,7 +1170,7 @@ wall (the Holdfast and Level 14 rows are the allow-list):
 
 The fixes, in server geometry with each level's dressing kept on its solid:
 wrecks, crates, drums, crash barriers, chimneys, a fountain and the quay
-walls 1.3 to 1.4 m over their floor rose to a 1.5 m wall (Larak Lot's three
+walls 1.3 to 1.4 m over their floor rose to a 1.5 m wall (Central Parking's three
 sedans, Union car, cable drum and valet barriers each by 0.1 m, routes, pads
 and spawns unchanged); cover, counters, desks, consoles, Level 19's market
 crates (whose supply-crate dressing cannot stretch to 1.5 m) and Reclamation
@@ -1228,7 +1228,7 @@ cargo run -p localexception-playtest --release --locked -- --interest-survey --s
 | 50 ms, worlds up to 2 ticks late | 4,188 | 16 (0.38 %) | 29 of 6,412 (0.45 %) | 5 | 45.7 % | 1.8 % | 21.4 % |
 | 100 ms, worlds up to 2 ticks late | 4,188 | 19 (0.45 %) | 32 of 6,412 (0.50 %) | 5 | 45.2 % | 1.7 % | 22.0 % |
 
-Withheld rows vary by map: 21 to 23 percent on Larak Lot and Directive 17,
+Withheld rows vary by map: 21 to 23 percent on Central Parking and Directive 17,
 which are open, to 77 percent on Sector 9. Holdfast Atoll's few fight-range
 reveals (53 to 55) carried 2 late ones at every round trip, a 0.3 m slit
 down the coast that wave 23 closed (below); Low Water is 0.55 to 1.1 percent, the
@@ -1270,7 +1270,7 @@ across every map) on up to eight threads. Before both, 64 readers cost
 fighter run reached a 105 ms tick p99.
 
 **Bandwidth and the live tick.** The traffic generator against each
-binary, as in the wave 15 and 16 tables: Larak Lot, human fighters at 60 Hz
+binary, as in the wave 15 and 16 tables: Central Parking, human fighters at 60 Hz
 plus spectators, no bots, 15 s held, seed 42, three interleaved runs, means.
 
 ```bash
@@ -1314,7 +1314,7 @@ cargo run -p localexception-server --release --locked -- --bench 64 --bench-tick
 
 The added cost is within the machine's run-to-run noise: the shot cut reads
 rows the roster pass already decided, and the bench's rule bots throw
-nothing on Larak Lot, so no extra line was traced (a thing in flight costs
+nothing on Central Parking, so no extra line was traced (a thing in flight costs
 at most four lines per reader that does not see its thrower). The bytes
 saved are the cut shots and their pellets.
 
@@ -1382,7 +1382,7 @@ Choose **Benchmark** from the main menu to measure the current quality tier or
 compare Low, Medium and High (the tiers that were the Performance, Balanced and
 High presets before tiers; their earlier results still describe them), or to
 run **Auto settings** (below). It first records 28 seconds of an owned local
-ten-bot Larak Lot match, then stops that host. Every preset replays the same
+ten-bot Central Parking match, then stops that host. Every preset replays the same
 authoritative snapshots and time-based camera path. Eight warm-up seconds are
 discarded, followed by twenty scored seconds. V-sync and the frame cap are
 temporarily disabled; completion, cancellation and failure restore the user's
@@ -1453,7 +1453,7 @@ changes (hiding the match HUD was such a change), so older results never
 compare as equal.
 Matching keys rule out unlike runs; they do not make two recordings the same
 fight. Repeated runs and a representative workload matter before judging small
-differences. The report records `scene_revision`: revision 2 is Larak Lot with
+differences. The report records `scene_revision`: revision 2 is Central Parking with
 an orbit 31 m out and 17 m up; revision 1 circled the retired Arena Duel field
 and its scores are not comparable. This scene does not establish 64-player capacity or
 island performance. Headless checks cover arithmetic and lifecycle, not hardware
@@ -1540,7 +1540,7 @@ measurements (deterministic, in CI). Real run: `client/scripts/qa_auto_tune.gd`.
 - **Seed.** `HardwareProfile.SEEDS`, lowercase substrings of the adapter name,
   first match wins, unknown is Medium, a CPU adapter is Potato, the renderer
   caps it (`effective_tier`), a Deck caps it at Low.
-- **Workload.** `TUNE_WORKLOAD_ID`: Larak Lot, ten bots, 20 s recorded
+- **Workload.** `TUNE_WORKLOAD_ID`: Central Parking, ten bots, 20 s recorded
   (`AutoTune.CAPTURE_TICKS` 400) with the local host kept running while every
   candidate is scored. The player benchmark stops the host; the tuner must
   not, or a 4-core machine passes a scene it cannot play.
@@ -1651,7 +1651,7 @@ sessions running (see the busy-machine note in the lane rules), so these
 figures rank the tiers on one GPU and are not gate evidence.
 
 Radeon 780M (RADV PHOENIX and radeonsi), Linux, Wayland via the tour's
-rootful Xwayland, 1920x1080 window, Larak Lot with five bots, 600 frames per
+rootful Xwayland, 1920x1080 window, Central Parking with five bots, 600 frames per
 state, `client/qa/tiers.json`, one run each, 2026-11-01, load average about 36.
 Mean GPU milliseconds from `viewport_get_measured_render_time_gpu`:
 

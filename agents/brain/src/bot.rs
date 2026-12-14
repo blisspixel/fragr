@@ -1871,7 +1871,7 @@ mod tests {
             bot_policy: localexception_server::bot_fill::BotPolicy::Fixed,
             fill_target: 0,
             bot_skill: localexception_server::sim::BotSkill::default(),
-            // Larak Lot (map 1) has no flag stands; capture the flag plays
+            // Central Parking (map 1) has no flag stands; capture the flag plays
             // on Sector 9.
             map: if mode == localexception_server::protocol::GameMode::Ctf {
                 MapKind::Sector9

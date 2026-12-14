@@ -299,7 +299,7 @@ static func _inside_any(point: Vector3, solids: Array, room: float) -> bool:
 	return false
 
 ## The death view chased the killer from a fixed boom with no cover test, so
-## a killer in Larak Lot's Impound put the camera inside the viaduct wall or
+## a killer in Central Parking's Impound put the camera inside the viaduct wall or
 ## on the ceiling slab. It now keeps the chase view's clearance, with room for
 ## the near plane, and never glides through a wall from the dead eye.
 func _check_death_view_clear() -> void:

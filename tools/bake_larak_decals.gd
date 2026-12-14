@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Bake Larak Lot's decal atlas: oil, tyre skids and burns, scorch (the Rocket
+## Bake Central Parking's decal atlas: oil, tyre skids and burns, scorch (the Rocket
 ## cradle's blast mark among them), betting slips and tickets, and league
 ## spray tags with their drips. Every mark is drawn at 16 texels per metre in
 ## palette.json keys with stepped alpha, so a decal shares the surfaces'

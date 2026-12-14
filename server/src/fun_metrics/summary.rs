@@ -717,9 +717,12 @@ mod tests {
         ];
         let rows = summarise(&records);
         assert_eq!(rows.len(), 3, "a rule twist is its own row");
-        assert_eq!(rows[1].row.scenario, "ffa-larak-lot-regular+rail-only");
+        assert_eq!(
+            rows[1].row.scenario,
+            "ffa-central-parking-regular+rail-only"
+        );
         let ffa = &rows[0];
-        assert_eq!(ffa.row.scenario, "ffa-larak-lot-regular");
+        assert_eq!(ffa.row.scenario, "ffa-central-parking-regular");
         assert_eq!(ffa.row.matches, 2);
         assert_eq!(ffa.row.frags_per_minute, 10.0);
         assert_eq!(ffa.row.lead_changes_per_match, 4.0);
@@ -728,7 +731,7 @@ mod tests {
         assert_eq!(ffa.worst_tick_p99_ms, 0.9);
         assert!(ffa.targets.is_empty(), "{:?}", ffa.targets);
         let tdm = &rows[2];
-        assert_eq!(tdm.row.scenario, "tdm-larak-lot-regular");
+        assert_eq!(tdm.row.scenario, "tdm-central-parking-regular");
         assert_eq!(tdm.top_frag_share, 0.5);
         assert!(
             tdm.targets
@@ -743,9 +746,10 @@ mod tests {
             refused: vec!["bad.json: nope".into()],
             rows,
         });
-        assert!(printed
-            .contains("| ffa-larak-lot-regular | 2 (2) | 2.0 | 10.0 | 4.0 | Flechette 35% |"));
-        assert!(printed.contains("target: tdm-larak-lot-regular: Rail fires 60 percent"));
+        assert!(printed.contains(
+            "| ffa-central-parking-regular | 2 (2) | 2.0 | 10.0 | 4.0 | Flechette 35% |"
+        ));
+        assert!(printed.contains("target: tdm-central-parking-regular: Rail fires 60 percent"));
         assert!(printed.contains("refused: bad.json: nope"));
     }
 
@@ -782,7 +786,7 @@ mod tests {
             "{printed}"
         );
         assert!(
-            printed.contains("| tdm-larak-lot-regular | 1 (1) |"),
+            printed.contains("| tdm-central-parking-regular | 1 (1) |"),
             "{printed}"
         );
         std::fs::remove_dir_all(dir).unwrap();

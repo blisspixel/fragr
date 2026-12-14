@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Larak Lot's presenter dresses map 1 without adding collision, stays inside
+## Central Parking's presenter dresses map 1 without adding collision, stays inside
 ## the light budget, redraws only the boxes it replaces, and writes every word
 ## from the catalog. The MapInfo here is a small excerpt of the server's own
 ## solids (the hung cruiser, a wreck, the lid, the shell and two decks).
@@ -39,7 +39,7 @@ func _run() -> void:
 		_solid(4.0, 8.4, 3.0, 8.0, 3.2),                 # THE STACK
 	]
 	var info: Dictionary = {
-		"type": "map_info", "map_id": 1, "map_name": "Larak Lot", "half_extent": 38.0,
+		"type": "map_info", "map_id": 1, "map_name": "Central Parking", "half_extent": 38.0,
 		"geometry_version": 2, "solids": solids,
 		"presentation": {
 			"ground": "concrete",
@@ -97,15 +97,15 @@ func _run() -> void:
 		for sign: Node in lot.find_children("*", "WorldSign", true, false):
 			_check(not (sign as WorldSign).text.is_empty(), "sign %s has catalog copy" % (sign as WorldSign).message_key)
 		var neon: Label3D = lot.get_node_or_null("Neon0") as Label3D
-		_check(neon != null and neon.text == "L", "the LARAK neon spells from the catalog")
+		_check(neon != null and neon.text == "P", "the PARK neon spells from the catalog")
 		lot._process(4.3)
-		_check(not (lot.get_node("Neon4") as Label3D).visible, "the K drops out")
+		_check(not (lot.get_node("Neon3") as Label3D).visible, "the K drops out")
 		# Red belongs to Union optics and attack tells: the venue's own
 		# emitters stay warm and out of the reserved red band.
 		var bar: OmniLight3D = lot.find_child("LightBar", true, false) as OmniLight3D
 		_check(bar != null and _warm_not_red(bar.light_color), "the light bar burns league amber, not red or blue")
 		var neon_light: OmniLight3D = lot.get_node_or_null("LarakNeon") as OmniLight3D
-		_check(neon_light != null and _warm_not_red(neon_light.light_color), "the LARAK neon sits outside the reserved red band")
+		_check(neon_light != null and _warm_not_red(neon_light.light_color), "the PARK neon sits outside the reserved red band")
 		_check(lot.is_in_group(LarakLot.GROUP), "the presenter joins its group for venue events")
 		var calm: float = bar.light_energy if bar != null else 0.0
 		lot.plate_claimed()
@@ -118,7 +118,7 @@ func _run() -> void:
 		var lowered: float = arm.rotation.z if arm != null else -1.0
 		lot._process(6.5)
 		_check(arm != null and arm.rotation.z > lowered + 0.5, "the last toll arm still lifts on its timer")
-	var preset: ArenaSky.Preset = ArenaSky.preset_for("Larak Lot")
+	var preset: ArenaSky.Preset = ArenaSky.preset_for("Central Parking")
 	_check(not preset.key_in_sky and preset.practical_color == LarakLot.SODIUM, "venue sky and sodium practicals")
 	arena.queue_free()
 	await process_frame

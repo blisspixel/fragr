@@ -2955,7 +2955,7 @@ func _apply_map_from_snapshot(snapshot: Dictionary) -> void:
 	if map_id < 1:
 		map_id = 1
 	# Always prefer Snapshot map_name for HUD / playlist face (Solo Broadcast
-	# publishes "Larak Lot" on map 1). Do not keep a stale Hangar Candy chip
+	# publishes "Central Parking" on map 1). Do not keep a stale Hangar Candy chip
 	# when layout geometry is unchanged across snapshots.
 	var map_name = str(snapshot.get("map_name", "")).strip_edges()
 	if map_name != "" and hud and hud.has_method("set_map_name"):
@@ -2982,7 +2982,7 @@ func _apply_map_from_snapshot(snapshot: Dictionary) -> void:
 		arena_cover.apply_map_info(current_map_info)
 	_apply_arena_sky(map_name)
 	if map_name == "":
-		map_name = str(snapshot.get("map_name", "Larak Lot"))
+		map_name = str(snapshot.get("map_name", "Central Parking"))
 	if hud and hud.has_method("set_map_name"):
 		hud.set_map_name(map_name)
 
@@ -3311,7 +3311,7 @@ func _on_snapshot_received(data):
 	var round_time_left = data.get("round_time_left")
 	var frag_limit = data.get("frag_limit", 0)
 	var mode_name = str(data.get("mode_name", "Scrap League"))
-	var playlist = str(data.get("playlist", "Larak Lot"))
+	var playlist = str(data.get("playlist", "Central Parking"))
 	var pressure = data.get("pressure", null)
 	var host_line = str(data.get("host_line", ""))
 	
@@ -3653,7 +3653,7 @@ func _on_event_received(data):
 		ended_podium_shown = false
 		podium_bests.clear()
 		var mode_name = str(data.get("mode_name", "Scrap League"))
-		var playlist = str(data.get("playlist", "Larak Lot"))
+		var playlist = str(data.get("playlist", "Central Parking"))
 		hud.set_league_identity(mode_name, playlist)
 		var shown_round: int = int(data.get("round_number", 0))
 		var sabotage_round: Variant = latest_snapshot.get("sabotage")
@@ -3687,7 +3687,7 @@ func _on_event_received(data):
 	elif event_type == "episode_start":
 		var title = str(data.get("title", "Solo Broadcast: Calibration"))
 		var objective = str(data.get("objective", ""))
-		var map_name = str(data.get("map_name", "Larak Lot"))
+		var map_name = str(data.get("map_name", "Central Parking"))
 		if hud.has_method("set_map_name"):
 			hud.set_map_name(map_name)
 		if hud.has_method("set_episode_chrome"):
@@ -3738,7 +3738,7 @@ func _on_event_received(data):
 			_governor_safe_point()
 	elif event_type == "pickup":
 		# The venue reacts to its power item for everyone watching, whoever
-		# took it (Larak Lot's light bar flares once on the Plate).
+		# took it (Central Parking's light bar flares once on the Plate).
 		if str(data.get("pickup_id", "")) == LarakLot.PLATE_ID:
 			for lot: Node in get_tree().get_nodes_in_group(LarakLot.GROUP):
 				(lot as LarakLot).plate_claimed()

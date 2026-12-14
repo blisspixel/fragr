@@ -105,7 +105,7 @@ func _test_scores() -> void:
 	hud.set_map_name(String.chr(0x202E))
 	_check(hud.map_label == venue, "a hidden map name does not replace the venue")
 	hud.set_map_name("Larak" + String.chr(0x2028) + "Lot")
-	_check(hud.map_label == "Larak Lot", "a map name keeps a line break as a space")
+	_check(hud.map_label == "Central Parking", "a map name keeps a line break as a space")
 	hud.map_label = venue
 	hud._set_warmup_roster([marked_name, "Spectator", String.chr(0x202E), "Nightfall"])
 	_check(hud.warmup_tv_roster_names == ["Adax", "Nightfall"], "the warmup roster drops a hidden name and a bidirectional mark")
@@ -297,7 +297,7 @@ func _test_regions() -> void:
 	conquest.apply({})
 	hud.set_match_rules(MatchRules.parse({"mode":"sabotage"}))
 	hud.set_sabotage_state({"round":1, "score":{"union":1,"coalition":2}, "phase":"live", "clock_ticks":100, "alive":{"union":3,"coalition":2}}, "union", 600, false, false)
-	hud.set_map_name("Larak Lot")
+	hud.set_map_name("Central Parking")
 	hud.set_mode("SPECTATING")
 	hud.set_round_info("Active", 5, 0)
 	await _settle()

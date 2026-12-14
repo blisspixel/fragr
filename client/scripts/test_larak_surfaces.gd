@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Larak Lot's surfaces at one texel density, and nothing drawn that looks
+## Central Parking's surfaces at one texel density, and nothing drawn that looks
 ## like cover the server does not have. Built from the server's own MapInfo
 ## (client/golden/larak_lot_map_info.json, held to the server by
 ## `larak_client_golden_is_the_server_map_info`).
@@ -93,7 +93,7 @@ func _run() -> void:
 		var sign: WorldSign = node as WorldSign
 		if sign.message_key not in LarakLot.CANON_MARKS:
 			reading_keys.append(sign.message_key)
-	_check(reading_keys.size() <= 5, "at most five short signs plus the LARAK neon: " + str(reading_keys))
+	_check(reading_keys.size() <= 5, "at most five short signs plus the PARK neon: " + str(reading_keys))
 	_check(reading_keys.count("WORLD_LARAK_REPOSSESSED") == 1, "the overturned van keeps its repossession mark")
 	for key: String in LarakLot.READING_STOPS:
 		_check(reading_keys.count(key) == 1, "one placement for " + key)
