@@ -1,6 +1,6 @@
 # Recall Notice campaign prologue
 
-[Issue #641](https://github.com/blisspixel/fragr/issues/641) runs through CampaignOpening and ScenePlayer before the existing M01 handoff. A silent fiction and content notice waits for the reader. The eight English takes follow the approved script below. The original audition stays outside the build. See [recording inputs](../../tools/audiogen/specs/recall-notice.json) and [illustration provenance](../../client/assets/story/stills/opening/manifest.json).
+[Issue #641](https://github.com/blisspixel/fragr/issues/641) runs through CampaignOpening and ScenePlayer before the existing M01 handoff. A silent fiction and content notice waits for the reader. The eight English takes and their Spanish, Brazilian Portuguese and Mandarin translations follow the approved script below. The original audition stays outside the build. See [recording inputs](../../tools/audiogen/specs/recall-notice.json) and [illustration provenance](../../client/assets/story/stills/opening/manifest.json).
 
 ## The eight beats
 

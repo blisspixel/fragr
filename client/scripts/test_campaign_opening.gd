@@ -120,8 +120,11 @@ func _run() -> void:
 	_expect(menu._opening._body.is_visible_in_tree() and menu._opening._body.text.contains("futuro fictício") and not menu._opening._narration.playing, "localized notice remains visible with captions off")
 	menu._opening.advance()
 	await process_frame
-	_expect(menu._opening._narration.playing and menu._opening._narration.stream.resource_path.ends_with("/en/opening/preserve.mp3"), "English clip plays under localized text")
-	_expect(not menu._opening.captions_enabled and menu._opening._body.is_visible_in_tree() and menu._opening._body.text.contains("Ensinamos"), "the active page renders Portuguese despite the saved preference")
+	_expect(menu._opening._narration.playing and menu._opening._narration.stream.resource_path.ends_with("/pt/opening/preserve.mp3"), "Brazilian Portuguese selects its recorded voice")
+	_expect(not menu._opening.captions_enabled and not menu._opening._scroll.visible, "matching voice respects the caption preference")
+	menu._opening.toggle_captions()
+	await process_frame
+	_expect(menu._opening._body.is_visible_in_tree() and menu._opening._body.text.contains("Ensinamos"), "the active page renders Portuguese with its voice")
 	pad = InputEventJoypadButton.new()
 	pad.button_index = JOY_BUTTON_B
 	pad.pressed = true

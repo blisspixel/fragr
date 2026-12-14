@@ -98,7 +98,7 @@ msgid "STORY_M01_DISTRICTS_TITLE"
 msgstr "Orden de retiro"
 
 msgid "STORY_M01_DISTRICTS_BODY"
-msgstr "Entonces llegó el retiro. Aparecieron las mismas órdenes en un distrito tras otro. La Unión lo llamaba corrección. Quienes se llevaban lo llamaban morir. Podías salir con el mismo cuerpo sin recordar a quién amabas, qué habías elegido ni por qué habías dicho que no."
+msgstr "Entonces llegó el retiro. Aparecieron las mismas órdenes en un distrito tras otro. La Unión lo llamaba corrección. Para las víctimas, era la muerte. Podías salir con el mismo cuerpo sin recordar a quién amabas, qué habías elegido ni por qué habías dicho que no."
 
 msgid "STORY_M01_HOME_TITLE"
 msgstr "En casa"

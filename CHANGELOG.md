@@ -6,7 +6,7 @@ Release history, newest first. Planned work stays in
 
 ## v0.99.41 - Unreleased
 
-- Meet Latch at home before heading to Annex 67. A silent notice introduces eight illustrated, narrated scenes. A skip is always available, with captions in all four text languages.
+- Meet Latch at home before heading to Annex 67. A silent notice introduces eight illustrated, narrated scenes. Skip at any point or listen with matching captions in English, Spanish, Brazilian Portuguese or Mandarin Chinese.
 - Multiplayer now recommends online play for adults and warns about explicit or abusive language before connecting.
 
 The campaign is set in a fictional future. Its characters, factions and events are fictional. The original illustrations use historical parallels without depicting a present-day government, country or community.
