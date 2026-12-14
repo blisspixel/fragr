@@ -67,10 +67,9 @@ story beat and voice to an existing reference and its in-game neighbour.
 Use the [multiplayer acceptance cases](plans/multiplayer-evidence.md) for
 waves B through D. Start the local correctness work alongside asset production.
 
-- Reproduce the lockfile report (#643) on a clean locked build. The adapter
-  now describes both commands in help (#644). Fix respawn observations
-  and unknown tool handling (#645, #646).
-  Verify the documented agent quick start through a death and return.
+- The v0.99.40 wave updates the Serde lockfile (#643) and covers adapter
+  help, respawn observations and unknown tool handling (#644 to #646).
+  Verify the packaged agent quick start through a death and return.
 - Check stale input on resume, brief presses and buffered remote stance
   (#434). Separate watcher delay from fighter visibility. Exercise the
   percentile boundary with a single slow delivery among sixty samples.

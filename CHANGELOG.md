@@ -9,7 +9,9 @@ Release history, newest first. Planned work stays in
 - Hear 34 new English narration clips across campaign transitions. Captions, skip controls and text fallback remain available.
 - See four new ending illustrations and hear the new score for The Last Page. Latch's workshop and the refuge at Pier 4 now carry the same visual details across scenes.
 - Reconnecting players are protected from delayed input left behind by a disconnected session.
-- The agent adapter now explains both commands in its top-level help.
+- Spanish, Brazilian Portuguese and Simplified Chinese readers get translated captions at the Low Water arrival and both endings. Captions stay visible during English voice fallback.
+- The agent adapter explains both commands in its top-level help, distinguishes death from a missing seat and reports an unknown tool as JSON-RPC error `-32602`.
+
 Sabotage opening-life statistics start when play goes live. Delivery reports preserve small-sample stalls. The watcher probe pairs matching trials and records missing observations in report schema 2. The game protocol is unchanged.
 
 ## v0.99.39 - 2026-12-08

@@ -503,7 +503,7 @@ msgid "SETTINGS_GRAPHICS_NOTE_NO_FSR"
 msgstr "Escala padrão ativa. FSR precisa do Forward+.\nPixels do mundo usam escala exata. Menus e HUD continuam nítidos."
 
 msgid "MISSION_M04_TITLE"
-msgstr ""
+msgstr "AVISO DE DESOCUPAÇÃO"
 
 msgid "M04_RUN_DESCRIPTION"
 msgstr ""

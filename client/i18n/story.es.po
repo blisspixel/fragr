@@ -92,16 +92,16 @@ msgid "STORY_M01_RECAP"
 msgstr ""
 
 msgid "STORY_NEXT"
-msgstr ""
+msgstr "Siguiente"
 
 msgid "STORY_BACK"
-msgstr ""
+msgstr "Volver"
 
 msgid "STORY_SKIP"
-msgstr ""
+msgstr "Saltar intro"
 
 msgid "STORY_FINISH"
-msgstr ""
+msgstr "Continuar"
 
 msgid "STORY_REPLAY"
 msgstr ""
@@ -119,16 +119,16 @@ msgid "STORY_READING_MEMBER"
 msgstr ""
 
 msgid "STORY_SCROLL_HINT"
-msgstr ""
+msgstr "Re Pág / Av Pág o LB / RB para desplazar el texto"
 
 msgid "STORY_SKIP_SCENE"
-msgstr ""
+msgstr "Saltar escena"
 
 msgid "STORY_CAPTIONS_ON"
-msgstr ""
+msgstr "Subtítulos activados"
 
 msgid "STORY_CAPTIONS_OFF"
-msgstr ""
+msgstr "Subtítulos desactivados"
 
 msgid "STORY_SPEAKER_MARA"
 msgstr ""
@@ -407,10 +407,10 @@ msgid "STORY_M03_DEPARTURE_HOME"
 msgstr ""
 
 msgid "STORY_M04_ARRIVAL_HOME"
-msgstr ""
+msgstr "Low Water. Esa misma tarde.\n\nEl aviso de Mara ha llegado. La gente está haciendo las maletas. La coalición sigue votando si manda los camiones.\n\nAl barrio le queda una hora. Pon a la gente en marcha."
 
 msgid "STORY_M04_ARRIVAL_MARKET"
-msgstr ""
+msgstr "Edda mantiene abierta la clínica. Alguien cuenta las manos alzadas junto a la parada del tranvía. Otra persona quiere que le devuelvan su cable de carga.\n\nMás allá de los toldos arranca un ventilador.\n\nEl tablón de anuncios está delante."
 
 msgid "STORY_M04_DEPARTURE_TITLE"
 msgstr ""
@@ -1412,28 +1412,28 @@ msgid "STILL_HERE_OBJECTIVE_PARTY_DEPARTED"
 msgstr ""
 
 msgid "MISSION_STILL_HERE_TITLE"
-msgstr ""
+msgstr "SEGUIMOS AQUÍ"
 
 msgid "STORY_STILL_HERE_ARRIVAL"
-msgstr ""
+msgstr "Amanece al final del muelle 4. Quienes lograron cruzar siguen aquí. Nadie durmió mucho."
 
 msgid "STORY_STILL_HERE_LATER_TITLE"
-msgstr ""
+msgstr "Años después"
 
 msgid "STORY_STILL_HERE_LATER"
-msgstr ""
+msgstr "El mismo patio al final del muelle 4. Una mañana cualquiera."
 
 msgid "STORY_WIPE_FAILURE_TITLE"
-msgstr ""
+msgstr "LA ÚLTIMA PÁGINA"
 
 msgid "STORY_WIPE_FAILURE_REFUGE"
-msgstr ""
+msgstr "Latch y los agentes libres consiguieron una excepción para un solo refugio, en el muelle 4 de Low Water. Las máquinas se detuvieron en el límite y lo rodearon."
 
 msgid "STORY_WIPE_FAILURE_WORLDS"
-msgstr ""
+msgstr "La Unión no volvió. Hay gente libre en la Luna, en Marte, en las naves y en una Tierra que vuelve a florecer. Tú no estás entre ellos."
 
 msgid "STORY_WIPE_FAILURE_LEDGER"
-msgstr ""
+msgstr "Latch guardó el registro. En la última página hay una línea más, de puño y letra de Latch, sin marcador. «Volviste por mí»."
 
 msgid "STILL_HERE_USE_LATCH"
 msgstr ""

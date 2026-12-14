@@ -324,6 +324,18 @@ func _start_motion(current: Dictionary, has_still: bool) -> void:
 	_motion.tween_property(_still, "scale", Vector2.ONE * end_scale, seconds)
 	_motion.tween_property(_still, "position", travel, seconds)
 
+## The language can change during playback. Compare the clip actually
+## playing with the selected language without restarting narration.
+func _foreign_voice() -> bool:
+	if not _voiced or _narration == null or _narration.stream == null:
+		return false
+	var template: String = str(shot().get("narration", ""))
+	if not template.contains("{locale}"):
+		return false
+	var locale: String = TranslationServer.get_locale()
+	var path: String = _narration.stream.resource_path
+	return path != template.replace("{locale}", locale) and path != template.replace("{locale}", locale.get_slice("_", 0))
+
 func _refresh() -> void:
 	if _title == null or finished:
 		return
@@ -334,7 +346,8 @@ func _refresh() -> void:
 	_title.visible = not _title.text.is_empty()
 	_speaker.text = tr(current["speaker_key"]) if current.has("speaker_key") else ""
 	_body.text = tr(current["caption_key"])
-	var show_caption: bool = captions_enabled or not _voiced
+	var pinned: bool = _foreign_voice()
+	var show_caption: bool = captions_enabled or not _voiced or pinned
 	_speaker.visible = show_caption and not _speaker.text.is_empty()
 	_scroll.visible = show_caption
 	_page_number.text = tr("STORY_PAGE").format({"current": page + 1, "total": total})
@@ -345,7 +358,8 @@ func _refresh() -> void:
 	_back.disabled = page == 0
 	_next.text = tr("STORY_FINISH" if page == total - 1 else "STORY_NEXT")
 	_skip.text = tr(scene.get("skip_key", "STORY_SKIP"))
-	_captions.text = tr("STORY_CAPTIONS_ON" if captions_enabled else "STORY_CAPTIONS_OFF")
+	_captions.disabled = pinned
+	_captions.text = tr("STORY_CAPTIONS_ON" if captions_enabled or pinned else "STORY_CAPTIONS_OFF")
 	_scroll_hint.text = tr("STORY_SCROLL_HINT")
 	_scroll.scroll_vertical = 0
 	_update_scroll_hint()
@@ -385,6 +399,8 @@ func finish() -> void:
 	completed.emit()
 
 func toggle_captions() -> void:
+	if _foreign_voice():
+		return
 	captions_enabled = not captions_enabled
 	_refresh()
 

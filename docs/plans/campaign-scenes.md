@@ -56,8 +56,11 @@ record of which scenes a run has reached, so the menu cannot spoil later ones.
 Timing. A shot with `"timing": "narration"` advances itself when its clip ends,
 after `hold` seconds. A shot without a loadable clip is reader paced. The last
 shot never finishes itself: leaving a scene is always the player's input.
-Captions show by default and hide only while a clip is actually speaking; a
-text-only shot always shows its text.
+Captions show by default. A text-only shot always shows its text. When the
+clip language differs from the selected language, keep captions visible and
+disable the toggle during playback. Compare the playing resource to the full
+locale and its base language on each language change. An English fallback
+must leave the saved caption choice intact for the next matching clip.
 
 The October 17 repair also treats muted or zero-volume Voice, Master, or an
 intermediate Voice send bus as reader-paced text. This remains sticky for the

@@ -503,7 +503,7 @@ msgid "SETTINGS_GRAPHICS_NOTE_NO_FSR"
 msgstr "Escalado estándar activo. FSR requiere Forward+.\nLos píxeles del mundo usan vecino más cercano. Menús y HUD siguen nítidos."
 
 msgid "MISSION_M04_TITLE"
-msgstr ""
+msgstr "AVISO DE DESALOJO"
 
 msgid "M04_RUN_DESCRIPTION"
 msgstr ""
