@@ -131,7 +131,7 @@ Batch runs work in waves: `--prefix radio/rock/` selects a folder, `--limit 5` g
 Spec items may carry a `title` (recorded in the manifest and shown by the in-game radio) and, for music, `length_range_ms: [lo, hi]` instead of `length_ms`; the tool then picks a fixed length per track name inside the range, so a spec of 2 to 6 minute tracks stays varied and reproducible.
 
 ## Review radio music
-Use [the current dial](../../docs/lore/the-frequency.md#records-in-circulation). For new batches pair vocal and instrumental briefs within each station. Use `"length_range_ms": [180000, 360000]` and inspect the actual spread before reserving. Include longer arrangements, avoid repeating short songs to fill time. Check the separate monthly music generation limit as well as credits. The extended sides retain their exact production lengths in their spec.
+Use [the current dial](../../docs/lore/the-frequency.md#records-in-circulation). For new batches pair vocal and instrumental briefs within each station. Use `"length_range_ms": [120000, 360000]` and inspect the actual spread before reserving. Include longer arrangements, avoid repeating short songs to fill time. Check the separate monthly music generation limit as well as credits. The extended sides retain their exact production lengths in their spec.
 
 
 The in-game radio is a side feature: seven music stations and the news and chat station listed in `client/assets/audio/radio/stations.json`. New takes are generated into ignored candidate folders first. The `review` command opens a local page for listening to them next to the shipped tracks and marking each one keep or reject. It needs no key, spends no credits, and talks to nothing but loopback.

@@ -385,6 +385,8 @@ func _test_dial() -> void:
 	_check(offset > 0.0 and offset <= 291.0, "tuning catches music with a minute left")
 	_check(radio.tune_offset("news", 180.0) == 0.0 and radio.tune_offset("edm", 20.0) == 0.0, "speech and short clips start intact")
 	var talk: int = 0
+	var shortest: float = INF
+	var longest: float = 0.0
 	for station: Dictionary in radio.stations:
 		var spoken: bool = station["id"] == "news"
 		if spoken:
@@ -394,13 +396,22 @@ func _test_dial() -> void:
 			var key: String = track["name"]
 			var entry: Dictionary = manifest["entries"][key]
 			_check(entry["kind"] == ("tts" if spoken else "music"), "wrong program on " + key)
-			_check(load(track["path"]) is AudioStreamMP3, "cannot play " + key)
+			var stream: AudioStreamMP3 = load(track["path"]) as AudioStreamMP3
+			_check(stream != null, "cannot play " + key)
+			if stream == null:
+				continue
 			if not spoken:
+				var seconds: float = stream.get_length()
+				shortest = minf(shortest, seconds)
+				longest = maxf(longest, seconds)
+				_check(seconds >= 120.0 and seconds <= 361.0, "expected a full length record " + key)
+				_check(absf(seconds - float(track["length_ms"]) / 1000.0) < 1.0, "duration mismatch " + key)
 				_check(not titles.has(track["title"]), "duplicate record " + key)
 				titles[track["title"]] = true
 				_check(absf(track["gain_db"]) <= 6.0, "unsafe trim " + key)
 			else:
 				_check(absf(track["gain_db"]) <= 6.0, "speech trim stays bounded")
+	_check(longest - shortest >= 120.0, "music rotation needs varied lengths")
 	_check(talk == 1 and radio.stations.size() == 3, "one talk and two populated music stations")
 	var fixture: Array = RadioScript.build_stations([{"id": "s", "lufs": {"radio/s/01-track": -12.0, "radio/s/02-track": -30.0}}], _fake_entries("s", 2))
 	_check(fixture[0]["tracks"][0]["gain_db"] == -3.0 and fixture[0]["tracks"][1]["gain_db"] == 3.0, "match levels with limited boost")
