@@ -53,6 +53,8 @@ func _run() -> void:
 	_viewport.add_child(scene.instantiate())
 	await create_timer(2.5).timeout
 	var problem: String = await _review_states(manifest["states"])
+	if problem.is_empty() and _write_summary(manifest["states"]) != OK:
+		problem = "could not write the review manifest and contact sheet"
 	# Retire the client before quitting and give the mixer time to drop the
 	# radio's stopped stream, on a failed route as well as a completed one.
 	Input.action_release(&"move_forward")
@@ -313,3 +315,23 @@ func _pose(manager: Node, state: Dictionary) -> void:
 				var direction: Vector3 = Vector3(float(target[0]), float(target[1]), float(target[2])) - eye
 				cam.set("fp_yaw", atan2(direction.z, direction.x))
 				cam.set("fp_pitch", atan2(direction.y, Vector2(direction.x, direction.z).length()))
+
+## Called only after every named capture succeeded, in the same order.
+func _write_summary(states: Array) -> Error:
+	var captures: Array[Dictionary] = []
+	for state: Dictionary in states:
+		var label: String = state["name"]
+		captures.append({"name": label, "file": label + ".png"})
+	var result: Error = preload("res://scripts/qa_tour.gd").write_contact_sheet(_out_dir, captures)
+	if result != OK:
+		return result
+	var file: FileAccess = FileAccess.open(_out_dir.path_join("manifest.json"), FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	file.store_string(JSON.stringify({
+		"renderer": RenderingServer.get_current_rendering_method(),
+		"rendering_driver": RenderingServer.get_current_rendering_driver_name(),
+		"width": SIZE.x, "height": SIZE.y, "states": captures,
+	}, "  "))
+	file.flush()
+	return file.get_error()
