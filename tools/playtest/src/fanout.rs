@@ -29,16 +29,10 @@ impl Distribution {
     fn from_values(values: &[f64]) -> Self {
         let mut sorted = values.to_vec();
         sorted.sort_by(f64::total_cmp);
-        let pick = |fraction: f64| {
-            sorted
-                .get(((sorted.len().saturating_sub(1)) as f64 * fraction).round() as usize)
-                .copied()
-                .unwrap_or_default()
-        };
         Self {
             samples: sorted.len(),
-            p50: pick(0.5),
-            p99: pick(0.99),
+            p50: super::nearest_rank(&sorted, 50),
+            p99: super::nearest_rank(&sorted, 99),
             max: sorted.last().copied().unwrap_or_default(),
         }
     }
@@ -1223,6 +1217,10 @@ mod tests {
         assert_eq!(values.samples, 3);
         assert_eq!(values.p50, 3.0);
         assert_eq!(values.p99, 7.0);
+        let mut burst = [1.0; 60];
+        burst[0] = 250.0;
+        let row = Distribution::from_values(&burst);
+        assert_eq!((row.p50, row.p99), (1.0, 250.0));
     }
 
     #[test]
