@@ -91,6 +91,14 @@ cargo run -p localexception-playtest --release --locked -- --fanout-matrix --fan
 cargo run -p localexception-playtest --release --locked -- --traffic --map 6 --traffic-fighters 48 --traffic-spectators 16 --traffic-bots 32 --traffic-hz 60 --traffic-seconds 15 --seed 42 --report .agents/traffic/sat.json
 ```
 
+For local `--traffic` runs from v0.99.50, the starting status names a
+completed tick. The trace must cover every tick after it through the end
+status inclusive, in order. Gaps, duplicate records inside that interval
+and truncated windows fail the run. A partial write after the window is
+harmless. Remote targets supply no host trace. Local tick percentiles use
+nearest rank, so p99 of 60 samples includes the maximum. Recompute older
+reports from the raw trace before comparing tails.
+
 Each row starts a fresh server and records sample counts. The fighters are
 in-process reflex agents and also receive every broadcast, so a row has
 fighters plus spectators recipients. The server admits eight loopback

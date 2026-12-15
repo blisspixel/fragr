@@ -16,6 +16,7 @@ func _check(condition: bool, message: String) -> void:
 
 func _run() -> void:
 	_check_timeline()
+	_check_stance()
 	_check_discontinuities()
 	_check_frame_rates()
 	_check_adaptive_buffer()
@@ -106,7 +107,7 @@ func _check_frame_rates() -> void:
 			var now: int = 1000000 + roundi(elapsed * 1000000.0)
 			while next_tick <= floori(elapsed * 20.0 + 0.000001):
 				timeline.accept(100 + next_tick, Vector3(float(next_tick) * 0.25, 0, 0),
-					float(next_tick) * 0.02, 0.0, true, 1000000 + next_tick * 50000)
+					float(next_tick) * 0.02, 0.0, true, 1000000 + next_tick * 50000, next_tick % 8 >= 4)
 				next_tick += 1
 			var rendered: Dictionary = timeline.sample(now)
 			var buffer: float = maxf(RemotePresentation.MIN_BUFFER_TICKS,
@@ -114,6 +115,8 @@ func _check_frame_rates() -> void:
 			var expected: float = maxf(0.0, float(now - 1000000) / 50000.0 - buffer) * 0.25
 			_check(absf((rendered["position"] as Vector3).x - expected) < 0.00001,
 				"constant movement has the same buffered trajectory at %d Hz, frame %d" % [hz, frame])
+			_check(rendered["ducking"] == (roundi(float(rendered["tick"]) - 100.0) % 8 >= 4),
+				"stance stays with the nearest position sample at %d Hz, frame %d" % [hz, frame])
 			_check(absf(timeline.buffer_ticks - buffer) < 0.000001, "buffer slews by wall time at %d Hz" % hz)
 
 
@@ -233,10 +236,12 @@ func _check_pawn() -> void:
 	state["x"] = 4.25
 	state["yaw"] = 1.2
 	state["pitch"] = 0.4
+	state["ducking"] = true
 	pawn.call("update_state", state, 11)
 	pawn.call("_process", 1.0 / 60.0)
 	_check(pawn.position.x < 4.25 and float(pawn.get("presentation_yaw")) < 1.2
-		and float(pawn.get("presentation_pitch")) < 0.4,
+		and float(pawn.get("presentation_pitch")) < 0.4
+		and pawn.get("ducking") == false,
 		"live pawn buffers position and aim together instead of adopting fresh aim")
 	pawn.call("set_predicted_position", Vector3(8, 1.5, 2), 5.0)
 	pawn.call("_process", 1.0 / 60.0)
@@ -244,12 +249,14 @@ func _check_pawn() -> void:
 		"local prediction has precedence over the remote timeline")
 	pawn.call("clear_predicted_position")
 	_check(pawn.position == Vector3(4.25, 1.5, 2)
-		and (pawn.get("remote_presentation") as RemotePresentation).samples.is_empty(),
+		and (pawn.get("remote_presentation") as RemotePresentation).samples.is_empty()
+		and pawn.get("ducking") == true,
 		"prediction fallback discards buffered motion before adopting authority")
 	state["x"] = 4.5
 	state["hp"] = 0
+	state["ducking"] = false
 	pawn.call("update_state", state, 12)
-	_check(pawn.position == Vector3(4.5, 1.5, 2), "live death never drags the corpse behind")
+	_check(pawn.position == Vector3(4.5, 1.5, 2) and pawn.get("ducking") == false, "live death never drags the corpse behind")
 	state["hp"] = 100
 	state["x"] = 4.6
 	pawn.call("update_state", state, 13)
@@ -259,3 +266,18 @@ func _check_pawn() -> void:
 		"MapInfo integration seam clears live participant history")
 	pawn.queue_free()
 	await process_frame
+
+
+func _check_stance() -> void:
+	# First sample uses the initial two-tick buffer. Match HitHistory.volume_at.
+	for elapsed: int in [100000, 174500, 175000, 300000]:
+		var timeline: RemotePresentation = RemotePresentation.new()
+		for tick: int in range(100, 103):
+			timeline.accept(tick, Vector3.ZERO, 0.0, 0.0, true, 1000000 + (tick - 100) * 50000, tick == 102)
+		_check(not timeline.accept(102, Vector3.ZERO, 0.0, 0.0, true, 1100001, false),
+			"duplicate snapshot cannot replace stance")
+		var pose: Dictionary = timeline.sample(1000000 + elapsed)
+		_check(pose["ducking"] == (elapsed >= 175000), "crouch at tick 101.50, standing at 101.49")
+		timeline.accept(103, Vector3(100, 0, 0), 0.0, 0.0, true, 1350000, false)
+		_check(timeline.discontinuity and timeline.sample(1350000)["ducking"] == false,
+			"teleport discards old stance")

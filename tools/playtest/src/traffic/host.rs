@@ -111,16 +111,10 @@ pub struct Spread {
 impl Spread {
     pub fn of(values: &mut [f64]) -> Self {
         values.sort_by(f64::total_cmp);
-        let pick = |fraction: f64| {
-            values
-                .get(((values.len().saturating_sub(1)) as f64 * fraction).round() as usize)
-                .copied()
-                .unwrap_or_default()
-        };
         Self {
             samples: values.len(),
-            p50: pick(0.5),
-            p99: pick(0.99),
+            p50: crate::nearest_rank(values, 50),
+            p99: crate::nearest_rank(values, 99),
             max: values.last().copied().unwrap_or_default(),
         }
     }
@@ -147,27 +141,37 @@ pub struct TickWindow {
     pub bytes_per_tick: f64,
 }
 
-/// Read the trace and keep ticks `from..=to`. A trace cut by the harness's
-/// stop has no footer; every flushed tick is still read.
+/// Require exactly one sample for each tick in `from..=to`. The harness
+/// may stop a local process mid-write after the requested window.
 pub fn tick_window(path: &Path, from: u64, to: u64) -> Result<TickWindow, String> {
+    if to < from {
+        return Err(format!("reversed tick window {from}..={to}"));
+    }
     let file = std::fs::File::open(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let mut samples = Vec::new();
-    for line in std::io::BufReader::new(file).lines() {
+    let mut next = from;
+    for (index, line) in std::io::BufReader::new(file).lines().enumerate() {
         let line = line.map_err(|error| error.to_string())?;
         if line.is_empty() {
             continue;
         }
         match serde_json::from_str::<TickTraceRecord>(&line) {
-            Ok(TickTraceRecord::Tick(sample)) if (from..=to).contains(&sample.tick) => {
+            Ok(TickTraceRecord::Tick(sample)) if sample.tick >= from || !samples.is_empty() => {
+                if sample.tick != next {
+                    return Err(format!("expected tick {next}, got {}", sample.tick));
+                }
                 samples.push(sample);
+                if next == to {
+                    break;
+                }
+                next += 1;
             }
             Ok(_) => {}
-            // The last line can be half written when the process is stopped.
-            Err(_) => break,
+            Err(error) => return Err(format!("invalid trace line {}: {error}", index + 1)),
         }
     }
-    if samples.is_empty() {
-        return Err(format!("no traced ticks from {from} to {to}"));
+    if samples.last().map(|s| s.tick) != Some(to) {
+        return Err(format!("missing tick {next} in {from}..={to}"));
     }
     let ms = |pick: fn(&localexception_server::tick_trace::TickSample) -> u64| -> Spread {
         let mut values: Vec<f64> = samples.iter().map(|s| pick(s) as f64 / 1000.0).collect();
@@ -347,6 +351,17 @@ mod tests {
     }
 
     #[test]
+    fn host_spread_keeps_the_slow_tick_in_a_short_run() {
+        assert_eq!(Spread::of(&mut []).samples, 0);
+        assert_eq!(Spread::of(&mut [9.0, 1.0]).p50, 1.0);
+        let mut samples = [1.0; 100];
+        samples[0] = 75.0;
+        assert_eq!(Spread::of(&mut samples[..60]).p99, 75.0);
+        let full = Spread::of(&mut samples);
+        assert_eq!((full.p99, full.max), (1.0, 75.0));
+    }
+
+    #[test]
     fn a_tick_window_keeps_the_held_ticks() {
         let dir =
             std::env::temp_dir().join(format!("localexception-tick-window-{}", std::process::id()));
@@ -389,6 +404,13 @@ mod tests {
         assert_eq!(window.bytes_per_tick, 1000.0);
         assert!(tick_window(&path, 10, 20).is_err());
         assert!(tick_window(&dir.join("missing"), 1, 2).is_err());
+        assert!(tick_window(&path, 2, 5).is_err());
+        assert!(tick_window(&path, 4, 2).is_err());
+        for ticks in [&[2, 4][..], &[2, 2, 4], &[2, 3], &[3, 4], &[2, 1, 3, 4]] {
+            let rows: Vec<_> = ticks.iter().map(|&n| tick(n, 1000, 0)).collect();
+            std::fs::write(&path, rows.join("\n")).unwrap();
+            assert!(tick_window(&path, 2, 4).is_err(), "{ticks:?}");
+        }
         std::fs::remove_dir_all(dir).unwrap();
     }
 

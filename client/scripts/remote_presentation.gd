@@ -1,7 +1,7 @@
 class_name RemotePresentation
 extends RefCounted
 
-## Transform history only. Combat outcomes and campaign phases stay authoritative.
+## Movement and stance history only. Combat outcomes and campaign phases stay authoritative.
 ##
 ## Other fighters are drawn on a timeline that trails the newest snapshot by an
 ## adaptive buffer. The base is one tick, the least that always has a newer
@@ -61,7 +61,7 @@ func reset() -> void:
 
 
 func accept(tick: int, position: Vector3, yaw: float, pitch: float,
-		alive: bool, arrival_usec: int) -> bool:
+		alive: bool, arrival_usec: int, ducking: bool = false) -> bool:
 	discontinuity = false
 	if tick < 0 or arrival_usec < 0 or not position.is_finite() or not is_finite(yaw) or not is_finite(pitch):
 		return false
@@ -76,7 +76,7 @@ func accept(tick: int, position: Vector3, yaw: float, pitch: float,
 		discontinuity = true
 		_render_tick = float(tick)
 	samples.append({"tick": tick, "position": position, "yaw": wrapf(yaw, 0.0, TAU),
-		"pitch": clampf(pitch, -ServerYaw.PITCH_LIMIT, ServerYaw.PITCH_LIMIT), "alive": alive})
+		"pitch": clampf(pitch, -ServerYaw.PITCH_LIMIT, ServerYaw.PITCH_LIMIT), "alive": alive, "ducking": ducking})
 	arrival_offsets.append(arrival_usec - tick * TICK_USEC)
 	if samples.size() > MAX_SAMPLES:
 		samples.pop_front()
@@ -152,8 +152,9 @@ func sample(now_usec: int) -> Dictionary:
 			/ float(int(next["tick"]) - int(previous["tick"])), 0.0, 1.0)
 		var from: Vector3 = previous["position"]
 		return {"position": from.lerp(next["position"], weight),
+			"ducking": previous["ducking"] if weight < 0.5 else next["ducking"],
 			"yaw": lerp_angle(float(previous["yaw"]), float(next["yaw"]), weight),
 			"pitch": lerpf(float(previous["pitch"]), float(next["pitch"]), weight),
 			"tick": _render_tick}
 	return {"position": newest["position"], "yaw": newest["yaw"],
-		"pitch": newest["pitch"], "tick": _render_tick}
+		"ducking": newest["ducking"], "pitch": newest["pitch"], "tick": _render_tick}

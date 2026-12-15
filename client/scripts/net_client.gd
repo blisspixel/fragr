@@ -128,6 +128,8 @@ var requested_dress: Dictionary = {}
 ## The body the server accepted for our pawn; empty for a spectator or
 ## before Welcome. A resumed pawn keeps its own, whatever was requested.
 var accepted_body: String = ""
+## The map announced at admission. Later rotations use MapInfo and Snapshot.
+var welcome_map: String = ""
 var _resume_token: String = ""
 ## Canonical server URL that issued `_resume_token`. Empty refuses presentation.
 var _resume_audience: String = ""
@@ -810,7 +812,8 @@ func _handle_message(text: String):
 			_awaiting_presentation_map = presents_world and presentation
 			_fun_metrics_notice = tally
 			duck_supported = data.get("duck") == true
-			print("Welcome received! Role: ", data.get("role"), " Player ID: ", player_id, " Mode: ", data.get("mode_name", "Scrap League"), "/", data.get("playlist", "Central Parking"))
+			welcome_map = data["playlist"] if data.get("playlist") is String else ""
+			print("Welcome received! Role: ", data.get("role"), " Mode: ", data.get("mode_name", "Scrap League"), "/", welcome_map)
 		
 		"map_info":
 			var problem: String = MapGeometry.validation_error(data)

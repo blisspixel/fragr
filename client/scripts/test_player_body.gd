@@ -68,7 +68,9 @@ func _check_hello_and_welcome() -> void:
 				"player_id":null if role == "spectator" else "self"}
 			if role != "spectator":
 				welcome["body"] = other
+			welcome["playlist"] = "Compliance Yard"
 			network._handle_message(JSON.stringify(welcome))
+			_check(network.welcome_map == "Compliance Yard", "admission retains the server map")
 			_check(network.accepted_body == ("" if role == "spectator" else other), "the server's body wins")
 			network.free()
 	var legacy: CaptureNetwork = CaptureNetwork.new()

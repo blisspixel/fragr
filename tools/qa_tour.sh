@@ -33,7 +33,10 @@
 # saved kit, health, continues and difficulty. tools/qa_m17_carried.sh makes
 # such a fixture.
 #
-# Usage: tools/qa_tour.sh [--publish] [output directory]
+# Usage: tools/qa_tour.sh [--publish | --arenas] [output directory]
+#   --arenas watches, joins and leaves a fresh live match on all eight maps.
+#   Each map gets its own folder. Set LOCALEXCEPTION_QA_RENDERER=compatibility
+#   to repeat the same checks on OpenGL.
 #   --publish also runs a short team deathmatch pass and a Recall Notice
 #   arrival pass on the Level 1 map file, a labelled Compatibility pass of
 #   the main tour (under compatibility/, never published), copies the approved
@@ -46,7 +49,11 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 PUBLISH=0
-if [ "${1:-}" = "--publish" ]; then
+ARENAS=0
+if [ "${1:-}" = "--arenas" ]; then
+  ARENAS=1
+  shift
+elif [ "${1:-}" = "--publish" ]; then
   PUBLISH=1
   shift
 fi
@@ -258,7 +265,7 @@ run_client() {
   if [ "$drawn" != "$method" ]; then
     echo "qa_tour: Godot fell back from $method to ${drawn:-unknown}; these stills are not what players see" >&2
     # Published stills must be what a player's default renderer draws.
-    if [ "${PUBLISH:-0}" = "1" ]; then
+    if [ "$PUBLISH" = 1 ] || [ "$ARENAS" = 1 ]; then
       exit 1
     fi
   fi
@@ -367,6 +374,27 @@ start_local_run() {
   export LOCALEXCEPTION_SERVER="$url"
   echo "qa_tour: local run $LOCALEXCEPTION_QA_LOCAL_MISSION ready at $url"
 }
+
+# One import and display, fresh process and settings per arena. Retain every
+# failure and keep the separate README tour and latest pointer untouched.
+if [ "$ARENAS" = 1 ]; then
+  export LOCALEXCEPTION_SERVER="127.0.0.1:$SERVER_PORT"
+  unset LOCALEXCEPTION_QA_SCRIPT
+  failed=0
+  for map in 1 2 3 4 5 6 7 8; do
+    dir="$OUT_DIR/map$map"
+    mkdir -p "$dir" || exit 1
+    export LOCALEXCEPTION_QA_MAP="$map"
+    start_server "$dir/server.log" --bind "$LOCALEXCEPTION_SERVER" --bots "$BOTS" \
+      --map "$map" --seed "${LOCALEXCEPTION_QA_SEED:-42}" --frag-limit 100
+    if ! (run_client "$dir" res://qa/arenas.json); then
+      echo "qa_tour: map $map FAILED" >&2
+      failed=1
+    fi
+    stop_server
+  done
+  exit "$failed"
+fi
 
 if [ -n "${LOCALEXCEPTION_QA_LOCAL_MISSION:-}" ]; then
   start_local_run "$OUT_DIR/server.log"

@@ -17,6 +17,10 @@ class ProbeManager extends Node:
 	var net_client: ProbeClient = ProbeClient.new()
 
 func _run() -> void:
+	if not _arena_contract():
+		push_error("test_qa_capture_draw: arena accepted the wrong map, tick, role or camera")
+		quit(1)
+		return
 	# Headless validation must never synthesize renderer work. The minimized
 	# image and paused HUD controls require the separate rendered evidence.
 	if DisplayServer.get_name() != "headless":
@@ -88,3 +92,23 @@ func _saved_pixels() -> bool:
 	if not preserved:
 		push_error("test_qa_capture_draw: the writer changed the HUD or world pixels")
 	return preserved
+
+
+func _arena_contract() -> bool:
+	var frame: Dictionary = {"map_id": 8.0, "map_name": "Low Water", "welcome_map": "Low Water", "tick": 67.0, "round_state": "Active",
+		"human": true, "self_alive": true, "fighters": 3, "eye_view": true, "camera_pitch": 0.0, "following": "subject"}
+	if not _arena_frame(frame, "play", "8", 66) or _arena_frame(frame, "watch", "8", 66) \
+			or _arena_frame(frame, "play", "1", 66) or _arena_frame(frame, "play", "8", 67):
+		return false
+	for change: Dictionary in [{"welcome_map": "Central Parking"}, {"round_state": "Warmup"}, {"human": false}, {"self_alive": false},
+			{"fighters": 1}, {"eye_view": false}, {"camera_pitch": 1.27}, {"camera_pitch": -1.27}, {"following": ""}]:
+		if _arena_frame(frame.merged(change, true), "play", "8", 66):
+			return false
+	frame["human"] = false
+	frame["self_alive"] = false
+	if not _arena_frame(frame, "watch", "8", 66) or _arena_frame(frame, "other", "8", 66) \
+			or _arena_frame(frame, "overview", "8", 66):
+		return false
+	frame["eye_view"] = false
+	frame["camera_pitch"] = -0.63
+	return _arena_frame(frame, "overview", "8", 66)

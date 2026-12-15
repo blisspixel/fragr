@@ -182,6 +182,16 @@ mod tests {
     }
 
     #[test]
+    fn stance_uses_the_nearest_tick_with_ties_forward() {
+        let mut history = HitHistory::default();
+        history.record(101, std::iter::once(volume(1.0, 1)));
+        let mut now = volume(2.0, 1);
+        now.ducking = true;
+        assert!(!history.volume_at(now, 102, 101.49).unwrap().1);
+        assert!(history.volume_at(now, 102, 101.50).unwrap().1);
+    }
+
+    #[test]
     fn the_history_interpolates_and_keeps_only_its_window() {
         let mut history = HitHistory::default();
         for tick in 1..=8 {
