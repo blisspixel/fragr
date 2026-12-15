@@ -56,7 +56,17 @@ func _check_recordings() -> void:
 	caption.clear()
 	_check(not caption.voice.playing and caption.showing().is_empty(), "clear stops voice and text")
 	caption.say(["A quiet line"])
+	await process_frame
+	var short_width: float = caption.label.size.x
+	_check(caption.label.get_theme_stylebox("normal").get_content_margin(SIDE_LEFT) >= 16, "captions have a padded background")
 	_check(caption.showing() == "A quiet line" and not caption.voice.playing, "caption-only scenes stay silent")
+	caption.clear()
+	caption.say(["A long translated sentence that wraps over more than one line. ".repeat(3)])
+	await process_frame
+	await process_frame
+	var box: Rect2 = caption.label.get_global_rect()
+	_check(box.size.x > short_width and box.size.x <= 1280.0 and caption.label.get_line_count() > 1, "long captions wrap and short ones fit their text")
+	_check(box.end.y <= root.get_visible_rect().size.y - 300.0, "caption clears the spectator legend")
 	_check(SpeakerCaption.recording_for("../wrong") == null, "invalid key refused")
 	caption.free()
 
