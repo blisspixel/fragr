@@ -320,6 +320,9 @@ func _process(delta: float) -> void:
 		if not prediction_active and not is_campaign_enemy and not is_campaign_companion else {}
 	if prediction_active:
 		position = predicted_position
+		# Vehicle prediction owns the position only. The server assigns the seat pose.
+		if vehicle_seated:
+			set_ducking(target_ducking)
 		presentation_yaw = target_yaw
 		presentation_pitch = target_pitch
 	elif not rendered.is_empty():
