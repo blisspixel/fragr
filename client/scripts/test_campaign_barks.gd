@@ -39,6 +39,8 @@ func _tone() -> AudioStreamWAV:
 	return wav
 
 func _run() -> void:
+	var original_locale: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
 	var valid: Array[Dictionary] = []
 	for register: String in CampaignBarks.REGISTERS:
 		for kind: String in CampaignBarks.ENEMY_KINDS:
@@ -50,6 +52,29 @@ func _run() -> void:
 		for subject: String in CampaignBarks.SUBJECTS:
 			valid.append(_latch("priority_target", subject, variant))
 	_expect(valid.size() == 30, "thirty voiced slots")
+	var paths: Dictionary[String, bool] = {}
+	var english: Dictionary[String, String] = {}
+	for event: Dictionary in valid:
+		var key: String = CampaignBarks.caption_key(event)
+		english[key] = tr(key)
+	for locale: String in LocalExceptionLocalization.available_locales():
+		TranslationServer.set_locale(locale)
+		for event: Dictionary in valid:
+			var path: String = CampaignBarks.slot_path(event)
+			_expect(not paths.has(path), "distinct recording for " + locale + " " + path)
+			paths[path] = true
+			var clip: AudioStream = load(path) as AudioStream
+			_expect(clip != null and clip.get_length() > 0.0, "playable recording " + path)
+			_expect(clip != null and clip.get_length() * 1000.0 <= BarkCaption.LIFETIME_MS, "caption covers " + path)
+			var caption_key: String = CampaignBarks.caption_key(event)
+			var line: String = tr(caption_key)
+			_expect(not line.is_empty() and line != caption_key, "caption in " + locale + " " + caption_key)
+			if locale != "en":
+				_expect(line != english[caption_key], "translated line in " + locale + " " + caption_key)
+	TranslationServer.set_locale("en")
+	var sample: Dictionary = valid[0]
+	_expect(CampaignBarks.slot_path(sample, "es-MX") == CampaignBarks.slot_path(sample, "es"), "regional Spanish")
+	_expect(CampaignBarks.slot_path(sample, "../unknown") == CampaignBarks.slot_path(sample, "en"), "unknown locale uses English")
 	for data: Dictionary in valid:
 		var key: String = CampaignBarks.caption_key(data)
 		var speaker: String = CampaignBarks.speaker_key(data)
@@ -136,6 +161,7 @@ func _run() -> void:
 	_expect(manager.bark_voice is BarkVoice, "manager owns one bark voice")
 	manager._reset_crawler_cues()
 	manager.free()
+	TranslationServer.set_locale(original_locale)
 	if failures == 0:
 		print("test_campaign_barks: PASS")
 	quit(1 if failures else 0)

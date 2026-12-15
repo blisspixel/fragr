@@ -1619,100 +1619,100 @@ msgid "STILL_HERE_CREDITS_THANKS"
 msgstr ""
 
 msgid "BARK_SPEAKER_UNION"
-msgstr ""
+msgstr "RADIO DE LA UNIÓN"
 
 msgid "BARK_SPEAKER_UNIT"
-msgstr ""
+msgstr "UNIDAD ASIGNADA"
 
 msgid "BARK_SPEAKER_LATCH"
-msgstr ""
+msgstr "LATCH"
 
 msgid "BARK_ENEMY_PERSONNEL_SIGHTING_0"
-msgstr ""
+msgstr "Contacto. Persona no prevista en planta. Abro expediente."
 
 msgid "BARK_ENEMY_PERSONNEL_SIGHTING_1"
-msgstr ""
+msgstr "Lo tengo a la vista. Anota la hora y avanza."
 
 msgid "BARK_ENEMY_PERSONNEL_SIGHTING_2"
-msgstr ""
+msgstr "Contacto visual. El sujeto incumple la normativa."
 
 msgid "BARK_ENEMY_PERSONNEL_FLANKING_0"
-msgstr ""
+msgstr "Que no se muevan. Doy la vuelta."
 
 msgid "BARK_ENEMY_PERSONNEL_FLANKING_1"
-msgstr ""
+msgstr "Cubre ese paso. Voy por el lateral."
 
 msgid "BARK_ENEMY_PERSONNEL_FLANKING_2"
-msgstr ""
+msgstr "Fuego de cobertura. Lo tramito por el flanco."
 
 msgid "BARK_ENEMY_PERSONNEL_OFFICER_DOWN_0"
-msgstr ""
+msgstr "Auditor caído. ¿Y ahora quién firma esto?"
 
 msgid "BARK_ENEMY_PERSONNEL_OFFICER_DOWN_1"
-msgstr ""
+msgstr "Perdimos al auditor. Aguantad hasta el relevo."
 
 msgid "BARK_ENEMY_PERSONNEL_OFFICER_DOWN_2"
-msgstr ""
+msgstr "Ha caído el auditor. Sin firma no se va nadie."
 
 msgid "BARK_ENEMY_UNIT_SIGHTING_0"
-msgstr ""
+msgstr "Presencia no prevista. Informe presentado."
 
 msgid "BARK_ENEMY_UNIT_SIGHTING_1"
-msgstr ""
+msgstr "Sujeto localizado. Iniciando control de cumplimiento."
 
 msgid "BARK_ENEMY_UNIT_SIGHTING_2"
-msgstr ""
+msgstr "Contacto visual. Por favor, no se mueva."
 
 msgid "BARK_ENEMY_UNIT_FLANKING_0"
-msgstr ""
+msgstr "Cambio de posición según directiva."
 
 msgid "BARK_ENEMY_UNIT_FLANKING_1"
-msgstr ""
+msgstr "Aproximación lateral autorizada."
 
 msgid "BARK_ENEMY_UNIT_FLANKING_2"
-msgstr ""
+msgstr "Ajustando ángulo. Gracias por su paciencia."
 
 msgid "BARK_ENEMY_UNIT_OFFICER_DOWN_0"
-msgstr ""
+msgstr "Auditor supervisor desconectado. A la espera de instrucciones."
 
 msgid "BARK_ENEMY_UNIT_OFFICER_DOWN_1"
-msgstr ""
+msgstr "Supervisor no disponible. Prosigo con la última tarea autorizada."
 
 msgid "BARK_ENEMY_UNIT_OFFICER_DOWN_2"
-msgstr ""
+msgstr "Auditor desconectado. Se ha registrado el incidente."
 
 msgid "BARK_LATCH_FLANK_WARNING_0"
-msgstr ""
+msgstr "A tu espalda, colega."
 
 msgid "BARK_LATCH_FLANK_WARNING_1"
-msgstr ""
+msgstr "Eh, detrás. Alguien va de puntillas."
 
 msgid "BARK_LATCH_FLANK_WARNING_2"
-msgstr ""
+msgstr "No mires. Vale, ahora sí. Detrás de ti."
 
 msgid "BARK_LATCH_PRIORITY_TARGET_AUDITOR_0"
-msgstr ""
+msgstr "El auditor los repara. Qué detalle. Dale al auditor."
 
 msgid "BARK_LATCH_PRIORITY_TARGET_AUDITOR_1"
-msgstr ""
+msgstr "Ese auditor te deshace el trabajo. Ve primero a por él."
 
 msgid "BARK_LATCH_PRIORITY_TARGET_AUDITOR_2"
-msgstr ""
+msgstr "El auditor anda de reparaciones. Córtale el rollo."
 
 msgid "BARK_LATCH_PRIORITY_TARGET_TURRET_0"
-msgstr ""
+msgstr "La torreta está cargando. Que no te vea."
 
 msgid "BARK_LATCH_PRIORITY_TARGET_TURRET_1"
-msgstr ""
+msgstr "Torreta. Escóndete antes de que termine."
 
 msgid "BARK_LATCH_PRIORITY_TARGET_TURRET_2"
-msgstr ""
+msgstr "Esa torreta está arrancando. Busca una pared."
 
 msgid "BARK_LATCH_LOW_HEALTH_0"
-msgstr ""
+msgstr "Pierdes líquido, saco de carne. Ponte a cubierto."
 
 msgid "BARK_LATCH_LOW_HEALTH_1"
-msgstr ""
+msgstr "A ver, tienes una pinta horrible. Cúbrete."
 
 msgid "BARK_LATCH_LOW_HEALTH_2"
-msgstr ""
+msgstr "Con calma. Retrocede y respira un segundo."

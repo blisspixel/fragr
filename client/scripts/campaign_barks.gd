@@ -106,14 +106,22 @@ static func speaker_key(data: Dictionary) -> String:
 
 
 ## The recording slot for this bark; a missing file is silence.
-static func slot_path(data: Dictionary) -> String:
+static func slot_path(data: Dictionary, locale: String = TranslationServer.get_locale()) -> String:
 	var parts: Dictionary = _parts(data)
 	if parts.is_empty():
 		return ""
 	var kind: String = str(parts["kind"])
 	var detail: String = str(parts["detail"])
 	var variant: String = str(parts["variant"])
+	var folder: String = SLOT_DIR
+	match LocalExceptionLocalization.resolve_locale(locale, ""):
+		"es":
+			folder += "es/"
+		"pt_BR":
+			folder += "pt_br/"
+		"zh_CN":
+			folder += "zh_cn/"
 	if parts["union"]:
-		return SLOT_DIR + "union_" + detail + "/" + kind + "_" + variant + SLOT_EXTENSION
+		return folder + "union_" + detail + "/" + kind + "_" + variant + SLOT_EXTENSION
 	var stem: String = kind if detail.is_empty() else kind + "_" + detail
-	return SLOT_DIR + "latch/" + stem + "_" + variant + SLOT_EXTENSION
+	return folder + "latch/" + stem + "_" + variant + SLOT_EXTENSION
