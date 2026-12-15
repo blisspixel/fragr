@@ -30,11 +30,24 @@ func _run() -> void:
 		push_error("test_qa_capture_draw: headless capture requested a draw")
 		quit(1)
 		return
-	if not await _frozen_transport() or not await _saved_pixels():
+	if not await _settling_view() or not await _frozen_transport() or not await _saved_pixels():
 		quit(1)
 		return
 	print("test_qa_capture_draw: PASS headless draw, frozen transport and exported pixels")
 	quit(0)
+
+func _settling_view() -> bool:
+	var camera := Node3D.new()
+	camera.rotation.x = 0.03
+	await _wait_static_pitch(camera, 0.0, Time.get_ticks_msec())
+	var unchanged: bool = is_equal_approx(camera.rotation.x, 0.03)
+	camera.set_deferred("rotation", Vector3(0.0005, 0.0, 0.0))
+	await _wait_static_pitch(camera, 0.0, Time.get_ticks_msec() + 600)
+	var settled: bool = is_equal_approx(camera.rotation.x, 0.0005)
+	camera.free()
+	if not unchanged or not settled:
+		push_error("test_qa_capture_draw: observe recoil settling without forcing the camera")
+	return unchanged and settled
 
 func _frozen_transport() -> bool:
 	var manager: ProbeManager = ProbeManager.new()
