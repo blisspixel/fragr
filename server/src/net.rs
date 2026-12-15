@@ -1739,6 +1739,7 @@ impl NetServer {
                             game_tx,
                             clients,
                             HelloPolicy {
+                                status,
                                 required_geometry: geometry_version,
                                 required_gameplay: gameplay_version,
                                 client_aim,
@@ -2072,6 +2073,7 @@ fn audit_refusal(peer: std::net::SocketAddr, verdict: &crate::access::Verdict) {
 }
 
 struct HelloPolicy {
+    status: Arc<tokio::sync::RwLock<crate::protocol::LiveStatus>>,
     required_geometry: u32,
     required_gameplay: u32,
     client_aim: bool,
@@ -2559,7 +2561,7 @@ async fn handle_connection(
                         player_id: Some(accepted.player_id),
                         role: r,
                         mode_name: crate::protocol::default_mode_name(),
-                        playlist: crate::protocol::default_playlist(),
+                        playlist: policy.status.read().await.map.clone(),
                         resume: Some(accepted.token.clone()),
                         body: Some(accepted.body),
                         duck: true,
@@ -2765,7 +2767,7 @@ async fn handle_connection(
                         player_id,
                         role: r,
                         mode_name: crate::protocol::default_mode_name(),
-                        playlist: crate::protocol::default_playlist(),
+                        playlist: policy.status.read().await.map.clone(),
                         resume: issued,
                         body: player_id.map(|_| accepted_body),
                         duck: true,

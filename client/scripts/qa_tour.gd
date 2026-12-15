@@ -149,6 +149,7 @@ func _process(delta: float) -> bool:
 	return false
 
 func _run() -> void:
+	var last_arena_tick: int = -1
 	_out_dir = OS.get_environment("LOCALEXCEPTION_QA_DIR")
 	if _out_dir.is_empty():
 		_out_dir = ProjectSettings.globalize_path("res://../.agents/qa/latest")
@@ -861,10 +862,17 @@ func _run() -> void:
 		# the tree, and a capture result only lasts the round's end delay.
 		var framed: Variant = measured.get("observed")
 		if framed is Dictionary:
-			for key: String in ["flags", "capture_scores", "objective_credits", "podium_story", "board_rivals", "round_state", "sabotage", "self_alive",
+			for key: String in ["map_id", "map_name", "welcome_map", "tick", "fighters", "eye_view", "following", "flags", "capture_scores", "objective_credits", "podium_story", "board_rivals", "round_state", "sabotage", "self_alive",
 					"human", "local_weapon", "camera_pitch", "server_pitch", "camera_yaw", "server_yaw", "event_tiers", "conquest"]:
 				if (framed as Dictionary).has(key):
 					observed[key] = (framed as Dictionary)[key]
+		if state.has("arena_role"):
+			var arena_tick: int = int(observed.get("tick", -1))
+			if not framed is Dictionary or not _arena_frame(framed, state["arena_role"],
+					OS.get_environment("LOCALEXCEPTION_QA_MAP"), last_arena_tick):
+				push_error("qa_tour: %s failed live arena check at tick %d" % [state_name, arena_tick])
+				_failed = true
+			last_arena_tick = arena_tick
 		if state.get("expect_crawler_scrabble", false) and _game_manager() != null:
 			observed["crawler_cues"] = int(_game_manager().get("crawler_scrabble_count"))
 			var last_crawler_source: Vector3 = _game_manager().get("crawler_last_position")
@@ -1740,6 +1748,15 @@ func _measure(state: Dictionary) -> Dictionary:
 	if state.has("await_objective") and not await _await_objective(str(state["await_objective"]), float(state.get("await_timeout_seconds", 90.0))):
 		return {}
 	var out: Dictionary = {"hud_coverage": 0.0, "world_blank": false}
+	# A kill can land while settling the window. Wait through the real
+	# respawn or camera handoff, then recheck the frozen frame in _run.
+	if state.has("arena_role"):
+		var deadline: int = Time.get_ticks_msec() + 16000
+		var expected: String = OS.get_environment("LOCALEXCEPTION_QA_MAP")
+		while Time.get_ticks_msec() < deadline:
+			await RenderingServer.frame_post_draw
+			if _arena_frame(_observed_state(), state["arena_role"], expected, -1):
+				break
 	# Freeze first. Without this the two frames are a fight two frames apart,
 	# and every bot that moved between them counts as HUD.
 	paused = true
@@ -2433,6 +2450,20 @@ func _select_weapon(weapon: String) -> void:
 	push_error("qa_tour: server did not equip " + weapon)
 	_failed = true
 
+static func _arena_frame(frame: Dictionary, role: Variant, map: String, after: int) -> bool:
+	var playing: bool = role == "play"
+	var pitch: float = absf(float(frame.get("camera_pitch", INF)))
+	var camera_ok: bool = frame.get("eye_view") == true and pitch <= PI / 4.0 \
+		and frame.get("following") is String and not str(frame["following"]).is_empty()
+	if role == "overview":
+		camera_ok = frame.get("eye_view") == false and float(frame.get("camera_pitch", 0.0)) < -0.4
+	return role in ["play", "watch", "overview"] and str(int(frame.get("map_id", -1))) == map \
+		and frame.get("welcome_map") == frame.get("map_name") and not str(frame.get("welcome_map", "")).is_empty() \
+		and int(frame.get("tick", -1)) > after and frame.get("round_state") == "Active" \
+		and frame.get("human") == playing and frame.get("self_alive") == playing \
+		and int(frame.get("fighters", 0)) >= 2 and camera_ok
+
+
 func _observed_state() -> Dictionary:
 	var gm: Node = _game_manager()
 	if gm == null:
@@ -2482,6 +2513,9 @@ func _observed_state() -> Dictionary:
 		"mission_rules": gm.get("net_client").get("mission").get("state", {}).get("rules", {}),
 		"mission_run": gm.get("net_client").get("mission").get("state", {}).get("run", {}),
 		"map_id": snapshot.get("map_id", 0),
+		"map_name": snapshot.get("map_name", ""),
+		"welcome_map": gm.get("net_client").get("welcome_map"),
+		"tick": snapshot.get("tick", -1),
 		"event_tiers": {
 			"frags": gm.hud.frag_feed.notices.active.duplicate(true),
 			"frag_pending": gm.hud.frag_feed.notices.pending.size(),

@@ -1702,7 +1702,7 @@ Server response to `Hello`. Confirms connection and provides player ID.
   the MCP adapter returns it from `round_state`. A reader refuses a value that
   is not a boolean; absence reads `false`. Campaign missions never record.
 - `mode_name`: Named scrap-league identity (default Scrap League)
-- `playlist`: The current map's display name (default Central Parking).
+- `playlist`: The map on the latest live status at admission, including after resume. Use `MapInfo` for geometry and later rotations.
 
 #### Error
 

@@ -444,6 +444,8 @@ fn problems_for(config: &TrafficConfig, report: &TrafficReport) -> Vec<String> {
     }
     if report.tick_end <= report.tick_start {
         problems.push("the server tick did not advance".into());
+    } else if config.target.is_none() && report.server.ticks.is_none() {
+        problems.push("missing complete local tick trace".into());
     }
     if config.target.is_some() {
         if report.humans_end < config.fighters {
@@ -721,7 +723,7 @@ async fn drive(
         .map(|status| status.tick)
         .unwrap_or(tick_start);
     if let Some(tick_trace) = tick_trace {
-        match host::tick_window(tick_trace, tick_start, tick_end) {
+        match host::tick_window(tick_trace, tick_start.saturating_add(1), tick_end) {
             Ok(window) => probe.cost.ticks = Some(window),
             Err(error) => probe.cost.unavailable.push(format!("tick trace: {error}")),
         }
@@ -916,7 +918,7 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("localexception-traffic-{}", std::process::id()));
         let report_path = dir.join("traffic.json");
-        let report = run(TrafficConfig {
+        let config = TrafficConfig {
             seconds: 2,
             fighters: 2,
             spectators: 1,
@@ -928,9 +930,8 @@ mod tests {
             launch: soak::Launch::InProcess,
             target: None,
             report: report_path.clone(),
-        })
-        .await
-        .unwrap();
+        };
+        let mut report = run(config.clone()).await.unwrap();
         assert!(report.passed, "{:?}", report.problems);
         assert!(report.actions_sent >= 40, "{}", report.actions_sent);
         assert!(report.fighter_snapshots > 0);
@@ -956,7 +957,7 @@ mod tests {
         // In process, the server's own trace still covers the held ticks, but
         // memory and CPU would mix with the clients and are not reported.
         let ticks = report.server.ticks.as_ref().expect("tick window");
-        assert!(ticks.ticks > 0);
+        assert_eq!(ticks.ticks as u64, report.tick_end - report.tick_start);
         assert!(report.server.rss_bytes.connected.is_none());
         assert!(report.server.cpu_ms.is_none());
         assert!(!report.server.unavailable.is_empty());
@@ -964,6 +965,10 @@ mod tests {
         assert!(report.snapshot.mean_bytes > 0.0);
         assert!(report.snapshot.mean_players >= 2.0);
         assert_eq!(saved["passed"], true);
+        report.server.ticks = None;
+        assert!(problems_for(&config, &report)
+            .iter()
+            .any(|p| p.contains("tick trace")));
         let _ = std::fs::remove_dir_all(dir);
     }
 

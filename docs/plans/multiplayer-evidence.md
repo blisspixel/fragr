@@ -5,11 +5,73 @@ Keep the authoritative 20 Hz simulation and the existing socket path as the
 control. Carry build, host load, seed, roster, role, mode, map, tick rate and
 sample counts with each comparison. Use the same seeds across alternatives
 and independent seeds for confirmation. Keep raw identifiers local.
-These checks run locally at zero cost. The changes affect internal commands
+Run the local checks at zero cost. Changes affect presentation, internal commands
 and diagnostic reports only. Preserve the gameplay protocol. Public hosting
 and any paid infrastructure require separate authorization.
 
+## All eight arenas
+
+Run these from the repository root with a display and the pinned Godot binary.
+
+```sh
+bash tools/playtest_roster.sh
+bash tools/qa_tour.sh --arenas .agents/qa/arenas-forward
+LOCALEXCEPTION_QA_RENDERER=compatibility bash tools/qa_tour.sh --arenas .agents/qa/arenas-gl
+```
+
+The CI roster plays mixed-client rounds at different sizes. The two rendered
+passes each start a fresh free-for-all on Central Parking, Compliance Yard,
+Directive 17 Substation, Sector 9 Transit Hall, Reclamation Gulch, Tripoint
+Works, Holdfast Atoll and Low Water. Inspect each map folder’s four stills
+and manifest for sightlines, readable fighters, HUD and spawn framing. The
+captures must show a running match, a living joined player and a return to
+watching, followed by a wide view of the layout. Verify map ID and admission name against the frozen snapshot. A
+shared camera or renderer change needs all eight. Keep the extended garage
+tour for the full first session. Test CTF separately on maps 3 and 4 and
+Sabotage on 4 and 8. The free-for-all pass does not exercise objectives.
+
+## B. Watch, join and return
+
+1. **Show the approach on Central Parking (#528, #434).** The director in
+   `client/scripts/spectator_cam.gd` already anticipates a returning power pad.
+   `nearest_fighter` uses straight-line distance, so someone directly above
+   the pad can win the cut through a concrete deck. Test that case in
+   `test_spectator_booth.gd` alongside a clear ramp approach and an empty
+   pad. Compare the current cut to following the nearest living contender
+   with a clear view of the pad, staying on the current subject if none
+   qualifies. Use only the spectator's existing facts and geometry.
+   [Research into FPS camera timing](https://www.jstage.jst.go.jp/article/digrajprocsummer/2023/0/2023_142/_article/-char/en)
+   motivates testing the build-up. In paired replays count all returns,
+   pads visible before pickup, contests shown through resolution, cuts per
+   minute and longest empty view. Inspect misses in motion. Keep the change
+   only if more contests are legible on held-out runs without extra cuts.
+   Preserve pins, manual rest, free view, death view and player control.
+2. **Give the next life a purpose (#528, #548).** Replay the same garage
+   round through watch, join during a cut, first contact, death, respawn,
+   leave during play, rejoin and automatic next round. Run keyboard and pad,
+   800p and desktop, both renderers, normal and reduced motion. Require
+   visible action within five seconds of watching, boot to live fight under
+   ten seconds and the existing death card within 300 ms of the received
+   death. Check the next frame after joining for stale spectator information.
+   A full server must leave the watcher in control. Leaving must preserve
+   the round. Compare the existing recap with one that keeps a single
+   recognizable garage landmark in frame. Check direction, cause, rival
+   identity, obscured HUD, respawn time and whether the next route is clear.
+   Distinguish server contact in `fun_metrics/sight.rs` (either side can see)
+   from the first opponent actually visible to the player. Log anonymous
+   test aggregates locally only.
+
+[Ryan, Rigby and Przybylski](https://selfdeterminationtheory.org/SDT/documents/2006_RyanRigbyPrzybylski_MandE.pdf)
+associate enjoyment with autonomy, competence and connection. Use these
+as questions when play is available. Can the player choose when to watch,
+explain what they will try next and recognize a rival? Record spontaneous
+rematches separately from automatic rotation. Keep automated trials moving.
+Only people can establish whether the match was fun.
+
+
 ## B. Input ownership and time (#434)
+
+- **Keep a short input through a busy tick (#434, B).** `server/src/net.rs` has a 256-command channel. On overflow, `GameSender` keeps just the last action per socket. A press followed by release can disappear before `sim.rs` sees either edge. Use the existing `fire_tap.rs` pattern with jump and interact too. Run each press/release pair both normally and behind a full channel, through both drain paths in `run.rs`. Require one accepted event for an eligible tap, the final held state and view from the newest valid sample, zero duplicates and zero carry through death or socket replacement. Capture oldest input age, pending replacements and peak lifecycle backlog during join/leave churn. Preserve ordered teardown. The lifecycle overflow vector has no explicit capacity. Establish its peak and recovery before changing admission. [Tokio on bounded work and backpressure](https://tokio.rs/tokio/tutorial/channels#backpressure-and-bounded-channels).
 
 - **Reconnect under load.** In `server/src/net.rs` fill the 256 command queue,
   overflow an action, disconnect, then resume the same pawn. Drain lifecycle
@@ -17,23 +79,20 @@ and any paid infrastructure require separate authorization.
   the originating connection in `session.rs` at application. An old action
   must leave the pawn and sequence unchanged. The new socket must still work.
   Repeat with a failed resume and with teardown without a replacement.
-- **Two input samples within a tick.** Extend `server/src/tests/fire_tap.rs`
-  with a press at view A and a release at B before the step. Check the
-  event against the validated press sample as well as its count. The final
-  movement and view must follow B. Exercise an already held input, duplicate
-  sequence, death, respawn and the overflow path separately. The latest
-  action mailbox can lose short taps. Define one bounded pending edge per
-  connection and life before changing its semantics. Keep tick cadence and
-  server validation identical for bots, humans and agents.
-- **One remote pose.** In `player_pawn.gd`, buffer remote stance alongside
-  position. A crouch at 102 arriving while tick 100 is on screen must not
-  change the displayed stance yet. Compare standing at 101.49 and crouched
-  at 101.50 to `server/src/sim/rewind.rs`. Exercise teleport, respawn and
-  local prediction independently. Inspect moving silhouettes at two frame
-  rates. [Snapshot interpolation](https://gafferongames.com/post/snapshot_interpolation/)
+- For a press at view A and release at B, verify the event uses the
+  validated press sample while final movement and view follow B. Test
+  repeated sequence numbers and already-held input. Keep the same rules
+  for humans, bots and agents.
+- **One remote pose.** The client samples stance with the buffered transform.
+  The nearest sample wins, including the later sample at an exact tie.
+  Both `test_remote_presentation.gd` and `sim/rewind.rs` check 101.49 and
+  101.50. With missing snapshots the client has fewer samples than Rust.
+  Measure that disagreement separately under loss. Preserve immediate
+  local prediction, respawn and teleport.
+  [Snapshot interpolation](https://gafferongames.com/post/snapshot_interpolation/)
   explains the delay paid to absorb uneven arrival times.
 
-## B. Count playable lives before tuning (#624)
+## B. Count playable lives before tuning (follow-up to #624)
 
 1. In `server/src/fun_metrics/observe.rs` start the opening Sabotage cohort
    once at Live. The 200 ticks of muster would exhaust a 60 tick window
@@ -90,6 +149,31 @@ and deaths before contact as separate outcomes.
 
 ## C. Balance comparisons (#520, #561)
 
+1. **Separate a close score from a good comeback (#520).** Start from
+   [the revised Low Water hold](https://github.com/blisspixel/fragr/pull/630).
+   Aggregate 5v5 results are already in band. Keep Short and Match separate.
+   In `tools/playtest/src/sabotage.rs` split by site, plant, retake attempt,
+   defuse and timeout. Report opening 0 to 3 separately from any three-round
+   deficit. Zero eligible matches means unknown. Exercise a seeded 0 to 3
+   fixture to check the recovery rules separately from natural frequencies.
+   [Riot's Pearl and Abyss review](https://playvalorant.com/en-us/news/game-updates/valorant-patch-notes-11-08/)
+   distinguishes the initial hold from a retake. Change one route or hold
+   only if repeated failures concentrate in that phase. Confirm both sites
+   stay active, with attacker share in the 45 to 55% band on fresh seeds,
+   and report unfinished matches and long overtime separately.
+2. **Test whether team starts offer real choices (#561).** Keep geography
+   fixed. Compare the issued team start in `RuleSet::start_kit` with a
+   pickup-based trial in team deathmatch only. Pair sides, then repeat
+   with the most popular pad unavailable. Extend the
+   [existing audit](https://github.com/blisspixel/fragr/pull/616) to report
+   first acquisition before first contact, lives ending before acquisition,
+   alternate route times and pad contests by side. Reject an apparent
+   diversity gain caused by one side spending longer without a choice.
+   Check the 45% ceiling separately for shots and kills, early deaths,
+   contact times and mixed rosters. Preserve objective modes until this
+   comparison earns a wider trial.
+
+
 Pair side swaps on Low Water and Sector 9. Split results by site, first
 arrival, plant and retake, with denominators and uncertainty by match.
 Hold team starts constant during geometry comparisons. Then freeze the
@@ -97,28 +181,19 @@ map and compare starting kits across team modes using the same bot tiers,
 side swaps and mixed clients. Confirm any improvement on held-out seeds
 and check the other side's early deaths and contact times for regressions.
 
-## D. Delivery and capacity (#434, #544)
+## D. Delivery and capacity
 
-- In `tools/playtest/src/peek.rs` retain trial IDs and classify stationary,
-  missing, timed out and observed. Compare both timelines on their matched
-  trials and show losses from each. A 120 ms mean on 20 of 40 trials can
-  pass today's smoke check. It cannot establish the full cohort's latency.
-  Add a fighter pair with a known visibility transition and record both
-  perspectives, server interest inclusion, arrival and rendered frames.
-  [Riot's latency breakdown](https://www.riotgames.com/en/news/peeking-valorants-netcode)
-  separates the components. Keep input-to-photon captures independent.
-- Report achieved round trips alongside requested profiles. Independent
-  uniform delays from zero to J each way add J to mean round trip before
-  stream ordering and scheduling. Include asymmetry and stalled readers.
-- Compare offline CPU, then live 16 fighters plus 8 watchers at steady
-  load, burst input and slow readers. Track scheduled start, actual start,
-  oldest queued input age, simulation, distinct interest encodes, enqueue,
-  write, delivered bytes per socket, acknowledgements and healthy-reader
-  gaps. Publish count, p50, p95, p99, max, skipped deadlines and replacements.
-  [Tokio Skip](https://docs.rs/tokio/latest/tokio/time/enum.MissedTickBehavior.html)
-  can mask missed periods in step-duration timing alone.
-- The default offline p99 allowance is 25 ms. Check the stricter 12.5 ms
-  live target separately at 20 Hz. Repeat on separate machines before
-  raising capacity. Use [the transport experiment](../TRANSPORT.md) only
-  after isolating the bottleneck. Admission, privacy, recovery and soak
-  tests precede any public hosting decision.
+Report achieved round trips alongside requested profiles. Independent
+uniform delays from zero to J each way add J to mean round trip before
+stream ordering and scheduling. Include asymmetry and stalled readers.
+Publish sample count, p50, p95, p99 and maximum. Use the
+[local trace contract](../BENCHMARK.md) for host measurements. Investigate
+the [transport experiment](../TRANSPORT.md) only after isolating a bottleneck.
+
+1. **Measure when another fighter can actually see movement (#434, B to D).** `tools/playtest/src/peek.rs` already pairs fixed and adaptive observations. A watcher sees bodies a fighter may have withheld. Its smoke check can pass with 20 of 40 measured. Keep that diagnostic. Add a pair of fighters crossing a known visibility boundary in Central Parking, swap sides and repeat against a watcher control. Record each press, first server inclusion, socket arrival and first rendered Godot frame. Classify every missing observation as stationary, withheld, timed out or unresolved. Report achieved round trip, paired count, mean, p95 and worst by direction. A missing eligible reveal blocks a pass. Test the existing under-150 ms mean at 50 ms round trip with 0 and 5 ms jitter and publish the tails separately. Use a common clock or bound clock error on separate hosts. [Riot's breakdown of network and rendering delay](https://www.riotgames.com/en/news/peeking-valorants-netcode).
+
+2. **Separate playable load from process health (#434, D).** Start with 16 fighters and 8 watchers on the release server. Repeat with burst input and stalled readers, then remove the load and verify recovery. Compare a quiet control and a busy host separately. Report scheduled versus actual start, skipped periods, full tick time, per-reader delivery gaps, queue age, replacements, CPU and resident memory. A quick tick can follow a missed deadline under [Tokio Skip](https://docs.rs/tokio/latest/tokio/time/enum.MissedTickBehavior.html#variant.Skip). Require complete trace windows and live p99 below 12.5 ms, with zero healthy disconnects or queue overflows in the control. The offline 25 ms default and the 50 ms lifetime p99 in `soak.rs` answer different questions. Run a continuous 24-hour 16+8 soak across rotations, with no crash, missing status or unintended disconnect. [Google SRE on realistic overload and recovery tests](https://sre.google/sre-book/addressing-cascading-failures/).
+
+3. **Qualify the hosting path separately (#544, D).** The 64-connection 24-hour trial needs harness work. `soak.rs` permits 31 network clients. `traffic.rs` permits 64 for at most 3,600 seconds and refuses `wss://`. Extend the existing runner to coordinate multiple load sources with continuous samples and a TLS-capable path. Preserve admission limits. Rehearse on a private network, compare direct and proxied delivery, and keep the same clients connected for the full interval. Report role counts, healthy gaps, tick tails and memory drift. A rotating set of hourly clients cannot prove session longevity. Count spectators and agents toward the 64 connections.
+
+   `run.rs` already handles SIGTERM and idle exit, with tests in `net/tests.rs`. In a separate packaged rehearsal, keep a human connected past the idle limit, then leave agents and watchers alone. Verify the idle drain. Repeat with SIGTERM during an active round and one stalled reader. Require closed admission, `server_shutdown` and [WebSocket close 1001](https://www.rfc-editor.org/rfc/rfc6455.html#section-7.4.1) for responsive peers, bounded exit and a clean restart. Confirm status and logs preserve privacy. [Tokio on graceful shutdown](https://tokio.rs/tokio/topics/shutdown). Public deployment remains a separate decision.

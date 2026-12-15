@@ -97,21 +97,35 @@ waves B through D. Start the local correctness work alongside asset production.
 - The v0.99.40 wave updates the Serde lockfile (#643) and covers adapter
   help, respawn observations and unknown tool handling (#644 to #646).
   Verify the packaged agent quick start through a death and return.
-- Check stale input on resume, brief presses and buffered remote stance
-  (#434). Separate watcher delay from fighter visibility. Exercise the
-  percentile boundary with a single slow delivery among sixty samples.
+- In #434 the resume regression covers queued stale input. Remote stance
+  now follows the same midpoint rule as Rust. Local traffic checks reject
+  incomplete tick windows and include a single slow tick in p99 of sixty.
+  Next exercise short presses under queue pressure and compare paired
+  fighter reveals with a spectator control.
 - Reconcile playable lives, incomplete windows and independent matches
   with the 1.0 bar (#624) before tuning maps. Start Sabotage at Live.
   Capture baseline runs with fixed seeds and reserve fresh seeds for confirmation.
-- Verify #641 in all four spoken languages. Exercise play, skip and retry into Recall
-  Notice. On Central Parking trace boot, watch, join, fight, death, respawn and
-  results. Check legibility and colour accessibility (#528) in motion.
+- Start the [campaign experiments](plans/campaign-experiments.md) at Annex 67
+  (#641). Compare the sightline from the queue to Latch’s belongings, then
+  to the departing car. Exercise play, skip and retry in all four languages.
+- Run the [eight-arena checks](plans/multiplayer-evidence.md#all-eight-arenas) for shared
+  presentation changes. Check admission names, camera handoff and return to watch
+  on both renderers. Keep objective trials on their supported maps.
+- On Central Parking replay watch, join, death, respawn, leave and rejoin
+  (#528, #548). Compare pickup camera cuts across floors, then test whether
+  the recap leaves a useful landmark visible. Track rematches separately
+  from automatic rotation. [Trial design and sources](plans/multiplayer-evidence.md#b-watch-join-and-return).
 
 ### C. Carry the slice through campaign and multiplayer
 
-- Replay the Level 19 crossing first, then every episode with inherited kits,
-  retries and checkpoints (#527). Resolve enemy and companion readability
-  (#432) before changing difficulty. Verify both endings from earned saves.
+- Frame the Level 19 landing before changing supplies or difficulty. Compare
+  practice with earned saves, then test the pier’s recovery windows and safe
+  checkpoint gaps across all episodes (#527). Check landmarks on the Moon,
+  aboard Common Carrier and on Mars from both directions, alongside enemy
+  and companion readability (#432). Verify both endings from earned saves.
+- Give Directive 17 and Sector 9 distinct landmarks first (#662). Compare
+  the raw spawn view and both approaches. Repeat across maps 5 to 7 before
+  judging navigation. Keep collision fixed during the visual comparison.
 - Apply the corrected measurements to Low Water (#520), team starts (#561)
   and the remaining arenas. Retest bots and mixed clients. Evaluate #431 and
   #535 additions only after the base playlists meet their targets.
@@ -139,9 +153,12 @@ waves B through D. Start the local correctness work alongside asset production.
 
 ### D. Prove hosting and prepare release candidates
 
-Run #434 under shaped links, then on separate machines. Check admission,
-reconnect, privacy and long soaks before #544 exposure. Prepare the hosting
-runbook locally. Deployment and new charges need separate authorization.
+Use the [server trials](plans/multiplayer-evidence.md#d-delivery-and-capacity).
+Run #434 under shaped links, then on separate machines. Prove the 16 fighter
+plus 8 watcher target, live tick tails and recovery before the 24-hour soak.
+Rehearse admission, idle drain, restart and privacy locally. For #544 extend
+the load harness before claiming 64 continuous connections through TLS.
+Deployment and new charges need separate authorization.
 Complete identity and store checks (#543, #542), package all three platforms,
 and audit the [1.0 bar](#the-10-bar) on release builds. Keep development
 versions at 0.x until the measured gates pass.

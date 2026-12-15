@@ -5,6 +5,7 @@ use std::time::Duration;
 use futures_util::{SinkExt, StreamExt};
 use localexception_server::protocol::{Role, ServerMessage};
 use localexception_server::run::{run_server, ServerOptions};
+use localexception_server::sim::MapKind;
 use tokio::time::timeout;
 use tokio_tungstenite::tungstenite::Message;
 
@@ -13,9 +14,11 @@ use support::{connect_async, Socket};
 
 #[tokio::test]
 async fn a_drop_keeps_the_same_pawn_and_leave_removes_it() {
-    tokio::task::spawn_blocking(localexception_server::session::GameSession::new)
-        .await
-        .expect("navigation");
+    tokio::task::spawn_blocking(|| {
+        localexception_server::session::GameSession::with_map(MapKind::ComplianceYard, false)
+    })
+    .await
+    .expect("navigation");
     let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel();
     let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
     let server = tokio::spawn(async move {
@@ -23,6 +26,7 @@ async fn a_drop_keeps_the_same_pawn_and_leave_removes_it() {
             ServerOptions {
                 bind: "127.0.0.1:0".into(),
                 bots: 0,
+                map: MapKind::ComplianceYard,
                 ..ServerOptions::default()
             },
             async move {
@@ -108,8 +112,12 @@ async fn welcome(socket: &mut Socket) -> (Option<uuid::Uuid>, Option<String>) {
             player_id,
             resume,
             role: Role::Human | Role::Spectator,
+            playlist,
             ..
-        } => (player_id, resume),
+        } => {
+            assert_eq!(playlist, MapKind::ComplianceYard.name());
+            (player_id, resume)
+        }
         other => panic!("unexpected {other:?}"),
     }
 }

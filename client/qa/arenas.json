@@ -1,0 +1,37 @@
+{
+  "width": 1280,
+  "height": 720,
+  "states": [
+    {
+      "name": "watch",
+      "scene": "res://scenes/main.tscn",
+      "at_seconds": 5,
+      "camera": "first_person",
+      "arena_role": "watch"
+    },
+    {
+      "name": "play",
+      "at_seconds": 6,
+      "join": "human",
+      "await_alive": 15,
+      "camera": "first_person",
+      "arena_role": "play"
+    },
+    {
+      "name": "watch_again",
+      "at_seconds": 7,
+      "join": "spectator",
+      "camera": "first_person",
+      "arena_role": "watch"
+    },
+    {
+      "name": "layout",
+      "at_seconds": 8,
+      "camera": "overview",
+      "camera_position": [13, 34, 44],
+      "camera_look_at": [0, 0, 0],
+      "settle_seconds": 1,
+      "arena_role": "overview"
+    }
+  ]
+}

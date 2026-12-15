@@ -81,6 +81,7 @@ var target_position: Vector3 = Vector3.ZERO
 var prediction_active: bool = false
 ## Resolved crouch from the server, or from local prediction while that owns the body.
 var ducking: bool = false
+var target_ducking: bool = false
 var _body_rest_y: float = -0.15
 ## Seconds left in the current flinch, zero when settled.
 var flinch_timer: float = 0.0
@@ -319,12 +320,16 @@ func _process(delta: float) -> void:
 		if not prediction_active and not is_campaign_enemy and not is_campaign_companion else {}
 	if prediction_active:
 		position = predicted_position
+		# Vehicle prediction owns the position only. The server assigns the seat pose.
+		if vehicle_seated:
+			set_ducking(target_ducking)
 		presentation_yaw = target_yaw
 		presentation_pitch = target_pitch
 	elif not rendered.is_empty():
 		position = rendered["position"]
 		presentation_yaw = float(rendered["yaw"])
 		presentation_pitch = float(rendered["pitch"])
+		set_ducking(rendered["ducking"] == true)
 	else:
 		position = position.lerp(target_position, t)
 		presentation_yaw = lerp_angle(-rotation.y, target_yaw, t)
@@ -460,6 +465,7 @@ func update_state(state: Dictionary, snapshot_tick: int = 0):
 		body.visible = false
 		weapon_sprite.visible = false
 		latch_view.set_weapon_visible(campaign_actor["phase"] != "releasing")
+	target_ducking = state.get("ducking") == true
 	target_position = Vector3(state.x, state.y, state.z)
 	target_yaw = state.yaw
 	target_pitch = clampf(float(state.get("pitch", 0.0)), -ServerYaw.PITCH_LIMIT, ServerYaw.PITCH_LIMIT)
@@ -471,8 +477,9 @@ func update_state(state: Dictionary, snapshot_tick: int = 0):
 		latch_view.observe_health(hp)
 	if not is_campaign_enemy and not is_campaign_companion and snapshot_tick > 0:
 		if remote_presentation.accept(snapshot_tick, target_position, target_yaw,
-				target_pitch, hp > 0 or heard, Time.get_ticks_usec()) and remote_presentation.discontinuity \
+				target_pitch, hp > 0 or heard, Time.get_ticks_usec(), target_ducking) and remote_presentation.discontinuity \
 				and not prediction_active:
+			set_ducking(target_ducking)
 			position = target_position
 			presentation_yaw = target_yaw
 			presentation_pitch = target_pitch
@@ -505,10 +512,8 @@ func update_state(state: Dictionary, snapshot_tick: int = 0):
 	if heard:
 		visible = false
 	if not prediction_active:
-		var next_duck: bool = state.get("ducking") == true
-		if next_duck != ducking:
-			ducking = next_duck
-			_apply_body_scale(hit_flash_timer > 0)
+		if is_campaign_enemy or is_campaign_companion or snapshot_tick <= 0:
+			set_ducking(target_ducking)
 
 	var weapon_name = state.get("weapon", "")
 	if weapon_name != current_weapon:
@@ -534,7 +539,7 @@ func update_state(state: Dictionary, snapshot_tick: int = 0):
 		_update_body_color(false)
 
 ## Local prediction owns the crouch between snapshots. A remote body reads it
-## from update_state.
+## from the same buffered tick as its transform.
 func set_ducking(value: bool) -> void:
 	if ducking == value:
 		return
@@ -574,6 +579,8 @@ func snap_authoritative_position() -> void:
 ## MapInfo can replace geometry while retaining the same participants.
 func reset_remote_presentation() -> void:
 	remote_presentation.reset()
+	if not prediction_active:
+		set_ducking(target_ducking)
 	presentation_yaw = target_yaw
 	presentation_pitch = target_pitch
 

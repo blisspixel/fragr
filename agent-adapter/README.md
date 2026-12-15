@@ -360,6 +360,8 @@ Callsigns are display labels. Simultaneous connections with the same requested
 name receive distinct labels; they cannot reclaim another fighter by name.
 Read the assigned label from the player UUID's snapshot entry.
 
+The welcome names the map at admission. Follow `MapInfo` for rotations.
+
 A successful `join` confirms the connection. An initial `observe` can still show
 a snapshot from before the fighter joined. Wait for `map` data and the
 `self_player_id` entry in `players` before deriving movement or aim from that observation;

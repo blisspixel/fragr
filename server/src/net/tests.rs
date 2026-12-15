@@ -1239,6 +1239,7 @@ async fn raised_geometry_rejects_legacy_roles_before_welcome_or_join() {
     let server = NetServer::bind_with_geometry("127.0.0.1:0", tx, 2)
         .await
         .unwrap();
+    server.status.write().await.map = "Compliance Yard".into();
     let address = server.local_addr().unwrap();
     let clients = server.clients.clone();
     let accept = tokio::spawn(server.accept_loop());
@@ -1299,8 +1300,9 @@ async fn raised_geometry_rejects_legacy_roles_before_welcome_or_join() {
                 message,
                 ServerMessage::Welcome {
                     player_id: Some(_),
+                    playlist,
                     ..
-                }
+                } if playlist == "Compliance Yard"
             ));
         } else {
             assert!(

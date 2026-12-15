@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.50 - 2026-12-15
+
+- New and returning connections now receive the current map name. A new visual tour checks watching, joining and leaving on all eight arenas.
+- Other fighters now crouch and stand at the midpoint between received poses, matching the server’s rule for consecutive ticks. Local movement stays responsive.
+- The local traffic test reports a missing or damaged tick window as a failed run. Its p99 now includes a single slow tick in a sixty-tick sample.
+
 ## v0.99.49 - 2026-12-15
 
 - The two people from the games wear distinct training jackets at Pier 4. Look for the orange jacket and the old number above a door when you come back.
