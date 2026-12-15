@@ -36,6 +36,13 @@ func _run() -> void:
 	water.apply_quality(100)
 	_check(water.quality == 2 and water.material.get_shader_parameter("water_quality") == 2, "quality upper bound applied")
 	water.free()
+	var colours: Array[Color] = []
+	for x: float in [-128, 128, 0]:
+		var wall: Dictionary = {"min_x": x - 1, "max_x": x + 1, "min_z": 50, "max_z": 52, "bottom": 3, "top": 8}
+		var paint: ShaderMaterial = HoldfastScenery.material_for(wall, 0) as ShaderMaterial
+		var tone: Color = paint.get_shader_parameter("surface_color")
+		_check(not colours.has(tone), "harbour, lighthouse and neutral walls cannot share the first cached colour")
+		colours.append(tone)
 	await process_frame
 	if failures == 0:
 		print("test_island_water: PASS strict water, registered depth and bounded quality")

@@ -108,10 +108,8 @@ static func make(map_id: int, kind: int) -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = SURFACE
 	var base: Color = Color("676964") if kind == 0 else Color("727a79")
-	if map_id == 2 or map_id == 4:
+	if map_id == 2:
 		base = Color("646965") if kind == 0 else Color("879184")
-	elif map_id == 5:
-		base = Color("756e59") if kind == 0 else Color("73796a")
 	elif map_id == 7:
 		base = Color("b8ab7d") if kind == 0 else Color("b8c1aa")
 	elif map_id in [1004, 1005]:
@@ -124,6 +122,18 @@ static func make(map_id: int, kind: int) -> ShaderMaterial:
 	material.set_shader_parameter("accent_color", accent(map_id))
 	material.set_shader_parameter("surface_kind", kind)
 	material.set_shader_parameter("panel_size", 3.0 if kind == 0 else (4.0 if kind == 1 else 2.0))
+	if map_id in [3, 4, 5, 6]:
+		# Dark, quiet ground under warm fighter rims. Preserve the lighter lip
+		# on traversable kerbs and use the same tiles as the related Earth sites.
+		var floor_ink: Color = {3: Color("364852"), 4: Color("48414a"), 5: Color("554235"), 6: Color("314645")}[map_id]
+		var venue: String = {3: "earth_union", 4: "earth_yard", 5: "earth_scrap", 6: "earth_yard"}[map_id]
+		var ink: Color = floor_ink.lightened(0.14) if kind == 3 else (floor_ink.darkened(0.12) if kind == 2 else floor_ink)
+		material.set_shader_parameter("surface_color", ink)
+		material.set_shader_parameter("surface_style", 1 if kind == 0 or kind == 3 else (2 if map_id == 4 else 3))
+		material.set_shader_parameter("trim_glow", 0.0)
+		EnvironmentTextures.apply(material, "concrete" if kind == 0 else "service_steel", venue)
+		material.set_shader_parameter("tile_strength", 0.22)
+		material.set_shader_parameter("tile_floor_strength", 0.16)
 	if map_id == 7:
 		material.set_shader_parameter("markings_enabled", kind != 0)
 		material.set_shader_parameter("surface_style", 1)

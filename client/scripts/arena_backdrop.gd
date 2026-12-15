@@ -20,6 +20,11 @@ func build(map_id: int, half: float, venue: String = "") -> void:
 		# Scheduled Service: M03Dressing owns the complex, the wall and the
 		# open country past the yard gate.
 		return
+	if map_id in [3, 4, 5, 6, 7] and (venue.is_empty() or venue == "holdfast_atoll"):
+		ArenaHorizon.new().build(self, map_id, half)
+		if map_id != 7:
+			_wall_notices(map_id, half)
+		return
 	if venue in ["holdfast_atoll", "earth_intake", "planned_works", "still_here"]:
 		# Recall Notice's street skyline belongs to its intake presenter;
 		# Planned Works: M19Works builds the night town, river and pier;
@@ -90,6 +95,10 @@ func build(map_id: int, half: float, venue: String = "") -> void:
 	# league's identity. Their own presenters supply meaningful world copy.
 	if map_id not in [1, 2, 3, 4, 5, 6, 7, 8]:
 		return
+	_wall_notices(map_id, half)
+
+
+func _wall_notices(map_id: int, half: float) -> void:
 	var office: bool = map_id in [2, 3, 4]
 	for sign: Dictionary in wall_signs(office):
 		_sign(str(sign.text), Vector3(0.0, float(sign.y), -half + float(sign.inset)), 0.0, float(sign.pixel), SIGN_PAINT if office else VENUE_PAINT)

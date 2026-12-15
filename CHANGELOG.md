@@ -4,6 +4,11 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.51 - 2026-12-15
+
+- Follow the transmission lines at Directive 17 or the elevated train at Sector 9. Reclamation Gulch has a conveyor above the cut, and Tripoint Works has a stack yard and a loading hoist.
+- Holdfast’s runway thresholds, harbour cranes, ferry and lighthouse make the island easier to place from either shore. Routes, cover and vehicle space are unchanged.
+
 ## v0.99.50 - 2026-12-15
 
 - New and returning connections now receive the current map name. A new visual tour checks watching, joining and leaving on all eight arenas.
