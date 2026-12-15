@@ -31,7 +31,7 @@ Inspect front/side/back and real moving parts. Compare the old and new asset at 
 
 ## Credit reservation and next operation
 
-The nine bodies and their rigs used 180 Meshy credits. The remaining entrants and patients are separate work.
+The nine bodies and their rigs used 180 Meshy credits. Two entrants, two patients and the clinic keeper used another 100 credits. The keeper returns only in Edda’s absence.
 
 Before every paid stage, use the existing native free balance checker and shared account ledger, retain uncertain holds and price the exact options. Record actual reported consumption. No new cash, renewal, pack purchase, top-up or overage is authorized by this plan.
 

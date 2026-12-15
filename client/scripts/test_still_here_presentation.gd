@@ -100,6 +100,8 @@ func _run() -> void:
 	_check(not refuge_view.people.has("lamp_keeper"), "Edda lit the lamp herself")
 	_check(refuge_view.find_children("NamedNote*", "MeshInstance3D", true, false).is_empty(), "nobody this run saw again is on the missing board")
 	_check_children(refuge_view, first, 5)
+	_check_clinic(refuge_view)
+	_check(not refuge_view.people.has("clinic_keeper"), "Edda keeps the clinic herself")
 	var counting: LatchView = refuge_view.people["latch"] as LatchView
 	_check(counting != null and counting.face.state == "focused", "the morning after, Latch is still counting over the ledger, not smiling")
 	_check(_tram_numbers(refuge_view) == 2, "the stalled tram carries its number on both ends")
@@ -117,6 +119,7 @@ func _run() -> void:
 	empty_view.apply_state(alone)
 	await process_frame
 	_check(empty_view.people.has("lamp_keeper") and not empty_view.people.has("edda"), "somebody else lit the lamp")
+	_check((empty_view.people["lamp_keeper"] as SkinnedCharacter).kind == "keeper", "the keeper lights the lamp")
 	_check(empty_view.people.has("mechanic") and not empty_view.people.has("splice"), "somebody else is at the motor")
 	_check(not empty_view.people.has("car_family_a"), "nobody from the recall cars")
 	_check(empty_view.find_children("NamedNote*", "MeshInstance3D", true, false).size() == 4, "four named notes on the board")
@@ -131,6 +134,8 @@ func _run() -> void:
 	await process_frame
 	var kept: MeshInstance3D = empty_view.find_child("CabCard", true, false) as MeshInstance3D
 	_check(not empty_view.people.has("bus_gardener"), "the gardener only arrives with the bus")
+	_check((empty_view.people["clinic_keeper"] as SkinnedCharacter).kind == "keeper", "the same keeper opens the clinic")
+	_check(not empty_view.people.has("entrant") and empty_view.find_child("EntrantNumber", true, false) == null, "no door number without the entrants")
 	_check(not empty_view.people.has("car_family"), "the family cannot return without the recall cars")
 	_check(not empty_view.people.has("sorrel") and kept != null, "Sorrel's cab keeps a card years later")
 	_check(kept != null and kept.global_position.y - 0.15 > 1.41 and kept.global_position.y + 0.15 < StillHereRefuge._size("tram_running").y * 0.88,
@@ -164,6 +169,7 @@ func _run() -> void:
 			break
 	refuge_view.apply_state(later_message["state"])
 	_check_children(refuge_view, later_info, 3)
+	_check(not refuge_view.people.has("clinic_keeper") and not refuge_view.people.has("patient_a") and not refuge_view.people.has("patient_b"), "Edda is back and the temporary beds are gone")
 	_check_mara(refuge_view)
 	_check_residents(refuge_view)
 	await process_frame
@@ -522,10 +528,12 @@ func _check_residents(view: StillHereRefuge) -> void:
 		"kitchen" if view.later else "spared": "neighbour",
 		"trees" if view.later else "next_district": "elder",
 		"car_family" if view.later else "car_family_a": "porter",
+		"entrant" if view.later else "entrant_b": "runner",
 	}
 	if not view.later:
 		residents["car_family_b"] = "weaver"
 		residents["bus_a"] = "baker"
+		residents["entrant_a"] = "rower"
 		residents["bus_c"] = "fitter"
 		for member: String in ["car_family_a", "car_family_b", "car_family_c"]:
 			var tag: MeshInstance3D = view.people[member].find_child("CarTag", true, false) as MeshInstance3D
@@ -545,3 +553,20 @@ func _check_children(view: StillHereRefuge, info: Dictionary, count: int) -> voi
 			_check(child.scale == Vector3.ONE and not seen.has(child.kind), "distinct full-scale child " + child.kind)
 			seen[child.kind] = true
 	_check(seen.size() == count, "all children present on this visit")
+
+func _check_clinic(view: StillHereRefuge) -> void:
+	for id: String in ["patient_a", "patient_b"]:
+		var body: SkinnedCharacter = view.people.get(id) as SkinnedCharacter
+		var cot: String = "cot_a" if id == "patient_a" else "cot_b"
+		_check(body != null and body.kind == ("potter" if id == "patient_a" else "tailor"), "patient on " + cot)
+		if body == null:
+			continue
+		var rig: Skeleton3D = body.skeleton
+		for bone: String in ["Head", "Hips", "LeftFoot", "RightFoot"]:
+			var joint: Vector3 = rig.global_transform * rig.get_bone_global_pose(rig.find_bone(bone)).origin
+			var offset: Vector3 = joint - StillHereRefuge._center(cot)
+			_check(absf(offset.x) < 0.95 and absf(offset.z) < 0.34 and offset.y > 0.21 and offset.y < 0.55, cot + " supports " + bone + str(offset))
+			if bone == "Head":
+				_check(absf(offset.x + 0.73) < 0.16, cot + " head rests over pillow")
+			elif bone.ends_with("Foot"):
+				_check(offset.x > 0.5, cot + " feet point down the bed")

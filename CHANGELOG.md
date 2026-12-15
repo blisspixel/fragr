@@ -4,6 +4,11 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.49 - 2026-12-15
+
+- The two people from the games wear distinct training jackets at Pier 4. Look for the orange jacket and the old number above a door when you come back.
+- The clinic’s patients now rest lengthwise on the cots, with pillows and folded blankets. If Edda is missing, the person who lit her lamp is the one who opens the clinic years later.
+
 ## v0.99.48 - 2026-12-15
 
 - The family from the recall car and the passengers from the prison bus have their own faces and clothes at Pier 4. Whether you meet them still depends on who made it home.

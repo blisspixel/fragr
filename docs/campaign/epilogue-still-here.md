@@ -201,6 +201,8 @@ The [Kneeler](../../client/assets/models/kneeler_live.glb.json) wears a faded vi
 
 The family from the recall car wears three luggage tags fitted to their coats. The child in yellow holds the tag. The parent in blue returns years later if the family made it home. The other four children at first light have their own bodies. The later fountain and vote use three of these looks for a new generation. All three adults from the prison bus have distinct silhouettes.
 
+The clinic has two patients resting under a tarp. The heads of both cots face west. If Edda did not come home, the same woman lights the lamp and opens the clinic years later. The two entrants wear sky blue and orange. The number on the orange jacket reappears above the door if the entrants were rescued.
+
 Thirty lines in the court have recordings in all four campaign languages. The Voice channel carries each line while its caption is visible.
 
 ## Owed to the next asset round
@@ -213,7 +215,6 @@ The [original round](../plans/asset-round-20261023.md) contains the briefs.
 
 | Need | Round entry | Integration slot |
 |---|---|---|
-| The entrants and clinic patients | H-8, [`c-civilian-ensembles`](../plans/meshy-assets/c-civilian-ensembles.md) | body kinds in `StillHereRefuge._person` |
 | Review the Still Here bed and finish the credits transition | E-15 | coda credits |
 
 ```text

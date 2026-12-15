@@ -24,8 +24,13 @@ const SOURCES: Dictionary[String, String] = {
 	"berry": "res://assets/models/berry_live.glb",
 	"reed": "res://assets/models/reed_live.glb",
 	"kite": "res://assets/models/kite_live.glb",
+	"keeper": "res://assets/models/keeper_live.glb",
+	"tailor": "res://assets/models/tailor_live.glb",
+	"potter": "res://assets/models/potter_live.glb",
+	"runner": "res://assets/models/runner_live.glb",
+	"rower": "res://assets/models/rower_live.glb",
 }
-const METRE_RIGS: Array[String] = ["ascender", "kneeler", "mara", "orrin", "sorrel", "gardener", "neighbour", "elder", "kite", "reed", "berry", "fern", "plum", "porter", "weaver", "baker", "fitter"]
+const METRE_RIGS: Array[String] = ["ascender", "kneeler", "mara", "orrin", "sorrel", "gardener", "neighbour", "elder", "kite", "reed", "berry", "fern", "plum", "porter", "weaver", "baker", "fitter", "rower", "runner", "potter", "tailor", "keeper"]
 ## Child rigs are authored at their own heights. Scale resting targets only.
 const CHILD_HEIGHTS: Dictionary[String, float] = {"kite": 1.27, "reed": 1.36, "berry": 1.19, "fern": 1.40, "plum": 1.29}
 const SUPPORT_PATH: String = "res://assets/models/character_support.json"
