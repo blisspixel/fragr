@@ -7,10 +7,15 @@ const HASHES: Dictionary[String, String] = {
 	"tern": "0f8bfd1c99b1d7c1172eaaa76203d28234a1d3f3db793f6f81bc6b5740fa993f",
 	"edda": "cbf1e1e16329da194fdf058f308676e72bfefb357faeea915fc3d9500d57ea40",
 	"ascender": "89c04c1c809acc468365cb623adc475cac3f08d75c449cbb8c8487d01cdb66d0",
+	"elder": "600b49e93cd0dbd046c9a9958ef8c14b81960198992f7714564fe2dd07d7cdb7",
+	"neighbour": "adf30e95bcc70f32bdc37aea45ed4b10cf0cd4b4b7bc9f33f87422afac229601",
+	"gardener": "3f5aeddbda48e67994dbf64883fb057bef1532715392df5cef85d6636e0d0cfb",
+	"sorrel": "7de17e7eaf8b596b8939e31be44baa89bf9bd7c40b58d40bf176ff9dd56e6d5a",
+	"orrin": "d8a86fcb44dbb6d01c7d6251ecde6a52b28304d4a5e5dc96ce5c338ee082fe8e",
 	"mara": "8e93cb6e247a66b1310ba3288da266ed945d4eca338a70c13c9c9a836b9ff3cd",
 	"kneeler": "845b3be88f2fb02674726980d0dd51f5a28ac13e1fe23384bcc15a4a4d0f99dc",
 }
-const METRE_VERTICES: Dictionary[String, int] = {"ascender": 8404, "kneeler": 7955, "mara": 8192}
+const METRE_VERTICES: Dictionary[String, int] = {"ascender": 8404, "kneeler": 7955, "mara": 8192, "orrin": 9010, "sorrel": 8774, "elder": 7526, "gardener": 8158, "neighbour": 8235}
 const PHASES: Array[float] = [0.0037, 0.217, 0.219, 0.3141, 0.5013, 0.739, 0.997]
 const FLOOR_TOLERANCE: float = 0.01
 var _failures: PackedStringArray = []

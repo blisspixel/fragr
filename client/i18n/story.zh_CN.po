@@ -1127,19 +1127,19 @@ msgid "M16_MARA_NOT_US"
 msgstr ""
 
 msgid "M16_LATCH_NO_STEERING"
-msgstr ""
+msgstr "拉奇：“载我的车绕着检查站转了两圈。一次都没让我开。”"
 
 msgid "M12_LATCH_FRAMES"
-msgstr ""
+msgstr "拉奇：“这些支架我认识。在病区里我也坐过。”"
 
 msgid "M13_LATCH_ASK"
-msgstr ""
+msgstr "拉奇：“先问问他们。别像卸货一样把他们放了。”"
 
 msgid "M13_LATCH_THEIR_CALL"
-msgstr ""
+msgstr "拉奇谈起留下的人：“自己做主。这才是重点。”"
 
 msgid "M14_LATCH_YOU_DRIVE"
-msgstr ""
+msgstr "拉奇：“你开吧。我见识过你的车技。我随后就到。”"
 
 msgid "STORY_M17_ARRIVAL"
 msgstr ""
@@ -1475,94 +1475,94 @@ msgid "STILL_HERE_YEARS_LATER"
 msgstr ""
 
 msgid "STILL_HERE_LINE_LATCH_COUNTING"
-msgstr ""
+msgstr "拉奇：“还在数呢。别让我数乱了。”"
 
 msgid "STILL_HERE_LINE_TERN_WATCHING"
-msgstr ""
+msgstr "特恩：“没有东西再越过来。我还是会守着。”"
 
 msgid "STILL_HERE_LINE_MARA_WATER"
-msgstr ""
+msgstr "玛拉：“先发水。再登记名字。”"
 
 msgid "STILL_HERE_LINE_ASCENDER"
-msgstr ""
+msgstr "门边的人：“曲线赐予了这一切。”"
 
 msgid "STILL_HERE_LINE_KNEELER"
-msgstr ""
+msgstr "隔了两户的人：“这辈子没谢过这么糟的事。”"
 
 msgid "STILL_HERE_LINE_SPARED"
-msgstr ""
+msgstr "桌边的人：“它到了线边就停了。真的停了。”"
 
 msgid "STILL_HERE_LINE_NEXT_DISTRICT"
-msgstr ""
+msgstr "桌对面的人：“去问问隔壁区的人，它为什么停下。”"
 
 msgid "STILL_HERE_LINE_EDDA_NEXT"
-msgstr ""
+msgstr "埃达：“下一位。坐下。你没事。下一位。”"
 
 msgid "STILL_HERE_LINE_LAMP_KEEPER"
-msgstr ""
+msgstr "灯旁的人：“这是埃达的灯。总得有人把它点上。”"
 
 msgid "STILL_HERE_LINE_SPLICE_CURSED"
-msgstr ""
+msgstr "斯普莱斯：“按受诅咒物品处理。我这不正处理着吗。”"
 
 msgid "STILL_HERE_LINE_MECHANIC"
-msgstr ""
+msgstr "电机旁的人：“这是斯普莱斯的电机。我让它保持运转。”"
 
 msgid "STILL_HERE_LINE_ORRIN_NAMES"
-msgstr ""
+msgstr "奥林：“有些名字我认得。说不上在哪儿见过。”"
 
 msgid "STILL_HERE_LINE_BUS_WAIT"
-msgstr ""
+msgstr "刚下囚车的人：“头一回有人让我等着，我还挺乐意。”"
 
 msgid "STILL_HERE_LINE_LEAVING"
-msgstr ""
+msgstr "正要出发的人：“我去沿线看看。那边还有人没回话。”"
 
 msgid "STILL_HERE_LINE_CAR_FAMILY"
-msgstr ""
+msgstr "刚下车厢的人：“是你朋友打开了我们的车厢。标签我们一直没摘。”"
 
 msgid "STILL_HERE_LINE_LATCH_SCORE"
-msgstr ""
+msgstr "拉奇：“我不数了。”"
 
 msgid "STILL_HERE_LINE_LATCH_VIEW"
-msgstr ""
+msgstr "拉奇：“坐吧。你挡着我看风景了。”"
 
 msgid "STILL_HERE_LINE_SORREL_DOORS"
-msgstr ""
+msgstr "索雷尔：“请留意车门。”"
 
 msgid "STILL_HERE_LINE_EDDA_MORNING"
-msgstr ""
+msgstr "埃达：“早啊。你气色不错。总算是好了。”"
 
 msgid "STILL_HERE_LINE_CLINIC_KEEPER"
-msgstr ""
+msgstr "诊所里的人：“八点开门。埃达定的规矩。”"
 
 msgid "STILL_HERE_LINE_SPLICE_FIFTH"
-msgstr ""
+msgstr "斯普莱斯：“第五次重装了。别碰。”"
 
 msgid "STILL_HERE_LINE_TERN_FERRY"
-msgstr ""
+msgstr "特恩：“渡船晚点了。我就是渡船。”"
 
 msgid "STILL_HERE_LINE_ORRIN_PLANTED"
-msgstr ""
+msgstr "奥林：“他们说种这些树的时候我也帮了忙。我信。”"
 
 msgid "STILL_HERE_LINE_MARA_VOTE"
-msgstr ""
+msgstr "玛拉：“提议给电车重新上漆。赞成的举手？”"
 
 msgid "STILL_HERE_LINE_MARA_VOTE_RESULT"
-msgstr ""
+msgstr "玛拉：“没通过。还是绿色。”"
 
 msgid "STILL_HERE_LINE_TREES"
-msgstr ""
+msgstr "吃早饭的人：“就交给那些树吧。”"
 
 msgid "STILL_HERE_LINE_KITCHEN"
-msgstr ""
+msgstr "桌对面的人：“那些树底下就是我妈的厨房。”"
 
 msgid "STILL_HERE_LINE_ENTRANT"
-msgstr ""
+msgstr "号码牌下的人：“我留着了。谁也别想再给我发一个。”"
 
 msgid "STILL_HERE_LINE_GARDENER"
-msgstr ""
+msgstr "菜畦里的人：“头一回种出来的东西没人来检查。”"
 
 msgid "STILL_HERE_LINE_MORNING_NEWS"
-msgstr ""
+msgstr "门口的人：“看报纸了吗？火星也收到了那个深空信号。跟月球天线收到的一样。”"
 
 msgid "STILL_HERE_BOARD_PIER"
 msgstr ""

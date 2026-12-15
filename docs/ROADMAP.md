@@ -25,7 +25,7 @@ Scale grows with evidence: small squads (four to twelve fighters) for 1.0, then 
 The four-language opening, distinct Ascender and multiplayer advisory shipped
 in v0.99.41. The first campaign translation pass now covers all 54 recorded
 narration beats. Character dialogue and the remaining UI still have gaps.
-The Kneeler and Mara now have their own faces and work clothes at Pier 4.
+At Pier 4, the Kneeler, Mara, Orrin, Sorrel and three neighbours have distinct models. The court has 30 voiced lines per language.
 The same standpipe that drips at first light feeds two working jets years later.
 Benchmark can measure and save graphics defaults while Blood and Oil stay independent.
 Test the Steam Deck and Steam Machine [profiles](GRAPHICS.md#steam-machine-and-tv-displays) on hardware under #472. Keep installer and hosting guidance current for a possible free Steam release (#542).
@@ -59,6 +59,7 @@ every wave without holding up implementation or automated verification.
 | 43. Pier 4 neighbours (v0.99.43) | The Kneeler and Mara have individual bodies. Keep personal silhouettes and the route case readable before expanding the shared roster (#530). | Inspect the people in the court, test joint motion and foot placement, and preserve the original server bodies. |
 | 44. Install, host and radio (v0.99.44, #542, #624) | Install the matching desktop and server builds together, document host defaults and apply wave B measurement before map tuning. Replace the music library with a new [dial](lore/the-frequency.md#records-in-circulation). | Distinguish observed misses, under-sampled matches and supported results. Replaying one seed cannot establish safety. Keep campaign references brief and on Perimeter Talk alone. |
 | 45. Campaign voices and Perimeter Talk (#607) | Give Latch all 12 companion lines and localize those and the 18 Union lines for all four languages. Mix two instrumental themes under the host. | Load every slot, keep captions visible through playback and check which bus carries each side. Review spoken delivery and intelligibility in live play. |
+| 46. Returning residents and spoken dialogue | Give Orrin, Sorrel and three neighbours distinct bodies across both visits. Voice five Latch cues and 30 Still Here lines in all four languages. | Check the empty and rescued court, seating, the return visit and queued replies. Review delivery in each language. |
 
 Treat December 27 as the working cutoff for ElevenLabs and Meshy. Access
 may end before their January resets. Run both in parallel. Higgsfield can
@@ -80,9 +81,9 @@ story beat and voice to an existing reference and its in-game neighbour.
 
 | Service | Next work in order | Verification |
 |---|---|---|
-| Meshy | Compare the [refuge cast](campaign/epilogue-still-here.md#owed-to-the-next-asset-round) against the #530 roster. Give Orrin and Sorrel their own frames next. Use successful fits to finish the civilian groups. | Inspect silhouette and joint motion at play distance, material cost, placement and both visits to the court. |
-| ElevenLabs | The Last Page score and 54 narration clips plus 30 campaign callouts in each of four languages are integrated. Reconcile the interrupted Level 17 request before retrying. Fill remaining character lines with their own voices, compare the existing #548 takes in the live mix, then prioritize absent world and movement cues. Use the same prompts for #640. | Check each line against its caption, each event against its gameplay trigger, and the mix with voice, score and radio toggled. Test skipping and silent fallback. |
-| Radio | Westbound, Velvet Room and a rebuilt Perimeter Talk are active. Keep the other five [station briefs](lore/the-frequency.md#records-in-circulation) off the dial until they have records. | Try local generation first for [Port Aurora pop](lore/the-frequency.md#port-aurora) and other empty rotations first. Pair vocal and instrumental songs. Vary lengths across two to six minutes with full arrangements. Audition each station through the local reviewer and expand the pool before final selection. |
+| Meshy | Compare the [refuge cast](campaign/epilogue-still-here.md#owed-to-the-next-asset-round) against the #530 roster. Next give the children age-appropriate proportions, then finish the remaining families and passengers. | Inspect silhouette and joint motion at play distance, material cost, placement and both visits to the court. |
+| ElevenLabs | The Last Page score and 54 narration clips plus 30 campaign callouts in each of four languages are integrated. Reconcile the interrupted Level 17 request before retrying. After the 35 voiced lines per language in wave 46, fill the remaining Level 17, 18 and 20 dialogue, compare the existing #548 takes in the live mix, then prioritize absent world and movement cues. Use the same prompts for #640. | Check each line against its caption, each event against its gameplay trigger, and the mix with voice, score and radio toggled. Test skipping and silent fallback. |
+| Radio | Westbound, Velvet Room and a rebuilt Perimeter Talk are active. Keep the other five [station briefs](lore/the-frequency.md#records-in-circulation) off the dial until they have records. | The private listening room has 30 complete songs per station across seven stations including [Port Aurora pop](lore/the-frequency.md#port-aurora). Keep the vocal and instrumental mix and varied lengths. Confirm redistribution rights before publishing selections. |
 | Higgsfield | Supply model references as needed. The four missing ending illustrations are in the local build. Follow the illustrated opening in #642 to finish uncovered campaign transitions. | Inspect framing, caption space and motion at narrow and wide sizes. Keep provenance with each selected image. |
 
 ### B. Make measurements reliable and finish the first session

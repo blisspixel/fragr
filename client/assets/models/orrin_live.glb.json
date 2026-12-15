@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "orrin",
+  "file": "orrin_live.glb",
+  "runtime_selected": true,
+  "sha256": "d8a86fcb44dbb6d01c7d6251ecde6a52b28304d4a5e5dc96ce5c338ee082fe8e",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          2048,
+          2048
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11454,
+    "vertices": 9010
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "98d9acb5ae9646c2327d796ac54d20c09fd1d6fa19df70c2606143bddc39f900",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original 2050s civilian machine person for a retro 3D game. Hand painted low polygon model with broad bevels, crisp pixel colour clusters, subtle edge wear, dark brown flexible joints. Believable neighborhood craftsmanship. Slim humanoid proportions with practical articulated hands, legs, feet. No armor or weapons. No red, white or cyan. No logos, antenna, backpack or props., A quiet, thoughtful restored worker assembled from mismatched spare parts. Boxy square ochre enamel head with a dark recessed face panel and two gentle amber illuminated eyes, clearly mechanical neck. Honey copper ribbed chest casing with an obvious large bolted dull brass square repair patch across one side, faded brown waist. Asymmetrical sleeve panels, one mustard and one worn green forearm. Brown mechanical legs and compact square bronze boots. Carefully mended, not battle damaged., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., One adult proportioned humanoid, two arms two legs. Full silhouette with visible feet, no background objects, no text.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 845
+    },
+    "base_model_sha256": "1d1a8b8090eab8848f401e3bd452f82c9dbb84e709940133af9b1699f5738772",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-orrin-20261214",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-orrin-rig-20261214",
+      "kind": "rig",
+      "input_task_id": "01a277f8-90da-74f6-8328-7f24d3a172fc",
+      "height_meters": 1.72
+    },
+    "rig_output": 1
+  }
+}

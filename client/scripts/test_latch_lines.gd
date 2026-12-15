@@ -22,7 +22,41 @@ func _said(lines: LatchLines) -> Array[String]:
 	lines.caption.line_said.connect(func(text: String) -> void: said.append(text))
 	return said
 
+func _check_recordings() -> void:
+	var keys: Array[String] = ["STILL_HERE_LINE_LATCH_SCORE", "STILL_HERE_LINE_MARA_VOTE_RESULT"]
+	keys.append_array(LatchLines.LINES.values())
+	keys.append_array(StillHereRefuge.LINES.values())
+	var original: String = TranslationServer.get_locale()
+	var paths: Dictionary[String, bool] = {}
+	for locale: String in LocalExceptionLocalization.available_locales():
+		TranslationServer.set_locale(locale)
+		for key: String in keys:
+			var clip: AudioStream = SpeakerCaption.recording_for(key)
+			_check(clip != null and clip.get_length() > 0.0, locale + " playable " + key)
+			_check(not tr(key).is_empty() and tr(key) != key, locale + " translated " + key)
+			if clip != null:
+				_check(not paths.has(clip.resource_path), "distinct " + clip.resource_path)
+				paths[clip.resource_path] = true
+	TranslationServer.set_locale(original)
+	var caption := SpeakerCaption.new()
+	root.add_child(caption)
+	caption.say_keys(["STILL_HERE_LINE_MORNING_NEWS", "STILL_HERE_LINE_SORREL_DOORS"])
+	_check(caption.voice.bus == &"Voice" and caption.voice.playing, "recording uses Voice")
+	var first: AudioStream = caption.voice.stream
+	if first != null:
+		caption.advance(first.get_length() - 0.1)
+		_check(caption.showing() == tr("STILL_HERE_LINE_MORNING_NEWS"), "long line stays visible")
+		caption.advance(SpeakerCaption.LINE_SECONDS + 1.0)
+		_check(caption.voice.stream == SpeakerCaption.recording_for("STILL_HERE_LINE_SORREL_DOORS"), "reply starts with its caption")
+	caption.clear()
+	_check(not caption.voice.playing and caption.showing().is_empty(), "clear stops voice and text")
+	caption.say(["A quiet line"])
+	_check(caption.showing() == "A quiet line" and not caption.voice.playing, "caption-only scenes stay silent")
+	_check(SpeakerCaption.recording_for("../wrong") == null, "invalid key refused")
+	caption.free()
+
 func _run() -> void:
+	_check_recordings()
 	var lines := LatchLines.new()
 	root.add_child(lines)
 	var said: Array[String] = _said(lines)
@@ -96,6 +130,8 @@ func _run() -> void:
 	_check(said.is_empty(), "malformed or foreign facts say nothing")
 
 	lines.queue_free()
+	await process_frame
+	_check(await ClientRetirement.for_tree(self).drain(), "all speech retired")
 	if failures == 0:
 		print("test_latch_lines: PASS")
 	quit(1 if failures > 0 else 0)

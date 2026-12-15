@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.46 - 2026-12-14
+
+- Recognize Orrin at the board and in the garden, and Sorrel at the tram if you brought them home. The two neighbours at the table and a passenger from the bus also keep their own faces across the years.
+- Hear five of Latch's campaign lines and 30 lines in Still Here in English, Spanish, Brazilian Portuguese and Simplified Chinese.
+- Captions stay up through each recording. Replies wait their turn, and captions still work with voices muted.
+
 ## v0.99.45 - 2026-12-14
 
 - Hear Latch warn you about trouble and check on you when you are hurt. Union personnel and issued units still come through the radio filter.

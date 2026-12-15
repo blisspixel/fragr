@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "neighbour",
+  "file": "neighbour_live.glb",
+  "runtime_selected": true,
+  "sha256": "adf30e95bcc70f32bdc37aea45ed4b10cf0cd4b4b7bc9f33f87422afac229601",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          2048,
+          2048
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11796,
+    "vertices": 8235
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "b7192aa2725a8adaaa9b9a5bdfe308b0fb1b3d011e6cb28450d0391aeecee0f1",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., Woman in her late thirties with a questioning face, warm olive complexion, tidy dense chin length dark wavy bob tucked behind one ear. A short deep cornflower blue cardigan with sleeves ending at the wrists over a pale mustard jersey, high waist warm brown straight leg trousers and ochre low walking shoes, two large wooden buttons and one tidy sleeve patch. Solemn and approachable. Empty hands, arms held out straight in an A pose., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 987
+    },
+    "base_model_sha256": "4bf3546e3e26337f18111ed2abdc15be5dc0b4b2cef207a2ac392af067115a3e",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-neighbour-20261214",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-neighbour-rig-20261214",
+      "kind": "rig",
+      "input_task_id": "01a27801-637c-76d7-9511-c04111f45298",
+      "height_meters": 1.69
+    },
+    "rig_output": 1
+  }
+}

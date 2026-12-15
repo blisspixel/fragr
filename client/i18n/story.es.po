@@ -1127,19 +1127,19 @@ msgid "M16_MARA_NOT_US"
 msgstr ""
 
 msgid "M16_LATCH_NO_STEERING"
-msgstr ""
+msgstr "Latch: \"Mi transporte dio dos vueltas al control. Ni una vez me dejaron conducir.\""
 
 msgid "M12_LATCH_FRAMES"
-msgstr ""
+msgstr "Latch: \"Conozco esas estructuras. En el pabellón me sentaron en una.\""
 
 msgid "M13_LATCH_ASK"
-msgstr ""
+msgstr "Latch: \"Pregúntales. No son carga para que los sueltes sin más.\""
 
 msgid "M13_LATCH_THEIR_CALL"
-msgstr ""
+msgstr "Latch, sobre quien se queda: \"Es su decisión. De eso se trata.\""
 
 msgid "M14_LATCH_YOU_DRIVE"
-msgstr ""
+msgstr "Latch: \"Conduce tú. Ya te he visto conducir. Te alcanzo luego.\""
 
 msgid "STORY_M17_ARRIVAL"
 msgstr ""
@@ -1475,94 +1475,94 @@ msgid "STILL_HERE_YEARS_LATER"
 msgstr ""
 
 msgid "STILL_HERE_LINE_LATCH_COUNTING"
-msgstr ""
+msgstr "Latch: \"Sigo contando. No me hagas perder la cuenta.\""
 
 msgid "STILL_HERE_LINE_TERN_WATCHING"
-msgstr ""
+msgstr "Tern: \"Nada ha vuelto a cruzar. Yo sigo de guardia.\""
 
 msgid "STILL_HERE_LINE_MARA_WATER"
-msgstr ""
+msgstr "Mara: \"Primero el agua. Luego los nombres.\""
 
 msgid "STILL_HERE_LINE_ASCENDER"
-msgstr ""
+msgstr "En la puerta: \"La Curva proveyó.\""
 
 msgid "STILL_HERE_LINE_KNEELER"
-msgstr ""
+msgstr "Dos puertas más allá: \"Jamás pensé que daría las gracias por algo tan terrible.\""
 
 msgid "STILL_HERE_LINE_SPARED"
-msgstr ""
+msgstr "A la mesa: \"Se paró en la línea. Se paró.\""
 
 msgid "STILL_HERE_LINE_NEXT_DISTRICT"
-msgstr ""
+msgstr "Al otro lado de la mesa: \"Pregunta en el distrito de al lado por qué se paró.\""
 
 msgid "STILL_HERE_LINE_EDDA_NEXT"
-msgstr ""
+msgstr "Edda: \"Siguiente. Siéntate. Estás bien. Siguiente.\""
 
 msgid "STILL_HERE_LINE_LAMP_KEEPER"
-msgstr ""
+msgstr "Junto a la lámpara: \"Es la lámpara de Edda. Alguien tenía que encenderla.\""
 
 msgid "STILL_HERE_LINE_SPLICE_CURSED"
-msgstr ""
+msgstr "Splice: \"Trátese como objeto maldito. En eso estoy.\""
 
 msgid "STILL_HERE_LINE_MECHANIC"
-msgstr ""
+msgstr "Junto al motor: \"Es el motor de Splice. Lo mantengo caliente.\""
 
 msgid "STILL_HERE_LINE_ORRIN_NAMES"
-msgstr ""
+msgstr "Orrin: \"Algunos nombres me suenan. No sé de dónde.\""
 
 msgid "STILL_HERE_LINE_BUS_WAIT"
-msgstr ""
+msgstr "Al bajar del autobús de presos: \"Es la primera vez que no me importa que me digan que espere.\""
 
 msgid "STILL_HERE_LINE_LEAVING"
-msgstr ""
+msgstr "De camino: \"Voy a seguir la línea. Hay alguien que no contesta.\""
 
 msgid "STILL_HERE_LINE_CAR_FAMILY"
-msgstr ""
+msgstr "Al bajar del vagón: \"Tu amigo abrió nuestro vagón. Nunca nos quitamos las etiquetas.\""
 
 msgid "STILL_HERE_LINE_LATCH_SCORE"
-msgstr ""
+msgstr "Latch: \"Dejé de contar.\""
 
 msgid "STILL_HERE_LINE_LATCH_VIEW"
-msgstr ""
+msgstr "Latch: \"Siéntate. Me tapas la vista.\""
 
 msgid "STILL_HERE_LINE_SORREL_DOORS"
-msgstr ""
+msgstr "Sorrel: \"Cuidado con las puertas.\""
 
 msgid "STILL_HERE_LINE_EDDA_MORNING"
-msgstr ""
+msgstr "Edda: \"Buenos días. Tienes buena cara. Por fin.\""
 
 msgid "STILL_HERE_LINE_CLINIC_KEEPER"
-msgstr ""
+msgstr "En la clínica: \"Abrimos a las ocho. Son las normas de Edda.\""
 
 msgid "STILL_HERE_LINE_SPLICE_FIFTH"
-msgstr ""
+msgstr "Splice: \"Quinta reconstrucción. Ni lo toques.\""
 
 msgid "STILL_HERE_LINE_TERN_FERRY"
-msgstr ""
+msgstr "Tern: \"El transbordador llega tarde. Yo soy el transbordador.\""
 
 msgid "STILL_HERE_LINE_ORRIN_PLANTED"
-msgstr ""
+msgstr "Orrin: \"Me dicen que ayudé a plantar estos árboles. Les creo.\""
 
 msgid "STILL_HERE_LINE_MARA_VOTE"
-msgstr ""
+msgstr "Mara: \"Se propone repintar el tranvía. ¿A favor?\""
 
 msgid "STILL_HERE_LINE_MARA_VOTE_RESULT"
-msgstr ""
+msgstr "Mara: \"Propuesta rechazada. Se queda verde.\""
 
 msgid "STILL_HERE_LINE_TREES"
-msgstr ""
+msgstr "En el desayuno: \"Déjaselo a los árboles.\""
 
 msgid "STILL_HERE_LINE_KITCHEN"
-msgstr ""
+msgstr "Al otro lado de la mesa: \"La cocina de mi madre está debajo de esos árboles.\""
 
 msgid "STILL_HERE_LINE_ENTRANT"
-msgstr ""
+msgstr "Bajo el número: \"Me lo quedé. Nadie vuelve a darme otro.\""
 
 msgid "STILL_HERE_LINE_GARDENER"
-msgstr ""
+msgstr "En el bancal: \"Lo primero que cultivo sin que nadie venga a inspeccionarlo.\""
 
 msgid "STILL_HERE_LINE_MORNING_NEWS"
-msgstr ""
+msgstr "En la puerta: \"¿Has visto el periódico? En Marte también captaron la señal del espacio profundo. La misma que recibió la antena lunar.\""
 
 msgid "STILL_HERE_BOARD_PIER"
 msgstr ""
