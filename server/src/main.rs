@@ -1709,7 +1709,7 @@ mod tests {
         assert!(v["player_id"].is_string(), "player_id={}", v["player_id"]);
 
         let player_id = &v["player_id"];
-        // A private equipment update can win the race with the first
+        // Private equipment and aim updates can win the race with the first
         // broadcast. Neither may precede the session's initial map.
         let mut initial_map = None;
         let mut saw_startup_broadcast = false;
@@ -1742,6 +1742,16 @@ mod tests {
                     assert!(initial_map.is_some(), "equipment before map");
                     assert_eq!(&v["player_id"], player_id, "another fighter's equipment");
                     assert!(v["weapons"].as_array().unwrap().contains(&v["selected"]));
+                }
+                "aim" => {
+                    assert!(initial_map.is_some(), "aim before map");
+                    let localexception_server::protocol::ServerMessage::Aim(aim) =
+                        serde_json::from_str(&text).expect("aim message")
+                    else {
+                        panic!("expected private aim update");
+                    };
+                    let owner = serde_json::from_value(player_id.clone()).expect("welcome id");
+                    aim.validate_for(Some(owner), None).expect("private aim");
                 }
                 "snapshot" | "event" => {
                     assert!(initial_map.is_some(), "broadcast before map");
