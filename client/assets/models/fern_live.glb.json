@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "fern",
+  "file": "fern_live.glb",
+  "runtime_selected": true,
+  "sha256": "1d2c445deb52e9b826d27b19b891fd1ef8eb012409ccb9e0369aac561b9d18c3",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          512,
+          512
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 10920,
+    "vertices": 8618
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "643ce5b6248d4f0d140f7169ed52a4b85f10c161b7908a38b8ddbebd7c2496eb",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., A schoolboy about eleven, sandy windswept hair, light olive skin. Sage green field jacket with rolled cuffs, apricot t-shirt, rust brown trousers, black sneakers. One full body standing upright front view, empty hands, arms straight out in an A pose, separated feet, natural human proportions for the age., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 991
+    },
+    "base_model_sha256": "e6d10f52f4dd08d9db6650c925eb081f3b209fe9517915678832cbd3198532fb",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-fern-20261215",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-fern-rig-20261215",
+      "kind": "rig",
+      "input_task_id": "01a27902-f66e-7698-a11b-62970bba071b",
+      "height_meters": 1.4
+    },
+    "rig_output": 1,
+    "rig_output_sha256": "746ae78c68158273ef78154b4721aa0c876bc2b34918927ba5b0e8e764992276",
+    "preparation": "Three embedded maps downsampled to 512 square with Lanczos, non-image payloads verified byte-identical."
+  }
+}

@@ -4,6 +4,11 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.48 - 2026-12-15
+
+- The family from the recall car and the passengers from the prison bus have their own faces and clothes at Pier 4. Whether you meet them still depends on who made it home.
+- Five children have their own proportions and poses. Look for a hand on a luggage tag at first light and a new group around the fountain years later.
+
 ## v0.99.47 - 2026-12-15
 
 - Hear Voss in the office, the supervisor and Latch in the recovery square, and Tern and Latch at the waterworks. All ten lines have matching voice and captions in English, Spanish, Brazilian Portuguese and Simplified Chinese.

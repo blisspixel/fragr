@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "baker",
+  "file": "baker_live.glb",
+  "runtime_selected": true,
+  "sha256": "705c8f89ed7415cb05ac66f310b2a7613c96e824b53eebc57d3760f347ab4a0f",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          512,
+          512
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 10216,
+    "vertices": 7459
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "b62e37da9841ea10746ef1a1a92a592086ba838ce962e16ed16a86160a96be69",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., An older broad shouldered woman with short grey curls, weathered copper skin. A long aubergine cardigan with wide rolled sleeves over a cream t-shirt, olive chinos and tan lace up shoes. One full body standing upright front view, empty hands, arms straight out in an A pose, separated feet, natural human proportions for the age., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 991
+    },
+    "base_model_sha256": "2795957ec9c291aad4d64ff87e7cf1ae0506c1e61dfcb6fdbc41cd7b87b52785",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-baker-20261215",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-baker-rig-20261215",
+      "kind": "rig",
+      "input_task_id": "01a27905-2b5a-7207-a429-49b6afe581cf",
+      "height_meters": 1.72
+    },
+    "rig_output": 1,
+    "rig_output_sha256": "8a74e63ff62adb527dae073ab5cffc97b1e14417591e00c5cc1fd93fae802c0d",
+    "preparation": "Three embedded maps downsampled to 512 square with Lanczos, non-image payloads verified byte-identical."
+  }
+}

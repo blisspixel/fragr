@@ -128,6 +128,13 @@ const RAILS: Array[Dictionary] = [
 ## A later face who is somebody from the first light keeps their look and
 ## their games number across the years.
 const SAME_PERSON: Dictionary[String, String] = {"car_family": "car_family_a", "entrant": "entrant_b", "bus_gardener": "bus_b", "kitchen": "spared", "trees": "next_district"}
+## Five distinct children at first light. Years later these looks dress a new
+## group by the fountain and the vote, unrelated to the rescue flags.
+const CHILDREN: Dictionary[String, String] = {
+	"car_family_c": "kite", "north_a_2": "reed", "north_b_3": "berry",
+	"south_a_2": "fern", "apron_n_3": "plum",
+	"voter_c": "fern", "fountain_a": "berry", "fountain_b": "reed",
+}
 ## What people say, by world and person. Speaker labels are part of the copy.
 const LINES: Dictionary[String, String] = {
 	"aftermath/latch": "STILL_HERE_LINE_LATCH_COUNTING",
@@ -1162,6 +1169,14 @@ func _person(person: Dictionary) -> Node3D:
 	var accent: Color = Color(0, 0, 0, 0)
 	var look: String = SAME_PERSON.get(id, id)
 	match look:
+		"car_family_a":
+			kind = "porter"
+		"car_family_b":
+			kind = "weaver"
+		"bus_a":
+			kind = "baker"
+		"bus_c":
+			kind = "fitter"
 		"bus_b":
 			kind = "gardener"
 		"spared":
@@ -1174,8 +1189,10 @@ func _person(person: Dictionary) -> Node3D:
 			kind = "synthetic"
 			accent = Color("9a4e5a") if id == "splice" else Color("7a8a4a")
 		_:
-			# Free agents are grown people; a child is always a human child.
-			kind = "synthetic" if _hash(look) % 5 == 2 and pose != "child" else "human"
+			if pose == "child":
+				kind = CHILDREN.get(id, "")
+			else:
+				kind = "synthetic" if _hash(look) % 5 == 2 else "human"
 	var body: SkinnedCharacter = SkinnedCharacter.new()
 	if not body.configure(kind):
 		body.free()
@@ -1201,8 +1218,16 @@ func _person(person: Dictionary) -> Node3D:
 	body.rotation.y = facing
 	match pose:
 		"child":
-			body.scale = Vector3.ONE * (0.64 + float(index % 3) * 0.04)
 			body.pose(0.0, false, false, false)
+			if id == "car_family_c":
+				# One hand still holds the corner of the luggage tag.
+				body._source._two_bone(body.skeleton, "LeftArm", "LeftForeArm", "LeftHand", Vector3(0.15, 0.76, 0.24), Vector3(0.27, 0.50, 0.02))
+			elif id in ["north_b_3", "apron_n_3"]:
+				# Hold both hands out towards the light at first dawn.
+				for side: String in ["Left", "Right"]:
+					var x: float = 0.12 if side == "Left" else -0.12
+					var y: float = SkinnedCharacter.CHILD_HEIGHTS[kind] * 0.58
+					body._source._two_bone(body.skeleton, side + "Arm", side + "ForeArm", side + "Hand", Vector3(x, y, 0.31), Vector3(x * 1.5, y - 0.3, 0))
 		"sit":
 			body.pose(0.0, false, false, false)
 			_seat(body, 0.06, false)
@@ -1270,7 +1295,10 @@ func _person(person: Dictionary) -> Node3D:
 		slip.size = Vector3(0.09, 0.13, 0.01)
 		tag.mesh = slip
 		tag.material_override = _material(Color("d8cfb4"))
-		tag.position = Vector3(0.08, 1.22, 0.17)
+		# Fit each coat in its actual pose, including the seated parent.
+		var chest: int = body.skeleton.find_bone("Spine")
+		var at: Vector3 = body.skeleton.global_transform * body.skeleton.get_bone_global_pose(chest).origin
+		tag.position = body.to_local(at) + Vector3(0.08, -0.05, 0.23)
 		body.add_child(tag)
 	if id == "mara":
 		# The folded route case Mara carries everywhere.
@@ -1351,6 +1379,8 @@ static func _seat(body: SkinnedCharacter, height: float, table: bool) -> void:
 		var across: float = 17.0 if side == "Left" else -17.0
 		var hand: Vector3 = Vector3(across, seat + 36.0, 46.0) if table else Vector3(across * 0.9, seat + 14.0, 30.0)
 		var elbow := Vector3(across * 2.8, seat + 50.0, -10.0)
+		if height < 0.1 and body.kind in ["baker", "weaver", "gardener", "fitter"]:
+			elbow = Vector3(across * 1.5, seat + 17.0, -22.0)
 		if not table and body.kind == "sorrel" and height > 0.7:
 			hand = Vector3(across * 0.65, seat + 17.0, 10.0)
 			elbow = Vector3(across * 1.4, seat + 14.0, -25.0)

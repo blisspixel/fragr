@@ -52,8 +52,8 @@ func _run() -> void:
 		for action: String in ["idle", "walk", "duck", "duck_walk", "fall"]:
 			var curve: Array[float] = []
 			var count: int = SAMPLES if action in ["walk", "duck_walk", "fall"] else 1
-			# The Kneeler changes supporting feet sharply in the crouched stride.
-			if kind == "kneeler" and action == "duck_walk":
+			# These rigs change supporting feet sharply in the crouched stride.
+			if kind in ["kneeler", "kite", "plum", "fitter"] and action == "duck_walk":
 				count *= 2
 			for sample: int in range(count + 1):
 				var phase: float = float(sample) / count
