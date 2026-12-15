@@ -152,6 +152,7 @@ func _custody(info: Dictionary, geometry: Dictionary) -> void:
 	presenter.apply_snapshot({"tick": 71.0, "players": rows})
 	_check(presenter.figure_count() == 3, "the presenter dresses Voss and both coalition people")
 	_check(said.size() == M17Office.VOSS_LINES.size() and said[2] == tr("M17_VOSS_RUN_IT"), "Voss says her three lines once, from the start")
+	_check(presenter.caption.voice.playing and presenter.caption.voice.stream == SpeakerCaption.recording_for("M17_VOSS_SECURED_ROOM"), "custody starts with Voss")
 	presenter.apply_snapshot({"tick": 90.0, "players": rows})
 	_check(said.size() == M17Office.VOSS_LINES.size(), "the lines are not said twice")
 	presenter.apply_snapshot({"tick": 91.0, "players": [rows[0]]})
@@ -237,6 +238,8 @@ func _run() -> void:
 	presenter.clear_map()
 	presenter.free()
 	_custody(info, geometry)
+	await process_frame
+	_check(await ClientRetirement.for_tree(self).drain(), "office dialogue retired")
 
 	if failures > 0:
 		push_error("test_m17_mission_state FAILED with %d failures" % failures)

@@ -203,10 +203,7 @@ func present_custody(age: int) -> void:
 	if _first_age >= LATE_TICKS or _spoken:
 		return
 	_spoken = true
-	var lines: Array[String] = []
-	for key: String in VOSS_LINES:
-		lines.append(tr(key))
-	caption.say(lines)
+	caption.say_keys(VOSS_LINES)
 
 func _person(kind: String, index: int) -> CivilianFigure:
 	var figure: CivilianFigure = CivilianFigure.new()

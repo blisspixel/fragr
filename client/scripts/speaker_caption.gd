@@ -25,10 +25,19 @@ func _ready() -> void:
 	label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	label.anchor_top = 1.0
 	label.anchor_bottom = 1.0
-	label.offset_left = 160.0
-	label.offset_right = -160.0
-	label.offset_top = -252.0
-	label.offset_bottom = -188.0
+	# Keep the watch legend and radio clear on both sides. Grow wrapped
+	# translations upward instead of pushing the last line into the HUD.
+	label.anchor_left = 0.5
+	label.anchor_right = 0.5
+	label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	label.offset_bottom = -312.0
+	var backing := StyleBoxFlat.new()
+	backing.bg_color = Color(MenuTheme.INK, 0.88)
+	backing.content_margin_left = 18.0
+	backing.content_margin_right = 18.0
+	backing.content_margin_top = 8.0
+	backing.content_margin_bottom = 8.0
+	label.add_theme_stylebox_override("normal", backing)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -104,6 +113,11 @@ func advance(delta: float) -> void:
 		return
 	var line: Line = _queue.pop_front()
 	label.text = line.text
+	var width: float = MenuTheme.FONT.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, MenuTheme.BODY).x
+	var half: float = minf(640.0, ceilf(width * 0.5) + 24.0)
+	label.offset_left = -half
+	label.offset_right = half
+	label.offset_top = label.offset_bottom - 44.0
 	label.visible = true
 	_left = LINE_SECONDS
 	if line.recording != null:

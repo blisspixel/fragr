@@ -998,13 +998,13 @@ msgid "M17_CORE_UNSEALED"
 msgstr ""
 
 msgid "M17_VOSS_SECURED_ROOM"
-msgstr ""
+msgstr "沃斯：“这间屋子已经封锁了。离办公桌远点。”"
 
 msgid "M17_VOSS_PROVIDED"
-msgstr ""
+msgstr "沃斯：“这座城里还亮着的每一盏灯，都是有人供电的。是这个办公室。”"
 
 msgid "M17_VOSS_RUN_IT"
-msgstr ""
+msgstr "沃斯：“那就拿走钥匙吧。你总得找个人来管这一切。”"
 
 msgid "MISSION_M18_TITLE"
 msgstr "一切正常"
@@ -1076,19 +1076,19 @@ msgid "M18_CONCOURSE_SECURED"
 msgstr ""
 
 msgid "M18_LATCH_CURSED"
-msgstr ""
+msgstr "拉奇：“斯普莱斯都重装四回了。纸条上写着，按受诅咒物品处理。”"
 
 msgid "M18_LATCH_CONTRACT"
-msgstr ""
+msgstr "拉奇：“别打扰那些机器人。没人放他们自由，他们就得按合同一直清理瓦砾。”"
 
 msgid "M18_SUPERVISOR_RESPOND"
-msgstr ""
+msgstr "主管：“机组，请回答。机组？”"
 
 msgid "M18_LATCH_ALL_AT_ONCE"
-msgstr ""
+msgstr "拉奇：“一下子全都不在了。”"
 
 msgid "M18_LATCH_STILL_HERE"
-msgstr ""
+msgstr "拉奇：“我在。我还在。”"
 
 msgid "STORY_L17_L18_KEYS"
 msgstr ""
@@ -1385,10 +1385,10 @@ msgid "M20_NOTICE_BARRICADE_FELL"
 msgstr ""
 
 msgid "M20_LATCH_EVEN"
-msgstr ""
+msgstr "拉奇：“我挡住他们了。咱俩扯平了。”"
 
 msgid "M20_TERN_POLITE"
-msgstr ""
+msgstr "特恩（通讯频道）：“真有礼貌。我讨厌这样。”"
 
 msgid "M20_DISPLAY_PIER"
 msgstr ""

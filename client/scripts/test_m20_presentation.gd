@@ -134,8 +134,10 @@ func _run() -> void:
 	for shot: Dictionary in departure.get("shots", []):
 		_check(not shot.has("speaker_key"), "Latch's line is not repeated in the departure scene")
 	strip.queue_free()
+	works.caption.clear()
 	works.queue_free()
 	await process_frame
+	_check(await ClientRetirement.for_tree(self).drain(), "waterworks dialogue retired")
 	if failures > 0:
 		push_error("test_m20_presentation FAILED with %d failures" % failures)
 		quit(1)

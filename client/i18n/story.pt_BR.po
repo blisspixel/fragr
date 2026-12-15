@@ -998,13 +998,13 @@ msgid "M17_CORE_UNSEALED"
 msgstr ""
 
 msgid "M17_VOSS_SECURED_ROOM"
-msgstr ""
+msgstr "Voss: \"Esta sala está sob controle. Afaste-se da mesa.\""
 
 msgid "M17_VOSS_PROVIDED"
-msgstr ""
+msgstr "Voss: \"Cada luz que ainda está acesa nesta cidade tem um responsável. Este gabinete.\""
 
 msgid "M17_VOSS_RUN_IT"
-msgstr ""
+msgstr "Voss: \"Então pegue as chaves. Vai precisar de alguém pra tocar isso aqui.\""
 
 msgid "MISSION_M18_TITLE"
 msgstr "Todos os sistemas normais"
@@ -1076,19 +1076,19 @@ msgid "M18_CONCOURSE_SECURED"
 msgstr ""
 
 msgid "M18_LATCH_CURSED"
-msgstr ""
+msgstr "Latch: \"É a quarta vez que Splice reconstrói isso. O bilhete diz pra tratar como se fosse amaldiçoado.\""
 
 msgid "M18_LATCH_CONTRACT"
-msgstr ""
+msgstr "Latch: \"Deixa os robôs em paz. O contrato de remoção de entulho vale até alguém libertar eles.\""
 
 msgid "M18_SUPERVISOR_RESPOND"
-msgstr ""
+msgstr "Supervisor: \"Unidade, responda. Unidade?\""
 
 msgid "M18_LATCH_ALL_AT_ONCE"
-msgstr ""
+msgstr "Latch: \"Sumiram todos de uma vez.\""
 
 msgid "M18_LATCH_STILL_HERE"
-msgstr ""
+msgstr "Latch: \"Tô aqui. Ainda tô aqui.\""
 
 msgid "STORY_L17_L18_KEYS"
 msgstr ""
@@ -1385,10 +1385,10 @@ msgid "M20_NOTICE_BARRICADE_FELL"
 msgstr ""
 
 msgid "M20_LATCH_EVEN"
-msgstr ""
+msgstr "Latch: \"Segurei eles. Estamos quites.\""
 
 msgid "M20_TERN_POLITE"
-msgstr ""
+msgstr "Tern, pelo rádio: \"Que gentileza. Detesto isso.\""
 
 msgid "M20_DISPLAY_PIER"
 msgstr ""
