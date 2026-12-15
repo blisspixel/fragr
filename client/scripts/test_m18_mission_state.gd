@@ -216,6 +216,7 @@ func _run() -> void:
 	_check(not MissionState.validation_error(future_turn, geometry).is_empty(), "a turn ahead of the clock is rejected")
 
 	var presenter: M18Transit = M18Transit.new()
+	root.add_child(presenter)
 	presenter.configure_map(info)
 	var notices: Array[String] = []
 	var cues: Array[String] = []
@@ -235,6 +236,7 @@ func _run() -> void:
 	# calls after the heads come round, the air and Latch come back after.
 	presenter.apply_snapshot({"tick": 5.0})
 	_check(hushes == [true] and presenter.hushed(), "the turn takes the air at its first tick")
+	_check(not presenter.caption.voice.playing, "the turn cuts off the morning chatter")
 	_check(EnemyView.signal_window == Vector2i(5 + M18Transit.HEADS_TURN_TICKS, 5 + M18Transit.TURN_TICKS), "the bots carry the rhythm from the heads-turn tick")
 	presenter.apply_snapshot({"tick": 5.0 + M18Transit.SUPERVISOR_TICKS - 1})
 	_check(lines.size() == 2, "nobody speaks before the supervisor notices")
@@ -245,6 +247,9 @@ func _run() -> void:
 	_check(faces == ["concerned"], "Latch looks at the party, concerned, and stays so")
 	_check(cues == ["cue-l18"], "the turn's score cue plays after the silence, once")
 	_check(lines.slice(3) == [tr("M18_LATCH_ALL_AT_ONCE"), tr("M18_LATCH_STILL_HERE")], "Latch speaks after the turn, and is still Latch")
+	_check(presenter.caption.voice.playing and presenter.caption.voice.stream == SpeakerCaption.recording_for("M18_SUPERVISOR_RESPOND"), "the end of the turn does not cut off the supervisor")
+	presenter.caption.advance(10.0)
+	_check(presenter.caption.voice.stream == SpeakerCaption.recording_for("M18_LATCH_ALL_AT_ONCE"), "Latch follows the supervisor")
 	_check(EnemyView.signal_window == Vector2i(-1, -1), "the rhythm ends with the turn")
 	presenter.apply_snapshot({"tick": 5.0 + M18Transit.TURN_TICKS + 40})
 	_check(cues.size() == 1 and hushes.size() == 2, "the turn presents once")
@@ -273,6 +278,7 @@ func _run() -> void:
 	presenter.free()
 
 	await _check_square()
+	_check(await ClientRetirement.for_tree(self).drain(), "transit dialogue retired")
 
 	if failures > 0:
 		push_error("test_m18_mission_state FAILED with %d failures" % failures)

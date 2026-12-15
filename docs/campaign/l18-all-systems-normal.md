@@ -48,6 +48,8 @@ A late join sees only that after. Tests: `test_m18_mission_state.gd`
 (`_check_square`), `test_campaign_props.gd`; frame strip from
 `client/qa/m18_live_review.gd`.
 
+The turn interrupts the arrival conversation. The supervisor speaks at tick 16. At tick 60 the world and score resume on schedule, but Latch waits for the supervisor’s recording and caption to finish.
+
 A retry starts the morning over under the Union. A late join or a resume past
 the turn restages none of it. Every hostile after the turn is a machine; the
 level's rosters carry no Union people past the square. The scale montage is the

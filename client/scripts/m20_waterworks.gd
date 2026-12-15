@@ -675,7 +675,7 @@ func _speak(key: String, condition: bool, copy: String) -> void:
 	if condition and not _spoken.get(key, false):
 		_spoken[key] = true
 		if state_applied > 1 and caption != null:
-			caption.say([tr(copy)])
+			caption.say_keys([copy])
 	elif not condition:
 		_spoken[key] = false
 

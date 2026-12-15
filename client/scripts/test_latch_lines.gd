@@ -25,6 +25,11 @@ func _said(lines: LatchLines) -> Array[String]:
 func _check_recordings() -> void:
 	var keys: Array[String] = ["STILL_HERE_LINE_LATCH_SCORE", "STILL_HERE_LINE_MARA_VOTE_RESULT"]
 	keys.append_array(LatchLines.LINES.values())
+	keys.append_array(M17Office.VOSS_LINES)
+	keys.append_array(M18Transit.ARRIVAL_LINES)
+	keys.append_array(M18Transit.SUPERVISOR_LINES)
+	keys.append_array(M18Transit.AFTER_LINES)
+	keys.append_array(["M20_LATCH_EVEN", "M20_TERN_POLITE"])
 	keys.append_array(StillHereRefuge.LINES.values())
 	var original: String = TranslationServer.get_locale()
 	var paths: Dictionary[String, bool] = {}

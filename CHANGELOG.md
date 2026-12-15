@@ -4,6 +4,11 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.47 - 2026-12-15
+
+- Hear Voss in the office, the supervisor and Latch in the recovery square, and Tern and Latch at the waterworks. All ten lines have matching voice and captions in English, Spanish, Brazilian Portuguese and Simplified Chinese.
+- The supervisor can finish calling for a response before Latch speaks, even when the square starts moving again mid-sentence.
+
 ## v0.99.46 - 2026-12-14
 
 - Recognize Orrin at the board and in the garden, and Sorrel at the tram if you brought them home. The two neighbours at the table and a passenger from the bus also keep their own faces across the years.

@@ -127,12 +127,6 @@ func _beat(key: String, action: Callable) -> void:
 	_beats[key] = true
 	action.call()
 
-func _say(keys: Array[String]) -> void:
-	var lines: Array[String] = []
-	for key: String in keys:
-		lines.append(tr(key))
-	caption.say(lines)
-
 func apply_state(state: Dictionary) -> void:
 	if not active() or state.get("id") != MissionState.M18_ID or not state.get("m18") is Dictionary:
 		return
@@ -149,7 +143,7 @@ func apply_state(state: Dictionary) -> void:
 		_reset_story()
 	_turn_started = int(started) if started is float or started is int else -1
 	if str(state.get("phase", "")) == "in_progress" and completed.is_empty() and _turn_started < 0:
-		_beat("arrival", func() -> void: _say(ARRIVAL_LINES))
+		_beat("arrival", func() -> void: caption.say_keys(ARRIVAL_LINES))
 	var challenges: Dictionary = progress.get("challenges", {})
 	if challenges.get("aid_delivered") == true:
 		_once("aid", func() -> void: notice_requested.emit(tr("M18_AID_DELIVERED")))
@@ -192,13 +186,13 @@ func present_turn(age: int) -> void:
 	if age >= LATCH_LOOKS_TICKS:
 		_beat("latch_looks", func() -> void: latch_expression.emit("concerned"))
 	if age >= SUPERVISOR_TICKS and age < TURN_TICKS:
-		_beat("supervisor", func() -> void: _say(SUPERVISOR_LINES))
+		_beat("supervisor", func() -> void: caption.say_keys(SUPERVISOR_LINES))
 	if age >= TURN_TICKS:
 		_beat("after", func() -> void:
 			_release()
 			story_cue.emit(TURN_CUE)
-			caption.clear()
-			_say(AFTER_LINES))
+			# The supervisor may still be speaking in this language. Queue the reply.
+			caption.say_keys(AFTER_LINES))
 
 func hushed() -> bool:
 	return _hushed
