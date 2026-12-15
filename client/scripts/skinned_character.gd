@@ -10,8 +10,13 @@ const SOURCES: Dictionary[String, String] = {
 	"ascender": "res://assets/models/ascender_live.glb",
 	"kneeler": "res://assets/models/kneeler_live.glb",
 	"mara": "res://assets/models/mara_live.glb",
+	"orrin": "res://assets/models/orrin_live.glb",
+	"sorrel": "res://assets/models/sorrel_live.glb",
+	"gardener": "res://assets/models/gardener_live.glb",
+	"neighbour": "res://assets/models/neighbour_live.glb",
+	"elder": "res://assets/models/elder_live.glb",
 }
-const METRE_RIGS: Array[String] = ["ascender", "kneeler", "mara"]
+const METRE_RIGS: Array[String] = ["ascender", "kneeler", "mara", "orrin", "sorrel", "gardener", "neighbour", "elder"]
 const SUPPORT_PATH: String = "res://assets/models/character_support.json"
 const FALL_SECONDS: float = 0.35
 static var _packed: Dictionary[String, PackedScene] = {}
@@ -118,6 +123,9 @@ func advance(delta: float, travel: float, alive: bool, armed: bool, ducked: bool
 	_fall = 0.0 if alive else minf(1.0, _fall + maxf(0.0, delta) / FALL_SECONDS)
 	pose(_stride, moving, armed, ducked, _fall, seated)
 
+func rig_units_per_cm() -> float:
+	return 0.01 if kind in METRE_RIGS else 1.0
+
 func pose(phase: float, moving: bool, armed: bool, ducked: bool, fallen: float = 0.0, seated: bool = false) -> void:
 	if source_body == null:
 		return
@@ -128,7 +136,7 @@ func pose(phase: float, moving: bool, armed: bool, ducked: bool, fallen: float =
 	if moving and fallen == 0.0:
 		_source._sample_walk(source_body, skeleton, phase)
 	# The Pier 4 residents use metre rigs. Earlier skeletons store centimetres.
-	var units_per_cm: float = 0.01 if kind in METRE_RIGS else 1.0
+	var units_per_cm: float = rig_units_per_cm()
 	var drop: float = 45.0 if ducked and fallen == 0.0 else 0.0
 	if drop > 0.0:
 		var feet: Dictionary = {}

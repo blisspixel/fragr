@@ -1,6 +1,6 @@
 # Orrin, restored chassis
 
-Status: planned asset brief, 2026-10-04. Source route: **Local or derived**. Demand follows the roadmap and the relevant mission or map.
+The [integrated refuge model](../../../client/assets/models/orrin_live.glb.json) records the source and rig used on both visits in Still Here.
 Stable ID: `C-orrin`. Parent: [full-game asset plan](../meshy-full-game-assets.md).
 
 ## Lore, use and design
@@ -13,7 +13,7 @@ Owners: [ENEMIES.md](../../../docs/ENEMIES.md), [cast.md](../../../docs/lore/cas
 
 ## References
 
-No reviewed object-specific image sheet exists yet. Create an original isolated object or character sheet from the owners above before a paid request; do not invent an approved reference.
+The isolated reference was reviewed before modelling. Its hash is in the model record.
 
 Record the selected reference paths and hashes, front/side/back silhouette, scale, intended material roles and independently moving parts. Named faces and proposed mechanics require a reviewed identity/role sheet. Remove studio/background artifacts from conversion inputs. Prior wrong-side antennas, unsuitable cloth-panel and water outputs remain historical.
 
@@ -31,7 +31,7 @@ Inspect front/side/back and real moving parts. Compare the old and new asset at 
 
 ## Credit reservation and next operation
 
-Zero new generation credits for this brief. Retain prior paid consumption separately; local preparation and refinement still require work. Do not treat this brief as a submitted request.
+The refuge model used 15 Meshy credits for the body and 5 for its humanoid rig.
 
 Before every paid stage, use the existing native free balance checker and shared account ledger, retain uncertain holds and price the exact options. Record actual reported consumption. No new cash, renewal, pack purchase, top-up or overage is authorized by this plan.
 

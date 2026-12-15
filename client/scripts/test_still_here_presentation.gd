@@ -82,6 +82,12 @@ func _run() -> void:
 		_check(refuge_view.people.has(who), who + " stands in the first light")
 	_check(not refuge_view.people["car_family_a"].find_children("CarTag", "MeshInstance3D", true, false).is_empty(), "the recall car family still wears its tags")
 	_check_mara(refuge_view)
+	_check_residents(refuge_view)
+	var waiting: Skeleton3D = (refuge_view.people["sorrel"] as SkinnedCharacter).skeleton
+	var edge: float = StillHereRefuge._center("crate_c").x - StillHereRefuge._size("crate_c").x * 0.5
+	for side: String in ["Left", "Right"]:
+		var foot: Vector3 = waiting.global_transform * waiting.get_bone_global_pose(waiting.find_bone(side + "Foot")).origin
+		_check(foot.x < edge - 0.08, "Sorrel’s feet clear the crate " + str(foot))
 	var kneeler: SkinnedCharacter = refuge_view.people["kneeler"] as SkinnedCharacter
 	_check(kneeler != null and kneeler.kind == "kneeler" and kneeler.skeleton != null, "the Kneeler has his own body at the second door")
 	if kneeler != null:
@@ -130,6 +136,7 @@ func _run() -> void:
 	empty_view.apply_state(alone_later)
 	await process_frame
 	var kept: MeshInstance3D = empty_view.find_child("CabCard", true, false) as MeshInstance3D
+	_check(not empty_view.people.has("bus_gardener"), "the gardener only arrives with the bus")
 	_check(not empty_view.people.has("sorrel") and kept != null, "Sorrel's cab keeps a card years later")
 	_check(kept != null and kept.global_position.y - 0.15 > 1.41 and kept.global_position.y + 0.15 < StillHereRefuge._size("tram_running").y * 0.88,
 		"the card sits in the windscreen, clear of the number plate under it")
@@ -162,6 +169,7 @@ func _run() -> void:
 			break
 	refuge_view.apply_state(later_message["state"])
 	_check_mara(refuge_view)
+	_check_residents(refuge_view)
 	await process_frame
 	var bicycles: Array[Node3D] = _bicycles(refuge_view)
 	var fountain: AudioStreamPlayer3D = refuge_view._fountain_sound
@@ -209,6 +217,12 @@ func _run() -> void:
 	_check(refuge_view.find_child("CabWindscreen", true, false) != null, "the running tram's cab is glazed years later")
 	_check(refuge_view._in_cab(sorrel_feet) and is_equal_approx(refuge_view._seat_height(sorrel_feet), StillHereRefuge.CAB_SEAT.y), "Sorrel sits in the driver's seat")
 	_check(StillHereRefuge.CAB_SEAT.y + 0.6 > StillHereRefuge._size("tram_running").y * 0.45, "Sorrel's head and shoulders clear the windscreen sill")
+	var driver: SkinnedCharacter = refuge_view.people["sorrel"] as SkinnedCharacter
+	var rig: Skeleton3D = driver.skeleton
+	var hip: Vector3 = rig.global_transform * rig.get_bone_global_pose(rig.find_bone("Hips")).origin
+	var head: Vector3 = rig.global_transform * rig.get_bone_global_pose(rig.find_bone("Head")).origin
+	_check(hip.distance_to(StillHereRefuge.CAB_SEAT) < 0.18, "driver on cushion " + str(hip))
+	_check(head.y > StillHereRefuge._size("tram_running").y * 0.45 and head.y < StillHereRefuge._size("tram_running").y, "driver behind glass " + str(head))
 	_check(refuge_view.solid_index("tram_running") in hidden, "the presenter draws the tram round its cab, not the collision box")
 	var nailed: Array[Node] = refuge_view.find_children("EntrantNumber", "Label3D", true, false)
 	_check(not worn.is_empty() and nailed.size() == 1 and (nailed[0] as Label3D).text == worn,
@@ -502,3 +516,16 @@ func _check_mara(view: StillHereRefuge) -> void:
 			var held: Transform3D = wrist * case.transform
 			_check(held.origin.y < wrist.origin.y - 0.20 and held.origin.x < -0.25, "the route case hangs below the hand and outside the thigh")
 			_check(held.basis.y.dot(Vector3.UP) > 0.99 and held.basis.z.dot(Vector3.LEFT) > 0.99, "the flap faces out and the handle stays upright")
+
+func _check_residents(view: StillHereRefuge) -> void:
+	for id: String in ["orrin", "sorrel"]:
+		var person: SkinnedCharacter = view.people.get(id) as SkinnedCharacter
+		_check(person != null and person.kind == id and person.skeleton != null, "own frame on both visits " + id)
+	var residents: Dictionary[String, String] = {
+		"bus_gardener" if view.later else "bus_b": "gardener",
+		"kitchen" if view.later else "spared": "neighbour",
+		"trees" if view.later else "next_district": "elder",
+	}
+	for id: String in residents:
+		var resident: SkinnedCharacter = view.people.get(id) as SkinnedCharacter
+		_check(resident != null and resident.kind == residents[id], "recognizable across visits " + id)

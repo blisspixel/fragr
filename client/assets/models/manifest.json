@@ -66,6 +66,10 @@
 			"sha256": "cbf1e1e16329da194fdf058f308676e72bfefb357faeea915fc3d9500d57ea40"
 		},
 		{
+			"file": "elder_live.glb",
+			"sha256": "600b49e93cd0dbd046c9a9958ef8c14b81960198992f7714564fe2dd07d7cdb7"
+		},
+		{
 			"file": "fixture_lockers.glb",
 			"sha256": "4457cd8ec360790bc526c34ff35414175c23b4253dabb064a36bf321ff379713"
 		},
@@ -92,6 +96,10 @@
 		{
 			"file": "free_synthetic_live.glb",
 			"sha256": "82107fdc3b0cc17eef6237e3776ae4dfcae59be2b082f66040396175f4eea3f7"
+		},
+		{
+			"file": "gardener_live.glb",
+			"sha256": "3f5aeddbda48e67994dbf64883fb057bef1532715392df5cef85d6636e0d0cfb"
 		},
 		{
 			"file": "jetpack.glb",
@@ -150,6 +158,14 @@
 			"sha256": "8e93cb6e247a66b1310ba3288da266ed945d4eca338a70c13c9c9a836b9ff3cd"
 		},
 		{
+			"file": "neighbour_live.glb",
+			"sha256": "adf30e95bcc70f32bdc37aea45ed4b10cf0cd4b4b7bc9f33f87422afac229601"
+		},
+		{
+			"file": "orrin_live.glb",
+			"sha256": "d8a86fcb44dbb6d01c7d6251ecde6a52b28304d4a5e5dc96ce5c338ee082fe8e"
+		},
+		{
 			"file": "paver.glb",
 			"sha256": "e3fa0a10d319fb734523e3e1b780b45ccaede6c2e3ad4647a637b47faab6fdc7"
 		},
@@ -164,6 +180,10 @@
 		{
 			"file": "shotgun_hands.glb",
 			"sha256": "7e1947bb696ff61c730e86025ffc5b528095bd5781765b96f8ae2b6d4efb1d34"
+		},
+		{
+			"file": "sorrel_live.glb",
+			"sha256": "7de17e7eaf8b596b8939e31be44baa89bf9bd7c40b58d40bf176ff9dd56e6d5a"
 		},
 		{
 			"file": "splice_live.glb",

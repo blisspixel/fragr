@@ -23,8 +23,6 @@ const DISPLAY_DARK: Color = Color("121a1c")
 ## back in this colour, and nothing says why.
 const DISPLAY_TEXT: Color = Color("a9d4cc")
 const FERRY_TEXT: Color = Color("ffc27a")
-const ORRIN: Color = Color("c89058")
-const SORREL: Color = Color("a87a8a")
 ## Lines a person says once per world when you walk within this of them.
 const HEAR_DISTANCE: float = 3.4
 ## Some people are heard from further: Latch looks up from the ledger as you
@@ -129,7 +127,7 @@ const RAILS: Array[Dictionary] = [
 ]
 ## A later face who is somebody from the first light keeps their look and
 ## their games number across the years.
-const SAME_PERSON: Dictionary[String, String] = {"car_family": "car_family_a", "entrant": "entrant_b", "bus_gardener": "bus_b"}
+const SAME_PERSON: Dictionary[String, String] = {"car_family": "car_family_a", "entrant": "entrant_b", "bus_gardener": "bus_b", "kitchen": "spared", "trees": "next_district"}
 ## What people say, by world and person. Speaker labels are part of the copy.
 const LINES: Dictionary[String, String] = {
 	"aftermath/latch": "STILL_HERE_LINE_LATCH_COUNTING",
@@ -207,6 +205,8 @@ var hearing: bool = false
 var hidden_solids: Array[int] = []
 
 func clear_map() -> void:
+	if caption != null:
+		caption.clear()
 	# Leaving the tree pauses a voice. Stop the court's voices while attached
 	# so the mixer can retire them even across immediate reconnects.
 	for voice: Node in [_ambience, _board_chime, _fountain_sound]:
@@ -1080,7 +1080,7 @@ func apply_state(state: Dictionary) -> void:
 	# Latch, asked the score.
 	if departed and not was and caption != null:
 		caption.clear()
-		caption.say([tr("STILL_HERE_LINE_LATCH_SCORE")])
+		caption.say_keys(["STILL_HERE_LINE_LATCH_SCORE"])
 
 func _build_people() -> void:
 	# Freed now, in the tree: the old people never share a frame with the new.
@@ -1161,15 +1161,15 @@ func _person(person: Dictionary) -> Node3D:
 	var kind: String = "human"
 	var accent: Color = Color(0, 0, 0, 0)
 	var look: String = SAME_PERSON.get(id, id)
-	match id:
-		"edda", "tern", "ascender", "kneeler", "mara":
+	match look:
+		"bus_b":
+			kind = "gardener"
+		"spared":
+			kind = "neighbour"
+		"next_district":
+			kind = "elder"
+		"edda", "tern", "ascender", "kneeler", "mara", "orrin", "sorrel":
 			kind = id
-		"orrin":
-			kind = "synthetic"
-			accent = ORRIN
-		"sorrel":
-			kind = "synthetic"
-			accent = SORREL
 		"splice", "mechanic":
 			kind = "synthetic"
 			accent = Color("9a4e5a") if id == "splice" else Color("7a8a4a")
@@ -1213,6 +1213,9 @@ func _person(person: Dictionary) -> Node3D:
 				# The driver's seat stands a little ahead of the floor mark:
 				# the hips, 0.14 m behind the origin, land on its cushion.
 				body.position = Vector3(CAB_SEAT.x, feet.y, CAB_SEAT.z) + body.transform.basis * Vector3(0.0, 0.0, 0.14)
+			elif id == "sorrel" and _has("crate_c"):
+				# The server mark is the crate centre. Let the shins clear its front.
+				body.position += body.transform.basis.z * (_size("crate_c").x * 0.5 - 0.05)
 			_seat(body, _seat_height(feet), _at_table(feet))
 		"lie":
 			body.pose(0.0, false, false, false, 1.0)
@@ -1220,7 +1223,8 @@ func _person(person: Dictionary) -> Node3D:
 		"work":
 			body.pose(0.0, false, false, false, 0.0, true)
 		_:
-			body.scale = Vector3.ONE * (0.94 + float(index % 7) * 0.015)
+			if kind in ["human", "synthetic"]:
+				body.scale = Vector3.ONE * (0.94 + float(index % 7) * 0.015)
 			body.pose(0.0, false, false, false)
 	if pose != "lie":
 		_sway.append(body)
@@ -1324,7 +1328,7 @@ func _latch(feet: Vector3, facing: float, seated: bool) -> Node3D:
 ## Sit a free person on a seat `height` metres up: pelvis on it a little
 ## back from the body's origin, knees bent, feet on the ground ahead, hands on
 ## the knees or on the table in front. Applied after the standing pose, so the
-## shared sources stay unchanged. The skeleton works in centimetres.
+## shared sources stay unchanged. Targets below are in centimetres.
 static func _seat(body: SkinnedCharacter, height: float, table: bool) -> void:
 	var skeleton: Skeleton3D = body.skeleton
 	var source: LatchSource = body._source
@@ -1334,18 +1338,23 @@ static func _seat(body: SkinnedCharacter, height: float, table: bool) -> void:
 	var rest: float = skeleton.get_bone_global_rest(hips).origin.y
 	var at: Vector3 = skeleton.get_bone_pose_position(hips)
 	var seat: float = height * 100.0
-	at.y -= rest - (seat + 9.0)
-	at.z -= 14.0
+	var units: float = body.rig_units_per_cm()
+	at.y -= rest - (seat + 9.0) * units
+	at.z -= 14.0 * units
 	skeleton.set_bone_pose_position(hips, at)
 	var reach: float = 46.0 if seat > 20.0 else 58.0
 	for side: String in ["Left", "Right"]:
 		var across: float = 11.0 if side == "Left" else -11.0
 		var foot: Vector3 = Vector3(across, maxf(4.0, seat - 52.0), reach)
-		source._two_bone(skeleton, side + "UpLeg", side + "Leg", side + "Foot", foot, Vector3(across * 1.5, seat + 60.0, reach + 70.0))
+		source._two_bone(skeleton, side + "UpLeg", side + "Leg", side + "Foot", foot * units, Vector3(across * 1.5, seat + 60.0, reach + 70.0) * units)
 	for side: String in ["Left", "Right"]:
 		var across: float = 17.0 if side == "Left" else -17.0
 		var hand: Vector3 = Vector3(across, seat + 36.0, 46.0) if table else Vector3(across * 0.9, seat + 14.0, 30.0)
-		source._two_bone(skeleton, side + "Arm", side + "ForeArm", side + "Hand", hand, Vector3(across * 2.8, seat + 50.0, -10.0))
+		var elbow := Vector3(across * 2.8, seat + 50.0, -10.0)
+		if not table and body.kind == "sorrel" and height > 0.7:
+			hand = Vector3(across * 0.65, seat + 17.0, 10.0)
+			elbow = Vector3(across * 1.4, seat + 14.0, -25.0)
+		source._two_bone(skeleton, side + "Arm", side + "ForeArm", side + "Hand", hand * units, elbow * units)
 
 ## The seat under a perched person: the low solid they sit on, or the
 ## driver's seat in the tram's cab.
@@ -1411,14 +1420,14 @@ func _hear() -> void:
 		if not is_instance_valid(node) or Vector2(node.global_position.x - eye.x, node.global_position.z - eye.z).length() > float(HEARING.get(key, HEAR_DISTANCE)):
 			continue
 		_spoken[key] = true
-		var lines: Array[String] = [tr(LINES[key])]
+		var lines: Array[String] = [LINES[key]]
 		var reply: String = str(REPLIES.get(key, ""))
 		if key == "later/mara":
-			lines.append(tr("STILL_HERE_LINE_MARA_VOTE_RESULT"))
+			lines.append("STILL_HERE_LINE_MARA_VOTE_RESULT")
 		elif not reply.is_empty() and LINES.has(reply) and not _spoken.get(reply, false) and people.has(reply.get_slice("/", 1)):
 			_spoken[reply] = true
-			lines.append(tr(LINES[reply]))
-		caption.say(lines)
+			lines.append(LINES[reply])
+		caption.say_keys(lines)
 		return
 
 # ---------------------------------------------------------------- helpers

@@ -6,6 +6,8 @@ Two pipelines feed this directory. Every file is an ordinary asset the client lo
 
 Sound effects and music produced by `tools/audiogen` (see `tools/audiogen/README.md`). Provenance for each generated file lives in `audiogen-manifest.json` next to it: prompt, model, format, duration, channel count, byte size, generation time. Regenerate with the batch specs under `tools/audiogen/specs/`.
 
+The `lines/` folders use lowercase locale names and caption keys. `SpeakerCaption` pairs a recording with its translated line when queued and falls back to text alone. These are the five Latch story cues and 30 Still Here lines per language.
+
 Generated files are owned by the project under the ElevenLabs terms for the account that produced them and are distributed with the repository under its Apache 2.0 license. Sound effects are stereo 24 kHz 16-bit WAV by default (the API returns stereo PCM). Music and the spoken news station are 44.1 kHz MP3.
 
 ## Campaign callouts and Perimeter Talk

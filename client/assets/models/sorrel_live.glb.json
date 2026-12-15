@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "sorrel",
+  "file": "sorrel_live.glb",
+  "runtime_selected": true,
+  "sha256": "7de17e7eaf8b596b8939e31be44baa89bf9bd7c40b58d40bf176ff9dd56e6d5a",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          2048,
+          2048
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11919,
+    "vertices": 8774
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "6ca623f1c338b920c8fafa7fd738920a93f29e0bb31b7be956cf917eb325e466",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original 2050s civilian machine person for a retro 3D game. Hand painted low polygon model with broad bevels, crisp pixel colour clusters, subtle edge wear, dark brown flexible joints. Believable neighborhood craftsmanship. Slim humanoid proportions with practical articulated hands, legs, feet. No armor or weapons. No red, white or cyan. No logos, antenna, backpack or props., A reassuring municipal tram driver robot. Distinguished by a smooth dusty plum oval head casing with a small integrated cap brim, dark inset face and two bright golden oval eye lamps. Rounded shoulders, muted mulberry enamel torso resembling a short fitted drivers jacket with narrow ochre piping and a single brass rectangular ticket pocket, articulated short waist, dark navy leg casings. Mauve forearms, brass cuffs and practical flat articulated shoes. No props or hanging straps., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., One adult proportioned humanoid, two arms two legs. Full silhouette with visible feet, no background objects, no text.. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 845
+    },
+    "base_model_sha256": "d1efa55b94da5418882970d09ab889146d2b53f6253c3ce6dbd2c49ad44bb18d",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-sorrel-20261214",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-sorrel-rig-20261214",
+      "kind": "rig",
+      "input_task_id": "01a277f9-2bca-766b-ae1e-3ed1076959a5",
+      "height_meters": 1.68
+    },
+    "rig_output": 1
+  }
+}

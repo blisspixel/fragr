@@ -114,7 +114,7 @@ func _settle(key: String, silently: bool) -> void:
 		return
 	_settled[key] = true
 	if not silently:
-		caption.say([tr(LINES[key])])
+		caption.say_keys([LINES[key]])
 
 func showing() -> String:
 	return caption.showing()

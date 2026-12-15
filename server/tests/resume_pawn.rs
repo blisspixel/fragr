@@ -66,16 +66,10 @@ async fn a_drop_keeps_the_same_pawn_and_leave_removes_it() {
     let (spectator_id, spectator_token) = welcome(&mut spectator).await;
     assert!(spectator_id.is_none());
     assert!(spectator_token.is_none());
+    expect_visibility(&mut spectator, player_id, true, "join").await;
 
     human.close(None).await.unwrap();
-    let mut parked = false;
-    for _ in 0..20 {
-        if !snapshot_has(&mut spectator, "Patch").await {
-            parked = true;
-            break;
-        }
-    }
-    assert!(parked, "a drop still published the parked pawn");
+    expect_visibility(&mut spectator, player_id, false, "drop").await;
 
     let (mut again, _) = connect_async(&url).await.unwrap();
     again
@@ -90,21 +84,14 @@ async fn a_drop_keeps_the_same_pawn_and_leave_removes_it() {
     let (resumed_id, new_token) = welcome(&mut again).await;
     assert_eq!(resumed_id, Some(player_id));
     assert!(new_token.is_some());
-    assert!(snapshot_has(&mut spectator, "Patch").await);
+    expect_visibility(&mut spectator, player_id, true, "resume").await;
 
     again
         .send(Message::Text(r#"{"type":"leave"}"#.into()))
         .await
         .unwrap();
     again.close(None).await.unwrap();
-    let mut gone = false;
-    for _ in 0..20 {
-        if !snapshot_has(&mut spectator, "Patch").await {
-            gone = true;
-            break;
-        }
-    }
-    assert!(gone, "leave left the pawn in the match");
+    expect_visibility(&mut spectator, player_id, false, "leave").await;
 
     let _ = shutdown_tx.send(());
     server.await.unwrap().unwrap();
@@ -127,19 +114,34 @@ async fn welcome(socket: &mut Socket) -> (Option<uuid::Uuid>, Option<String>) {
     }
 }
 
-async fn snapshot_has(socket: &mut Socket, name: &str) -> bool {
-    loop {
-        let message = timeout(Duration::from_secs(2), socket.next())
-            .await
-            .expect("snapshot")
-            .unwrap()
-            .unwrap();
-        // Pings arrive between text frames; skip them.
-        let Message::Text(text) = message else {
-            continue;
-        };
-        if let ServerMessage::Snapshot(snapshot) = socket.read(&text).unwrap() {
-            return snapshot.players.iter().any(|player| player.name == name);
+// Welcome and spectator snapshots travel on independent sockets. Observe each
+// transition before causing the next, allowing already queued snapshots to drain.
+async fn expect_visibility(socket: &mut Socket, id: uuid::Uuid, visible: bool, phase: &str) {
+    timeout(Duration::from_secs(2), async {
+        for _ in 0..20 {
+            let snapshot = loop {
+                let Message::Text(text) = socket.next().await.unwrap().unwrap() else {
+                    continue;
+                };
+                if let ServerMessage::Snapshot(snapshot) = socket.read(&text).unwrap() {
+                    break snapshot;
+                }
+            };
+            let mut found = false;
+            for player in &snapshot.players {
+                if player.name == "Patch" || player.id == id {
+                    assert_eq!(player.id, id, "{phase} changed pawn");
+                    assert_eq!(player.name, "Patch", "{phase} changed name");
+                    assert!(!found, "{phase} published a duplicate pawn");
+                    found = true;
+                }
+            }
+            if found == visible {
+                return;
+            }
         }
-    }
+        panic!("{phase} did not reach visible={visible} within 20 snapshots");
+    })
+    .await
+    .unwrap_or_else(|_| panic!("timed out observing {phase}"));
 }

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "gardener",
+  "file": "gardener_live.glb",
+  "runtime_selected": true,
+  "sha256": "3f5aeddbda48e67994dbf64883fb057bef1532715392df5cef85d6636e0d0cfb",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          2048,
+          2048
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11119,
+    "vertices": 8158
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "c4e180219d3bf2b0356355be1da17bde2fe33be8f75fbac97d839a45ecfbf1ca",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., A quietly pleased man around forty, lean wiry build, warm dark brown skin, short tight curls, high cheekbones, thin moustache. Worn leaf green coveralls with rolled cuffs and a big light brown square knee patch. A sky blue cloth knotted close at his neck. Earthen brown flat work shoes. Distinctive civilian clothes that would be useful for gardening. Hands empty, arms straight in an A pose., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 987
+    },
+    "base_model_sha256": "2cd3fab5eab4da388585f38c092f6783c89efd53c5073d3ad39466dd103dd0ce",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-gardener-20261214",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-gardener-rig-20261214",
+      "kind": "rig",
+      "input_task_id": "01a27800-d603-72b8-82dd-fbf6b693231c",
+      "height_meters": 1.76
+    },
+    "rig_output": 1
+  }
+}
