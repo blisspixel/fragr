@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "potter",
+  "file": "potter_live.glb",
+  "runtime_selected": true,
+  "sha256": "bc95b33933cb92719a33565c4a42867270cf9fbc4c3483bc0361aeffc6bcf24f",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          512,
+          512
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11154,
+    "vertices": 7438
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "92424c8cd4808f5594e65eb53f9217fb7580741a174f6076346fcb925572c76a",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., A middle aged stocky man with short black hair and warm olive skin. A soft pale grey long sleeved crew shirt, dark plum lounge trousers, slate grey socks, no shoes. Sleepy closed eyes, relaxed face. Bareheaded. One adult human standing upright front view, arms straight out in an A pose, separated feet, empty hands., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 998
+    },
+    "base_model_sha256": "7f525a89378119b8a1617aa1d266eca34b118b9dac8e6da1309e43dfa9a86182",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-potter-20261215",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-potter-rig-20261215",
+      "kind": "rig",
+      "input_task_id": "01a27a87-8c80-728c-834a-4f9f4f72f7fd",
+      "height_meters": 1.72
+    },
+    "rig_output": 1,
+    "rig_output_sha256": "3146d02ebae2e9e8d39eae945eba1c80d467b476b7f6a3b5fb0b191ccedb25f4",
+    "preparation": "Three embedded maps downsampled to 512 square with Lanczos, non-image payloads verified byte-identical."
+  }
+}

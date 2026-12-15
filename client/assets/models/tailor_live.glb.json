@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "tailor",
+  "file": "tailor_live.glb",
+  "runtime_selected": true,
+  "sha256": "74adef82672978442d4254c0dcda80b143f0ebc311bb5af0d16a4bca1a863000",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          512,
+          512
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11300,
+    "vertices": 7515
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "7dd47105d106a7784ee7e5235fbd76aef3d96f4eb528c4a9b7d8f46fca1ad182",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., An older woman with chin length iron grey hair, warm umber skin and a soft round face, resting with closed eyes. A plain long sleeved sea green pullover, mustard lounge pants, white socks without shoes. Bareheaded. One adult human standing upright front view, arms straight out in an A pose, separated feet, empty hands., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 998
+    },
+    "base_model_sha256": "92b87767e00a8a149c614d395c33290c08e15ef210123b22e0e4a2ad9ef1a597",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-tailor-20261215",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-tailor-rig-20261215",
+      "kind": "rig",
+      "input_task_id": "01a27a88-19a6-728c-bae8-f94eae60cc7c",
+      "height_meters": 1.68
+    },
+    "rig_output": 1,
+    "rig_output_sha256": "0f79271cdc8fd2ef636d1a4a64a847e1341baf8ced99435e8c910333ba13fad4",
+    "preparation": "Three embedded maps downsampled to 512 square with Lanczos, non-image payloads verified byte-identical."
+  }
+}

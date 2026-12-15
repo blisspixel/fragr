@@ -122,6 +122,10 @@
 			"sha256": "ad6fbf2ad93a75157069a29ee7b0f8db71a25cc83d95bae6ea0fd3a5ef8b78af"
 		},
 		{
+			"file": "keeper_live.glb",
+			"sha256": "880d47b75d3b191500789d36b74f2c8c8955d7a27cf0e073f5663e18b29163f4"
+		},
+		{
 			"file": "kite_live.glb",
 			"sha256": "ab6002a2567a8b9d83c353f0808d0b2495f938d703b17d687cfc32d7814c99d7"
 		},
@@ -198,12 +202,24 @@
 			"sha256": "66d4f834243300cf575175a10742b30b67cf85a23cf85a13a05a7f25b4679ada"
 		},
 		{
+			"file": "potter_live.glb",
+			"sha256": "bc95b33933cb92719a33565c4a42867270cf9fbc4c3483bc0361aeffc6bcf24f"
+		},
+		{
 			"file": "reed_live.glb",
 			"sha256": "e94a7bbd20e3ff90fc89496c4ff38a4d2b42d442cf01ebececfccee768b55482"
 		},
 		{
 			"file": "repair_workbench.glb",
 			"sha256": "4b5daf71e1378b13fd281493f7d94feee9da824cd5f93ac2cbd68493d0663783"
+		},
+		{
+			"file": "rower_live.glb",
+			"sha256": "55ea1a0e63a9a21b327f374fe292775f50020252428f5b169c45024af6714c33"
+		},
+		{
+			"file": "runner_live.glb",
+			"sha256": "ec20f33070453b3c24ddf5e00fe2ab80850fedcd01202b90f9fcdd469fb6fb36"
 		},
 		{
 			"file": "shotgun.glb",
@@ -228,6 +244,10 @@
 		{
 			"file": "sweeper.glb",
 			"sha256": "6c5ff08b5895196cf3202a3a16a585acf82e8876c5a39d890c5a6f17537f3159"
+		},
+		{
+			"file": "tailor_live.glb",
+			"sha256": "74adef82672978442d4254c0dcda80b143f0ebc311bb5af0d16a4bca1a863000"
 		},
 		{
 			"file": "tern_live.glb",

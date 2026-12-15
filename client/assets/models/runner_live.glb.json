@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "runner",
+  "file": "runner_live.glb",
+  "runtime_selected": true,
+  "sha256": "ec20f33070453b3c24ddf5e00fe2ab80850fedcd01202b90f9fcdd469fb6fb36",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          512,
+          512
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11774,
+    "vertices": 8123
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "92cc8571076674b2bb9c98914b8ccbb9266c1455ec1b53d10880f6af9ca64939",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., An athletic man about fifty, warm dark brown skin, close cropped salt and pepper hair, strong nose, short greying beard. Weathered orange zip-up warmup jacket with a faded cream sleeve stripe, charcoal track pants and blue trainers. Calm proud expression. Plain chest with no writing or number. One adult human standing upright front view, arms straight out in an A pose, separated feet, empty hands., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 998
+    },
+    "base_model_sha256": "15f95d5a910150b35742a70dc5f1795ab3d37d9bc98b3663c9b6cc57b454a8d2",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-runner-20261215",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-runner-rig-20261215",
+      "kind": "rig",
+      "input_task_id": "01a27a86-ebab-7656-a863-29f1723c8cd7",
+      "height_meters": 1.82
+    },
+    "rig_output": 1,
+    "rig_output_sha256": "3d477276b818fbe352b464d50d54b11983b3f4890f1c80de3efcb0e80d90e90e",
+    "preparation": "Three embedded maps downsampled to 512 square with Lanczos, non-image payloads verified byte-identical."
+  }
+}

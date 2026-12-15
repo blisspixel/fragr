@@ -773,7 +773,13 @@ func _build_aftermath() -> void:
 		var at: Vector3 = _center(key)
 		_box("CotFrame", at + Vector3(0, 0.1, 0), Vector3(2.0, 0.06, 0.8), _material(Color("3a4240")))
 		_box("CotCanvas", at + Vector3(0, 0.2, 0), Vector3(1.9, 0.05, 0.72), _material(Color("6e7a5a")))
-		_box("Blanket", at + Vector3(0.3, 0.26, 0), Vector3(1.2, 0.06, 0.76), _material(Color("7a5a4a")))
+		_box("CotPillow", at + Vector3(-0.73, 0.25, 0), Vector3(0.38, 0.07, 0.47), _material(Color("c5bd9f")))
+		var cloth: StandardMaterial3D = _material(Color("945f47") if key == "cot_a" else Color("416672"))
+		_box("Blanket", at + Vector3(0.32, 0.36, 0), Vector3(1.22, 0.25, 0.69), cloth)
+		_box("BlanketFold", at + Vector3(0.305, 0.532, 0), Vector3(1.19, 0.104, 0.56), cloth)
+		_box("BlanketTurn", at + Vector3(-0.10, 0.603, 0), Vector3(0.38, 0.06, 0.55), cloth)
+		_box("BlanketTrim", at + Vector3(-0.24, 0.638, 0), Vector3(0.055, 0.015, 0.56), _material(Color("c5bd9f")))
+		_box("BlanketEnd", at + Vector3(0.73, 0.575, 0), Vector3(0.25, 0.09, 0.51), cloth)
 		for leg: Vector2 in [Vector2(-0.9, -0.34), Vector2(0.9, -0.34), Vector2(-0.9, 0.34), Vector2(0.9, 0.34)]:
 			_box("CotLeg", at + Vector3(leg.x, 0.0, leg.y), Vector3(0.05, 0.22, 0.05), _material(Color("3a4240")))
 	var tarp: MeshInstance3D = _box("ClinicTarp", Vector3(-16.8, 2.4, 11.2), Vector3(3.4, 0.04, 4.2), _material(Color("5f6b4e")))
@@ -1169,6 +1175,16 @@ func _person(person: Dictionary) -> Node3D:
 	var accent: Color = Color(0, 0, 0, 0)
 	var look: String = SAME_PERSON.get(id, id)
 	match look:
+		"entrant_a":
+			kind = "rower"
+		"entrant_b":
+			kind = "runner"
+		"patient_a":
+			kind = "potter"
+		"patient_b":
+			kind = "tailor"
+		"lamp_keeper", "clinic_keeper":
+			kind = "keeper"
 		"car_family_a":
 			kind = "porter"
 		"car_family_b":
@@ -1243,8 +1259,22 @@ func _person(person: Dictionary) -> Node3D:
 				body.position += body.transform.basis.z * (_size("crate_c").x * 0.5 - 0.05)
 			_seat(body, _seat_height(feet), _at_table(feet))
 		"lie":
+			# The nonblocking patient mark is the cot centre. The prone rig
+			# pivots at its feet, with the head along local negative Z.
 			body.pose(0.0, false, false, false, 1.0)
-			body.position.y = 0.48
+			for side: String in ["Left", "Right"]:
+				var sign_x: float = 1.0 if side == "Left" else -1.0
+				body._source._two_bone(body.skeleton, side + "Arm", side + "ForeArm", side + "Hand", Vector3(0.145 * sign_x, 1.20, 0.23), Vector3(0.42 * sign_x, 0.74, 0.03))
+				var wrist: int = body.skeleton.find_bone(side + "Hand")
+				var fingers: int = body.skeleton.find_bone(side + "Hand_End")
+				if fingers >= 0:
+					body._source._aim(body.skeleton, wrist, fingers, Vector3(-sign_x, 0.35, -0.12))
+			var cot: String = "cot_a" if id == "patient_a" else "cot_b"
+			var rig: Skeleton3D = body.skeleton
+			var head: Vector3 = rig.global_transform * rig.get_bone_global_pose(rig.find_bone("Head")).origin
+			var reach: float = -body.to_local(head).z
+			body.rotation.y = PI * 0.5
+			body.position = _center(cot) + Vector3(0.5 * reach + 0.07, 0.225, 0.0)
 		"work":
 			body.pose(0.0, false, false, false, 0.0, true)
 		_:

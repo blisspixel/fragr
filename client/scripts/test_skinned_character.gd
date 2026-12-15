@@ -7,6 +7,11 @@ const HASHES: Dictionary[String, String] = {
 	"tern": "0f8bfd1c99b1d7c1172eaaa76203d28234a1d3f3db793f6f81bc6b5740fa993f",
 	"edda": "cbf1e1e16329da194fdf058f308676e72bfefb357faeea915fc3d9500d57ea40",
 	"ascender": "89c04c1c809acc468365cb623adc475cac3f08d75c449cbb8c8487d01cdb66d0",
+	"keeper": "880d47b75d3b191500789d36b74f2c8c8955d7a27cf0e073f5663e18b29163f4",
+	"tailor": "74adef82672978442d4254c0dcda80b143f0ebc311bb5af0d16a4bca1a863000",
+	"potter": "bc95b33933cb92719a33565c4a42867270cf9fbc4c3483bc0361aeffc6bcf24f",
+	"runner": "ec20f33070453b3c24ddf5e00fe2ab80850fedcd01202b90f9fcdd469fb6fb36",
+	"rower": "55ea1a0e63a9a21b327f374fe292775f50020252428f5b169c45024af6714c33",
 	"fitter": "1076048d7a32d3527f9176f2b3b1dc89ca8a1567e5a24bfbea25e9ad7bb79d1b",
 	"baker": "705c8f89ed7415cb05ac66f310b2a7613c96e824b53eebc57d3760f347ab4a0f",
 	"weaver": "d914363bcc70bba9be10e33f5f9e5e56d4c295456e6df462afd6b8f6d848dfb0",
@@ -24,7 +29,7 @@ const HASHES: Dictionary[String, String] = {
 	"mara": "8e93cb6e247a66b1310ba3288da266ed945d4eca338a70c13c9c9a836b9ff3cd",
 	"kneeler": "845b3be88f2fb02674726980d0dd51f5a28ac13e1fe23384bcc15a4a4d0f99dc",
 }
-const METRE_VERTICES: Dictionary[String, int] = {"ascender": 8404, "kneeler": 7955, "mara": 8192, "orrin": 9010, "sorrel": 8774, "elder": 7526, "gardener": 8158, "neighbour": 8235, "baker": 7459, "berry": 9281, "fern": 8618, "fitter": 7420, "kite": 8293, "plum": 7882, "porter": 8000, "reed": 7680, "weaver": 7904}
+const METRE_VERTICES: Dictionary[String, int] = {"ascender": 8404, "kneeler": 7955, "mara": 8192, "orrin": 9010, "sorrel": 8774, "elder": 7526, "gardener": 8158, "neighbour": 8235, "baker": 7459, "berry": 9281, "fern": 8618, "fitter": 7420, "kite": 8293, "plum": 7882, "porter": 8000, "reed": 7680, "weaver": 7904, "keeper": 7991, "potter": 7438, "rower": 9288, "runner": 8123, "tailor": 7515}
 const PHASES: Array[float] = [0.0037, 0.217, 0.219, 0.3141, 0.5013, 0.739, 0.997]
 const FLOOR_TOLERANCE: float = 0.01
 var _failures: PackedStringArray = []

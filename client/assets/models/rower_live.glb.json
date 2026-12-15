@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "rower",
+  "file": "rower_live.glb",
+  "runtime_selected": true,
+  "sha256": "55ea1a0e63a9a21b327f374fe292775f50020252428f5b169c45024af6714c33",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          512,
+          512
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11343,
+    "vertices": 9288
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "b0d0e124736f4e12285233fdfefcfbd832dd7df1bab622964848e9c6f844b055",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., A tall athletic woman of thirty with copper brown skin and short tightly curled hair, broad shoulders and a tired, determined face. A washed sky blue training jacket with an ochre stripe only on each sleeve, navy track pants and chalk white trainers. Plain empty chest, no printed numbers. One adult human standing upright front view, arms straight out in an A pose, separated feet, empty hands., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 998
+    },
+    "base_model_sha256": "6ea57ca5d54e7b1b10a9d5930ff1454bd357e78616b162b121205a8b4437eca0",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-rower-20261215",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-rower-rig-20261215",
+      "kind": "rig",
+      "input_task_id": "01a27a86-65c5-7122-a6d8-0cee5f91cb92",
+      "height_meters": 1.76
+    },
+    "rig_output": 1,
+    "rig_output_sha256": "55b3ebdce4a0b98889e1e2245663346707c7cd9ceddf7049ce5249038a04bc42",
+    "preparation": "Three embedded maps downsampled to 512 square with Lanczos, non-image payloads verified byte-identical."
+  }
+}
