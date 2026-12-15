@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "weaver",
+  "file": "weaver_live.glb",
+  "runtime_selected": true,
+  "sha256": "d914363bcc70bba9be10e33f5f9e5e56d4c295456e6df462afd6b8f6d848dfb0",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          512,
+          512
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 10584,
+    "vertices": 7904
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "0819ce2e82026df6877151160ae81f8c2c929ec09df3c2755b78b6e452297b77",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., A tired woman in her thirties with black wavy hair in a bun, medium brown skin. Apricot short jacket with indigo patch pockets, dark teal work trousers, grey ankle boots. One full body standing upright front view, empty hands, arms straight out in an A pose, separated feet, natural human proportions for the age., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 991
+    },
+    "base_model_sha256": "8a4d94f6f27f76ec2e54c649e73e811c210e638d9980e83227f765e126ae8e63",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-weaver-20261215",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-weaver-rig-20261215",
+      "kind": "rig",
+      "input_task_id": "01a27904-a9ed-736b-ab3e-2bbb3e3c59b9",
+      "height_meters": 1.71
+    },
+    "rig_output": 1,
+    "rig_output_sha256": "ffd3a9154f94bbd882391aee1122afad231a28e05d77fc3c649659e648bf841a",
+    "preparation": "Three embedded maps downsampled to 512 square with Lanczos, non-image payloads verified byte-identical."
+  }
+}

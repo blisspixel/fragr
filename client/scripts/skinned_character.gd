@@ -15,8 +15,19 @@ const SOURCES: Dictionary[String, String] = {
 	"gardener": "res://assets/models/gardener_live.glb",
 	"neighbour": "res://assets/models/neighbour_live.glb",
 	"elder": "res://assets/models/elder_live.glb",
+	"fitter": "res://assets/models/fitter_live.glb",
+	"baker": "res://assets/models/baker_live.glb",
+	"weaver": "res://assets/models/weaver_live.glb",
+	"porter": "res://assets/models/porter_live.glb",
+	"plum": "res://assets/models/plum_live.glb",
+	"fern": "res://assets/models/fern_live.glb",
+	"berry": "res://assets/models/berry_live.glb",
+	"reed": "res://assets/models/reed_live.glb",
+	"kite": "res://assets/models/kite_live.glb",
 }
-const METRE_RIGS: Array[String] = ["ascender", "kneeler", "mara", "orrin", "sorrel", "gardener", "neighbour", "elder"]
+const METRE_RIGS: Array[String] = ["ascender", "kneeler", "mara", "orrin", "sorrel", "gardener", "neighbour", "elder", "kite", "reed", "berry", "fern", "plum", "porter", "weaver", "baker", "fitter"]
+## Child rigs are authored at their own heights. Scale resting targets only.
+const CHILD_HEIGHTS: Dictionary[String, float] = {"kite": 1.27, "reed": 1.36, "berry": 1.19, "fern": 1.40, "plum": 1.29}
 const SUPPORT_PATH: String = "res://assets/models/character_support.json"
 const FALL_SECONDS: float = 0.35
 static var _packed: Dictionary[String, PackedScene] = {}
@@ -172,6 +183,12 @@ func pose(phase: float, moving: bool, armed: bool, ducked: bool, fallen: float =
 		if kind != "mara":
 			right = Vector3(-18, 109 - drop, 32)
 		left = Vector3(18, 109 - drop, 32)
+	if (CHILD_HEIGHTS.has(kind) or kind == "porter") and not armed and not moving and not ducked and fallen == 0.0:
+		var ratio: float = CHILD_HEIGHTS.get(kind, 1.77) / 1.75
+		right = Vector3(-27, 76, 6) * ratio
+		left = Vector3(27, 76, 6) * ratio
+		right_pole = Vector3(-30, 100, -24) * ratio
+		left_pole = Vector3(30, 100, -24) * ratio
 	# Her accepted unarmed gait includes the retained walking arm tracks.
 	if kind != "edda" or not moving or armed or seated or fallen > 0.0:
 		_source._two_bone(skeleton, "RightArm", "RightForeArm", "RightHand", right * units_per_cm, right_pole * units_per_cm)

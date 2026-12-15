@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "plum",
+  "file": "plum_live.glb",
+  "runtime_selected": true,
+  "sha256": "b55312017f2d00292787ca3f2c3af6c0c04d2a27247b871dc2fac0095aa56662",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          512,
+          512
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 11126,
+    "vertices": 7882
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "0fdf67ab4b57313d415f8799f87edb85d3b9c69099234b224f0d9c48b710959c",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., A girl about eight with a round face, warm tan skin and a short black bob. Plum purple hooded raincoat, hood down, mustard leggings, orange ankle boots. One full body standing upright front view, empty hands, arms straight out in an A pose, separated feet, natural human proportions for the age., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 991
+    },
+    "base_model_sha256": "e208fd103f387af62d1dc0e28d1b63ac41b8561be5672d5dfc18036066f714e5",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-plum-20261215",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-plum-rig-20261215",
+      "kind": "rig",
+      "input_task_id": "01a27903-8d11-70f0-9c77-170ec3467175",
+      "height_meters": 1.29
+    },
+    "rig_output": 1,
+    "rig_output_sha256": "a9665b2edacade55a55edfb10628ed4c8c6534373942b275dc326b3178c08856",
+    "preparation": "Three embedded maps downsampled to 512 square with Lanczos, non-image payloads verified byte-identical."
+  }
+}

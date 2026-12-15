@@ -2628,6 +2628,12 @@ func _wait_live_joined_fighter(state_name: String) -> bool:
 func _local_human_can_act(gm: Node) -> bool:
 	return gm.get("latest_snapshot").get("round_state", "") == "Active" and _local_human_alive(gm)
 
+func _wait_static_pitch(camera: Node3D, pitch: float, deadline: int) -> void:
+	# The server can acknowledge aim while the drawn view is still recoiling.
+	# Sample the real camera and leave the final pose checks to the caller.
+	while is_instance_valid(camera) and absf(camera.rotation.x - pitch) > 0.001 and Time.get_ticks_msec() < deadline:
+		await process_frame
+
 func _prepare_static_capture(state: Dictionary) -> bool:
 	var gm: Node = _game_manager()
 	if gm != null:
@@ -2651,6 +2657,7 @@ func _prepare_static_capture(state: Dictionary) -> bool:
 			await _select_weapon(str(state["weapon"]))
 		if state.has("aim_pitch"):
 			await _set_aim_pitch(float(state["aim_pitch"]))
+			await _wait_static_pitch(_spectator_camera(), float(state["aim_pitch"]), Time.get_ticks_msec() + 600)
 		# Camera reconciliation must render the accepted aim, not just receive it.
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw

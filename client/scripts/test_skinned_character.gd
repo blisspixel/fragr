@@ -7,6 +7,15 @@ const HASHES: Dictionary[String, String] = {
 	"tern": "0f8bfd1c99b1d7c1172eaaa76203d28234a1d3f3db793f6f81bc6b5740fa993f",
 	"edda": "cbf1e1e16329da194fdf058f308676e72bfefb357faeea915fc3d9500d57ea40",
 	"ascender": "89c04c1c809acc468365cb623adc475cac3f08d75c449cbb8c8487d01cdb66d0",
+	"fitter": "1076048d7a32d3527f9176f2b3b1dc89ca8a1567e5a24bfbea25e9ad7bb79d1b",
+	"baker": "705c8f89ed7415cb05ac66f310b2a7613c96e824b53eebc57d3760f347ab4a0f",
+	"weaver": "d914363bcc70bba9be10e33f5f9e5e56d4c295456e6df462afd6b8f6d848dfb0",
+	"porter": "66d4f834243300cf575175a10742b30b67cf85a23cf85a13a05a7f25b4679ada",
+	"plum": "b55312017f2d00292787ca3f2c3af6c0c04d2a27247b871dc2fac0095aa56662",
+	"fern": "1d2c445deb52e9b826d27b19b891fd1ef8eb012409ccb9e0369aac561b9d18c3",
+	"berry": "b113b311785ab200f7e21619f8827ba4a1e8a7a12dfbd462772acd591e9afd09",
+	"reed": "e94a7bbd20e3ff90fc89496c4ff38a4d2b42d442cf01ebececfccee768b55482",
+	"kite": "ab6002a2567a8b9d83c353f0808d0b2495f938d703b17d687cfc32d7814c99d7",
 	"elder": "600b49e93cd0dbd046c9a9958ef8c14b81960198992f7714564fe2dd07d7cdb7",
 	"neighbour": "adf30e95bcc70f32bdc37aea45ed4b10cf0cd4b4b7bc9f33f87422afac229601",
 	"gardener": "3f5aeddbda48e67994dbf64883fb057bef1532715392df5cef85d6636e0d0cfb",
@@ -15,7 +24,7 @@ const HASHES: Dictionary[String, String] = {
 	"mara": "8e93cb6e247a66b1310ba3288da266ed945d4eca338a70c13c9c9a836b9ff3cd",
 	"kneeler": "845b3be88f2fb02674726980d0dd51f5a28ac13e1fe23384bcc15a4a4d0f99dc",
 }
-const METRE_VERTICES: Dictionary[String, int] = {"ascender": 8404, "kneeler": 7955, "mara": 8192, "orrin": 9010, "sorrel": 8774, "elder": 7526, "gardener": 8158, "neighbour": 8235}
+const METRE_VERTICES: Dictionary[String, int] = {"ascender": 8404, "kneeler": 7955, "mara": 8192, "orrin": 9010, "sorrel": 8774, "elder": 7526, "gardener": 8158, "neighbour": 8235, "baker": 7459, "berry": 9281, "fern": 8618, "fitter": 7420, "kite": 8293, "plum": 7882, "porter": 8000, "reed": 7680, "weaver": 7904}
 const PHASES: Array[float] = [0.0037, 0.217, 0.219, 0.3141, 0.5013, 0.739, 0.997]
 const FLOOR_TOLERANCE: float = 0.01
 var _failures: PackedStringArray = []
@@ -54,7 +63,10 @@ func _run() -> void:
 		var rest_segments: PackedFloat32Array = _arm_lengths(view)
 		var idle: Dictionary = _skin(view)
 		_expect(idle.valid and (idle.points.size() == METRE_VERTICES[kind] if METRE_VERTICES.has(kind) else idle.points.size() > 10000), "valid complete weighted skin " + kind)
-		_expect(float(idle.bounds.size.y) > 1.65 and float(idle.bounds.size.y) < 1.95, "ordinary adult weighted idle scale " + kind)
+		if CharacterView.CHILD_HEIGHTS.has(kind):
+			_expect(absf(float(idle.bounds.size.y) - CharacterView.CHILD_HEIGHTS[kind]) < 0.08, "child matches intended stature " + kind)
+		else:
+			_expect(float(idle.bounds.size.y) > 1.65 and float(idle.bounds.size.y) < 1.95, "ordinary adult weighted idle scale " + kind)
 		_expect(absf(float(idle.bounds.position.y)) <= FLOOR_TOLERANCE, "weighted idle feet registered " + kind)
 		for node: Node in view.find_children("*", "MeshInstance3D", true, false):
 			_expect(node.layers == ArenaSky.ACTOR_LAYERS, "actor light layers " + kind)

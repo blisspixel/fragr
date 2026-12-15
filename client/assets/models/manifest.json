@@ -10,6 +10,14 @@
 			"sha256": "89c04c1c809acc468365cb623adc475cac3f08d75c449cbb8c8487d01cdb66d0"
 		},
 		{
+			"file": "baker_live.glb",
+			"sha256": "705c8f89ed7415cb05ac66f310b2a7613c96e824b53eebc57d3760f347ab4a0f"
+		},
+		{
+			"file": "berry_live.glb",
+			"sha256": "b113b311785ab200f7e21619f8827ba4a1e8a7a12dfbd462772acd591e9afd09"
+		},
+		{
 			"file": "campaign/civilian_tram.glb",
 			"sha256": "6e78f3914b5970c1353d8b08f1bc7daf7d74b44f95448aa7e35f910246f36eed"
 		},
@@ -70,6 +78,14 @@
 			"sha256": "600b49e93cd0dbd046c9a9958ef8c14b81960198992f7714564fe2dd07d7cdb7"
 		},
 		{
+			"file": "fern_live.glb",
+			"sha256": "1d2c445deb52e9b826d27b19b891fd1ef8eb012409ccb9e0369aac561b9d18c3"
+		},
+		{
+			"file": "fitter_live.glb",
+			"sha256": "1076048d7a32d3527f9176f2b3b1dc89ca8a1567e5a24bfbea25e9ad7bb79d1b"
+		},
+		{
 			"file": "fixture_lockers.glb",
 			"sha256": "4457cd8ec360790bc526c34ff35414175c23b4253dabb064a36bf321ff379713"
 		},
@@ -104,6 +120,10 @@
 		{
 			"file": "jetpack.glb",
 			"sha256": "ad6fbf2ad93a75157069a29ee7b0f8db71a25cc83d95bae6ea0fd3a5ef8b78af"
+		},
+		{
+			"file": "kite_live.glb",
+			"sha256": "ab6002a2567a8b9d83c353f0808d0b2495f938d703b17d687cfc32d7814c99d7"
 		},
 		{
 			"file": "kneeler_live.glb",
@@ -170,6 +190,18 @@
 			"sha256": "e3fa0a10d319fb734523e3e1b780b45ccaede6c2e3ad4647a637b47faab6fdc7"
 		},
 		{
+			"file": "plum_live.glb",
+			"sha256": "b55312017f2d00292787ca3f2c3af6c0c04d2a27247b871dc2fac0095aa56662"
+		},
+		{
+			"file": "porter_live.glb",
+			"sha256": "66d4f834243300cf575175a10742b30b67cf85a23cf85a13a05a7f25b4679ada"
+		},
+		{
+			"file": "reed_live.glb",
+			"sha256": "e94a7bbd20e3ff90fc89496c4ff38a4d2b42d442cf01ebececfccee768b55482"
+		},
+		{
 			"file": "repair_workbench.glb",
 			"sha256": "4b5daf71e1378b13fd281493f7d94feee9da824cd5f93ac2cbd68493d0663783"
 		},
@@ -200,6 +232,10 @@
 		{
 			"file": "tern_live.glb",
 			"sha256": "0f8bfd1c99b1d7c1172eaaa76203d28234a1d3f3db793f6f81bc6b5740fa993f"
+		},
+		{
+			"file": "weaver_live.glb",
+			"sha256": "d914363bcc70bba9be10e33f5f9e5e56d4c295456e6df462afd6b8f6d848dfb0"
 		}
 	],
 	"pose_seconds": [

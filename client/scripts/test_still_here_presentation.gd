@@ -99,13 +99,7 @@ func _run() -> void:
 	_check(neighbour != null and neighbour.kind == "ascender" and neighbour.skeleton != null, "the Ascender keeps her own face and patched work coat at the door")
 	_check(not refuge_view.people.has("lamp_keeper"), "Edda lit the lamp herself")
 	_check(refuge_view.find_children("NamedNote*", "MeshInstance3D", true, false).is_empty(), "nobody this run saw again is on the missing board")
-	var children: int = 0
-	for person: Dictionary in first["epilogue"]["people"]:
-		if person["pose"] == "child" and refuge_view.people.has(person["id"]):
-			var child: SkinnedCharacter = refuge_view.people[person["id"]] as SkinnedCharacter
-			_check(child != null and child.kind == "human", "a child is a human child, never a small agent: " + str(person["id"]))
-			children += 1
-	_check(children > 0, "the first light has children in it")
+	_check_children(refuge_view, first, 5)
 	var counting: LatchView = refuge_view.people["latch"] as LatchView
 	_check(counting != null and counting.face.state == "focused", "the morning after, Latch is still counting over the ledger, not smiling")
 	_check(_tram_numbers(refuge_view) == 2, "the stalled tram carries its number on both ends")
@@ -137,6 +131,7 @@ func _run() -> void:
 	await process_frame
 	var kept: MeshInstance3D = empty_view.find_child("CabCard", true, false) as MeshInstance3D
 	_check(not empty_view.people.has("bus_gardener"), "the gardener only arrives with the bus")
+	_check(not empty_view.people.has("car_family"), "the family cannot return without the recall cars")
 	_check(not empty_view.people.has("sorrel") and kept != null, "Sorrel's cab keeps a card years later")
 	_check(kept != null and kept.global_position.y - 0.15 > 1.41 and kept.global_position.y + 0.15 < StillHereRefuge._size("tram_running").y * 0.88,
 		"the card sits in the windscreen, clear of the number plate under it")
@@ -168,6 +163,7 @@ func _run() -> void:
 			later_message = message
 			break
 	refuge_view.apply_state(later_message["state"])
+	_check_children(refuge_view, later_info, 3)
 	_check_mara(refuge_view)
 	_check_residents(refuge_view)
 	await process_frame
@@ -525,7 +521,27 @@ func _check_residents(view: StillHereRefuge) -> void:
 		"bus_gardener" if view.later else "bus_b": "gardener",
 		"kitchen" if view.later else "spared": "neighbour",
 		"trees" if view.later else "next_district": "elder",
+		"car_family" if view.later else "car_family_a": "porter",
 	}
+	if not view.later:
+		residents["car_family_b"] = "weaver"
+		residents["bus_a"] = "baker"
+		residents["bus_c"] = "fitter"
+		for member: String in ["car_family_a", "car_family_b", "car_family_c"]:
+			var tag: MeshInstance3D = view.people[member].find_child("CarTag", true, false) as MeshInstance3D
+			_check(tag != null and tag.position.y > 0.3 and tag.position.y < 1.55, "tag on coat " + member)
 	for id: String in residents:
 		var resident: SkinnedCharacter = view.people.get(id) as SkinnedCharacter
 		_check(resident != null and resident.kind == residents[id], "recognizable across visits " + id)
+
+func _check_children(view: StillHereRefuge, info: Dictionary, count: int) -> void:
+	var seen: Dictionary[String, bool] = {}
+	for person: Dictionary in info["epilogue"]["people"]:
+		if person["pose"] != "child" or person["stage"] != ("later" if view.later else "aftermath"):
+			continue
+		var child: SkinnedCharacter = view.people.get(person["id"]) as SkinnedCharacter
+		_check(child != null and SkinnedCharacter.CHILD_HEIGHTS.has(child.kind), "a human child with an age-specific rig " + str(person["id"]))
+		if child != null:
+			_check(child.scale == Vector3.ONE and not seen.has(child.kind), "distinct full-scale child " + child.kind)
+			seen[child.kind] = true
+	_check(seen.size() == count, "all children present on this visit")

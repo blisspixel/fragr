@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "fitter",
+  "file": "fitter_live.glb",
+  "runtime_selected": true,
+  "sha256": "1076048d7a32d3527f9176f2b3b1dc89ca8a1567e5a24bfbea25e9ad7bb79d1b",
+  "stats": {
+    "animations": [
+      {
+        "length": 1.03333330154419,
+        "name": "Walking"
+      }
+    ],
+    "bones": 28,
+    "materials": [
+      {
+        "albedo_size": [
+          512,
+          512
+        ],
+        "metallic_map": true,
+        "normal_enabled": true,
+        "roughness_map": true
+      }
+    ],
+    "meshes": 1,
+    "triangles": 10963,
+    "vertices": 7420
+  },
+  "provenance": {
+    "format": "glb",
+    "reference_format": "png",
+    "reference_sha256": "9e5975753bdfccad32982f5aaf4887e307ac7270d57385a54cf4be6655f86d55",
+    "reference_model": "alibaba/qwen-image-3/text-to-image",
+    "reference_request": {
+      "aspect_ratio": "1:1",
+      "enable_thinking": false,
+      "prompt": "Original mid-2050s coastal repair district civilian for a retro three dimensional first-person game. Compact chunky angular low polygon forms with hand-painted coherent pixel clusters. Strong broad planes and flat colour blocks with two values of shadow, practical lived-in clothing and tidy visible repairs. No letters, symbols, logos, military, armour, props, floor, scenery or ground shadow., A young man with golden brown skin, cropped black hair and broad cheekbones. A faded cinnamon brown work jacket with a light grey shoulder panel, soft blue jeans and worn white sneakers. One full body standing upright front view, empty hands, arms straight out in an A pose, separated feet, natural human proportions for the age., Single full body, head to toes visible and centred with a narrow margin on seamless plain very light grey. Front orthographic neutral relaxed A pose. Separate arms from torso and boots apart, straight legs, hands empty with fingers together, palms inward. Soft diffuse light from above., Full view with all four feet visible, only the object on seamless solid neutral light grey, diffuse lighting, no cast shadows, no lettering, no scale bar. Avoid: photorealistic, 3d render, smooth shading, gradient, blur, anti-aliasing, drop shadow, cast shadow, ambient occlusion, specular, glossy, reflection, rim light, lens flare, bloom, depth of field, text, signature, watermark, frame, border, background scenery.",
+      "prompt_extend": false,
+      "resolution": "2k",
+      "seed": 991
+    },
+    "base_model_sha256": "f99c7a3792dafd93f262320beed9afd303a5e1fd81aa9a3ef0fbccd430695b44",
+    "model": "meshy/image-to-3d",
+    "job": {
+      "id": "refuge-fitter-20261215",
+      "kind": "image",
+      "ai_model": "meshy-t2",
+      "geometry_resolution": "standard",
+      "texture_resolution": "2k",
+      "target_polycount": 11000,
+      "pose_mode": "a-pose"
+    },
+    "rig": {
+      "id": "refuge-fitter-rig-20261215",
+      "kind": "rig",
+      "input_task_id": "01a27905-c358-7220-8b12-e9d830b7d5cd",
+      "height_meters": 1.81
+    },
+    "rig_output": 1,
+    "rig_output_sha256": "caf92cfc8cacc76a286ea6fc8fff47804c2fa7f8fb225fb95ee6e7ab9c297ea3",
+    "preparation": "Three embedded maps downsampled to 512 square with Lanczos, non-image payloads verified byte-identical."
+  }
+}
