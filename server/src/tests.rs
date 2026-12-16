@@ -8351,3 +8351,120 @@ fn sabotage_late_joiner_is_eliminated_and_immune_to_blasts() {
     assert!(joiner.eliminated, "late joiner must be eliminated");
     assert_eq!(joiner.lives, Some(0));
 }
+
+#[test]
+fn short_inputs_survive_a_full_game_channel_and_release_before_tick() {
+    use crate::net::{game_channel, GameCommand};
+    use crate::protocol::{Action, BodyKind, Role};
+    use crate::session::GameSession;
+    use uuid::Uuid;
+    for saturated in [false, true] {
+        for receive_first in [false, true] {
+            let mut session = GameSession::new();
+            let client_id = Uuid::from_u128(1);
+            session.apply_command(GameCommand::Connected {
+                id: client_id,
+                role: Role::Human,
+                name: "Patch".into(),
+                player_id: Some(Uuid::from_u128(2)),
+                body: BodyKind::Human,
+            });
+            session.state.start_round();
+            let (tx, mut rx) = game_channel();
+            if saturated {
+                for _ in 0..rx.max_capacity() {
+                    tx.send(GameCommand::Action {
+                        client_id,
+                        action: Action::default(),
+                    })
+                    .unwrap();
+                }
+            }
+            let send = |seq, pressed, yaw| {
+                tx.send(GameCommand::Action {
+                    client_id,
+                    action: Action {
+                        seq: Some(seq),
+                        jump: pressed,
+                        interact: pressed,
+                        fire: pressed,
+                        forward: pressed,
+                        yaw: Some(yaw),
+                        ..Default::default()
+                    },
+                })
+                .unwrap()
+            };
+            send(u32::MAX, true, 0.1);
+            if receive_first {
+                session.apply_command(rx.try_recv().unwrap());
+            }
+            send(0, false, 0.5);
+            send(0, true, 1.0);
+            send(u32::MAX, true, 1.5);
+            for cmd in tx.drain_batch(&mut rx) {
+                session.apply_command(cmd);
+            }
+            let p = &session.state.players[0];
+            assert!(p.platform_jump_requested() && p.interaction_requested);
+            let held = &p.pending_action;
+            assert!(!held.forward && !held.jump && !held.interact && !held.fire);
+            assert_eq!(held.yaw, Some(0.5));
+            assert_eq!(held.seq, Some(0));
+            session.state.tick(0.05);
+            let p = &session.state.players[0];
+            assert!(p.vy > 0.0);
+            assert!(!p.platform_jump_requested() && !p.interaction_requested);
+            assert_eq!(session.state.shot_results.len(), 1);
+            session.state.tick(0.05);
+            assert!(session.state.shot_results.is_empty());
+        }
+    }
+}
+
+#[test]
+fn unnumbered_interact_tap_boards_once_under_pressure() {
+    use crate::net::{game_channel, GameCommand};
+    use crate::protocol::BodyKind;
+    use uuid::Uuid;
+    let client_id = Uuid::from_u128(10);
+    let actor = Uuid::from_u128(11);
+    let mut session = GameSession::new();
+    session.apply_command(GameCommand::Connected {
+        id: client_id,
+        role: Role::Agent,
+        name: "Pilot".into(),
+        player_id: Some(actor),
+        body: BodyKind::Human,
+    });
+    session.state.start_round();
+    session.state.add_jeep([0.0; 3], 0.0).unwrap();
+    let p = &mut session.state.players[0];
+    p.x = 0.0;
+    p.z = 1.9;
+    p.y = crate::sim::PLAYER_FLOOR_Y;
+    let (tx, mut rx) = game_channel();
+    let send = |interact| {
+        tx.send(GameCommand::Action {
+            client_id,
+            action: Action {
+                interact,
+                ..Default::default()
+            },
+        })
+        .unwrap()
+    };
+    for _ in 0..rx.max_capacity() {
+        send(false);
+    }
+    send(true);
+    send(false);
+    for cmd in tx.drain_batch(&mut rx) {
+        session.apply_command(cmd);
+    }
+    for _ in 0..2 {
+        session.state.tick(0.05);
+        assert!(session.state.vehicle_seat(actor).is_some());
+        assert!(!session.state.players[0].interaction_requested);
+    }
+}

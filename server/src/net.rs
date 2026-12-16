@@ -986,14 +986,36 @@ impl ClientSession {
 
 const GAME_COMMAND_CAPACITY: usize = 256;
 
-/// Bounded game commands. A full queue keeps the latest action for each socket,
-/// preserves session lifecycle commands in FIFO order so teardown never drops,
-/// and drops other transient chatter. The socket never waits on this send.
+/// Once a socket spills, keep its next samples together until the drain.
+/// One complete ingress burst fits. Beyond that, shed the oldest sample so
+/// the newest held state can still reach the simulation.
+#[derive(Default)]
+struct Overflow {
+    actions: HashMap<Uuid, std::collections::VecDeque<crate::protocol::Action>>,
+    lifecycle: Vec<GameCommand>,
+}
+
+impl Overflow {
+    fn push(&mut self, command: GameCommand) -> Result<(), mpsc::error::SendError<()>> {
+        match command {
+            GameCommand::Action { client_id, action } => {
+                let samples = self.actions.entry(client_id).or_default();
+                if samples.len() == INBOUND_BURST as usize {
+                    samples.pop_front();
+                }
+                samples.push_back(action);
+            }
+            cmd if cmd.is_lifecycle() => self.lifecycle.push(cmd),
+            _ => return Err(mpsc::error::SendError(())),
+        }
+        Ok(())
+    }
+}
+
 #[derive(Clone)]
 pub struct GameSender {
     tx: mpsc::Sender<GameCommand>,
-    pending: std::sync::Arc<std::sync::Mutex<HashMap<Uuid, crate::protocol::Action>>>,
-    lifecycle: std::sync::Arc<std::sync::Mutex<Vec<GameCommand>>>,
+    overflow: Arc<std::sync::Mutex<Overflow>>,
 }
 
 pub fn game_channel() -> (GameSender, mpsc::Receiver<GameCommand>) {
@@ -1001,8 +1023,7 @@ pub fn game_channel() -> (GameSender, mpsc::Receiver<GameCommand>) {
     (
         GameSender {
             tx,
-            pending: std::sync::Arc::new(std::sync::Mutex::new(HashMap::new())),
-            lifecycle: std::sync::Arc::new(std::sync::Mutex::new(Vec::new())),
+            overflow: Arc::default(),
         },
         rx,
     )
@@ -1010,55 +1031,47 @@ pub fn game_channel() -> (GameSender, mpsc::Receiver<GameCommand>) {
 
 impl GameSender {
     pub fn send(&self, command: GameCommand) -> Result<(), mpsc::error::SendError<()>> {
-        if command.is_lifecycle() {
-            let mut overflow = self
-                .lifecycle
-                .lock()
-                .unwrap_or_else(|error| error.into_inner());
-            if !overflow.is_empty() {
-                if self.tx.is_closed() {
-                    return Err(mpsc::error::SendError(()));
-                }
-                overflow.push(command);
-                return Ok(());
-            }
-            return match self.tx.try_send(command) {
-                Ok(()) => Ok(()),
-                Err(mpsc::error::TrySendError::Closed(_)) => Err(mpsc::error::SendError(())),
-                Err(mpsc::error::TrySendError::Full(cmd)) => {
-                    overflow.push(cmd);
-                    Ok(())
-                }
-            };
+        let mut overflow = self.overflow.lock().unwrap_or_else(|e| e.into_inner());
+        if self.tx.is_closed() {
+            return Err(mpsc::error::SendError(()));
+        }
+        let queued = match &command {
+            GameCommand::Action { client_id, .. } => overflow.actions.contains_key(client_id),
+            _ => !overflow.lifecycle.is_empty() && command.is_lifecycle(),
+        };
+        if queued {
+            return overflow.push(command);
         }
         match self.tx.try_send(command) {
             Ok(()) => Ok(()),
             Err(mpsc::error::TrySendError::Closed(_)) => Err(mpsc::error::SendError(())),
-            Err(mpsc::error::TrySendError::Full(GameCommand::Action { client_id, action })) => {
-                self.pending
-                    .lock()
-                    .unwrap_or_else(|error| error.into_inner())
-                    .insert(client_id, action);
-                Ok(())
-            }
-            Err(mpsc::error::TrySendError::Full(_)) => Err(mpsc::error::SendError(())),
+            Err(mpsc::error::TrySendError::Full(cmd)) => overflow.push(cmd),
         }
     }
 
-    pub fn take_pending_actions(&self) -> Vec<(Uuid, crate::protocol::Action)> {
-        self.pending
-            .lock()
-            .unwrap_or_else(|error| error.into_inner())
-            .drain()
-            .collect()
-    }
-
-    pub fn take_lifecycle_commands(&self) -> Vec<GameCommand> {
-        let mut overflow = self
-            .lifecycle
-            .lock()
-            .unwrap_or_else(|error| error.into_inner());
-        std::mem::take(&mut *overflow)
+    /// Snapshot the FIFO boundary with the spill queues. A concurrent refill
+    /// belongs to the next batch. Drop the lock before any gameplay or await.
+    /// Resolve socket ownership after all pending detaches and resumes.
+    pub(crate) fn drain_batch<'a>(
+        &self,
+        rx: &'a mut mpsc::Receiver<GameCommand>,
+    ) -> impl Iterator<Item = GameCommand> + 'a {
+        let (count, overflow) = {
+            let mut guard = self.overflow.lock().unwrap_or_else(|e| e.into_inner());
+            (rx.len(), std::mem::take(&mut *guard))
+        };
+        let pending = overflow
+            .actions
+            .into_iter()
+            .flat_map(|(client_id, samples)| {
+                samples
+                    .into_iter()
+                    .map(move |action| GameCommand::Action { client_id, action })
+            });
+        std::iter::from_fn(move || rx.try_recv().ok())
+            .take(count)
+            .chain(overflow.lifecycle)
+            .chain(pending)
     }
 }
 

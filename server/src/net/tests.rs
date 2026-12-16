@@ -3594,7 +3594,7 @@ async fn raw_http(address: std::net::SocketAddr, request: &str) -> String {
 
 #[test]
 fn game_sender_preserves_lifecycle_commands_when_channel_is_full() {
-    let (tx, _rx) = game_channel();
+    let (tx, mut rx) = game_channel();
     let flooder = Uuid::new_v4();
     for _ in 0..GAME_COMMAND_CAPACITY {
         tx.send(GameCommand::Speak {
@@ -3621,14 +3621,17 @@ fn game_sender_preserves_lifecycle_commands_when_channel_is_full() {
     })
     .unwrap();
 
-    let overflow = tx.take_lifecycle_commands();
+    let overflow: Vec<_> = tx
+        .drain_batch(&mut rx)
+        .skip(GAME_COMMAND_CAPACITY)
+        .collect();
     assert_eq!(overflow.len(), 3);
     assert!(matches!(overflow[0], GameCommand::Disconnected { id } if id == client_a));
     assert!(matches!(overflow[1], GameCommand::Detached { id } if id == client_b));
     assert!(
         matches!(overflow[2], GameCommand::CancelAutoJoin { client_id } if client_id == client_a)
     );
-    assert!(tx.take_lifecycle_commands().is_empty());
+    assert!(tx.drain_batch(&mut rx).next().is_none());
 }
 
 #[tokio::test]
@@ -3879,4 +3882,52 @@ async fn status_clients_query_respects_forwarded_ip_behind_localhost_proxy() {
         .await
         .unwrap()
         .unwrap();
+}
+
+#[test]
+fn spill_is_bounded_per_socket_and_refills_wait_for_the_next_batch() {
+    let (tx, mut rx) = game_channel();
+    let a = Uuid::from_u128(10);
+    let b = Uuid::from_u128(11);
+    let send = |client_id, seq| {
+        tx.send(GameCommand::Action {
+            client_id,
+            action: crate::protocol::Action {
+                seq: Some(seq),
+                ..Default::default()
+            },
+        })
+    };
+    for _ in 0..GAME_COMMAND_CAPACITY {
+        send(a, 0).unwrap();
+    }
+    let limit = INBOUND_BURST as u32;
+    for seq in 1..=limit + 2 {
+        send(a, seq).unwrap();
+    }
+    send(b, 1).unwrap();
+    rx.try_recv().unwrap();
+    send(a, limit + 3).unwrap();
+    let mut batch = tx.drain_batch(&mut rx);
+    batch.next().unwrap();
+    send(a, limit + 4).unwrap();
+    let mut seen = Vec::new();
+    let mut other = Vec::new();
+    for cmd in batch.skip(GAME_COMMAND_CAPACITY - 2) {
+        let GameCommand::Action { client_id, action } = cmd else {
+            panic!("expected action")
+        };
+        if client_id == a {
+            seen.push(action.seq.unwrap());
+        } else {
+            other.push(action.seq.unwrap());
+        }
+    }
+    assert_eq!(seen, (4..=limit + 3).collect::<Vec<_>>());
+    assert_eq!(other, [1]);
+    assert!(
+        matches!(rx.try_recv(),Ok(GameCommand::Action{action,..}) if action.seq==Some(limit+4))
+    );
+    drop(rx);
+    assert!(send(a, limit + 5).is_err());
 }
