@@ -4,6 +4,11 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.54 - 2026-12-16
+
+- Quick taps such as jump and interact now survive a busy server queue for up to 64 deferred inputs per connection. A release still stops the held action.
+- The developer listening room groups pending songs by station and shows each station’s description, review progress and saved decisions.
+
 ## v0.99.53 - 2026-12-15
 
 - Find Honey FM, Sala 12 and Open Line on the dial. Existing tracks and saved station choices stay in place.

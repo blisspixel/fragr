@@ -406,16 +406,13 @@ mod tests {
             }
 
             // Both run loop branches drain lifecycle before deferred input.
-            while let Ok(command) = rx.try_recv() {
+            let batch: Vec<_> = tx.drain_batch(&mut rx).collect();
+            assert_eq!(batch.len(), rx.max_capacity() + 2 + usize::from(resume));
+            assert!(
+                matches!(batch.last(), Some(GameCommand::Action {client_id,..}) if *client_id == client)
+            );
+            for command in batch {
                 session.apply_command(command);
-            }
-            for command in tx.take_lifecycle_commands() {
-                session.apply_command(command);
-            }
-            let pending = tx.take_pending_actions();
-            assert_eq!(pending.len(), 1);
-            for (client_id, action) in pending {
-                session.apply_command(GameCommand::Action { client_id, action });
             }
             assert_eq!(session.state.players[0].detached, !resume);
             assert!(!session.state.players[0].pending_action.forward);

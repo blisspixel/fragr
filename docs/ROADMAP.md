@@ -100,7 +100,8 @@ waves B through D. Start the local correctness work alongside asset production.
 - In #434 the resume regression covers queued stale input. Remote stance
   now follows the same midpoint rule as Rust. Local traffic checks reject
   incomplete tick windows and include a single slow tick in p99 of sixty.
-  Next exercise short presses under queue pressure and compare paired
+  Short presses now survive a full queue for one input burst per socket.
+  Next measure input age during connection churn and compare paired
   fighter reveals with a spectator control.
 - Reconcile playable lives, incomplete windows and independent matches
   with the 1.0 bar (#624) before tuning maps. Start Sabotage at Live.
