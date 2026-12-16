@@ -1315,6 +1315,15 @@ msgstr "模式"
 msgid "HOST_MAP"
 msgstr "地图"
 
+msgid "HOST_COMPACT_MAPS"
+msgstr "紧凑地图"
+
+msgid "HOST_LARGE_MAPS"
+msgstr "大型地图"
+
+msgid "HOST_ALL_MAPS"
+msgstr "全部地图"
+
 msgid "HOST_ROTATE"
 msgstr ""
 

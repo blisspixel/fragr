@@ -4462,6 +4462,8 @@ a rotating server keeps its map until the match is decided. With no vote (one
 map left to choose from) the rotation moves to the next map that is on and
 can host the mode, or stays. The desktop host (`--desktop-host`) accepts
 `--map-rotate` and `--map-off` for free-for-all, team and capture the flag.
+Capture the flag only offers Directive 17 and Sector 9. If one is excluded,
+the other repeats with both flags reset at their stands.
 
 ### Quantized motion
 

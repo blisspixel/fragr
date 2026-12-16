@@ -2192,6 +2192,21 @@ msgid "HOST_MAP"
 msgstr ""
 
 #: world.en.po
+#. EN: Compact
+msgid "HOST_COMPACT_MAPS"
+msgstr ""
+
+#: world.en.po
+#. EN: Large
+msgid "HOST_LARGE_MAPS"
+msgstr ""
+
+#: world.en.po
+#. EN: All maps
+msgid "HOST_ALL_MAPS"
+msgstr ""
+
+#: world.en.po
 #. EN: Rotate maps: the podium votes on the next one
 msgid "HOST_ROTATE"
 msgstr ""

@@ -113,8 +113,13 @@ func _peer(address: String, role: String, callsign: String) -> Node:
 
 func _start(mode: String, bots: int, policy: String = "fixed", target: int = 0) -> LocalHost:
 	await current_scene._show("host")
-	current_scene._host_mode.select(["tdm", "sabotage", "conquest"].find(mode))
+	current_scene._host_mode.select(current_scene.HOST_MODES.find(mode))
 	current_scene._host_mode.item_selected.emit(current_scene._host_mode.selected)
+	if mode == "ffa":
+		current_scene._host_map_sets.get_node("HOST_COMPACT_MAPS").pressed.emit()
+		var opener: int = current_scene._host_map.get_item_index(8)
+		current_scene._host_map.select(opener)
+		current_scene._host_map.item_selected.emit(opener)
 	current_scene._host_bot_policy.select(["fixed", "none", "auto"].find(policy))
 	current_scene._host_bot_policy.item_selected.emit(current_scene._host_bot_policy.selected)
 	current_scene._host_bots.value = target if policy == "auto" else bots
@@ -133,7 +138,7 @@ func _preset(mode: String) -> bool:
 	var pid: int = owner.process._pid
 	var child: LocalProcess = owner.process
 	var address: String = owner.url
-	var map_id: int = 4 if mode == "sabotage" else 7 if mode == "conquest" else 1
+	var map_id: int = {"tdm": 1, "sabotage": 4, "conquest": 7, "ffa": 8, "ctf": 3}[mode]
 	(current_scene._root.get_node("WatchHosted") as Button).pressed.emit()
 	if not await _until(func() -> bool: return _playing(map_id), "Watch enters the real hosted map"):
 		return false
@@ -296,6 +301,9 @@ func _run() -> void:
 			return
 		if not await _automatic(mode):
 			return
+	for mode: String in ["ffa", "ctf"]:
+		if not await _preset(mode):
+			return
 	# A filled preset is watchable, while the server refuses an eleventh fighter.
 	var owner: LocalHost = await _start("sabotage", 10)
 	if owner == null:
@@ -342,9 +350,9 @@ func _run() -> void:
 			peer.queue_free()
 	peers.clear()
 	await process_frame
-	_expect(retiring_radio.size() == 7 and _radio_retired(), "all seven actual hosted scene radio decoders are retired before quit")
+	_expect(retiring_radio.size() == 11 and _radio_retired(), "all eleven actual hosted scene radio decoders are retired before quit")
 	if failures == 0:
-		print("test_desktop_host: seven actual radio decoders retired PASS")
+		print("test_desktop_host: eleven actual radio decoders retired PASS")
 	if failures == 0:
 		print("test_desktop_host: PASS")
 	quit(0 if failures == 0 else 1)

@@ -63,6 +63,7 @@ var _host_map: OptionButton
 ## switch per roster map. Saved in the settings file's host section.
 var _host_rotate: CheckButton
 var _host_rotation: HFlowContainer
+var _host_map_sets: HBoxContainer
 var _host_rotation_maps: Dictionary[int, CheckButton] = {}
 const ROSTER_NAMES: Array[String] = ["Central Parking", "Compliance Yard", "Directive 17", "Sector 9", "Reclamation Gulch", "Tripoint Works", "Holdfast Atoll", "Low Water"]
 var _host_bots: SpinBox
@@ -1599,6 +1600,14 @@ func _host_bot_summary(profile: Dictionary) -> String:
 
 func _rebuild_host_maps() -> void:
 	_fill_host_maps()
+	# Reopening the page must not put an excluded default map back in.
+	# An explicit change in the picker still opts that opener in.
+	var maps: Array[int] = host_rotation_maps(HOST_MODES[_host_mode.selected])
+	if _host_rotate.button_pressed and not maps.is_empty() and not _host_rotation_maps[_host_map.get_selected_id()].button_pressed:
+		for map_id: int in maps:
+			if _host_rotation_maps[map_id].button_pressed:
+				_host_map.select(_host_map.get_item_index(map_id))
+				break
 	_refresh_host_rotation()
 
 func _fill_host_maps() -> void:
@@ -1623,11 +1632,9 @@ func _fill_host_maps() -> void:
 		var sel_idx: int = ctf_maps.find(_host_settings["map_id"])
 		_host_map.select(sel_idx if sel_idx >= 0 else 0)
 		return
-	var names: Array[String] = ["Central Parking", "Compliance Yard", "Directive 17", "Sector 9", "Reclamation Gulch", "Tripoint Works"]
-	for index: int in names.size():
-		_host_map.add_item(names[index], index + 1)
-	var selected: int = int(_host_settings["map_id"]) - 1
-	_host_map.select(clampi(selected, 0, names.size() - 1))
+	for index: int in ROSTER_NAMES.size():
+		_host_map.add_item(ROSTER_NAMES[index], index + 1)
+	_host_map.select(clampi(int(_host_settings["map_id"]) - 1, 0, ROSTER_NAMES.size() - 1))
 
 ## The rotation row under the map: a switch that rotates the match with a
 ## podium vote, then one switch per map the mode can visit. The start map
@@ -1638,6 +1645,18 @@ func _build_host_rotation() -> void:
 	_host_rotate.text = tr("HOST_ROTATE")
 	_host_rotate.button_pressed = bool(_settings.get_value("host", "rotate"))
 	_root.add_child(_host_rotate)
+	_host_map_sets = HBoxContainer.new()
+	_host_map_sets.name = "HostMapSets"
+	_host_map_sets.add_theme_constant_override("separation", 8)
+	_root.add_child(_host_map_sets)
+	for key: String in ["HOST_COMPACT_MAPS", "HOST_LARGE_MAPS", "HOST_ALL_MAPS"]:
+		var button: Button = Button.new()
+		button.text = tr(key)
+		button.pressed.connect(_apply_map_set.bind(key))
+		button.name = key
+		button.custom_minimum_size.y = 42.0
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_host_map_sets.add_child(button)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.name = "HostRotationRow"
 	_root.add_child(row)
@@ -1663,6 +1682,23 @@ func _build_host_rotation() -> void:
 		_host_rotation_maps[map_id] = check
 	_host_rotate.toggled.connect(func(_on: bool) -> void: _refresh_host_rotation())
 
+## One-shot edits to the existing switches. The opener is required to stay
+## in rotation, so move it only if it is outside the requested set.
+func _apply_map_set(key: String) -> void:
+	if not _host_map_sets.visible:
+		return
+	var chosen: Array[int] = []
+	match key:
+		"HOST_COMPACT_MAPS": chosen = [1, 2, 3, 8]
+		"HOST_LARGE_MAPS": chosen = [4, 5, 6, 7]
+		"HOST_ALL_MAPS": chosen = host_rotation_maps(HOST_MODES[_host_mode.selected])
+		_: return
+	if not chosen.has(_host_map.get_selected_id()):
+		_host_map.select(_host_map.get_item_index(chosen[0]))
+	for map_id: int in _host_rotation_maps:
+		_host_rotation_maps[map_id].set_pressed_no_signal(chosen.has(map_id))
+	_refresh_host_rotation()
+
 ## Maps a rotating mode can visit: flags need stands, the rest take all.
 static func host_rotation_maps(mode: String) -> Array[int]:
 	if mode == "ctf":
@@ -1678,6 +1714,7 @@ func _refresh_host_rotation() -> void:
 	_host_rotate.visible = not maps.is_empty()
 	var row: Control = _host_rotation.get_parent() as Control
 	row.visible = _host_rotate.visible and _host_rotate.button_pressed
+	_host_map_sets.visible = row.visible and HOST_MODES[_host_mode.selected] in ["ffa", "tdm"]
 	var start: int = _host_map.get_selected_id()
 	var mode: String = HOST_MODES[_host_mode.selected]
 	for map_id: int in _host_rotation_maps:
@@ -1687,7 +1724,7 @@ func _refresh_host_rotation() -> void:
 		var hosts: bool = maps.has(map_id)
 		check.text = ROSTER_NAMES[map_id - 1] + ("" if hosts else " " + tr(host_rotation_reason(mode)))
 		check.disabled = map_id == start or not hosts
-		if map_id == start:
+		if map_id == start and hosts:
 			check.set_pressed_no_signal(true)
 
 ## Why a map is dimmed in the rotation for a mode.

@@ -1315,6 +1315,15 @@ msgstr "Modo"
 msgid "HOST_MAP"
 msgstr "Mapa"
 
+msgid "HOST_COMPACT_MAPS"
+msgstr "Compactos"
+
+msgid "HOST_LARGE_MAPS"
+msgstr "Grandes"
+
+msgid "HOST_ALL_MAPS"
+msgstr "Todos"
+
 msgid "HOST_ROTATE"
 msgstr ""
 

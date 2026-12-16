@@ -53,6 +53,14 @@ and the choice is kept in the settings file. The app shows its own loopback conn
 detected external address. Existing releases before this increment use the
 dedicated command below.
 
+In free-for-all and team deathmatch, turn on **Rotate maps** and choose
+**Compact** for a small room (Central Parking, Compliance Yard, Directive 17
+and Low Water). Try **Large** with a fuller room (Sector 9, Reclamation
+Gulch, Tripoint Works and Holdfast Atoll). **All maps** restores all eight.
+Each button edits the switches below it. If your opening map drops out,
+the first included map takes its place. Bot counts stay as you set them.
+See the [room size comparison](plans/multiplayer-evidence.md#choosing-a-rotation-for-room-size).
+
 Leaving a fighter seat or returning to the menu keeps your server running
 for everyone else. **Stop server** explicitly ends the hosted match. Closing
 the app also ends its owned server. Campaign saves are separate. A dedicated
@@ -88,7 +96,7 @@ cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767 --bots 6 --mo
 cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767 --bots 4 --mutator golden-rail --mutator two-lives
 
 # Development CTF match on Sector 9, first side to three captures.
-# Directive 17 is `--map 3`. The other arenas have no stands.
+# Add --map-rotate to include Directive 17 (map 3). Only these two maps have stands.
 cargo run -p localexception-server --locked -- --bind 0.0.0.0:6767 --map 4 --mode ctf --capture-limit 3 --bots 6
 
 # Optional ten-seat Sabotage, five per side; four bots leave six seats.
@@ -407,7 +415,9 @@ operator controls, with no remote administration or playlist file implied.
 On a `--map-rotate` server, `rotation` lists every roster map as on, off, or
 on but unable to host the live mode; `rotation off <map>` keeps a map out of
 the rotation and the podium vote, and `rotation on <map>` brings it back. The
-last map on stays on, and a live round on a map just switched off finishes.
+last map that can host the mode stays on. A live round on a map just
+switched off finishes. Wait until the vote closes to disable a map on the
+current ballot so that players keep the same numbered choices.
 Nothing is deleted. The podium vote offers the next three maps that are on
 and can host the mode, in roster order; seated people and agents vote with
 their weapon keys (or `act.vote`), rule bots vote only when nobody else is
@@ -513,7 +523,7 @@ LOCALEXCEPTION_RUN_DIR=/srv/localexception cargo run -p localexception-server --
 | `--local-run-preview` | Read-only campaign save compatibility for the menu. |
 | `--solo-broadcast` | Episode 0 Calibration in Central Parking. |
 | `--playlist` | Stay up and rotate the built-in night list of maps and modes. Combines with `--friendly-fire` to enable friendly fire on every team-mode show; refuses a fixed map, mode, mutator, or limit. |
-| `--mode <MODE>` | `ffa`, `tdm`, `ctf`, `sabotage`, `duel`, or `conquest`. CTF runs on Directive 17 or Sector 9. Sabotage runs on Sector 9 or Low Water. Conquest runs on Holdfast Atoll. A fixed objective mode has no `--map-rotate`. |
+| `--mode <MODE>` | `ffa`, `tdm`, `ctf`, `sabotage`, `duel`, or `conquest`. CTF can rotate between Directive 17 and Sector 9. Sabotage runs on Sector 9 or Low Water. Conquest runs on Holdfast Atoll. Sabotage and Conquest have no `--map-rotate`. |
 | `--sabotage-five-v-five` | Optional Sabotage shared ten-seat profile, at most five per side, with pistol starts and map weapon upgrades. |
 | `--sabotage-format <FORMAT>` | Dedicated Sabotage format: `short` or `match`. Desktop hosting uses its fixed preset. |
 | `--mutator <ID>` | Repeatable: `rail-only`, `shotgun-only`, `fists-only`, `licence-to-kill`, `golden-rail`, `two-lives`, `full-arsenal`. Free-for-all starts every life with the Pistol and Fists and puts the stronger guns on timed pads; `full-arsenal` restores the Rifle, Shotgun and Railgun start for that mode only. |

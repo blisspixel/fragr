@@ -66,6 +66,7 @@ func _run() -> void:
 	_check(LocalHost.valid_settings(rotation_profile), "the menu's rotation is a legal host profile")
 	menu._host_mode.select(4)
 	menu._host_mode.item_selected.emit(4)
+	_check(not menu._host_map_sets.visible, "CTF never offers unsupported sets")
 	_check(not menu._host_rotation_maps[4].disabled and menu._host_rotation_maps[1].visible and menu._host_rotation_maps[1].disabled
 		and menu._host_rotation_maps[1].button_pressed and menu._host_rotation_maps[1].text.contains(tr("HOST_ROTATION_NO_FLAGS")),
 		"capture the flag dims maps without stands, with the reason, and leaves them on")
@@ -75,8 +76,40 @@ func _run() -> void:
 	_check(not menu._host_rotate.visible and menu._host_rotation_choice().is_empty(), "a duel stays on its map")
 	menu._host_mode.select(0)
 	menu._host_mode.item_selected.emit(0)
-	_check(menu._host_map.item_count == 6 and menu._host_map.get_selected_id() == 1,
-		"TDM offers all six registered maps with Central Parking default")
+	_check(menu._host_map.item_count == 8 and menu._host_map.get_selected_id() == 1,
+		"TDM offers all eight registered maps with Central Parking default")
+	_check(menu._host_map_sets.visible, "a rotating TDM room can choose a map set")
+	menu._host_map_sets.get_node("HOST_LARGE_MAPS").pressed.emit()
+	_check(menu._host_map.get_selected_id() == 4 and menu._host_rotation_choice()["maps_off"] == [1, 2, 3, 8],
+		"large maps move a compact opener and exclude it from subsequent votes")
+	menu._host_mode.select(5)
+	menu._host_mode.item_selected.emit(5)
+	menu._host_mode.select(4)
+	menu._host_mode.item_selected.emit(4)
+	_check(menu._host_map.get_selected_id() == 4 and menu._host_rotation_choice()["maps_off"] == [1, 2, 3, 8],
+		"duel and the flag picker preserve excluded openers when Sector 9 is available")
+	menu._host_mode.select(0)
+	menu._host_mode.item_selected.emit(0)
+	_check(menu._host_map.get_selected_id() == 4 and menu._host_rotation_choice()["maps_off"] == [1, 2, 3, 8],
+		"rebuilding the team picker keeps the large rotation intact")
+	menu._host_map.select(6)
+	menu._host_map.item_selected.emit(6)
+	menu._host_map_sets.get_node("HOST_ALL_MAPS").pressed.emit()
+	_check(menu._host_map.get_selected_id() == 7 and menu._host_rotation_choice() == {"rotate": true},
+		"all maps keeps the selected island opener")
+	menu._host_mode.select(3)
+	menu._host_mode.item_selected.emit(3)
+	menu._host_map.select(7)
+	menu._host_map.item_selected.emit(7)
+	menu._host_map_sets.get_node("HOST_COMPACT_MAPS").pressed.emit()
+	_check(menu._host_map.get_selected_id() == 8 and menu._host_rotation_maps[8].disabled
+		and menu._host_rotation_choice()["maps_off"] == [4, 5, 6, 7],
+		"Low Water starts a compact free-for-all and stays enabled")
+	menu._host_rotation_maps[6].button_pressed = true
+	_check(menu._host_rotation_choice()["maps_off"] == [4, 5, 7], "map sets stay editable")
+	menu._host_map_sets.get_node("HOST_ALL_MAPS").pressed.emit()
+	menu._host_mode.select(0)
+	menu._host_mode.item_selected.emit(0)
 	_check(not menu._host_lan.button_pressed and not menu._host_port.editable,
 		"hosting defaults to this computer rather than opening LAN")
 	_check(menu._host_bot_policy.selected == 0 and menu._host_bots.value == 4,

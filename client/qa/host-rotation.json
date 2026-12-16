@@ -7,6 +7,10 @@
      "menu_page": "host", "host_mode": "tdm",
      "note": "Rotate maps on and every map in the rotation, the start map held in."},
     {"name": "host_rotation_ctf", "camera": "none", "menu_page": "host", "host_mode": "ctf",
-     "note": "Capture the flag: Directive 17 and Sector 9 switchable, the rest dimmed and named as having no flag stands, still on."}
+     "note": "Capture the flag: Directive 17 and Sector 9 switchable, the rest dimmed and named as having no flag stands, still on."},
+    {"name": "large_team", "camera": "none", "menu_page": "host", "host_mode": "tdm", "host_map_set": "HOST_LARGE_MAPS",
+     "note": "Sector 9 opens with the four large maps in rotation."},
+    {"name": "compact_ffa", "camera": "none", "menu_page": "host", "host_mode": "ffa", "host_map_set": "HOST_COMPACT_MAPS",
+     "note": "Central Parking opens with the four compact maps in rotation."}
   ]
 }
