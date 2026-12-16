@@ -2,11 +2,11 @@
   "stations": [
     {
       "id": "westbound",
-      "name": "Westbound",
+      "name": "Honey FM",
       "dj": "",
-      "badge": "WB",
+      "badge": "HF",
       "color": "#C45A20",
-      "tagline": "Soul and slow funk from the night ferry.",
+      "tagline": "Funk, disco and dance-floor R&B.",
       "ducks_in_combat": false,
       "lufs": {
         "radio/westbound/05-tuesday": -12.6,
@@ -15,11 +15,11 @@
     },
     {
       "id": "edm",
-      "name": "Velvet Room",
+      "name": "Sala 12",
       "dj": "",
-      "badge": "VR",
+      "badge": "12",
       "color": "#4A8A92",
-      "tagline": "Club records passed around the dorms on Mars.",
+      "tagline": "Club music. House, techno, garage and Latin bass.",
       "ducks_in_combat": true,
       "lufs": {
         "radio/edm/05-silk": -12.4
@@ -27,11 +27,11 @@
     },
     {
       "id": "news",
-      "name": "Perimeter Talk",
+      "name": "Open Line",
       "dj": "",
-      "badge": "PT",
+      "badge": "OL",
       "color": "#8B1E1E",
-      "tagline": "Calls, letters and the long way home.",
+      "tagline": "News, callers and arguments from Earth to Mars.",
       "ducks_in_combat": true,
       "lufs": {
         "radio/news/01-window-rent": -18.0,

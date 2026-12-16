@@ -131,14 +131,28 @@ Batch runs work in waves: `--prefix radio/rock/` selects a folder, `--limit 5` g
 Spec items may carry a `title` (recorded in the manifest and shown by the in-game radio) and, for music, `length_range_ms: [lo, hi]` instead of `length_ms`; the tool then picks a fixed length per track name inside the range, so a spec of 2 to 6 minute tracks stays varied and reproducible.
 
 ## Review radio music
-Use [the current dial](../../docs/lore/the-frequency.md#records-in-circulation). For new batches pair vocal and instrumental briefs within each station. Use `"length_range_ms": [120000, 360000]` and inspect the actual spread before reserving. Include longer arrangements, avoid repeating short songs to fill time. Check the separate monthly music generation limit as well as credits. The extended sides retain their exact production lengths in their spec.
+Use the [station briefs](../../docs/lore/the-frequency.md#records-in-circulation)
+to judge candidates. The tags describe the intended format. Older candidates
+may miss it, especially on Parallax. Keep the original manifest as recorded.
 
-The [Port Aurora pop briefs](specs/port-aurora.json) are unrecorded. Preview
-with `cargo run -p localexception-audiogen -- batch --spec tools/audiogen/specs/port-aurora.json --dry-run`.
-Use the [prompt guide](https://elevenlabs.io/docs/overview/capabilities/music/best-practices)
-to choose genre, mood, tempo, production style and a few distinctive sounds.
-Describe a future record through audible choices. Keep the fictional year,
-station and story in the editorial brief.
+For every new radio song, put the musical genre and **2060** in the actual
+request prompt. Give it an audible consequence of this world, such as a
+human group performing a synthetic soloist's simultaneous flows, a dance
+reinvented on Mars from an incomplete Earth clip, or two lovers composing
+halves of a duet months apart. Specify what changes in the rhythm, phrasing
+or arrangement. Context is for the performer. Keep the date, station ID,
+campaign references and exposition out of the lyrics.
+
+Check that a random entry point has momentum. Separate the long builds of
+Parallax from the rhythmic turns of Sala 12. Pick a form that suits the
+record. A club mix can develop around a single vocal phrase. A rap record
+can run for one continuous verse. Give instrumentals a memorable lead.
+Aim for roughly half vocal records per station and vary full song lengths
+using `"length_range_ms": [135000, 360000]`. Inspect the actual spread
+and check the monthly music allowance separately from credits before
+reserving. The [early pop sessions](specs/port-aurora.json) preserve earlier
+directions. Start fresh specs in an isolated folder to avoid collisions.
+
 
 Our [compose request](https://elevenlabs.io/docs/api-reference/music/compose)
 sends a text prompt, model, optional duration and instrumental flag.
@@ -152,7 +166,7 @@ which this tool does not send. Keep an independent running total of all music
 minutes, including discarded takes, against the [plan limits](https://elevenlabs.io/music-terms).
 
 
-The in-game radio is a side feature: seven music stations and the news and chat station listed in `client/assets/audio/radio/stations.json`. New takes are generated into ignored candidate folders first. The `review` command opens a local page for listening to them next to the shipped tracks and marking each one keep or reject. It needs no key, spends no credits, and talks to nothing but loopback.
+The reviewer has seven music stations. The game lists two music stations and Open Line in `client/assets/audio/radio/stations.json`. New takes are generated into ignored candidate folders first. The `review` command opens a local page for listening to them next to the shipped tracks and marking each one keep or reject. It needs no key, spends no credits, and talks to nothing but loopback.
 
 Generate candidates with an out dir whose `radio/<station>/` folders sit beside an `audiogen-manifest.json`, for example a batch spec with `"out_dir": "art/raw/radio-next"` and names such as `radio/rock/neon-rain`. Then run from the repository root:
 
@@ -160,7 +174,7 @@ Generate candidates with an out dir whose `radio/<station>/` folders sit beside 
 cargo run -p localexception-audiogen -- review
 ```
 
-It binds `127.0.0.1:6780` (`--port 0` picks a free port), prints the URL and opens the default browser (`--no-open` skips that). The seven music stations in [music-stations.json](specs/music-stations.json) include empty rotations and exclude Perimeter Talk. Tabs count all tracks against the listening target of 30 (`--target`) and show kept, marked for deletion and remaining counts. Opening the page resumes with an unreviewed track. A song ending waits for your choice. Every track shows its source (shipped or candidate), title, duration, file, model and prompt from the nearest manifest.
+It binds `127.0.0.1:6780` (`--port 0` picks a free port), prints the URL and opens the default browser (`--no-open` skips that). The seven music stations in [music-stations.json](specs/music-stations.json) include empty rotations and exclude Open Line. Tabs count all tracks against the listening target of 30 (`--target`) and show kept, marked for deletion and remaining counts. Opening the page resumes with an unreviewed track. A song ending waits for your choice. Every track shows its source (shipped or candidate), title, duration, file, model and prompt from the nearest manifest.
 
 | Key | Action |
 |---|---|

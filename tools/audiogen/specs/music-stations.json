@@ -2,45 +2,45 @@
   "stations": [
     {
       "id": "westbound",
-      "name": "Westbound",
-      "badge": "WB",
-      "tagline": "Soul and slow funk from the night ferry."
+      "name": "Honey FM",
+      "badge": "HF",
+      "tagline": "Funk, disco and dance-floor R&B."
     },
     {
       "id": "rock",
-      "name": "The Marlowe",
-      "badge": "MR",
-      "tagline": "Guitar bands taped upstairs at the lunar port."
+      "name": "Blacktop FM",
+      "badge": "BT",
+      "tagline": "Rock. Alternative, punk and loud guitar anthems."
     },
     {
       "id": "edm",
-      "name": "Velvet Room",
-      "badge": "VR",
-      "tagline": "Club records passed around the dorms on Mars."
+      "name": "Sala 12",
+      "badge": "12",
+      "tagline": "Club music. House, techno, garage and Latin bass."
     },
     {
       "id": "hiphop",
-      "name": "Side A",
-      "badge": "SA",
-      "tagline": "Rap and beat tapes from the repair market."
+      "name": "The Cut",
+      "badge": "TC",
+      "tagline": "Hip-hop. New rap, underground singles and producer sets."
     },
     {
       "id": "chill",
-      "name": "Night Swim",
-      "badge": "NS",
-      "tagline": "Quiet records for the long stretch between ports."
+      "name": "Parallax",
+      "badge": "PX",
+      "tagline": "Electronica and trance. Rolling breaks and long melodic builds."
     },
     {
       "id": "country",
-      "name": "Copper County",
-      "badge": "CC",
-      "tagline": "Country, western swing and a few old favourites."
+      "name": "Red River",
+      "badge": "RR",
+      "tagline": "Country. Honky-tonk, western swing and driving country rock."
     },
     {
       "id": "pop",
-      "name": "Port Aurora",
-      "badge": "PA",
-      "tagline": "Pop singles, slow dances and the songs everybody knows by Friday."
+      "name": "Radio June",
+      "badge": "RJ",
+      "tagline": "Pop. Big hooks, chart hits and tomorrow’s breakouts."
     }
   ]
 }

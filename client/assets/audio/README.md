@@ -10,7 +10,7 @@ The `lines/` folders use lowercase locale names and caption keys. `SpeakerCaptio
 
 Generated files are owned by the project under the ElevenLabs terms for the account that produced them and are distributed with the repository under its Apache 2.0 license. Sound effects are stereo 24 kHz 16-bit WAV by default (the API returns stereo PCM). Music and the spoken news station are 44.1 kHz MP3.
 
-## Campaign callouts and Perimeter Talk
+## Campaign callouts and Open Line
 
 The 18 Union lines and 12 Latch lines use the keys in `client/i18n/story.*.po`.
 English lives directly under `barks/`. The other folders are `es/`, `pt_br/`
@@ -129,7 +129,7 @@ acceptance remains separate from these measurements.
 
 Loading paths: `client/scripts/player_pawn.gd` (per-weapon fire and hit, pump, melee, tells and falls), `client/scripts/game_manager.gd` (frag, round, Crawler, pickup and dry-trigger cues, and resolved-shot impacts), `client/scripts/hit_chime.gd` (hit confirm tiers, through `hud.gd`), `client/scripts/host_voice.gd` (Host calls), `client/scripts/grenade_effects.gd` (throw, bounce and blast), `client/scripts/m02_ward.gd` (ward and processing-floor cues), `client/scripts/radio.gd` (radio tracks, discovered through the manifest, never by directory listing). Import presets: keep WAV as samples, MP3 as streams, loop flags off unless the manifest marks a file as looping.
 
-Two active [music stations](../../../docs/lore/the-frequency.md#records-in-circulation) carry records. Only Perimeter Talk carries spoken programming, including campaign references. The source MP3s stay intact. Each radio entry in stations.json records integrated loudness measured with FFmpeg ebur128. Playback targets -15 LUFS before the venue and ducking mix, with at most 3 dB boost or 6 dB attenuation. Speech targets -18 LUFS with the same trim limits.
+Two active [music stations](../../../docs/lore/the-frequency.md#records-in-circulation) carry records. Only Open Line carries spoken programming, including campaign references. The source MP3s stay intact. Each radio entry in stations.json records integrated loudness measured with FFmpeg ebur128. Playback targets -15 LUFS before the venue and ducking mix, with at most 3 dB boost or 6 dB attenuation. Speech targets -18 LUFS with the same trim limits.
 
 
 The 2026-10-02 [sound pass](../../../docs/plans/sound-pass-20261002.md)
@@ -148,7 +148,7 @@ Use D-pad left or right to tune, hold left for power or hold right to skip. A jo
 and finish of an accepted reload each play once. The carried count includes
 rounds in each gun. Agents keep one count and do not reload.
 Every switch shows a station card above the track toast. Radio ducks under Host
-lines and sits lower while playing; Westbound never ducks for combat.
+lines and sits lower while playing; Honey FM never ducks for combat.
 
 Footsteps, landing, lifts, gates, objective and menu cues are not built yet;
 the sound pass plan ranks them.
