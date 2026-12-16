@@ -118,13 +118,18 @@ Honey FM and Sala 12 have records in the game. The other five music
 stations need selections. Old candidates keep their original production
 prompts. Judge them against the direction below.
 
+Every music station should be comfortable to leave on for a whole drive.
+Give the ear one clear part to follow. Keep the groove moving when the
+arrangement thins out. Let the biggest moments pass and give the listener
+some space before the next one. Skip records that stay at full intensity.
+
 | Station | What earns a spin |
 | --- | --- |
 | The Cut | Hip-hop. A great verse, a bass hook or a producer with unmistakable swing. Play an underground reply alongside the hit it takes apart. A rapper might split three interlocking flows across copies of her own voice and a crew might perform them live. |
-| Sala 12 | Peak-hour club music. House, techno, garage and Latin bass. DJs trade full mixes. Hear a clipped vocal become percussion, a sharp rhythmic turn and a huge bass return. |
+| Sala 12 | House and techno. Let a four-on-the-floor kick anchor a swinging bass line or a repeating synth figure. DJs trade mixes. A resident might rebuild a hook from an off-world set one chord at a time. Pick one groove per record and give it room to develop. |
 | Parallax | Electronica and trance. Keep a rolling kick or broken beat under long melodic arcs. Let two loops drift apart and come back into phase. The atmosphere can be calm while the rhythm keeps moving. Pass on ambient beds and sleepy downtempo. |
 | Radio June | Pop. Play the new hook everyone is trying to sing, the breakout it came from and the remix catching up with both. |
-| Blacktop FM | Rock. Alternative bands, melodic punk and big guitar records. A physical rhythm section and a riff worth turning up. A guitarist might bend the entire backing harmony with one string. |
+| Blacktop FM | Rock. Catchy riffs, live drums and a chorus you want to sing along with. A band on Mars might sing about a friend who went to Earth for one summer and never came back. Let the guitar answer the singer. Keep the beat moving through the verses and lift the chorus with harmony. |
 | Honey FM | Funk, disco and dance-floor R&B. Give the bass player the hook. Put a live horn section against a synthetic singer who can answer in chords. Save slow jams for another format. |
 | Red River | Country. Honky-tonk, western swing and driving country rock. The fiddler can outrun the band. A perfectly timed joke about a second wedding can carry the verse. |
 | Open Line | Talk. Prices, sport, gossip, rights, ads and disputed reports. A caller can be furious about paying extra for an apartment with a view of Earth that the neighbours get free. |

@@ -4,6 +4,10 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.55 - 2026-12-16
+
+- Sala 12 now describes its house and techno format on the dial. The listening room gives Blacktop FM a melodic rock brief with clear vocals and guitar hooks. The recordings and saved reviews are unchanged.
+
 ## v0.99.54 - 2026-12-16
 
 - Quick taps such as jump and interact now survive a busy server queue for up to 64 deferred inputs per connection. A release still stops the held action.
