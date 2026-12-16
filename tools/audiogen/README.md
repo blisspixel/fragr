@@ -143,10 +143,25 @@ halves of a duet months apart. Specify what changes in the rhythm, phrasing
 or arrangement. Context is for the performer. Keep the date, station ID,
 campaign references and exposition out of the lyrics.
 
+For every station, write the dynamics into the brief. Name what carries the
+groove, which part leads and what drops out when it comes in. Give a busy
+chorus or drop a quieter answer. Keep the vocal or instrumental lead clear.
+Avoid sustained shouting, piercing highs, pounding drums that bury the
+melody and layers of distortion filling every beat.
+
+Review at a consistent playback volume. Listen through the busiest section
+and into the next one, then play another track without touching the volume.
+Pass on a take if the mix wears you down or you need to turn it down to
+hear the game. Matching loudness alone cannot fix an exhausting arrangement.
+
 Check that a random entry point has momentum. Separate the long builds of
-Parallax from the rhythmic turns of Sala 12. Pick a form that suits the
-record. A club mix can develop around a single vocal phrase. A rap record
-can run for one continuous verse. Give instrumentals a memorable lead.
+Parallax from the steady four-on-the-floor pulse of Sala 12. Choose house
+or techno for each Sala 12 brief. For Blacktop FM, start with a
+rock band, a catchy riff and a story someone in 2060 could tell a friend.
+Keep the chorus tuneful and the guitars distinct from the singing.
+
+Pick a form that suits the record. A club mix can develop around a single
+vocal phrase. A rap record can run for one continuous verse. Give instrumentals a memorable lead.
 Aim for roughly half vocal records per station and vary full song lengths
 using `"length_range_ms": [135000, 360000]`. Inspect the actual spread
 and check the monthly music allowance separately from credits before
