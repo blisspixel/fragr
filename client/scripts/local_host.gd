@@ -13,7 +13,7 @@ const MAX_READY_BYTES: int = 4096
 const PENDING_META: StringName = &"localexception_local_host_pending"
 const GAMEPLAY_VERSION: int = preload("res://scripts/net_client.gd").GAMEPLAY_VERSION
 ## Modes a desktop host can rotate, voting on the next map at the podium.
-const ROTATING_MODES: Array[String] = ["ffa", "tdm"]
+const ROTATING_MODES: Array[String] = ["ffa", "tdm", "ctf"]
 ## The rule bots' rungs, lowest first, as the server's --bot-skill takes them.
 const BOT_SKILLS: Array[String] = ["tourist", "walk-in", "regular", "headliner", "no-crumbs"]
 const DEFAULT_BOT_SKILL: String = "regular"

@@ -268,8 +268,23 @@ impl GameState {
         if !self.map_rotate {
             return Err("No rotation is running. Start the server with --map-rotate.");
         }
-        self.rotation.set(map, on)?;
         let mode = self.config.rules.mode();
+        // Ballots use option indices. Changing the slate under a voter could
+        // turn a key press into a vote for a different map.
+        if !on
+            && self
+                .map_vote
+                .as_ref()
+                .is_some_and(|vote| vote.options.contains(&map))
+        {
+            return Err("That map is on the current ballot. Try again after the vote.");
+        }
+        let mut next = self.rotation;
+        next.set(map, on)?;
+        if !on && next.after(map, mode).is_empty() {
+            return Err("Keep at least one map that can host this mode.");
+        }
+        self.rotation = next;
         let fit = slot_playable(map, mode).is_ok();
         Ok(match (on, fit) {
             (true, true) => format!("{} is in the rotation.", map.name()),

@@ -1314,6 +1314,15 @@ msgstr "Mode"
 msgid "HOST_MAP"
 msgstr "Map"
 
+msgid "HOST_COMPACT_MAPS"
+msgstr "Compact"
+
+msgid "HOST_LARGE_MAPS"
+msgstr "Large"
+
+msgid "HOST_ALL_MAPS"
+msgstr "All maps"
+
 msgid "HOST_ROTATE"
 msgstr "Rotate maps: the podium votes on the next one"
 

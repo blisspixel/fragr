@@ -5267,6 +5267,40 @@ fn test_sim_compliance_yard_pad_claim_and_hub_clear() {
 }
 
 #[test]
+fn flag_rotation_rebuilds_both_stands_and_respects_exclusions() {
+    use crate::protocol::GameMode;
+    let mut state = GameState::with_map(MapKind::Sector9, true);
+    state.seed(42);
+    state.apply_config(crate::sim::MatchConfig {
+        rules: crate::rules::RuleSet::new(GameMode::Ctf, &[], false).unwrap(),
+        capture_limit: Some(3),
+        frag_limit: None,
+        ..Default::default()
+    });
+    for expected in [MapKind::Sector9, MapKind::Directive17, MapKind::Sector9] {
+        state.start_round();
+        assert_eq!(state.map, expected);
+        let flags = state.snapshot().flags.unwrap();
+        for (flag, stand) in flags.iter().zip(expected.ctf_stands().unwrap()) {
+            assert_eq!(flag.stand, stand);
+            assert_eq!(flag.position, stand);
+            assert_eq!(flag.carrier, None);
+        }
+        if state.round_number == 3 {
+            state.set_rotation(MapKind::Directive17, false).unwrap();
+            assert!(state.set_rotation(MapKind::Sector9, false).is_err());
+        }
+        state.end_round("test".into());
+        if state.round_number == 1 {
+            assert!(state.set_rotation(MapKind::Directive17, false).is_err());
+        }
+    }
+    state.start_round();
+    assert_eq!(state.map, MapKind::Sector9);
+    assert!(state.snapshot().flags.is_some());
+}
+
+#[test]
 fn test_sim_map_rotate_each_start_round() {
     let mut state = GameState::with_map(MapKind::ArenaDuel, true);
     assert_eq!(state.map, MapKind::ArenaDuel);

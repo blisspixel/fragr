@@ -30,6 +30,35 @@ shared camera or renderer change needs all eight. Keep the extended garage
 tour for the full first session. Test CTF separately on maps 3 and 4 and
 Sabotage on 4 and 8. The free-for-all pass does not exercise objectives.
 
+### Choosing a rotation for room size
+
+A small free-for-all can feel deserted on the large maps. Start with Compact
+for four to six fighters. Try Large around ten, counting bots. These are
+starting points. The host can edit either selection. Check team play separately.
+
+Local rule-bot survey at a1728547, 20 Hz, 150 seconds per round, no clients.
+Using the playtest bot survey's default configuration, vary only the map and
+bot count of `lot_scenario()` and run seeds 42 to 45, then 142 to 145.
+Each cell gives the median seconds from spawn to the first hit dealt or
+received, followed by lives with a hit / starts. Lives without hits are
+absent from the median. These are simulated timings, independent of rendering
+and wall-clock load. They do not measure how people feel about the wait.
+
+| Arena | 5 bots | 5 confirmation | 10 bots | 10 confirmation |
+| --- | --- | --- | --- | --- |
+| Central Parking | 5.15 (179/186) | 4.80 (185/192) | 3.05 (500/512) | 3.05 (487/498) |
+| Compliance Yard | 6.40 (166/175) | 5.70 (164/171) | 5.20 (412/425) | 5.10 (409/422) |
+| Directive 17 | 9.20 (158/165) | 8.15 (164/173) | 6.40 (369/388) | 6.80 (371/388) |
+| Low Water | 6.20 (154/163) | 5.80 (160/163) | 4.85 (386/403) | 4.85 (392/408) |
+| Sector 9 | 18.25 (88/97) | 16.25 (81/92) | 9.10 (208/228) | 11.70 (212/229) |
+| Reclamation Gulch | 20.30 (82/93) | 20.05 (85/97) | 11.65 (212/232) | 12.15 (207/225) |
+| Tripoint Works | 18.30 (80/86) | 19.35 (74/85) | 12.40 (216/234) | 11.90 (211/231) |
+| Holdfast Atoll | 33.00 (48/61) | 26.20 (54/65) | 14.20 (184/200) | 13.40 (183/198) |
+
+Crowding has a cost. Central Parking recorded 42/512 and 31/498 early
+deaths at ten bots, compared with 3/186 and 5/192 at five. Check the
+opening views and routes before adding more bots across the board.
+
 ## B. Watch, join and return
 
 1. **Show the approach on Central Parking (#528, #434).** The director in

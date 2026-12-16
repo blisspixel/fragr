@@ -488,6 +488,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         return Err("--sabotage-format requires --mode sabotage".into());
     }
     let mut match_config = match_config(rules, args.frag_limit, args.no_round_events);
+    // Plain free-for-all normally leaves defaults implicit. The desktop
+    // child needs explicit rules to validate the match before reporting ready.
+    if args.desktop_host {
+        match_config.get_or_insert_with(Default::default);
+    }
     if args.sabotage_five_v_five && args.mode != localexception_server::protocol::GameMode::Sabotage
     {
         return Err("--sabotage-five-v-five requires --mode sabotage".into());
@@ -1205,7 +1210,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn ctf_refuses_an_unvalidated_map_or_rotation_before_binding() {
+    async fn ctf_refuses_an_unvalidated_map_with_or_without_rotation_before_binding() {
         let rules = localexception_server::rules::RuleSet::new(
             localexception_server::protocol::GameMode::Ctf,
             &[],
@@ -1217,7 +1222,7 @@ mod tests {
             (localexception_server::sim::MapKind::ComplianceYard, false),
             (localexception_server::sim::MapKind::ReclamationGulch, false),
             (localexception_server::sim::MapKind::TripointWorks, false),
-            (localexception_server::sim::MapKind::Sector9, true),
+            (localexception_server::sim::MapKind::LowWater, true),
             (localexception_server::sim::MapKind::ArenaDuel, true),
         ] {
             let error = run_server(
@@ -1433,6 +1438,7 @@ mod tests {
                     bind: "127.0.0.1:0".to_string(),
                     bots: 0,
                     map: localexception_server::sim::MapKind::Sector9,
+                    map_rotate: true,
                     match_config: Some(config),
                     status_every_s: 0,
                     ..Default::default()

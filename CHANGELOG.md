@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.52 - 2026-12-15
+
+- Start a free-for-all or team deathmatch on any of the eight maps, including Holdfast Atoll and Low Water.
+- Choose Compact, Large or All maps when rotating. Adjust individual maps afterwards without changing the bot count.
+- Fixed desktop hosting for standard free-for-all. Capture the flag can now rotate between Directive 17 and Sector 9.
+
 ## v0.99.51 - 2026-12-15
 
 - Follow the transmission lines at Directive 17 or the elevated train at Sector 9. Reclamation Gulch has a conveyor above the cut, and Tripoint Works has a stack yard and a loading hoist.

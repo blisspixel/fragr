@@ -128,6 +128,9 @@ waves B through D. Start the local correctness work alongside asset production.
   ends. The long open crossings on Holdfast and sparse five-player matches
   on Reclamation Gulch and Tripoint Works still need attention. Keep
   collision fixed during the visual comparison. Retest contrast (#528).
+  Hosts can pick Compact or Large for free-for-all and team deathmatch.
+  Compare [bot timings](plans/multiplayer-evidence.md#choosing-a-rotation-for-room-size)
+  with mixed rooms and team starts before changing default populations.
 - Apply the corrected measurements to Low Water (#520), team starts (#561)
   and the remaining arenas. Retest bots and mixed clients. Evaluate #431 and
   #535 additions only after the base playlists meet their targets.

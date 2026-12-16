@@ -287,6 +287,15 @@ func _run() -> void:
 				(boot.get("_host_mode") as OptionButton).select(index)
 				boot.call("_change_host_mode", index)
 				await process_frame
+				if state.has("host_map_set"):
+					var key: String = str(state["host_map_set"])
+					var sets: HBoxContainer = boot.get("_host_map_sets")
+					if sets.is_visible_in_tree() and key in ["HOST_LARGE_MAPS", "HOST_COMPACT_MAPS", "HOST_ALL_MAPS"]:
+						(sets.get_node(key) as Button).pressed.emit()
+						await process_frame
+					else:
+						push_error("qa_tour: unavailable host map set " + key)
+						_failed = true
 			if menu_page == "host" and state.has("host_bot_skill"):
 				# A bot rung, picked the way the row does.
 				var skill_boot: Node = get_root().get_node("BootMenu")
