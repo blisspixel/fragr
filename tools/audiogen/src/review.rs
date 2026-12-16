@@ -1284,6 +1284,29 @@ mod tests {
     use crate::Manifest;
     use std::io::Cursor;
 
+    #[test]
+    fn listening_room_and_game_agree_on_music_formats() {
+        let review: StationsFile =
+            serde_json::from_str(include_str!("../specs/music-stations.json")).unwrap();
+        let game: StationsFile = serde_json::from_str(include_str!(
+            "../../../client/assets/audio/radio/stations.json"
+        ))
+        .unwrap();
+        let mut names = std::collections::HashSet::new();
+        let mut formats = std::collections::HashMap::new();
+        for station in &review.stations {
+            assert_ne!(station.id, "news");
+            assert!(!station.name.trim().is_empty() && names.insert(&station.name));
+            assert!(!station.tagline.trim().is_empty());
+            assert!(formats.insert(&station.id, station).is_none());
+        }
+        for station in game.stations.iter().filter(|s| s.id != "news") {
+            let brief = formats[&station.id];
+            assert_eq!(station.name, brief.name);
+            assert_eq!(station.tagline, brief.tagline);
+        }
+    }
+
     struct Fixture {
         root: PathBuf,
         config: ReviewConfig,

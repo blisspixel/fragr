@@ -348,7 +348,7 @@ func combat(shots: int, blasts: int = 0) -> void:
 
 
 ## Volume for the current state. Pure so tests can check the table. A
-## station's `ducks_in_combat: false` (Westbound) keeps a playing human's
+## station's `ducks_in_combat: false` (Honey FM) keeps a playing human's
 ## station up under the Host; the fight itself ducks every station, always.
 static func target_db(is_human: bool, is_ducked: bool, ducks_in_combat: bool, heat: float = 0.0) -> float:
 	var db := PLAYING_DB if is_human else SPECTATE_DB

@@ -4,6 +4,11 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.53 - 2026-12-15
+
+- Find Honey FM, Sala 12 and Open Line on the dial. Existing tracks and saved station choices stay in place.
+- The music reviewer has new names and genre descriptions for seven stations. Parallax now calls for electronica and trance. This update changes the briefs and labels only. It adds no recordings.
+
 ## v0.99.52 - 2026-12-15
 
 - Start a free-for-all or team deathmatch on any of the eight maps, including Holdfast Atoll and Low Water.

@@ -16,7 +16,7 @@ An unlicensed station survives around the Union's reach. That circumstance links
 it to free communities without turning every presenter into a resistance leader.
 The Host is not the campaign companion, quest dispatcher or final narrator.
 
-On the in-game dial the talk station is listed plainly as **Perimeter Talk**,
+On the in-game dial the talk station is listed plainly as **Open Line**,
 one station among the music stations. Player-facing text never uses the
 Contested Frequency name, taglines or frequency puns.
 
@@ -87,7 +87,7 @@ accurate observations; the game does not certify real-world conspiracies.
 
 ## Records in circulation
 
-Only **Perimeter Talk** carries news and callers. Let someone argue about a lease, send a correction or miss home. An attack might explain a ferry diversion in one sentence. Keep the rest of the bulletin about daily life.
+Only **Open Line** carries news and callers. Let someone argue about a lease, send a correction or miss home. An attack might explain a ferry diversion in one sentence. Keep the rest of the bulletin about daily life.
 Keep plot, character names, league slang and mission cues out of music. A
 record should make sense to somebody who has never heard of the campaign.
 
@@ -96,19 +96,40 @@ next port likes the second song enough to track down the rest of the album.
 These pirate stations can play anything. Their taste comes from the people
 who keep choosing the next record. Local relays can run a tape weeks later.
 
-Westbound and Velvet Room have records in rotation. The other five are briefs for future sessions.
+### What is on the radio around 2060?
 
-| Station | Regulars and favourites |
-|---|---|
-| Westbound | The night ferry crew put on soul and unhurried funk after the last crossing. |
-| The Marlowe | Upstairs at a lunar port, local guitar bands share a bill with touring acts. Somebody always tapes it. |
-| Velvet Room | A dance night on Mars with a following in the dorms. The long mixes get passed around first. |
-| Side A | Repair market stalls trade beat tapes, rap singles and arguments about who had the better verse. |
-| Night Swim | On long passages, the late shift likes a quiet voice and room between the notes. |
-| Copper County | A family collection of country and western swing keeps picking up new records. |
-| Port Aurora | Pop from Earth, the Moon and Mars. A hook can travel faster than the singer. The house band on a passenger ship sometimes knows a song before the passengers do. |
+The campaign opens in the mid-2050s. Use 2060 as the musical horizon.
+Children of the automation boom are making records. Their parents remember
+when a steady job paid the rent and a company could put a voice on a million
+records without crediting the conscious singer. The Union still claims that
+right. In free communities, that singer can take a new name, keep the old
+voice, start a label and sign a rival.
 
-### Port Aurora
+Earth has decades of local scenes and languages. Families on the Moon, in
+orbit and on Mars have had time to raise kids with their own tastes. A crowd
+on Mars can learn a dance from a clip and invent the missing steps. A band
+visiting from Earth might have to learn that version to get an encore.
+An artist can be famous somewhere they cannot afford to visit. People
+flirt, show off, get jealous, miss each other and spend money they need for
+something else. Most records can take that world for granted.
+
+These are musical choices for the [listening room](../../tools/audiogen/specs/music-stations.json).
+Honey FM and Sala 12 have records in the game. The other five music
+stations need selections. Old candidates keep their original production
+prompts. Judge them against the direction below.
+
+| Station | What earns a spin |
+| --- | --- |
+| The Cut | Hip-hop. A great verse, a bass hook or a producer with unmistakable swing. Play an underground reply alongside the hit it takes apart. A rapper might split three interlocking flows across copies of her own voice and a crew might perform them live. |
+| Sala 12 | Peak-hour club music. House, techno, garage and Latin bass. DJs trade full mixes. Hear a clipped vocal become percussion, a sharp rhythmic turn and a huge bass return. |
+| Parallax | Electronica and trance. Keep a rolling kick or broken beat under long melodic arcs. Let two loops drift apart and come back into phase. The atmosphere can be calm while the rhythm keeps moving. Pass on ambient beds and sleepy downtempo. |
+| Radio June | Pop. Play the new hook everyone is trying to sing, the breakout it came from and the remix catching up with both. |
+| Blacktop FM | Rock. Alternative bands, melodic punk and big guitar records. A physical rhythm section and a riff worth turning up. A guitarist might bend the entire backing harmony with one string. |
+| Honey FM | Funk, disco and dance-floor R&B. Give the bass player the hook. Put a live horn section against a synthetic singer who can answer in chords. Save slow jams for another format. |
+| Red River | Country. Honky-tonk, western swing and driving country rock. The fiddler can outrun the band. A perfectly timed joke about a second wedding can carry the verse. |
+| Open Line | Talk. Prices, sport, gossip, rights, ads and disputed reports. A caller can be furious about paying extra for an apartment with a view of Earth that the neighbours get free. |
+
+### Radio June
 
 A teenager on Mars hears a chorus in a message from a cousin on Earth.
 By the time the full single arrives, local singers
@@ -117,18 +138,18 @@ have already put different words to it. Play both versions when they earn it.
 Build a mid-century pop sound around a melody someone can hum after one
 listen. Pair close, conversational singing with harmonies that shift between
 human and synthetic timbres. Mix hand percussion with precisely tuned bass,
-short dance singles with patient ballads, several languages with instrumental
+dance singles with rhythmic guitar pop, several languages with instrumental
 hooks. A free agent can sing the lead. Give them phrasing and taste of their
 own. Leave the machinery out of the lyrics unless the song needs it.
 
-Velvet Room gives a groove time to develop. Port Aurora gets to the chorus
+Sala 12 gives a groove time to develop. Radio June gets to the chorus
 early. Write about a date that keeps moving, the friend who stayed behind
 or the awkward minute after a party. Keep news, game terms and plot out of it.
 
 
 ## Talk and the campaign
 
-Perimeter Talk may comment on the war but is never the only evidence of it. Radio
+Open Line may comment on the war but is never the only evidence of it. Radio
 quietens around essential dialogue and the opening address. Show cards and
 captions identify speakers; listeners can mute or skip without losing the story.
 

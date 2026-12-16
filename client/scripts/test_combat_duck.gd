@@ -80,7 +80,7 @@ func _check_nearness() -> void:
 
 
 func _check_tables() -> void:
-	# Combat lowers every station, Westbound included, playing or watching.
+	# Combat lowers every station, Honey FM included, playing or watching.
 	for human: bool in [true, false]:
 		for station_ducks: bool in [true, false]:
 			var calm: float = RadioScript.target_db(human, false, station_ducks)

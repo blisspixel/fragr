@@ -49,8 +49,8 @@ func _fake_entries(station_id: String, count: int) -> Dictionary:
 
 func _test_build_stations() -> void:
 	var station_list := [
-		{"id": "rock", "name": "The Marlowe", "tagline": "loud", "ducks_in_combat": true, "badge": "MR", "color": "#7A3A22"},
-		{"id": "westbound", "name": "Westbound", "ducks_in_combat": false},
+		{"id": "rock", "name": "Blacktop FM", "tagline": "loud", "ducks_in_combat": true, "badge": "BT", "color": "#7A3A22"},
+		{"id": "westbound", "name": "Honey FM", "ducks_in_combat": false},
 		{"name": "no id, must be skipped"},
 	]
 	var entries := _fake_entries("rock", 3)
@@ -67,7 +67,7 @@ func _test_build_stations() -> void:
 	_check(stations[1]["tracks"].is_empty(), "westbound has no tracks in this manifest")
 	_check(stations[1]["ducks_in_combat"] == false, "ducks_in_combat is read from stations.json")
 	_check(stations[0]["ducks_in_combat"] == true, "default ducks_in_combat is true")
-	_check(stations[0]["badge"] == "MR", "badge comes from stations.json")
+	_check(stations[0]["badge"] == "BT", "badge comes from stations.json")
 	_check(stations[0]["color"] == "#7A3A22", "color comes from stations.json")
 	_check(stations[1]["badge"] == "WE", "badge defaults to the first two letters of the id")
 	_check(stations[1]["color"] == "#5A554F", "color defaults to gunmetal")
@@ -252,7 +252,7 @@ func _test_missing_track_stops_previous() -> void:
 	var radio: Node = RadioScript.new()
 	root.add_child(radio)
 	await process_frame
-	radio.stations = RadioScript.build_stations([{"id": "westbound", "name": "Westbound"}, {"id": "ghost", "name": "Ghost"}], {
+	radio.stations = RadioScript.build_stations([{"id": "westbound", "name": "Honey FM"}, {"id": "ghost", "name": "Ghost"}], {
 		"radio/westbound/05-tuesday": {"file": "radio/westbound/05-tuesday.mp3", "title": "Tuesday"},
 		"radio/ghost/01-missing": {"file": "radio/ghost/01-missing.mp3", "title": "Never Shipped"},
 	})
@@ -275,7 +275,7 @@ func _test_scene_hold() -> void:
 	var radio: Node = RadioScript.new()
 	root.add_child(radio)
 	await process_frame
-	radio.stations = RadioScript.build_stations([{"id": "westbound", "name": "Westbound"}], {
+	radio.stations = RadioScript.build_stations([{"id": "westbound", "name": "Honey FM"}], {
 		"radio/westbound/05-tuesday": {"file": "radio/westbound/05-tuesday.mp3", "title": "Tuesday"},
 	})
 	radio.station_index = 0
@@ -300,8 +300,8 @@ func _test_volume_table() -> void:
 	_check(is_equal_approx(RadioScript.target_db(true, false, true), -7.0), "playing keeps music present at -7 dB")
 	_check(is_equal_approx(RadioScript.target_db(false, true, true), -10.0), "spectating plus duck is -10 dB")
 	_check(is_equal_approx(RadioScript.target_db(true, true, true), -11.0), "playing plus duck is -11 dB")
-	_check(is_equal_approx(RadioScript.target_db(true, true, false), -7.0), "Westbound does not duck while playing")
-	_check(is_equal_approx(RadioScript.target_db(false, true, false), -10.0), "Westbound still ducks under the Host while spectating")
+	_check(is_equal_approx(RadioScript.target_db(true, true, false), -7.0), "Honey FM does not duck while playing")
+	_check(is_equal_approx(RadioScript.target_db(false, true, false), -10.0), "Honey FM still ducks under the Host while spectating")
 
 
 func _test_power_on_mix() -> void:
