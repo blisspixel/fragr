@@ -174,7 +174,7 @@ Generate candidates with an out dir whose `radio/<station>/` folders sit beside 
 cargo run -p localexception-audiogen -- review
 ```
 
-It binds `127.0.0.1:6780` (`--port 0` picks a free port), prints the URL and opens the default browser (`--no-open` skips that). The seven music stations in [music-stations.json](specs/music-stations.json) include empty rotations and exclude Open Line. Tabs count all tracks against the listening target of 30 (`--target`) and show kept, marked for deletion and remaining counts. Opening the page resumes with an unreviewed track. A song ending waits for your choice. Every track shows its source (shipped or candidate), title, duration, file, model and prompt from the nearest manifest.
+It binds `127.0.0.1:6780` (`--port 0` picks a free port), prints the URL and opens the default browser (`--no-open` skips that). The seven music stations in [music-stations.json](specs/music-stations.json) include empty rotations and exclude Open Line. Each station shows its description, progress, pending songs and saved decisions. The selected station shows its total against the listening target of 30 (`--target`). The page opens on the first station with pending songs. Clear **Pending only** to see the full rotation with unreviewed tracks first. A song ending waits for your choice. Every track shows its source (shipped or candidate), title, duration, file, model and prompt from the nearest manifest.
 
 | Key | Action |
 |---|---|

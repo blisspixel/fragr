@@ -14,15 +14,21 @@ body { margin: 0; background: var(--ink); color: var(--bone); font: 15px/1.45 sy
 header { padding: 12px 16px; border-bottom: 1px solid var(--edge); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
 h1 { font-size: 18px; margin: 0; letter-spacing: 0.04em; }
 .muted { color: var(--muted); }
-#tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--edge); }
-.tab { background: var(--inset); color: var(--bone); border: 1px solid var(--edge); border-left: 4px solid var(--c, var(--border)); padding: 6px 10px; cursor: pointer; font: inherit; text-align: left; }
+#tabs { display: grid; grid-template-columns: repeat(auto-fit,minmax(155px,1fr)); gap: 8px; padding: 14px 16px; }
+.tab { background: var(--inset); color: var(--bone); border: 1px solid var(--edge); border-top: 3px solid var(--c, var(--border)); padding: 10px; cursor: pointer; font: inherit; font-weight: 650; text-align: left; }
+.tab:hover { background: var(--surface); }
 .tab.on { background: var(--surface); border-color: var(--ember); border-left-color: var(--c, var(--ember)); }
-.tab small { display: block; color: var(--muted); font-size: 12px; }
+.tab small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.tab small.pending { color: var(--ember); font-weight: 650; }
+#station { font-size: 24px; margin: 0; }
+#station-count { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
+#library { min-width: 0; }
+#filter, #auto { accent-color: var(--ember); }
 main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; padding: 16px; }
 @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
 #player { background: var(--surface); border: 1px solid var(--edge); padding: 14px; align-self: start; position: sticky; top: 8px; }
 #title { font-size: 20px; margin: 0 0 4px; }
-#feeling { color: var(--ember); font-size: 14px; margin-bottom: 6px; }
+#feeling { color: var(--cyan); margin: 4px 0; }
 #meta { color: var(--muted); font-size: 13px; margin-bottom: 10px; word-break: break-word; }
 #wave { width: 100%; height: 90px; background: var(--inset); border: 1px solid var(--edge); cursor: pointer; display: block; }
 #time { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin: 4px 0 10px; }
@@ -34,31 +40,39 @@ button.reject { border-color: var(--danger); }
 #prompt { margin-top: 12px; background: var(--inset); border: 1px solid var(--edge); padding: 10px; font-size: 13px; max-height: 220px; overflow: auto; white-space: pre-wrap; }
 #keys { margin-top: 12px; font-size: 12px; color: var(--muted); }
 kbd { border: 1px solid var(--border); padding: 0 4px; color: var(--bone); background: var(--inset); }
-#list { list-style: none; margin: 0; padding: 0; }
+#list { position: relative; max-height: 60vh; overflow-y: auto; list-style: none; margin: 0; padding: 0; }
 #list li { display: grid; grid-template-columns: 70px minmax(0, 1fr) 52px 84px; gap: 8px; padding: 7px 10px; border: 1px solid var(--edge); border-top: none; cursor: pointer; align-items: center; }
 #list li:first-child { border-top: 1px solid var(--edge); }
-#list li.cur { background: var(--surface); outline: 1px solid var(--ember); }
+#list li.cur { background: var(--surface); outline: 1px solid var(--ember); outline-offset: -1px; }
 #list li .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .src { font-size: 11px; color: var(--muted); text-transform: uppercase; }
 .src.candidate { color: var(--cyan); }
 .d { font-size: 12px; font-weight: 600; text-align: right; }
 .d.keep { color: var(--success); }
 .d.reject { color: var(--danger); }
-.d.none { color: var(--muted); font-weight: 400; }
+.d.none { color: var(--ember); }
 #err { color: var(--danger); padding: 0 16px; }
 label { color: var(--muted); font-size: 13px; }
 #saved { color: var(--success); min-height: 1.5em; }
 progress { width: 100%; height: 6px; accent-color: var(--ember); }
 button:disabled { opacity: .45; cursor: default; }
 summary { cursor: pointer; color: var(--cyan); }
-@media(max-width:800px) { #player { position: static; } #tabs { flex-wrap: nowrap; overflow-x: auto; } .tab { min-width: 190px; } }
+@media(max-width:800px) {
+  #player { position: static; }
+  #tabs { display: flex; overflow-x: auto; }
+  .tab { min-width: 164px; }
+  #library { grid-row: 1; }
+  #list { max-height: 32vh; overflow-y: auto; }
+  #list li { grid-template-columns: minmax(0,1fr) 42px 62px; }
+  .src { display: none; }
+}
 </style>
 </head>
 <body>
 <header>
   <h1>Listening room</h1>
   <span class="muted" id="file"></span>
-  <label><input type="checkbox" id="filter"> unreviewed only</label>
+  <label><input type="checkbox" id="filter" checked> Pending only</label>
   <label><input type="checkbox" id="auto" checked> auto-advance</label>
 </header>
 <nav aria-label="Stations" id="tabs"></nav>
@@ -66,7 +80,6 @@ summary { cursor: pointer; color: var(--cyan); }
 <main>
   <section id="player">
     <h2 id="title">Loading</h2>
-    <div id="feeling"></div>
     <div id="meta"></div>
     <canvas id="wave" width="800" height="90"></canvas>
     <div id="time"><span id="pos">0:00</span><span id="dur">0:00</span></div>
@@ -82,7 +95,12 @@ summary { cursor: pointer; color: var(--cyan); }
     <div id="keys"><kbd>Space</kbd> play or pause, <kbd>K</kbd> keep, <kbd>D</kbd> mark for deletion, <kbd>U</kbd> undo the last mark (or unmark this track),
       <kbd>J</kbd> next, <kbd>L</kbd> previous, <kbd>Left</kbd> and <kbd>Right</kbd> seek 5 s (<kbd>Shift</kbd> 30 s), <kbd>1</kbd> to <kbd>9</kbd> stations.</div>
   </section>
-  <section><ul id="list"></ul></section>
+  <section id="library" aria-labelledby="station">
+    <h2 id="station"></h2>
+    <p id="feeling"></p>
+    <p id="station-count" aria-live="polite"></p>
+    <ul id="list"></ul>
+  </section>
 </main>
 <audio id="audio" preload="auto"></audio>
 <script>
@@ -102,7 +120,7 @@ function visible() {
   const t = station().tracks;
   return $("filter").checked ? t.filter((x) => !x.decision) : t;
 }
-function label(decision) { return decision === "reject" ? "DELETE" : decision === "keep" ? "KEEP" : "unreviewed"; }
+function label(decision) { return decision === "reject" ? "DELETE" : decision === "keep" ? "KEEP" : "Pending"; }
 function counts(st) {
   let k = 0, r = 0, u = 0;
   for (const t of st.tracks) { if (t.decision === "keep") k++; else if (t.decision === "reject") r++; else u++; }
@@ -110,6 +128,7 @@ function counts(st) {
 }
 function renderTabs() {
   const nav = $("tabs"); nav.textContent = "";
+  let pending = 0, total = 0;
   state.stations.forEach((st, i) => {
     const c = counts(st);
     const b = document.createElement("button");
@@ -122,16 +141,32 @@ function renderTabs() {
     bar.max = pool || 1;
     bar.value = c.k + c.r;
     bar.setAttribute("aria-label", st.name + " reviewed");
-    s.textContent = pool + "/" + state.target + " tracks · " + c.u + " left";
+    pending += c.u;
+    total += pool;
+    s.className = c.u ? "pending" : "";
+    s.textContent = c.u ? c.u + " pending" : pool ? "Reviewed" : "No tracks";
     const tally = document.createElement("small");
     tally.textContent = c.k + " keep · " + c.r + " delete";
-    b.append(s, bar, tally);
+    b.append(s, tally, bar);
     b.setAttribute("aria-pressed", String(i === stationIdx));
     b.onclick = () => selectStation(i);
     nav.appendChild(b);
   });
+  const active = nav.querySelector(".on");
+  if (active && nav.scrollWidth > nav.clientWidth) {
+    const left = active.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+    if (left < 0 || left + active.offsetWidth > nav.clientWidth) nav.scrollLeft += left - 16;
+  }
+  $("file").textContent = pending + " pending · " + total + " tracks";
 }
 function renderList() {
+  const st = station();
+  $("station").textContent = st?.name || "";
+  $("feeling").textContent = st?.tagline || "";
+  const c = st && counts(st);
+  $("station-count").textContent = st
+    ? c.u + " pending · " + c.k + " kept · " + c.r + " marked for deletion · " + st.tracks.length + " total · target " + state.target
+    : "";
   const ul = $("list"); ul.textContent = "";
   for (const t of visible()) {
     const li = document.createElement("li");
@@ -145,10 +180,11 @@ function renderList() {
     ul.appendChild(li);
   }
   const cur = ul.querySelector(".cur");
-  if (cur) cur.scrollIntoView({ block: "nearest" });
+  if (cur && cur.offsetTop < ul.scrollTop) ul.scrollTop = cur.offsetTop;
+  else if (cur && cur.offsetTop + cur.offsetHeight > ul.scrollTop + ul.clientHeight)
+    ul.scrollTop = cur.offsetTop + cur.offsetHeight - ul.clientHeight;
 }
 function renderPlayer() {
-  $("feeling").textContent = state && station() ? (station().tagline || "") : "";
   for (const id of ["keep","reject","play"]) $(id).disabled = !current;
   $("undo").disabled = !history.length && !current?.decision;
   if (!current) {
@@ -181,6 +217,7 @@ function load(t, play) {
     if (play) audio.play().catch(() => {});
     loadWave(t);
   } else {
+    waveFor = null;
     audio.removeAttribute("src"); audio.load();
   }
   render();
@@ -321,7 +358,8 @@ document.addEventListener("keydown", (e) => {
 });
 fetch("/api/state").then((r) => r.ok ? r.json() : r.text().then((t) => { throw new Error(t); })).then((s) => {
   state = s;
-  $("file").textContent = s.stations.reduce((n, st) => n + st.tracks.length, 0) + " tracks · saved locally";
+  // Keep the initial pending group first, without reordering during playback.
+  for (const st of s.stations) st.tracks.sort((a, b) => Number(!!a.decision) - Number(!!b.decision));
   $("file").title = s.decisions_file;
   if (!s.stations.length) { load(null, false); return; }
   selectStation(Math.max(0, s.stations.findIndex(st => st.tracks.some(t => !t.decision))));
