@@ -19,6 +19,10 @@ static func material_for(solid: Dictionary, _index: int) -> Material:
 		key = "steel"
 	elif x > 112 and z < 0:
 		key = "cool_plaster"
+	elif x > 112:
+		key = "lighthouse_plaster"
+	elif x < -105:
+		key = "harbour_plaster"
 	if _materials.has(key):
 		return _materials[key]
 	var material: ShaderMaterial = ArenaMaterials.make(7, 2)
@@ -35,10 +39,10 @@ static func material_for(solid: Dictionary, _index: int) -> Material:
 		material.set_shader_parameter("tile_wall", texture)
 		material.set_shader_parameter("tile_floor_strength", 0.55 if key == "dock" else 0.4)
 		material.set_shader_parameter("tile_strength", 0.4)
-	elif x < -112:
-		color = Color("b6a47f") if z > 0 else Color("91aa97")
+	elif key in ["boards", "harbour_plaster"]:
+		color = Color("b6a47f") if key == "harbour_plaster" else Color("91aa97")
 	elif x > 112:
-		color = Color("e0d6b4") if z > 0 else Color("94adb0")
+		color = Color("e0d6b4") if key == "lighthouse_plaster" else Color("94adb0")
 	elif absf(x) < 65 and z < -60:
 		color = Color("798b85")
 	material.set_shader_parameter("surface_color", color)
@@ -62,6 +66,17 @@ func build(info: Dictionary) -> void:
 	var asphalt: Material = _paint("666e60")
 	_plane(Vector3(0, 0.012, -110), Vector2(250, 18), asphalt)
 	var cream: Material = _paint("d6d4ad")
+	var oxide: Material = _paint("a0452a")
+	# The runway is easy to lose against sand from the side. Keep the
+	# thresholds at the ends and the hangar doors on the apron side.
+	for z: float in [-118, -102]:
+		_plane(Vector3(0, 0.025, z), Vector2(246, 0.35), cream)
+	for end: float in [-119, 119]:
+		for offset: float in [-6, -4, -2, 2, 4, 6]:
+			_plane(Vector3(end, 0.025, -110 + offset), Vector2(7, 1.2), cream)
+	for x: float in [-42, 42]:
+		_box(Vector3(x, 5.6, -97.02), Vector3(27.8, 1.2, 0.03), oxide)
+		_box(Vector3(x, 4.5, -97.02), Vector3(27.8, 0.55, 0.03), cream)
 	for x: float in [-112, -96, -80, -64, -48, -32, -16, 0, 16, 32, 48, 64, 80, 96, 112]:
 		_plane(Vector3(x, 0.025, -110), Vector2(6, 0.7), cream)
 	# Flat repaired road surfaces explain the routes between the five sites.
@@ -82,8 +97,14 @@ func build(info: Dictionary) -> void:
 	_sign("HOLDFAST_REPAIR_NOTE", Vector3(-136, 2.45, 77.745), 0, 0.018)
 	_sign("HOLDFAST_LAUNDRY_NOTE", Vector3(-132, 2.5, -18.255), 0, 0.017)
 	# Lighthouse lantern sits on the actual registered tower top.
+	# Paint around all four faces of the eight-metre shaft. Keep the
+	# silhouette identical to the server solid from every approach.
+	for y: float in [4.0, 11.5]:
+		_box(Vector3(127, y, 112), Vector3(8.04, 3, 8.04), oxide)
+	_box(Vector3(127, 16.6, 112), Vector3(8.04, 2.1, 8.04), _paint("344854"))
 	var glass: StandardMaterial3D = _paint("ecd49c")
 	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_box(Vector3(127, 16.6, 112), Vector3(8.08, 1.1, 8.08), glass)
 	_box(Vector3(127, 18.03, 112), Vector3(7.5, 0.06, 7.5), glass)
 	# Low distant islets remain far beyond the server boundary.
 	for offset: Vector3 in [Vector3(-330, -1, 230), Vector3(290, -1, 290), Vector3(80, -1, 470)]:
@@ -112,6 +133,7 @@ func _plane(at: Vector3, dimensions: Vector2, material: Material) -> void:
 	node.mesh = mesh
 	node.position = at
 	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 
 func _box(at: Vector3, dimensions: Vector3, material: Material) -> void:
@@ -121,6 +143,7 @@ func _box(at: Vector3, dimensions: Vector3, material: Material) -> void:
 	node.mesh = mesh
 	node.position = at
 	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 
 func _sign(key: String, at: Vector3, yaw: float, pixel: float = 0.025) -> void:

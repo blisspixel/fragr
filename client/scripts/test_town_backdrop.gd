@@ -60,6 +60,7 @@ func _run() -> void:
 		_check((sign as Label3D).font == ArenaBackdrop.FONT, "venue signage uses the pixel face: " + words)
 	_check(signs.any(func(sign: Node) -> bool: return (sign as Label3D).text.contains("67")), "the 67 ritual mark remains on the venue wall")
 	legacy.free()
+	_check_industrial_venues()
 	for map_id: int in [1002, 1003, 1015, 1016, 1017, 1018]:
 		var campaign: ArenaBackdrop = ArenaBackdrop.new()
 		root.add_child(campaign)
@@ -70,3 +71,34 @@ func _run() -> void:
 	if not _failed:
 		print("test_town_backdrop: PASS")
 	quit(1 if _failed else 0)
+
+
+func _check_industrial_venues() -> void:
+	var names: Array[String] = ["Directive 17 Substation", "Sector 9 Transit Hall", "Reclamation Gulch", "Tripoint Works", "Holdfast Atoll"]
+	var skies: Array[Color] = [ArenaSky.scrapyard().sky_top]
+	for map_id: int in range(3, 8):
+		var sky: ArenaSky.Preset = ArenaSky.preset_for(names[map_id - 3])
+		_check(not skies.has(sky.sky_top), "each approach has its own sky on %d" % map_id)
+		skies.append(sky.sky_top)
+		if map_id != 7:
+			for kind: int in range(4):
+				var surface: ShaderMaterial = ArenaMaterials.make(map_id, kind)
+				_check(surface.get_shader_parameter("tile_enabled") == true, "missing arena tile %d on %d" % [kind, map_id])
+		var shell: ArenaBackdrop = ArenaBackdrop.new()
+		root.add_child(shell)
+		var half: float = [75, 100, 140, 160, 220][map_id - 3]
+		shell.build(map_id, half, "holdfast_atoll" if map_id == 7 else "")
+		var pieces: Array[Node] = shell.find_children("*", "MultiMeshInstance3D", true, false)
+		_check(pieces.size() == 4, "one static batch per elevation on %d" % map_id)
+		_check(shell.find_children("*", "CollisionObject3D", true, false).is_empty(), "scenery cannot block players")
+		for item: Node in pieces:
+			var side: MultiMeshInstance3D = item as MultiMeshInstance3D
+			var batch: MultiMesh = side.multimesh
+			_check(side.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no skyline shadows")
+			_check(batch.instance_count > 0 and batch.instance_count <= 160, "bounded elevation geometry")
+			for index: int in range(batch.instance_count):
+				var pose: Transform3D = side.global_transform * batch.get_instance_transform(index)
+				var area: AABB = pose * batch.mesh.get_aabb()
+				_check(area.position.x >= half + 0.5 or area.end.x <= -half - 0.5 \
+					or area.position.z >= half + 0.5 or area.end.z <= -half - 0.5, "scenery inside map %d" % map_id)
+		shell.free()

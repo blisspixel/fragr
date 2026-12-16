@@ -307,6 +307,8 @@ const SERVICE_LAMP_COLOR: Color = Color(1.0, 0.74, 0.46)
 ## interiors, so they do not inherit the outdoor scrap fill.
 static func preset_for(map_name: String) -> Preset:
 	var key: String = map_name.strip_edges().to_lower()
+	if key in ["directive 17 substation", "sector 9 transit hall", "reclamation gulch", "tripoint works"]:
+		return _industrial_sky(key)
 	if key == "central parking":
 		return larak_lot()
 	if key in ["launch authority", "launch authority (development)", "continuance walker (development)"]:
@@ -950,3 +952,35 @@ static func apply_view_fill(camera: Camera3D, map_name: String) -> void:
 static func mark_world(root: Node) -> void:
 	for node: Node in root.find_children("*", "VisualInstance3D", true, false):
 		(node as VisualInstance3D).layers = WORLD_LAYERS
+
+
+## Separate the open works by weather and time of day. Keep the actor
+## fill and floor lighting independent from the distant skyline.
+static func _industrial_sky(key: String) -> Preset:
+	var preset: Preset = scrapyard()
+	preset.outdoor_embers = false
+	match key:
+		"directive 17 substation":
+			preset.sky_top = Color("24364c")
+			preset.sky_horizon = Color("99afb0")
+			preset.fog_color = Color("607c87")
+			preset.fog_density = 0.003
+			preset.key_color = Color("e3e7df")
+		"sector 9 transit hall":
+			preset.sky_top = Color("302f4f")
+			preset.sky_horizon = Color("ecaa79")
+			preset.fog_color = Color("946b64")
+			preset.fog_density = 0.0024
+		"reclamation gulch":
+			preset.sky_top = Color("688699")
+			preset.sky_horizon = Color("dbbe94")
+			preset.fog_color = Color("bc9068")
+			preset.fog_density = 0.002
+		"tripoint works":
+			preset.sky_top = Color("132236")
+			preset.sky_horizon = Color("52716d")
+			preset.fog_color = Color("354d50")
+			preset.fog_density = 0.002
+			preset.key_color = Color("cedbdd")
+	preset.ground_horizon = preset.fog_color
+	return preset

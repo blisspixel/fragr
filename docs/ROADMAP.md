@@ -123,9 +123,11 @@ waves B through D. Start the local correctness work alongside asset production.
   checkpoint gaps across all episodes (#527). Check landmarks on the Moon,
   aboard Common Carrier and on Mars from both directions, alongside enemy
   and companion readability (#432). Verify both endings from earned saves.
-- Give Directive 17 and Sector 9 distinct landmarks first (#662). Compare
-  the raw spawn view and both approaches. Repeat across maps 5 to 7 before
-  judging navigation. Keep collision fixed during the visual comparison.
+- Maps 3 to 7 have new sightlines to working infrastructure beyond the
+  boundary (#662). Compare first turns and wall-facing spawns from both
+  ends. The long open crossings on Holdfast and sparse five-player matches
+  on Reclamation Gulch and Tripoint Works still need attention. Keep
+  collision fixed during the visual comparison. Retest contrast (#528).
 - Apply the corrected measurements to Low Water (#520), team starts (#561)
   and the remaining arenas. Retest bots and mixed clients. Evaluate #431 and
   #535 additions only after the base playlists meet their targets.
