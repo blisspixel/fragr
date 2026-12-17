@@ -986,6 +986,35 @@ impl ClientSession {
 
 const GAME_COMMAND_CAPACITY: usize = 256;
 
+/// In-process fanout diagnostics only. Count input at the queue boundary,
+/// before the session can reject a stale sequence or a detached socket.
+#[derive(Clone, Copy, Debug, Default, serde::Serialize, PartialEq, Eq)]
+pub struct InputPressure {
+    pub action_batches: u64,
+    pub actions_received: u64,
+    pub actions_deferred: u64,
+    pub actions_evicted: u64,
+    pub peak_deferred: usize,
+    pub peak_lifecycle_backlog: usize,
+    pub oldest_action_us: Option<u64>,
+}
+
+impl InputPressure {
+    fn record(&mut self, batch: &Overflow, now: std::time::Instant) {
+        self.peak_lifecycle_backlog = self.peak_lifecycle_backlog.max(batch.lifecycle.len());
+        if let Some(first) = batch.first_action {
+            let age = u64::try_from(now.duration_since(first).as_micros()).unwrap_or(u64::MAX);
+            self.oldest_action_us = self.oldest_action_us.max(Some(age));
+            self.action_batches += 1;
+            self.actions_received += batch.received;
+            let retained = batch.actions.values().map(|q| q.len()).sum::<usize>();
+            self.peak_deferred = self.peak_deferred.max(retained);
+            self.actions_deferred += retained as u64 + batch.evicted;
+            self.actions_evicted += batch.evicted;
+        }
+    }
+}
+
 /// Once a socket spills, keep its next samples together until the drain.
 /// One complete ingress burst fits. Beyond that, shed the oldest sample so
 /// the newest held state can still reach the simulation.
@@ -993,6 +1022,9 @@ const GAME_COMMAND_CAPACITY: usize = 256;
 struct Overflow {
     actions: HashMap<Uuid, std::collections::VecDeque<crate::protocol::Action>>,
     lifecycle: Vec<GameCommand>,
+    first_action: Option<std::time::Instant>,
+    received: u64,
+    evicted: u64,
 }
 
 impl Overflow {
@@ -1002,6 +1034,7 @@ impl Overflow {
                 let samples = self.actions.entry(client_id).or_default();
                 if samples.len() == INBOUND_BURST as usize {
                     samples.pop_front();
+                    self.evicted += 1;
                 }
                 samples.push_back(action);
             }
@@ -1016,14 +1049,22 @@ impl Overflow {
 pub struct GameSender {
     tx: mpsc::Sender<GameCommand>,
     overflow: Arc<std::sync::Mutex<Overflow>>,
+    probe: Option<Arc<std::sync::Mutex<InputPressure>>>,
 }
 
 pub fn game_channel() -> (GameSender, mpsc::Receiver<GameCommand>) {
+    game_channel_with_probe(None)
+}
+
+pub(crate) fn game_channel_with_probe(
+    probe: Option<Arc<std::sync::Mutex<InputPressure>>>,
+) -> (GameSender, mpsc::Receiver<GameCommand>) {
     let (tx, rx) = mpsc::channel(GAME_COMMAND_CAPACITY);
     (
         GameSender {
             tx,
             overflow: Arc::default(),
+            probe,
         },
         rx,
     )
@@ -1036,7 +1077,15 @@ impl GameSender {
             return Err(mpsc::error::SendError(()));
         }
         let queued = match &command {
-            GameCommand::Action { client_id, .. } => overflow.actions.contains_key(client_id),
+            GameCommand::Action { client_id, .. } => {
+                if self.probe.is_some() {
+                    overflow
+                        .first_action
+                        .get_or_insert_with(std::time::Instant::now);
+                    overflow.received += 1;
+                }
+                overflow.actions.contains_key(client_id)
+            }
             _ => !overflow.lifecycle.is_empty() && command.is_lifecycle(),
         };
         if queued {
@@ -1060,6 +1109,15 @@ impl GameSender {
             let mut guard = self.overflow.lock().unwrap_or_else(|e| e.into_inner());
             (rx.len(), std::mem::take(&mut *guard))
         };
+        if let Some(probe) = &self.probe {
+            if overflow.first_action.is_some() || !overflow.lifecycle.is_empty() {
+                let now = std::time::Instant::now();
+                probe
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .record(&overflow, now);
+            }
+        }
         let pending = overflow
             .actions
             .into_iter()

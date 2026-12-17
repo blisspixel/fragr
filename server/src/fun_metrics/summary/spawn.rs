@@ -8,6 +8,7 @@ pub struct SpawnMatch {
     pub seed: u64,
     pub deaths: u64,
     pub spawns: u64,
+    pub unresolved: u64,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,7 +23,11 @@ pub enum SpawnVerdict {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct SpawnEvidence {
     pub verdict: SpawnVerdict,
+    /// Confirmed deaths per start, the smallest possible final share.
     pub observed: Option<f64>,
+    pub unresolved: u64,
+    /// Both upper bounds count every unresolved window as an early death.
+    pub worst_case: Option<f64>,
     pub wilson_upper_95: Option<f64>,
     pub independent_seed_upper_95: Option<f64>,
     pub distinct_seeds: Option<usize>,
@@ -30,19 +35,36 @@ pub struct SpawnEvidence {
 }
 
 impl SpawnEvidence {
-    pub fn assess(deaths: u64, spawns: u64, matches: u32, blocks: Vec<SpawnMatch>) -> Self {
-        let observed = (spawns > 0).then(|| deaths as f64 / spawns as f64);
-        let wilson = observed.map(|_| wilson_upper_95(deaths, spawns));
+    pub fn assess(
+        deaths: u64,
+        spawns: u64,
+        unresolved: u64,
+        matches: u32,
+        blocks: Vec<SpawnMatch>,
+    ) -> Self {
+        let observed = (spawns > 0 && deaths <= spawns).then(|| deaths as f64 / spawns as f64);
+        let worst_deaths = deaths
+            .checked_add(unresolved)
+            .filter(|&n| spawns > 0 && n <= spawns);
+        let worst_case = worst_deaths.map(|n| n as f64 / spawns as f64);
+        let wilson = worst_deaths.map(|n| wilson_upper_95(n, spawns));
         let seeds = blocks.iter().map(|b| b.seed).collect::<BTreeSet<_>>().len();
         // Hosts do not record seeds. Replays or incomplete attribution can
         // describe an observed miss but cannot establish independent coverage.
         let complete = seeds == matches as usize
             && seeds == blocks.len()
-            && blocks.iter().all(|b| b.deaths <= b.spawns)
+            && blocks.iter().all(|b| {
+                b.spawns > 0 && b.deaths <= b.spawns && b.unresolved <= b.spawns - b.deaths
+            })
+            && blocks
+                .iter()
+                .map(|b| u128::from(b.unresolved))
+                .sum::<u128>()
+                == u128::from(unresolved)
             && blocks.iter().map(|b| u128::from(b.spawns)).sum::<u128>() == u128::from(spawns)
             && blocks.iter().map(|b| u128::from(b.deaths)).sum::<u128>() == u128::from(deaths);
         let largest = blocks.iter().map(|b| b.spawns).max().unwrap_or_default();
-        let upper = observed
+        let upper = worst_case
             .filter(|_| complete)
             .map(|rate| seed_upper(rate, largest as f64 / spawns as f64));
         let verdict = if observed.is_some_and(|p| p >= MAP_SPAWN_DEATH_SHARE) {
@@ -57,6 +79,8 @@ impl SpawnEvidence {
         Self {
             verdict,
             observed,
+            unresolved,
+            worst_case,
             wilson_upper_95: wilson,
             independent_seed_upper_95: upper,
             distinct_seeds: (!blocks.is_empty()).then_some(seeds),
@@ -110,8 +134,19 @@ impl ScenarioReport {
         let seeds = evidence
             .distinct_seeds
             .map_or_else(|| "unknown".into(), |n| n.to_string());
-        format!("{}: {verdict}, {}/{} spawns die within 3 s ({rate}), target <2%, {} matches, {seeds} distinct seeds, pooled Wilson 95% upper {}, independent seed KL 95% upper {}",
-            self.scenario, self.spawn_deaths, self.spawns, self.matches, pct(evidence.wilson_upper_95), pct(evidence.independent_seed_upper_95))
+        format!(
+            "{}: {verdict}, {}/{} spawns die within 3 s (best case {rate}), {} unresolved, \
+             worst case {}, target <2%, {} matches, {seeds} distinct seeds, \
+             worst-case pooled Wilson 95% upper {}, independent seed KL 95% upper {}",
+            self.scenario,
+            self.spawn_deaths,
+            self.spawns,
+            evidence.unresolved,
+            pct(evidence.worst_case),
+            self.matches,
+            pct(evidence.wilson_upper_95),
+            pct(evidence.independent_seed_upper_95)
+        )
     }
 }
 
@@ -126,9 +161,10 @@ mod tests {
                 seed,
                 deaths: u64::from(seed < deaths),
                 spawns: size,
+                unresolved: 0,
             })
             .collect();
-        SpawnEvidence::assess(deaths, u64::from(count) * size, count, blocks)
+        SpawnEvidence::assess(deaths, u64::from(count) * size, 0, count, blocks)
     }
 
     #[test]
@@ -149,13 +185,81 @@ mod tests {
     }
 
     #[test]
+    fn a_single_unresolved_window_can_change_support_without_becoming_a_death() {
+        let mut blocks = sample(149, 0, 20).blocks;
+        blocks[0].unresolved = 1;
+        let evidence = SpawnEvidence::assess(0, 2980, 1, 149, blocks);
+        let worst = sample(149, 1, 20);
+        assert_eq!(evidence.observed, Some(0.0));
+        assert_eq!(evidence.worst_case, worst.observed);
+        assert_eq!(evidence.wilson_upper_95, worst.wilson_upper_95);
+        assert_eq!(
+            evidence.independent_seed_upper_95,
+            worst.independent_seed_upper_95
+        );
+        assert_eq!(evidence.verdict, InsufficientEvidence);
+        let row = ScenarioReport {
+            spawns: 2980,
+            matches: 149,
+            spawn_evidence: evidence,
+            ..Default::default()
+        };
+        let finding = row.spawn_finding();
+        assert!(finding.contains("0/2980 spawns die within 3 s"));
+        assert!(finding.contains("1 unresolved, worst case 0.0336%"));
+
+        // More independent seeds can support the target even in the worst case.
+        let mut blocks = sample(400, 0, 20).blocks;
+        blocks[0].unresolved = 1;
+        assert_eq!(
+            SpawnEvidence::assess(0, 8000, 1, 400, blocks).verdict,
+            SupportedUnderTarget
+        );
+    }
+
+    #[test]
+    fn incomplete_lives_only_count_as_deaths_for_the_upper_bounds() {
+        let mut blocks = sample(200, 0, 1).blocks;
+        for block in &mut blocks {
+            block.unresolved = 1;
+        }
+        let unresolved = SpawnEvidence::assess(0, 200, 200, 200, blocks);
+        assert_eq!(unresolved.worst_case, Some(1.0));
+        assert_eq!(unresolved.independent_seed_upper_95, Some(1.0));
+        assert_eq!(unresolved.verdict, InsufficientEvidence);
+        let mut blocks = sample(200, 4, 1).blocks;
+        blocks[4].unresolved = 1;
+        assert_eq!(
+            SpawnEvidence::assess(4, 200, 1, 200, blocks).verdict,
+            ObservedMiss
+        );
+    }
+
+    #[test]
+    fn inconsistent_window_counts_cannot_support_a_pass() {
+        let mut blocks = sample(400, 1, 5).blocks;
+        blocks[0].unresolved = 5; // Already has one death in five starts.
+        let invalid = SpawnEvidence::assess(1, 2000, 5, 400, blocks);
+        assert_eq!(invalid.independent_seed_upper_95, None);
+        assert_eq!(invalid.verdict, InsufficientEvidence);
+        let missing = SpawnEvidence::assess(0, 2000, 1, 400, sample(400, 0, 5).blocks);
+        assert_eq!(missing.independent_seed_upper_95, None);
+        assert_eq!(missing.verdict, InsufficientEvidence);
+        let overflow = SpawnEvidence::assess(1, u64::MAX, u64::MAX, 0, vec![]);
+        assert_eq!(overflow.worst_case, None);
+        assert_eq!(overflow.wilson_upper_95, None);
+        assert_eq!(overflow.verdict, InsufficientEvidence);
+    }
+
+    #[test]
     fn require_independent_blocks_and_account_for_unequal_exposure() {
         let replay = SpawnMatch {
             seed: 42,
             deaths: 0,
             spawns: 20,
+            unresolved: 0,
         };
-        let evidence = SpawnEvidence::assess(0, 4000, 200, vec![replay; 200]);
+        let evidence = SpawnEvidence::assess(0, 4000, 0, 200, vec![replay; 200]);
         assert_eq!(evidence.distinct_seeds, Some(1));
         assert_eq!(evidence.independent_seed_upper_95, None);
         assert_eq!(evidence.verdict, InsufficientEvidence);
@@ -166,11 +270,11 @@ mod tests {
         let mut uneven = sample(200, 0, 1).blocks;
         uneven[0].spawns = 1000;
         assert_eq!(
-            SpawnEvidence::assess(0, 1199, 200, uneven).verdict,
+            SpawnEvidence::assess(0, 1199, 0, 200, uneven).verdict,
             InsufficientEvidence
         );
         assert_eq!(
-            SpawnEvidence::assess(0, 5000, 250, vec![]).verdict,
+            SpawnEvidence::assess(0, 5000, 0, 250, vec![]).verdict,
             InsufficientEvidence
         );
     }

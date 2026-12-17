@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 /// The record schema. One current shape; an older file is refused, never
 /// migrated.
-pub const RECORD_SCHEMA: u32 = 1;
+pub const RECORD_SCHEMA: u32 = 2;
 
 /// The most samples one list keeps in one match. A match is minutes long,
 /// so this only bounds a server left on one endless round.
@@ -178,6 +178,12 @@ pub struct MatchTally {
     pub live_ticks: u64,
     pub frags: u64,
     pub spawns: u64,
+    pub opening_spawns: u64,
+    pub late_spawns: u64,
+    pub respawns: u64,
+    pub spawn_survivors: u64,
+    pub spawn_exits: u64,
+    pub spawn_truncated: u64,
     /// Deaths inside three seconds of the victim's own spawn.
     pub spawn_deaths: u64,
     /// Hits that landed on somebody else.
@@ -252,12 +258,37 @@ pub struct FunRecord {
 }
 
 impl MatchTally {
+    pub fn unresolved_spawns(&self) -> u64 {
+        self.spawn_exits + self.spawn_truncated
+    }
+
+    pub(super) fn reconciles_spawns(&self) -> bool {
+        let starts = [self.opening_spawns, self.late_spawns, self.respawns];
+        let outcomes = [
+            self.spawn_deaths,
+            self.spawn_survivors,
+            self.spawn_exits,
+            self.spawn_truncated,
+        ];
+        [starts.as_slice(), outcomes.as_slice()]
+            .iter()
+            .all(|counts| {
+                counts.iter().copied().try_fold(0_u64, u64::checked_add) == Some(self.spawns)
+            })
+    }
+
     /// Add another match's tally to this one.
     pub fn add(&mut self, other: &MatchTally) {
         self.rounds += other.rounds;
         self.live_ticks += other.live_ticks;
         self.frags += other.frags;
         self.spawns += other.spawns;
+        self.opening_spawns += other.opening_spawns;
+        self.late_spawns += other.late_spawns;
+        self.respawns += other.respawns;
+        self.spawn_survivors += other.spawn_survivors;
+        self.spawn_exits += other.spawn_exits;
+        self.spawn_truncated += other.spawn_truncated;
         self.spawn_deaths += other.spawn_deaths;
         self.hits += other.hits;
         self.self_deaths += other.self_deaths;

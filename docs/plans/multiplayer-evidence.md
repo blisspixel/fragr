@@ -100,7 +100,7 @@ Only people can establish whether the match was fun.
 
 ## B. Input ownership and time (#434)
 
-- **Keep a short input through a busy tick (#434, B).** `server/src/net.rs` has a 256-command channel. When it fills, each socket retains up to one ingress burst (64 samples in arrival order). Any further sample replaces the oldest. Both drains in `run.rs` snapshot the FIFO boundary together with overflow, apply queued lifecycle changes before deferred input and pass the original samples to the simulation for sequence checks. Tests cover a tap and release across a partial drain, sequence wrap, duplicate and stale input, one jump and shot, final held state and view, and a separate unnumbered boarding tap. Next capture oldest input age, pending replacements and peak lifecycle backlog during join/leave churn. Preserve ordered teardown. The lifecycle overflow vector has no explicit capacity. Establish its peak and recovery before changing admission. [Tokio on bounded work and backpressure](https://tokio.rs/tokio/tutorial/channels#backpressure-and-bounded-channels).
+- **Keep a short input through a busy tick (#434, B).** `server/src/net.rs` has a 256-command channel. When it fills, each socket retains up to one ingress burst (64 samples in arrival order). Any further sample replaces the oldest. Both drains in `run.rs` snapshot the FIFO boundary together with overflow, apply queued lifecycle changes before deferred input and pass the original samples to the simulation for sequence checks. Tests cover a tap and release across a partial drain, sequence wrap, duplicate and stale input, one jump and shot, final held state and view, and a separate unnumbered boarding tap. The [fanout report](../BENCHMARK.md) records input age, evictions and peak lifecycle backlog. A four-socket test forces a full channel, drains departures before deferred input and verifies a fresh join. The lifecycle backlog has no explicit capacity. Measure sustained churn at the admission ceiling before changing it. [Tokio on bounded work and backpressure](https://tokio.rs/tokio/tutorial/channels#backpressure-and-bounded-channels).
 
 - **Reconnect under load.** In `server/src/net.rs` fill the 256 command queue,
   overflow an action, disconnect, then resume the same pawn. Drain lifecycle
@@ -158,16 +158,19 @@ block is 1 - 0.05^(1/B), from solving (1 - p)^B = 0.05. Label that distinct
 quantity explicitly.
 
 The three-second reporter in `server/src/fun_metrics/summary/spawn.rs`
-retains deaths and starts for every seed. At 2% or higher it reports an
-observed miss. Otherwise support requires both the pooled Wilson upper
-bound and a one-sided 95% bound for independent seeds strictly below 2%.
+retains early deaths, starts and unresolved windows for every seed. An exit
+or a recording that ends before the full window leaves the outcome unknown.
+The best case counts only observed deaths. The worst case counts every
+unknown outcome as a death. A best case at 2% or higher gives an
+observed miss. For support, use the worst case in both the pooled Wilson upper
+bound and a one-sided 95% bound for independent seeds. Both must be strictly below 2%.
 Condition on the observed spawn weights. Each seed contributes one bounded
 fraction. Invert the Bernoulli lower-tail Chernoff bound by solving
-`KL(observed || upper) = largest_weight * ln(20)`. With equally weighted
-seeds and no deaths the result is `1 - 0.05^(1/B)` for the weighted mean
+`KL(worst_case || upper) = largest_weight * ln(20)`. With equally weighted
+seeds, complete windows and no deaths the result is `1 - 0.05^(1/B)` for the weighted mean
 fraction. Missing blocks, duplicated seeds and empty totals cannot establish
 support. Independence is a sampling assumption. Distinct seed labels alone
-cannot establish it. The report does not resolve censored lives, establish
+cannot establish it. The bounds do not establish
 safety for other rosters or replace a held-out comparison.
 
 Also distinguish first contact among hits from time to first contact for

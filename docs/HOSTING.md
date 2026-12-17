@@ -500,6 +500,12 @@ LOCALEXCEPTION_RUN_DIR=/srv/localexception cargo run -p localexception-server --
   --fun-summary /srv/localexception/fun-metrics --report .agents/fun-summary.json`
   prints the same table from the same code and also writes it as JSON.
   Either reads only. Sharing a file with the project is your call, made by hand.
+- **Spawn windows.** Each successful placement starts a three-second window.
+  A death on tick 60 counts. If a player exits or recording ends early, the
+  summary gives a range from no further deaths to all unresolved lives lost.
+  Blocked attempts do not start lives. Counts start at Live in Sabotage.
+  Schema 2 requires starts and outcomes to balance. Older records are skipped
+  with a reason. Archive those outside the metrics folder to retain them.
 - **Cost.** The recorder reads the tick the server already computed. The
   benchmark measures it on every run (`fun_metrics_ms` in the report) and
   `--bench-assert` fails if its p99 passes 5% of the tick budget.

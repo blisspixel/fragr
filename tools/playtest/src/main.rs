@@ -848,10 +848,10 @@ fn print_bot_survey(report: &localexception_playtest::bot_survey::BotSurveyRepor
             .map(|(weapon, share)| format!("{weapon} {:.0}%", share * 100.0))
             .collect();
         println!(
-            "{}: {:.1} frags/min, {:.3} spawn deaths per spawn, {:.1}% volley hits, {} focus frags, {:.1}% hits outside view, {:.1}% blindside frags, {:.1} pickups/min, {} power returns, {:.0}% appointments, {:.1} s power wait, pad contest {:.1}%, {} objective, shots {}",
+            "{}: {:.1} frags/min, {} deaths within 3 s ({} exits, {} truncated), {:.1}% volley hits, {} focus frags, {:.1}% hits outside view, {:.1}% blindside frags, {:.1} pickups/min, {} power returns, {:.0}% appointments, {:.1} s power wait, pad contest {:.1}%, {} objective, shots {}",
             row.scenario,
             row.frags_per_minute,
-            row.spawn_deaths_per_spawn,
+            row.spawn_rate_range(),row.spawn_exits,row.spawn_truncated,
             row.volley_hit_share * 100.0,
             row.focus_frags,
             row.hits_outside_view_share * 100.0,

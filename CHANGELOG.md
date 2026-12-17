@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.57 - 2026-12-16
+
+- Host match summaries now count playable starts, including late joins, and show how early exits and short rounds affect the three-second spawn-death rate. A blocked spawn attempt adds no life. Sabotage starts counting at Live.
+- The new match files use schema 2. Summaries skip older records with an explanation. Archive older files separately if you want to keep them.
+- The developer fanout report separates incoming action age, deferrals and evictions from outgoing delivery delays.
+
 ## v0.99.56 - 2026-12-16
 
 - The agent adapter now names mistyped action fields and refuses the whole call. Omit unused fields and use JSON booleans for flags.

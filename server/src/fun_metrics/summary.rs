@@ -38,6 +38,12 @@ pub struct ScenarioReport {
     pub frags: u64,
     pub frags_per_minute: f64,
     pub spawns: u64,
+    pub opening_spawns: u64,
+    pub late_spawns: u64,
+    pub respawns: u64,
+    pub spawn_survivors: u64,
+    pub spawn_exits: u64,
+    pub spawn_truncated: u64,
     pub spawn_deaths: u64,
     /// Deaths inside three seconds of the victim's own spawn, per spawn.
     pub spawn_deaths_per_spawn: f64,
@@ -201,6 +207,17 @@ fn wilson_upper_95(hits: u64, total: u64) -> f64 {
 }
 
 impl ScenarioReport {
+    /// The range reflects unknown outcomes, before statistical uncertainty.
+    pub fn spawn_rate_range(&self) -> String {
+        match (self.spawn_evidence.observed, self.spawn_evidence.worst_case) {
+            (Some(low), Some(high)) if self.spawn_evidence.unresolved > 0 => {
+                format!("{:.2}% to {:.2}%", 100.0 * low, 100.0 * high)
+            }
+            (Some(rate), Some(_)) => format!("{:.2}%", 100.0 * rate),
+            _ => "unmeasured".into(),
+        }
+    }
+
     /// The gun that fired the most shots and its share.
     pub fn top_gun(&self) -> (String, f64) {
         self.shot_share
@@ -270,11 +287,18 @@ pub fn shared_row(label: String, matches: u32, shared: &MatchTally) -> ScenarioR
         frags: shared.frags,
         frags_per_minute: per_minute(shared.frags, live),
         spawns: shared.spawns,
+        opening_spawns: shared.opening_spawns,
+        late_spawns: shared.late_spawns,
+        respawns: shared.respawns,
+        spawn_survivors: shared.spawn_survivors,
+        spawn_exits: shared.spawn_exits,
+        spawn_truncated: shared.spawn_truncated,
         spawn_deaths: shared.spawn_deaths,
         spawn_deaths_per_spawn: share(shared.spawn_deaths, shared.spawns),
         spawn_evidence: SpawnEvidence::assess(
             shared.spawn_deaths,
             shared.spawns,
+            shared.unresolved_spawns(),
             matches,
             Vec::new(),
         ),
@@ -578,7 +602,7 @@ pub fn table(summary: &Summary) -> String {
     );
     let _ = writeln!(
         out,
-        "| Row | Matches (finished) | Live min | Frags/min | Lead changes/match | Top gun (shots) | Top frag share | Kill time median s (p25 to p75) | Spawn deaths/spawn | Spawn to first hit median s | Pad contest | Sabotage attack share (rounds) | Tick p99 worst ms (over budget) |"
+        "| Row | Matches (finished) | Live min | Frags/min | Lead changes/match | Top gun (shots) | Top frag share | Kill time median s (p25 to p75) | Deaths within 3 s (possible range) | Spawn to first hit median s | Pad contest | Sabotage attack share (rounds) | Tick p99 worst ms (over budget) |"
     );
     let _ = writeln!(out, "|---|---|---|---|---|---|---|---|---|---|---|---|---|");
     for summary_row in &summary.rows {
@@ -596,7 +620,7 @@ pub fn table(summary: &Summary) -> String {
         };
         let _ = writeln!(
             out,
-            "| {} | {} ({}) | {:.1} | {:.1} | {:.1} | {} {:.0}% | {:.0}% | {:.2} ({:.2} to {:.2}) | {:.3} | {:.1} | {:.1}% | {} | {:.2} ({}) |",
+            "| {} | {} ({}) | {:.1} | {:.1} | {:.1} | {} {:.0}% | {:.0}% | {:.2} ({:.2} to {:.2}) | {} | {:.1} | {:.1}% | {} | {:.2} ({}) |",
             row.scenario,
             row.matches,
             summary_row.finished,
@@ -609,7 +633,7 @@ pub fn table(summary: &Summary) -> String {
             kill.median,
             kill.p25,
             kill.p75,
-            row.spawn_deaths_per_spawn,
+            row.spawn_rate_range(),
             row.respawn_to_hit_s.median,
             row.pad_contest_index * 100.0,
             sabotage,
@@ -668,6 +692,12 @@ mod tests {
             live_ticks: 20 * 60,
             frags,
             spawns: 100,
+            opening_spawns: 6,
+            late_spawns: 1,
+            respawns: 93,
+            spawn_survivors: 97,
+            spawn_exits: 1,
+            spawn_truncated: 1,
             spawn_deaths: 1,
             lead_changes: 4,
             ..MatchTally::default()
@@ -724,6 +754,26 @@ mod tests {
         let ffa = &rows[0];
         assert_eq!(ffa.row.scenario, "ffa-central-parking-regular");
         assert_eq!(ffa.row.matches, 2);
+        assert_eq!(
+            (
+                ffa.row.opening_spawns,
+                ffa.row.late_spawns,
+                ffa.row.respawns
+            ),
+            (12, 2, 186)
+        );
+        assert_eq!(
+            (
+                ffa.row.spawn_survivors,
+                ffa.row.spawn_exits,
+                ffa.row.spawn_truncated
+            ),
+            (194, 2, 2)
+        );
+        assert_eq!(ffa.row.spawn_evidence.unresolved, 4);
+        assert_eq!(ffa.row.spawn_evidence.worst_case, Some(0.03));
+        assert_eq!(ffa.row.spawn_rate_range(), "1.00% to 3.00%");
+        assert_eq!(ScenarioReport::default().spawn_rate_range(), "unmeasured");
         assert_eq!(ffa.row.frags_per_minute, 10.0);
         assert_eq!(ffa.row.lead_changes_per_match, 4.0);
         assert_eq!(ffa.row.time_to_kill_s.median, 1.0);
