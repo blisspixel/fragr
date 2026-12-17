@@ -52,7 +52,7 @@ A small free-for-all can feel deserted on the large maps. Start with Compact
 for four to six fighters. Try Large around ten, counting bots. These are
 starting points. The host can edit either selection. Check team play separately.
 
-These historical timings predate the new Tripoint Works perimeter and bays.
+These timings predate the Tripoint Works and Reclamation Gulch layout changes.
 Repeat the five and ten fighter runs before changing the rotation defaults.
 
 Local rule-bot survey at a1728547, 20 Hz, 150 seconds per round, no clients.

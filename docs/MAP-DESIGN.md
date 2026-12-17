@@ -44,6 +44,21 @@ If a brief reads complicated, simplify it: fewer systems, sharper fights.
 Nick's rule, 2026-10-03: no giant, barren levels. A space is only as big as the
 fighters who fill it.
 
+### Test the smallest and largest intended rooms
+
+Reject an open box with props scattered across the floor. Walk the edges
+as well as the middle. If the outer lap bypasses the action, bring the
+boundary in to a believable building, bank or shore. If a single position
+sees every exit, give the next route a different elevation or turn.
+
+| Trial | Design question | Reference |
+|---|---|---|
+| Duel and small teams | Can players contest a useful item without one perch covering the prize and both ways out? Give a close route and a longer sightline different jobs. | [Bungie's 3v3 maps](https://www.bungie.net/7/en/News/Article/twid-05-02-2024) contrast Eventide Labs' loading area with its interior. Cirrus Plaza puts an ammo contest under several floors. |
+| Full infantry room | Can two local fights meet through a short crossing? Test the gate fork, the knoll and the ridge cut separately in Gulch. Look at first hits and opening deaths for each roster size. | [Halo's playlists](https://www.halowaypoint.com/halo-infinite/multiplayer) distinguish small teams from vehicle-capable 8v8 spaces. |
+| Vehicle or jetpack routes | Time the approach on foot, then drive or fly it. Check the view on takeoff, the turn, the landing and the route to cover. Keep a useful destination accessible on foot. | [BioWare's Anthem traversal talk](https://gdcvault.com/play/1025840) informs movement and animation. Measure competitive timing here with our own movement limits. |
+
+### Space budget
+
 - **Tight by default.** Campaign levels, duel and small-team maps follow Doom
   and GoldenEye: rooms, corridors, stairs and courtyards dense enough that
   fights keep colliding. Most fights happen inside about 40 m, so an enemy
@@ -98,6 +113,19 @@ need different geometry. A rectangular building can work well when its walls,
 openings and floors create choices. A large footprint with scattered low cover
 does not become a battlefield through scale alone.
 
+Draw the [civilian or working journey](lore/gazetteer.md#where-the-routes-come-from)
+before placing weapons. For Gulch, follow a loaded truck through a scale
+gate. Its wheels need a wide turn around the rock spur. Someone on foot
+can climb to the ridge or slip through a cut the truck cannot reach from
+that turn. Look back from the opposite approach. The tracks should explain
+the turn even with the pickups hidden.
+
+Use that test again offworld. A pressure boundary on the Moon determines
+where a gallery can connect. A crane on Common Carrier needs clearance
+through the hold. A Martian freight route has to leave the habitat's air
+and water services accessible. Draw those constraints into the floor plan
+before borrowing a tactical idea such as a retake loop or an exposed shortcut.
+
 Start each pass with the playable outline and a route sketch. The square
 simulation limit is a guardrail. Fill unused corners with buildings or cut
 them away with terrain. Break perimeter laps where they bypass every fight.
@@ -126,7 +154,7 @@ authoritative geometry determines which routes actually exist.
 | Compliance Yard | Nine rooms with their own jobs (records stacks, inspection hall and gantry, evidence lockup, intake queue, sorting court with inspection lanes, relay room, weighbridge, offices, dock), staggered doorways, a chicane corridor turning round L-shaped corner posts, an 82 m block crossed corner to corner in 24.5 s; no line over 46 m (was 110 m); Union night lighting, floor paint and work lamps | Walk the offset room loop behind the gantry. Test whether a player can flank its window without entering the watched court. |
 | Directive 17 | Exposed central pickup and reachable quadrant decks | Step the switchyards in from opposite corners. Test a screened cable trench against a fast exposed flag return. Keep an interception route across the pickup deck. |
 | Sector 9 | Central, side and perimeter routes; two Sabotage sites; B's loading stack breaks the freight approach with passages at either end | Taper the concourse toward the platforms and test a service passage for retakes. Time both approaches to B and check the eight-bot attack advantage at A. |
-| Reclamation Gulch | Centre-versus-flank choice and compound approaches | Bend the dry bed around rock spurs. Give infantry a short exposed crossing and a sheltered wash that rejoins behind the compound. No vehicles are assigned here. |
+| Reclamation Gulch | Staggered cuts in the ridges, two approaches around each gate spur, exposed Rail knoll, stairs to health on both ridges and sixteen sheltered starts | Compare the crossing through the dry wash with the climb for health. Check time to first hit and Rail dominance in small rooms. Keep the infantry layout separate from vehicle trials. |
 | Tripoint Works | Two freight wings and a narrow sorting hall. Cross the raised truck scale or skirt the weighhouse at receiving. Enter dispatch through staggered loading bays. Cut between the conveyors or circle the transfer towers at sorting. | Test the quieter outer walks with small rosters and watch both approaches to each yard. Keep vehicle trials and the [Wipe variant](MODES.md#multiplayer-variants-for-local-trials) separate. |
 | Holdfast Atoll | Horseshoe shore, coastal FFA bays, Conquest points, roads and land/sea/air vehicles; TDM deploys inside the airfield hangars with screened north exits | Cut coves into the flat shore. Connect revetments on foot beside the faster road and keep vehicle turning space. Judge TDM opening advantage and late-round pressure on the hangar exits |
 | Low Water | Three bridges, a walk-under trench broken by a tram, a shed and two piers (32 m longest line, was 84 m), four stair returns; a close walled clinic forecourt at A and an open, overlooked tram stop at B; terraces on both banks, an evening town of lamps, bunting and the market clock; sixteen screened spawn slots | The banks still carry long diagonals (about 100 m); bot Sabotage now favours the attack (61 to 69 percent of rounds); test a staggered market frontage with crossings behind it and time both retakes |

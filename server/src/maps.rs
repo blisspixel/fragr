@@ -1014,16 +1014,62 @@ fn sector_9() -> MapDef {
 /// Reclamation Gulch: a materials recovery site between two weighbridge
 /// stations.
 ///
-/// Dumbbell flow, and the Blood Gulch answer. Two walled compounds at the ends
-/// of a hundred and eighty metres of open ground, with a raised walkway inside
-/// each so the defenders can see over their own wall, and two long flank
-/// ridges that are the only way to cross the gulch without being visible from
-/// both ends. This is the one map where the rail is king, and it sits on a
-/// knoll in the open middle with no cover within twenty metres of it.
+/// Weigh stations flank a winding wash. The exposed Rail knoll is the
+/// fastest crossing. Cuts through the ridges lead to sheltered flank routes.
 fn reclamation_gulch() -> MapDef {
     let half = 140.0;
     let spawn = 92.0;
     let mut s = Vec::with_capacity(120);
+    // The old river bends twice between the weigh stations. Cut the
+    // playable ground back to the banks. The point bars on opposite
+    // sides face each other across the wash, with room for the scale
+    // road to turn alongside each compound's side entrance.
+    for sign in [-1.0_f32, 1.0] {
+        for (near, far, bank, top) in [
+            (-140.0, -111.0, 40.0, 16.0),
+            (-111.0, -96.0, 54.0, 12.0),
+            (-96.0, -77.0, 61.0, 10.0),
+            (-77.0, -58.0, 79.0, 15.0),
+            (-58.0, -44.0, 92.0, 12.0),
+            (-44.0, -26.0, 103.0, 9.0),
+            (-26.0, -14.0, 88.0, 13.0),
+            (-14.0, 12.0, 102.0, 17.0),
+            (12.0, 24.0, 85.0, 11.0),
+            (24.0, 49.0, 98.0, 14.0),
+            (49.0, 78.0, 76.0, 18.0),
+            (78.0, 98.0, 49.0, 13.0),
+            (98.0, 112.0, 56.0, 9.0),
+            (112.0, 140.0, 40.0, 14.0),
+        ] {
+            s.push(Solid::from_center_top(
+                sign * (half + bank) * 0.5,
+                sign * (near + far) * 0.5,
+                (half - bank) * 0.5,
+                (far - near) * 0.5,
+                top,
+            ));
+        }
+        s.push(Solid::from_center_top(0.0, sign * 132.0, 40.0, 8.0, 15.0));
+
+        // The gate overlooks a fork. Take the short inside turn to
+        // contest the knoll or skirt the spur towards the ridge stairs.
+        // Its hooked end hides movement from the opposite gate.
+        for (x, z, hx, hz, height) in [
+            (-1.5, 59.5, 2.5, 4.5, 5.0),
+            (-6.0, 61.0, 2.0, 5.0, 6.5),
+            (-10.0, 58.0, 2.0, 5.0, 9.5),
+            (-14.0, 56.0, 2.0, 4.0, 7.0),
+            (-13.0, 51.0, 6.0, 5.0, 8.0),
+            (-17.0, 43.0, 4.0, 4.0, 5.5),
+            (35.0, 62.0, 7.0, 6.0, 7.0),
+            (43.0, 56.0, 5.0, 4.0, 5.0),
+            (33.0, -18.0, 6.0, 8.0, 8.0),
+            (26.0, -10.0, 5.0, 5.0, 6.0),
+            (36.0, 22.0, 7.0, 4.0, 5.0),
+        ] {
+            s.push(Solid::from_center_top(sign * x, sign * z, hx, hz, height));
+        }
+    }
 
     // Two compounds, one at each end, identical and mirrored.
     for sign in [-1.0f32, 1.0] {
@@ -1032,7 +1078,7 @@ fn reclamation_gulch() -> MapDef {
         s.extend(wall_with_doors(
             Along::X,
             cz - 20.0 * sign,
-            (-34.0, 34.0),
+            (-32.0, 32.0),
             0.8,
             WALL_TOP,
             Doors {
@@ -1043,7 +1089,7 @@ fn reclamation_gulch() -> MapDef {
         s.extend(wall_with_doors(
             Along::X,
             cz + 20.0 * sign,
-            (-34.0, 34.0),
+            (-32.0, 32.0),
             0.8,
             WALL_TOP,
             Doors { at: &[], half: 0.0 },
@@ -1052,7 +1098,7 @@ fn reclamation_gulch() -> MapDef {
             (cz - 20.0 * sign).min(cz + 20.0 * sign),
             (cz - 20.0 * sign).max(cz + 20.0 * sign),
         );
-        for x in [-34.0f32, 34.0] {
+        for x in [-32.0f32, 32.0] {
             s.extend(wall_with_doors(
                 Along::Z,
                 x,
@@ -1097,12 +1143,20 @@ fn reclamation_gulch() -> MapDef {
         &[Side::North, Side::South, Side::East, Side::West],
     ));
 
-    // Flank ridges, the only covered way across.
+    // Opposing breaks in the ridges connect the outer wash to mid.
     for sign in [-1.0f32, 1.0] {
         let cx = 62.0 * sign;
         let top = 2.0;
         let run = stair_length(0.0, top);
-        s.push(Solid::from_center_top(cx, 0.0, 7.0, 62.0, top));
+        for (near, far) in [(-62.0, -20.0), (-8.0, 62.0)] {
+            s.push(Solid::from_center_top(
+                cx,
+                sign * (near + far) * 0.5,
+                7.0,
+                (far - near) * 0.5,
+                top,
+            ));
+        }
         for z in [-40.0f32, 0.0, 40.0] {
             s.extend(stair_run(
                 cx - (7.0 + run) * sign,
@@ -1135,8 +1189,6 @@ fn reclamation_gulch() -> MapDef {
         (26.0, 52.0),
         (-12.0, 34.0),
         (12.0, -34.0),
-        (-96.0, 0.0),
-        (96.0, 0.0),
     ] {
         s.push(Solid::from_center(cx, cz, 3.5, 3.5));
     }

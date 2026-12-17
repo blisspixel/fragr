@@ -1038,7 +1038,9 @@ impl RuntimeMap {
 
     pub(crate) fn spawn_slots(&self) -> usize {
         match self {
-            Self::BuiltIn(MapKind::HoldfastAtoll | MapKind::TripointWorks) => 16,
+            Self::BuiltIn(
+                MapKind::HoldfastAtoll | MapKind::TripointWorks | MapKind::ReclamationGulch,
+            ) => 16,
             Self::BuiltIn(MapKind::ArenaDuel) => super::larak_lot::SPAWNS.len(),
             Self::BuiltIn(MapKind::LowWater) => super::low_water::SPAWNS.len(),
             Self::BuiltIn(_) => 64,

@@ -513,6 +513,10 @@ now over matching geometry. See [larak-lot.md](larak-lot.md).
 
 #### 11. Reclamation Gulch (rework)
 
+The current infantry layout keeps both weigh stations. Rock spurs funnel
+players around each gate. Two staggered cuts connect the wash to the
+centre. The scale and vehicle ideas below remain proposals.
+
 - **Place:** a materials recovery site between two weighbridge stations.
 - **Players and modes:** 8 to 16. Team deathmatch, Custody. A jeep variant is a
   candidate test bed when vehicles exist.

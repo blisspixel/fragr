@@ -15,11 +15,6 @@ var _paints: Array[Color] = []
 
 
 func build(parent: Node3D, map_id: int, half: float) -> void:
-	var unit: BoxMesh = BoxMesh.new()
-	var paint: StandardMaterial3D = StandardMaterial3D.new()
-	paint.vertex_color_use_as_albedo = true
-	paint.roughness = 1.0
-	unit.material = paint
 	for side: int in range(4):
 		match map_id:
 			3: _grid(side)
@@ -29,18 +24,8 @@ func build(parent: Node3D, map_id: int, half: float) -> void:
 			7: _coast(side)
 		if _frames.is_empty():
 			continue
-		var batch: MultiMesh = MultiMesh.new()
-		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.use_colors = true
-		batch.mesh = unit
-		batch.instance_count = _frames.size()
-		for i: int in range(_frames.size()):
-			batch.set_instance_transform(i, _frames[i])
-			batch.set_instance_color(i, _paints[i].srgb_to_linear())
-		var elevation: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		var elevation: MultiMeshInstance3D = ArenaMaterials.painted_boxes(_frames, _paints)
 		elevation.name = "Horizon%d" % side
-		elevation.multimesh = batch
-		elevation.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elevation.rotation.y = side * PI * 0.5
 		elevation.position = elevation.basis * Vector3(0, 0, -half - (45.0 if map_id == 7 else 22.0))
 		parent.add_child(elevation)

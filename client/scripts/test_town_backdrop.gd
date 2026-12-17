@@ -61,6 +61,7 @@ func _run() -> void:
 	_check(signs.any(func(sign: Node) -> bool: return (sign as Label3D).text.contains("67")), "the 67 ritual mark remains on the venue wall")
 	legacy.free()
 	_check_industrial_venues()
+	_check_gulch()
 	_check_tripoint_works()
 	for map_id: int in [1002, 1003, 1015, 1016, 1017, 1018]:
 		var campaign: ArenaBackdrop = ArenaBackdrop.new()
@@ -103,6 +104,72 @@ func _check_industrial_venues() -> void:
 				_check(area.position.x >= half + 0.5 or area.end.x <= -half - 0.5 \
 					or area.position.z >= half + 0.5 or area.end.z <= -half - 0.5, "scenery inside map %d" % map_id)
 		shell.free()
+
+
+func _check_gulch() -> void:
+	var arena: ArenaCover = ArenaCover.new()
+	root.add_child(arena)
+	var info: Dictionary = {"map_id": 5, "map_name": "Reclamation Gulch", "half_extent": 140.0, "solids": [
+		{"min_x": 102, "max_x": 140, "min_z": -14, "max_z": 12, "top": 17},
+		{"min_x": -13, "max_x": 7, "min_z": 54, "max_z": 64, "top": 6},
+		{"min_x": 55, "max_x": 69, "min_z": -62, "max_z": 0, "top": 2},
+		{"min_x": -32, "max_x": -4, "min_z": -84.8, "max_z": -83.2, "top": 4.5},
+		{"min_x": 31.2, "max_x": 32.8, "min_z": 84, "max_z": 100, "top": 4.5},
+		{"min_x": -6, "max_x": 6, "min_z": -20, "max_z": -8, "top": 1.1},
+		{"min_x": 4, "max_x": 32, "min_z": -84.8, "max_z": -83.2, "top": 4.5},
+	]}
+	arena.apply_map_info(info)
+	var ground: ShaderMaterial = (arena.get_node("MapFloor") as MeshInstance3D).material_override as ShaderMaterial
+	_check(ground.get_shader_parameter("tile_albedo") == true and ground.get_shader_parameter("tile_wall") != ground.get_shader_parameter("tile_floor"),
+		"sediment and gravel have separate albedos")
+	for i: int in range(arena._solid_views.size()):
+		var view: MeshInstance3D = arena._solid_views[i]
+		_check((view.material_override == ground) == (i < 3), "stone stays on the banks, spurs and ridge tops")
+		if i < 2:
+			var solid: Dictionary = info.solids[i]
+			var extent: AABB = view.transform * view.mesh.get_aabb()
+			_check(view.mesh is ArrayMesh and extent.position.is_equal_approx(Vector3(solid.min_x, 0, solid.min_z)) \
+				and extent.end.is_equal_approx(Vector3(solid.max_x, solid.top, solid.max_z)), "chipped rock keeps the server bounds")
+			var vertices: PackedVector3Array = view.mesh.get_faces()
+			for v: int in range(0, vertices.size(), 3):
+				var a: Vector3 = vertices[v]
+				var normal: Vector3 = (vertices[v + 2] - a).cross(vertices[v + 1] - a)
+				_check(normal.dot(a) > 0.0, "stone has no reversed or collapsed facets")
+		if i == 2:
+			_check(view.mesh is BoxMesh, "walkable ridge keeps its full lip")
+	var detail: MultiMeshInstance3D = arena.get_node_or_null("WeighStations") as MultiMeshInstance3D
+	_check(detail != null, "both stations share one batch")
+	if detail != null:
+		_check(detail.layers == ArenaSky.WORLD_LAYERS and detail.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+			"station trim follows the world and cannot darken the route")
+		var probe: ArenaCover.GULCH = ArenaCover.GULCH.new()
+		for i: int in [3, 4, 6]:
+			var station: MeshInstance3D = arena._solid_views[i]
+			probe._station(station.transform * station.mesh.get_aabb())
+		probe._scale(-1)
+		_check(probe._frames.size() == detail.multimesh.instance_count and probe._frames.size() <= 896, "only the complete gate gets a scale")
+		var bands: Vector2i = Vector2i.ZERO
+		var turned: bool = false
+		for pose: Transform3D in probe._frames:
+			var panel: AABB = pose * AABB(-Vector3.ONE * 0.5, Vector3.ONE)
+			if panel.end.y <= 0.02:
+				_check(panel.position.z >= -88 and panel.end.z < -48 and panel.position.x >= -17 and panel.end.x <= 3,
+					"scale and wheel marks fit the lane")
+				turned = turned or (pose.origin.z > -67 and pose.origin.x < -9)
+				continue
+			var wall: MeshInstance3D = arena._solid_views[4 if pose.origin.z > 0 else (3 if pose.origin.x < 0 else 6)]
+			var surface: AABB = wall.transform * wall.mesh.get_aabb()
+			_check(surface.grow(0.08).encloses(panel), "station trim remains flush with its wall")
+			if pose.origin.y > 3.8:
+				bands[0 if pose.origin.z < 0 else 1] += 1
+		_check(bands == Vector2i(4, 4), "one stripe per face on each northern panel, two per face on the southern panel")
+		_check(turned, "north wheel marks turn around the spur")
+	_check(arena.find_children("*", "CollisionObject3D", true, false).is_empty(), "terrain adds no cosmetic collision")
+	info["map_name"] = "Other yard"
+	arena.apply_map_info(info)
+	_check(not arena.has_node("WeighStations") and (arena.get_node("MapFloor") as MeshInstance3D).material_override != ground,
+		"rotation retires gravel and station details")
+	arena.free()
 
 
 ## The headless renderer returns identity transforms for MultiMesh. Capture

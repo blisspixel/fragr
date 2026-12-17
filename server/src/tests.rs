@@ -7308,6 +7308,38 @@ mod map_roster {
     }
 
     #[test]
+    fn gulch_crossings_join_the_wash_and_both_station_approaches() {
+        let map = MapKind::ReclamationGulch;
+        for sign in [-1.0, 1.0] {
+            let point = |x, z| [x * sign, 0.0, z * sign];
+            // The dry channel cuts through each ridge, with a spur
+            // screening the channel mouth from the far side of mid.
+            let cut = point(81.0, -14.0);
+            let inner = point(45.0, -14.0);
+            for (a, b, limit) in [
+                (cut, inner, 200),
+                (point(0.0, 80.0), point(13.0, 45.0), 280),
+                (point(0.0, 80.0), point(-26.0, 41.0), 320),
+                (point(37.0, 104.0), point(44.0, 74.0), 190),
+            ] {
+                for (start, end) in [(a, b), (b, a)] {
+                    assert!(
+                        maps::walk_route(map, start, end, limit).is_some(),
+                        "{start:?} to {end:?}"
+                    );
+                }
+            }
+            let view = |x, z| maps::sight_length(map, [sign * x, 1.6, sign * z], [-sign, 0.0]);
+            assert!((40.0..44.0).contains(&view(81.0, -14.0)));
+            assert!(view(81.0, -7.0) < 13.0);
+            assert!(maps::sight_length(map, [0.0, 1.6, sign * 80.0], [0.0, -sign]) < 17.0);
+            for z in [-130.0, -65.0, 0.0, 65.0, 130.0] {
+                assert!(maps::blocked_at(map, sign * 120.0, z, 0.6));
+            }
+        }
+    }
+
+    #[test]
     fn tripoint_respawn_uses_a_screened_bay_within_one_yard_of_the_fight() {
         let mut state = GameState::with_map(MapKind::TripointWorks, false);
         let opponent = Uuid::from_u128(1);

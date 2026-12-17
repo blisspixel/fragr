@@ -220,8 +220,10 @@ impl GameState {
         if candidates.is_empty() {
             return None;
         }
+        let sheltered_ring =
+            self.map == MapKind::TripointWorks || self.map == MapKind::ReclamationGulch;
         if others.is_empty() {
-            if team.is_some() || self.map == MapKind::TripointWorks {
+            if team.is_some() || sheltered_ring {
                 let pick = self.next_u64() % candidates.len() as u64;
                 return Some(candidates[pick as usize]);
             }
@@ -233,10 +235,10 @@ impl GameState {
                 candidates[0]
             });
         }
-        // On the long freight wings, prefer the nearest equally screened bay
+        // On these long industrial routes, prefer the nearest equally screened bay
         // with at least 50 m of clearance. Below that, keep maximizing space.
         const RETURN_DISTANCE: f32 = 50.0;
-        let freight = self.map == MapKind::TripointWorks
+        let prefer_nearby = sheltered_ring
             && matches!(
                 self.config.rules.mode(),
                 crate::protocol::GameMode::Ffa | crate::protocol::GameMode::Duel
@@ -290,7 +292,7 @@ impl GameState {
                 })
                 .sum::<usize>();
             let better_gap = |gap: f32| {
-                if freight && nearest >= RETURN_DISTANCE && gap >= RETURN_DISTANCE {
+                if prefer_nearby && nearest >= RETURN_DISTANCE && gap >= RETURN_DISTANCE {
                     nearest < gap
                 } else {
                     nearest > gap

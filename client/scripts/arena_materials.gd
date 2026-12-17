@@ -6,6 +6,28 @@ const SURFACE: Shader = preload("res://assets/shaders/arena_surface.gdshader")
 const PLASTER_DETAIL: Texture2D = preload("res://assets/environment/low_water/plaster_repairs.png")
 const STEEL_DETAIL: Texture2D = preload("res://assets/environment/low_water/steel_repairs.png")
 static var _moon_textures: Dictionary[String, Texture2D] = {}
+static var _painted_unit: BoxMesh
+
+## One unshadowed colour batch for flush details or distant scenery.
+static func painted_boxes(frames: Array[Transform3D], colours: Array[Color]) -> MultiMeshInstance3D:
+	if _painted_unit == null:
+		_painted_unit = BoxMesh.new()
+		var paint: StandardMaterial3D = StandardMaterial3D.new()
+		paint.vertex_color_use_as_albedo = true
+		paint.roughness = 1.0
+		_painted_unit.material = paint
+	var batch: MultiMesh = MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.mesh = _painted_unit
+	batch.instance_count = frames.size()
+	for i: int in range(frames.size()):
+		batch.set_instance_transform(i, frames[i])
+		batch.set_instance_color(i, colours[i].srgb_to_linear())
+	var detail: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	detail.multimesh = batch
+	detail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return detail
 
 ## Central Parking's surface classes: one 64 px tile each at 16 texels per metre
 ## (tools/larak_surfaces_20261025.json). A class names its top tile and its

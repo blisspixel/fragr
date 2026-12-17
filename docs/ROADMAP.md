@@ -146,8 +146,9 @@ waves B through D. Start the local correctness work alongside asset production.
 - Reshape the [playable routes](MAP-DESIGN.md) by mode (#681). Start from
   [the daily use of each place](lore/gazetteer.md#where-the-routes-come-from). Tripoint
   Works now has a stepped industrial perimeter, a raised scale, staggered
-  freight bays and split conveyors. Next cut the empty walks on Reclamation
-  Gulch, then separate flag routes on Directive 17. Test retakes on Sector 9
+  freight bays and split conveyors. Rock spurs screen the weigh stations on
+  Reclamation Gulch. Two ridge cuts connect its dry wash to the centre.
+  Next separate flag routes on Directive 17. Test retakes on Sector 9
   and Low Water before revisiting infantry crossings on Holdfast. Use
   Central Parking and Compliance Yard as compact comparisons throughout.
   Repeat fixed and held-out matches and inspect the approaches after each
