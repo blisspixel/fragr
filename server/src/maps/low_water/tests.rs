@@ -585,6 +585,31 @@ fn mutual_sight(a: [f32; 3], b: [f32; 3]) -> bool {
 }
 
 #[test]
+fn every_deathmatch_bay_has_a_walkable_exit_to_the_trench() {
+    for [x, floor, z, _] in SPAWNS {
+        route([x, floor, z], [0.0, 0.0, 0.0]);
+    }
+}
+
+#[test]
+fn deathmatch_starts_outside_every_weapon_claim() {
+    use crate::sim::{PickupKind, PICKUP_CLAIM_HEIGHT, PICKUP_CLAIM_RADIUS};
+    let map = &town().map;
+    for pad in map.pickups.iter().chain(&map.scrap_pads) {
+        if matches!(pad.kind, PickupKind::Weapon(_)) {
+            for [x, floor, z, _] in SPAWNS {
+                assert!(
+                    (floor - pad.floor).abs() > PICKUP_CLAIM_HEIGHT
+                        || (x - pad.x).hypot(z - pad.z) > PICKUP_CLAIM_RADIUS,
+                    "arrival at ({x}, {floor}, {z}) can claim {} without moving",
+                    pad.id
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn spawn_slots_are_screened_from_each_other_and_split_between_the_sides() {
     // The ring the map used to spawn on ran across the open banks: with
     // eight fighters at the opening, some always stood in a lane under
