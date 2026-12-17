@@ -278,7 +278,8 @@ struct Cli {
     /// in-process server through the loopback link shaper at 0, 50, 100 and
     /// 150 ms round trips; the peeker strafes out at a seeded tick phase and
     /// the holder's client is replayed over its stamped arrivals. Writes
-    /// `--report` and prints the table; `--assert` gates the 50 ms row.
+    /// `--report` and prints the table. `--assert` requires complete pairs on
+    /// every row and checks mean delay at 50 ms RTT with up to 5 ms jitter.
     #[arg(long, conflicts_with_all = [
         "soak", "fanout_matrix", "traffic", "bot_survey", "sabotage_survey",
         "ctf_route_smoke", "ctf_contested", "sabotage_route_smoke",
