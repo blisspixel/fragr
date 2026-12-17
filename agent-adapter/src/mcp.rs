@@ -219,8 +219,31 @@ fn validate_mission_ready(
     Ok((!member.ready).then_some(ready))
 }
 
+fn optional_flag(arguments: &Value, tool: &str, key: &str) -> Result<bool, String> {
+    match arguments.get(key) {
+        None => Ok(false),
+        Some(Value::Bool(value)) => Ok(*value),
+        Some(_) => Err(format!(
+            "schema error: {tool} field '{key}' must be a boolean"
+        )),
+    }
+}
+
+fn events_clear(arguments: &Value) -> Result<bool, String> {
+    if arguments.is_null() {
+        return Ok(false);
+    }
+    let obj = arguments
+        .as_object()
+        .ok_or("schema error: get_events arguments must be an object")?;
+    if let Some(key) = obj.keys().find(|key| key.as_str() != "clear") {
+        return Err(format!("schema error: unknown get_events field '{key}'"));
+    }
+    optional_flag(arguments, "get_events", "clear")
+}
+
 /// Validate MCP `act` arguments. Empty/missing args are OK (all defaults).
-/// Unknown keys and bad weapon_swap values are schema errors (do not coerce).
+/// Reject unknown keys and wrong types before queuing any part of the action.
 pub fn validate_act_arguments(arguments: &Value) -> Result<Action, String> {
     if arguments.is_null() {
         return Ok(Action::default());
@@ -250,87 +273,74 @@ pub fn validate_act_arguments(arguments: &Value) -> Result<Action, String> {
     }
 
     let weapon_swap = if let Some(v) = obj.get("weapon_swap") {
-        if v.is_null() {
-            None
-        } else {
-            let s = v
-                .as_str()
-                .ok_or_else(|| "schema error: weapon_swap must be a string".to_string())?;
-            Some(
-                protocol::WeaponType::ALL
-                    .into_iter()
-                    .find(|weapon| serde_json::to_value(weapon).is_ok_and(|wire| wire == *v))
-                    .ok_or_else(|| {
-                        format!("schema error: unsupported weapon_swap wire ID '{s}'")
-                    })?,
-            )
-        }
+        let s = v
+            .as_str()
+            .ok_or_else(|| "schema error: weapon_swap must be a string".to_string())?;
+        Some(
+            protocol::WeaponType::ALL
+                .into_iter()
+                .find(|weapon| serde_json::to_value(weapon).is_ok_and(|wire| wire == *v))
+                .ok_or_else(|| format!("schema error: unsupported weapon_swap wire ID '{s}'"))?,
+        )
     } else {
         None
     };
 
-    let bool_field =
-        |key: &str| -> bool { obj.get(key).and_then(|v| v.as_bool()).unwrap_or(false) };
+    let bool_field = |key| optional_flag(arguments, "act", key);
 
     let look_at = if let Some(v) = obj.get("look_at") {
-        if v.is_null() {
-            None
-        } else {
-            let look_obj = v
-                .as_object()
-                .ok_or_else(|| "schema error: look_at must be an object".to_string())?;
-            let mut unknowns: Vec<&str> = look_obj
-                .keys()
-                .filter(|k| !LOOK_AT_ALLOWED_KEYS.contains(&k.as_str()))
-                .map(|k| k.as_str())
-                .collect();
-            unknowns.sort();
-            if !unknowns.is_empty() {
-                let listed = unknowns
-                    .iter()
-                    .map(|k| format!("'{}'", k))
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                return Err(format!("schema error: unknown look_at field(s) {}", listed));
-            }
-
-            let num_field = |key: &str| -> Result<Option<f32>, String> {
-                match look_obj.get(key) {
-                    None => Ok(None),
-                    Some(val) if val.is_null() => Ok(None),
-                    Some(val) => val
-                        .as_f64()
-                        .map(|n| n as f32)
-                        .filter(|n| n.is_finite())
-                        .map(Some)
-                        .ok_or_else(|| {
-                            format!("schema error: look_at.{} must be a finite f32 number", key)
-                        }),
-                }
-            };
-            let player_id = match look_obj.get("player_id") {
-                None => None,
-                Some(val) if val.is_null() => None,
-                Some(val) => {
-                    let s = val.as_str().ok_or_else(|| {
-                        "schema error: look_at.player_id must be a uuid string".to_string()
-                    })?;
-                    Some(Uuid::parse_str(s).map_err(|_| {
-                        format!(
-                            "schema error: look_at.player_id must be a valid uuid, got '{}'",
-                            s
-                        )
-                    })?)
-                }
-            };
-            let x = num_field("x")?;
-            let y = num_field("y")?;
-            let z = num_field("z")?;
-            if player_id.is_none() && (x.is_none() || z.is_none()) {
-                return Err("schema error: look_at requires player_id or both x and z".to_string());
-            }
-            Some(protocol::LookAt { x, y, z, player_id })
+        let look_obj = v
+            .as_object()
+            .ok_or_else(|| "schema error: look_at must be an object".to_string())?;
+        let mut unknowns: Vec<&str> = look_obj
+            .keys()
+            .filter(|k| !LOOK_AT_ALLOWED_KEYS.contains(&k.as_str()))
+            .map(|k| k.as_str())
+            .collect();
+        unknowns.sort();
+        if !unknowns.is_empty() {
+            let listed = unknowns
+                .iter()
+                .map(|k| format!("'{}'", k))
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(format!("schema error: unknown look_at field(s) {}", listed));
         }
+
+        let num_field = |key: &str| -> Result<Option<f32>, String> {
+            match look_obj.get(key) {
+                None => Ok(None),
+                Some(val) => val
+                    .as_f64()
+                    .map(|n| n as f32)
+                    .filter(|n| n.is_finite())
+                    .map(Some)
+                    .ok_or_else(|| {
+                        format!("schema error: look_at.{} must be a finite f32 number", key)
+                    }),
+            }
+        };
+        let player_id = match look_obj.get("player_id") {
+            None => None,
+            Some(val) => {
+                let s = val.as_str().ok_or_else(|| {
+                    "schema error: look_at.player_id must be a uuid string".to_string()
+                })?;
+                Some(Uuid::parse_str(s).map_err(|_| {
+                    format!(
+                        "schema error: look_at.player_id must be a valid uuid, got '{}'",
+                        s
+                    )
+                })?)
+            }
+        };
+        let x = num_field("x")?;
+        let y = num_field("y")?;
+        let z = num_field("z")?;
+        if player_id.is_none() && (x.is_none() || z.is_none()) {
+            return Err("schema error: look_at requires player_id or both x and z".to_string());
+        }
+        Some(protocol::LookAt { x, y, z, player_id })
     } else {
         None
     };
@@ -344,30 +354,19 @@ pub fn validate_act_arguments(arguments: &Value) -> Result<Action, String> {
                 _ => return Err("schema error: seat must be driver|gunner".into()),
             }),
         },
-        forward: bool_field("forward"),
-        back: bool_field("back"),
-        left: bool_field("left"),
-        right: bool_field("right"),
-        turn_left: bool_field("turn_left"),
-        turn_right: bool_field("turn_right"),
-        fire: bool_field("fire"),
-        jump: bool_field("jump"),
-        dodge: match obj.get("dodge") {
-            None => false,
-            Some(value) => value
-                .as_bool()
-                .ok_or("schema error: dodge must be a boolean")?,
-        },
-        duck: bool_field("duck"),
-        again: match obj.get("again") {
-            None => false,
-            Some(value) => value
-                .as_bool()
-                .ok_or("schema error: again must be a boolean")?,
-        },
+        forward: bool_field("forward")?,
+        back: bool_field("back")?,
+        left: bool_field("left")?,
+        right: bool_field("right")?,
+        turn_left: bool_field("turn_left")?,
+        turn_right: bool_field("turn_right")?,
+        fire: bool_field("fire")?,
+        jump: bool_field("jump")?,
+        dodge: bool_field("dodge")?,
+        duck: bool_field("duck")?,
+        again: bool_field("again")?,
         vote: match obj.get("vote") {
             None => None,
-            Some(value) if value.is_null() => None,
             Some(value) => Some(
                 value
                     .as_u64()
@@ -378,38 +377,13 @@ pub fn validate_act_arguments(arguments: &Value) -> Result<Action, String> {
                     )?,
             ),
         },
-        interact: match obj.get("interact") {
-            None => false,
-            Some(value) => value
-                .as_bool()
-                .ok_or("schema error: interact must be a boolean")?,
-        },
-        throw_grenade: match obj.get("throw_grenade") {
-            None => false,
-            Some(value) => value
-                .as_bool()
-                .ok_or("schema error: throw_grenade must be a boolean")?,
-        },
-        place_mine: match obj.get("place_mine") {
-            None => false,
-            Some(value) => value
-                .as_bool()
-                .ok_or("schema error: place_mine must be a boolean")?,
-        },
+        interact: bool_field("interact")?,
+        throw_grenade: bool_field("throw_grenade")?,
+        place_mine: bool_field("place_mine")?,
         // Agents keep the single ammunition count. The schema refuses reload.
         reload: false,
-        place_remote_mine: match obj.get("place_remote_mine") {
-            None => false,
-            Some(value) => value
-                .as_bool()
-                .ok_or("schema error: place_remote_mine must be a boolean")?,
-        },
-        trigger_remote_mines: match obj.get("trigger_remote_mines") {
-            None => false,
-            Some(value) => value
-                .as_bool()
-                .ok_or("schema error: trigger_remote_mines must be a boolean")?,
-        },
+        place_remote_mine: bool_field("place_remote_mine")?,
+        trigger_remote_mines: bool_field("trigger_remote_mines")?,
         weapon_swap,
         look_at,
         // MCP agents aim with look_at and the turn bits; they do not own a
@@ -979,6 +953,7 @@ fn tools_list_body() -> Value {
                             "additionalProperties": false
                         }
                     },
+                    "additionalProperties": false,
                     "required": []
                 }
             },
@@ -990,6 +965,7 @@ fn tools_list_body() -> Value {
                     "properties": {
                         "clear": {"type": "boolean", "default": false, "description": "Clear events after retrieving"}
                     },
+                    "additionalProperties": false,
                     "required": []
                 }
             },
@@ -1945,12 +1921,10 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                         .cloned()
                         .unwrap_or(Value::Null);
 
-                    let should_clear = arguments
-                        .get("clear")
-                        .and_then(|v| v.as_bool())
-                        .unwrap_or(false);
-
-                    build_get_events_result(state, should_clear)
+                    match events_clear(&arguments) {
+                        Ok(clear) => build_get_events_result(state, clear),
+                        Err(error) => tool_error_result(&error),
+                    }
                 }
 
                 _ => {
@@ -4531,6 +4505,118 @@ mod mcp_tests {
         }
     }
 
+    #[test]
+    fn act_enforces_every_advertised_boolean_before_queueing() {
+        use serde_json::json;
+        let tools = tools_list_result();
+        let schema = |name: &str| {
+            &tools["tools"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|tool| tool["name"] == name)
+                .unwrap()["inputSchema"]
+        };
+        for name in ["act", "get_events"] {
+            assert_eq!(schema(name)["additionalProperties"], false);
+        }
+        let props = schema("act")["properties"].as_object().unwrap();
+        assert_eq!(props.len(), ACT_ALLOWED_KEYS.len());
+        for &field in ACT_ALLOWED_KEYS {
+            assert!(props.contains_key(field));
+            if props[field]["type"] != "boolean" {
+                continue;
+            }
+            for flag in [true, false] {
+                let action = validate_act_arguments(&json!({(field):flag})).unwrap();
+                // Some false flags are omitted on the server wire.
+                let wire = serde_json::to_value(action).unwrap();
+                assert_eq!(
+                    wire.get(field).and_then(Value::as_bool).unwrap_or(false),
+                    flag,
+                    "{field}"
+                );
+            }
+            for bad in [
+                json!("true"),
+                json!("no"),
+                json!(0),
+                json!(1),
+                json!(null),
+                json!([]),
+                json!({}),
+            ] {
+                let mut args = json!({"forward":true});
+                args[field] = bad;
+                let out = handle_mcp_request(
+                    req("tools/call", Some(json!({"name":"act","arguments":args}))),
+                    &mut ToolState::default(),
+                );
+                assert!(out.pending_action.is_none());
+                let result = out.response.result.unwrap();
+                assert_eq!(result["isError"], true);
+                assert_eq!(
+                    result["content"][0]["text"],
+                    format!("schema error: act field '{field}' must be a boolean")
+                );
+            }
+        }
+        for field in ["seat", "weapon_swap", "vote", "look_at"] {
+            assert!(validate_act_arguments(&json!({(field):null})).is_err());
+        }
+        for field in LOOK_AT_ALLOWED_KEYS {
+            let mut target = json!({"x":1,"z":2});
+            target[*field] = Value::Null;
+            assert!(validate_act_arguments(&json!({"look_at":target})).is_err());
+        }
+    }
+
+    #[test]
+    fn malformed_event_requests_never_clear_history() {
+        use serde_json::json;
+        let mut state = ToolState {
+            recent_events: vec![json!({"event":"round_start"})],
+            ..Default::default()
+        };
+        let mut call = |args: Value| {
+            handle_mcp_request(
+                req(
+                    "tools/call",
+                    Some(json!({"name":"get_events","arguments":args})),
+                ),
+                &mut state,
+            )
+            .response
+            .result
+            .unwrap()
+        };
+        for bad in [
+            json!([]),
+            json!({"clear":true,"limit":-1}),
+            json!({"clear":null}),
+            json!({"clear":"false"}),
+            json!({"clear":1}),
+        ] {
+            let response = call(bad);
+            assert_eq!(response["isError"], true);
+            assert!(response["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("schema error"));
+        }
+        for args in [
+            Value::Null,
+            json!({}),
+            json!({"clear":false}),
+            json!({"clear":true}),
+        ] {
+            assert!(call(args)["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("round_start"));
+        }
+        assert!(state.recent_events.is_empty());
+    }
     #[test]
     fn act_schema_error_sets_is_error() {
         let mut state = ToolState::default();

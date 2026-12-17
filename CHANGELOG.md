@@ -4,6 +4,11 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.56 - 2026-12-16
+
+- The agent adapter now names mistyped action fields and refuses the whole call. Omit unused fields and use JSON booleans for flags.
+- Invalid event requests leave the event history intact. Only a valid `get_events` call with `clear` set to `true` drains it.
+
 ## v0.99.55 - 2026-12-16
 
 - Sala 12 now describes its house and techno format on the dial. The listening room gives Blacktop FM a melodic rock brief with clear vocals and guitar hooks. The recordings and saved reviews are unchanged.
