@@ -7314,8 +7314,7 @@ mod map_roster {
         let returning = Uuid::from_u128(2);
         state.add_player(opponent, "A".into(), Role::Human);
         state.add_player(returning, "B".into(), Role::Agent);
-        // From due east on the 105 m ring, four of 64 angular steps
-        // give just 41 m of clearance. Five steps give 51 m.
+        // The next shelter is 41 m away. The second is about 80 m away.
         let (x, z, _, floor) = state.map.spawn(0.0);
         let player = state.players.iter_mut().find(|p| p.id == opponent).unwrap();
         player.x = x;
@@ -7323,7 +7322,7 @@ mod map_roster {
         player.y = floor + PLAYER_FLOOR_Y;
         let (sx, sz, _, _) = state.select_spawn(returning, None, None).unwrap();
         let distance = (sx - x).hypot(sz - z);
-        assert!((51.0..51.1).contains(&distance), "{distance}");
+        assert!((80.0..81.0).contains(&distance), "{distance}");
     }
 
     #[test]

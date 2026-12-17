@@ -221,7 +221,7 @@ impl GameState {
             return None;
         }
         if others.is_empty() {
-            if team.is_some() {
+            if team.is_some() || self.map == MapKind::TripointWorks {
                 let pick = self.next_u64() % candidates.len() as u64;
                 return Some(candidates[pick as usize]);
             }

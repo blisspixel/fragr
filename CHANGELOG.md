@@ -7,7 +7,7 @@ Release history, newest first. Planned work stays in
 ## v0.99.60 - 2026-12-17
 
 - Tripoint Works now follows the factory grounds. Cross the raised truck scale at receiving, weave between trailers at dispatch or slip between the conveyors at sorting. Factory wings close the old corner shortcuts.
-- In Tripoint free-for-all and Duel, equally safe starts favour a return closer to the fight once there is 50 m of clearance.
+- Tripoint now uses its 16 sheltered starting positions. In free-for-all and Duel, equally safe starts favour a return closer to the fight once there is 50 m of clearance.
 
 ## v0.99.59 - 2026-12-17
 
