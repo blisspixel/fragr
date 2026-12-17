@@ -30,6 +30,22 @@ shared camera or renderer change needs all eight. Keep the extended garage
 tour for the full first session. Test CTF separately on maps 3 and 4 and
 Sabotage on 4 and 8. The free-for-all pass does not exercise objectives.
 
+### Low Water weapon tour
+
+After changing a start, pickup, stair or bridge, check the approaches on foot.
+
+```sh
+cargo test --locked -p localexception-server --lib tour_pad_routes
+LOCALEXCEPTION_QA_MAP=8 LOCALEXCEPTION_QA_BOTS=9 LOCALEXCEPTION_QA_SEED=42 \
+  LOCALEXCEPTION_QA_FRAG_LIMIT=50 bash tools/qa_tour.sh .agents/qa/low-water
+```
+
+Inspect the Rail viewmodel and impact strip. The trench runs directly below
+the pickup. Confirm the fighter is on the bridge deck and has the Rail.
+After death or a round change, select a route from the new spawn. A failed
+walk without an interruption must still fail the capture. Keep the routes in
+`client/qa/tour.json` aligned with the server movement tests for both maps.
+
 ### Choosing a rotation for room size
 
 A small free-for-all can feel deserted on the large maps. Start with Compact

@@ -62,6 +62,7 @@ class PadTour extends PitchTour:
 class InterruptedPadTour extends PitchTour:
 	var cause: String = "round"
 	var waits: int = 0
+	var starts: Array[Vector3] = []
 	var goals: Array[Vector3] = []
 	var failures: Array[String] = []
 	func _owned_weapons() -> Array:
@@ -74,7 +75,7 @@ class InterruptedPadTour extends PitchTour:
 	func _local_human_alive(_manager: Node) -> bool:
 		return true
 	func _local_feet() -> Vector3:
-		return Vector3.ZERO
+		return starts[waits - 1] if waits > 0 and waits <= starts.size() else Vector3.ZERO
 	func _walk_to(goal: Vector3, _look_back: bool = false, _stop_round_state: String = "", _guide_only: bool = false) -> bool:
 		goals.append(goal)
 		if goals.size() == 1 or cause == "exhausted":
@@ -110,6 +111,7 @@ func _run() -> void:
 	pad_tour.free()
 	pad_manager.free()
 	await _check_pad_interruption_recovery()
+	await _check_low_water_respawn()
 	await _check_arena_pad_defense()
 	_check(QaCombat.valid_finish_search_route({}) and QaCombat.valid_finish_search_route({"finish_search_route":false}), "existing combat captures keep their completion behavior")
 	_check(not QaCombat.valid_finish_search_route({"finish_search_route":true,"search_route":[]}), "a return capture cannot accept an absent search loop")
@@ -666,6 +668,28 @@ func _check_aim_pitch() -> void:
 	await process_frame
 	tour.free()
 	camera.free()
+	network.free()
+	manager.free()
+
+func _check_low_water_respawn() -> void:
+	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://qa/tour.json"))
+	if not manifest is Dictionary or not manifest.get("pad_routes") is Dictionary:
+		_check(false, "the weapon tour needs a pad route manifest")
+		return
+	var tour: InterruptedPadTour = InterruptedPadTour.new()
+	var manager: PitchManager = PitchManager.new()
+	var network: PitchNetwork = PitchNetwork.new()
+	manager.net_client = network
+	manager.latest_snapshot = {"map_id": 8, "round_state": "Active"}
+	tour.manager = manager
+	tour._pad_routes = manifest["pad_routes"]
+	tour.cause = "death"
+	tour.starts = [Vector3(-11, 0, 2.2), Vector3(19, 3, -16.5)]
+	var acquired: bool = await tour._take_from_pad("Rail")
+	_check(acquired and not tour._failed and tour.goals == [Vector3(-19, 0, 2), Vector3(20, 3, -10)],
+		"a death in the trench selects a fresh Rail approach from the north bank")
+	tour._disconnect_pad_network()
+	tour.free()
 	network.free()
 	manager.free()
 
