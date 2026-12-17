@@ -186,7 +186,7 @@ players in it. That is the single biggest fault in the current roster.
 | Weapon, team modes | 30 s | built |
 | Health pad (+40) | 25 s free-for-all, 15 s team modes | implemented for wave 2 / built |
 | Armour pad (+25) | 25 s free-for-all, 15 s team modes | implemented for wave 2 / built |
-| Heavy plate, the Custody Plate (+100 armour to 150, excess drains 1 a second) | 35 s, every mode | implemented 2026-10-24 on Larak Lot |
+| Heavy plate, the Custody Plate (+100 armour to 150, excess drains 1 a second) | 35 s, every mode | implemented 2026-10-24 on Central Parking |
 | Surplus (health over maximum, drains back) | 35 s | proposed |
 | Overtime (power item: triple damage for 20 s) | 120 s, first at 45 s, announced | proposed |
 
@@ -261,7 +261,10 @@ The harness already reports these; a map passes with, at its target count:
 
 Then humans play it. A green report is not fun; it is the right to find out.
 
-## The six current maps
+## Historical six-map baseline
+
+These measurements and verdicts predate the current eight arenas. See the
+[current roster and work by mode](../MAP-DESIGN.md#layout-variety-and-current-gaps).
 
 Measured frags a minute are from [map-roster-2026](map-roster-2026.md), six
 agents. Crossing times are corner to corner at the 6 m/s arena run.
@@ -308,7 +311,7 @@ and red) holds ground the free coalition wants back.
 
 #### 1. Arena Duel (keep, tighten)
 
-**Superseded 2026-10-23:** map 1 became Larak Lot instead of a tightened
+**Superseded 2026-10-23:** map 1 became Central Parking instead of a tightened
 rosette. See [larak-lot.md](larak-lot.md); the rosette is retired.
 
 - **Place:** a municipal assembly floor certified for use as an arena.
@@ -325,7 +328,7 @@ rosette. See [larak-lot.md](larak-lot.md); the rosette is retired.
 - **From:** Doom II MAP01 (start fast, fight in the middle) and Q3DM17
   (the prize is a public act).
 
-#### 2. Larak Lot (new)
+#### 2. Central Parking (new)
 
 **Implemented 2026-10-23 on map 1** from a merged design rather than this
 sketch: 72 by 56 m, five walking levels round a collapsed Pit, the Custody
@@ -350,8 +353,6 @@ now over matching geometry. See [larak-lot.md](larak-lot.md).
   you. Scatter in the towers, Flechette on mid ramps, health at the pay booths.
 - **From:** Deck16 (vertical industrial decks), DM6 (a figure eight on
   stacked floors), Lockout (vertical movement at the edges).
-- **Replaces:** nothing. When it ships, Episode 0 stops calling Arena Duel
-  Larak Lot, per the gazetteer's rule that a name matches its geometry.
 
 #### 3. East-West Pipe (new)
 
@@ -547,21 +548,14 @@ now over matching geometry. See [larak-lot.md](larak-lot.md).
 - **From:** Halo's Chill Out (holding the power room pushes enemy spawns away)
   and the Arena Duel rosette at team scale.
 
-#### 13. Tripoint Works (rework, for its own mode)
+#### 13. Tripoint Works
 
-- **Place:** a reclamation plant where three jurisdictions meet: the Union's
-  gridded compound, the coalition's scavenged one, the Inheritance's unmarked
-  drum.
-- **Players and modes:** 9 to 15, three sides. The three-cornered mode only;
-  out of free-for-all rotation.
-- **Layout and loop:** keep the trefoil, three capture yards and the unholdable
-  plaza. Shrink from 320 m to about 200 m by bringing the compounds from 118 m
-  to 75 m from the centre.
-- **Signature:** the Plaza, which everyone crosses and nobody keeps.
-- **Items and callouts:** as built, plus a callout per compound and yard.
-- **From:** the three-way problem itself: whoever leads gets attacked by both.
-- **Needs:** sides, three spawn sets, zone state and scoring (the list in
-  [map-roster-2026](map-roster-2026.md)).
+A reclamation plant on Earth. A load crosses the scale at receiving, moves
+through the sorting lines and leaves by the freight bays. The quickest way
+between yards cuts through the exposed plaza. The raised scale and the
+crossing between belts give the slower routes different sightlines. Play
+free-for-all, Duel or team deathmatch. The [Wipe proposal](../MODES.md#multiplayer-variants-for-local-trials)
+gives the Inheritance control of machinery. It has no player seats.
 
 ### Large maps: 16 to 32 players, conquest-lite with vehicles (later)
 
@@ -690,12 +684,12 @@ needs from the engine.
 | # | Mode | Maps | Needs | Agents and bots |
 |---|---|---|---|---|
 | 1 | Scrap free-for-all (built) | Small | Item clock table, Tack by spawns, callout regions | Bots fill to a count; agents read callouts |
-| 2 | Duel (built on Larak Lot, 2026-10-24: two seats, ready-up rematch, series; queue and winner-stays open) | Larak Lot, East-West Pipe, Dulce Elevator | 1v1 admission, spectator queue, fast rematch | An agent can queue and duel like anyone |
+| 2 | Duel (built on Central Parking, 2026-10-24: two seats, ready-up rematch, series; queue and winner-stays open) | Central Parking, East-West Pipe, Dulce Elevator | 1v1 admission, spectator queue, fast rematch | An agent can queue and duel like anyone |
 | 3 | Mutators | Every map | A named rule set per server, shown in `round_state` | Agents read the rule set before joining |
 | 4 | Team deathmatch | Sector 9 first | Sides on the wire, team spawns, team score, 30 s weapons | Balance counts humans and agents alike; bots fill the short side |
 | 5 | Control | Sector 9, Low Water, Custody Archive | Zone state on the wire, one moving hill, then three sites | Zones appear in `observe` |
 | 6 | Custody | Low Water, Common Carrier, Gulch | A carried objective, carrier cannot shoot | The core's callouts reach agents as events |
-| 7 | Three-cornered | Tripoint Works | Three sides, zone unlocks | Same seats, three sides |
+| 7 | Last ferry (proposed Wipe variant) | Tripoint Works | Both sides cooperate during evacuation | Bots drop former targets |
 | 8 | Conquest-lite | Launch Works, Diego Far, Waterworks | Vehicles, tickets, spawn at held sites | Agents drive on authored lanes |
 
 The mutator set, all proposed and all cheap on the current rules:
@@ -748,7 +742,7 @@ end conditions, and a mixed human, agent and bot session.
 
 ## Success criteria
 
-- [x] Map 1 under 25 s across with named places: Arena Duel replaced by Larak Lot, 19.4 s corner to corner by measured route ([plan](larak-lot.md)).
+- [x] Map 1 under 25 s across with named places: Arena Duel replaced by Central Parking, 19.4 s corner to corner by measured route ([plan](larak-lot.md)).
 - [ ] Area Kitchen replaces Compliance Yard and beats 12 frags a minute at six.
 - [ ] Every small map meets rule 10 at its target count.
 - [ ] Duel and the mutator set playable by humans, agents and bots together.

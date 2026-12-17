@@ -14,7 +14,7 @@ exposed option. Ten fighters on a 5v5 map and an initial trial of 24 total
 fighters on a vehicle map are distinct targets. Neither proves the older
 17-map roster's proposed 32-player formats or public-server scale.
 
-Keep an original approximately 2070 world: black and red Union installations,
+Follow the [mid-2050s campaign and its aftermath](../lore/history.md). Use black and red Union installations,
 varied free civilian people and repaired autonomous agents, working freight,
 water and launch infrastructure. Pixel surfaces can have strong composition,
 good light and coherent architectural shells. References inform spatial

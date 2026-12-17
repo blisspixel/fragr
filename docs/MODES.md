@@ -149,6 +149,15 @@ never scouts the other side. A fallen Sabotage fighter watches living
 teammates the same way for the rest of the round. Free-for-all and Duel keep
 the killer view.
 
+#### Death replay proposal
+
+The current killer view follows the live fighter from behind. For free-for-all
+first, reconstruct the last two seconds through the attacker’s eyes from
+received snapshots and shot events (#683). Stop at the fatal tick. Label
+the replay, show time to respawn and let the player skip or disable it.
+Use the existing view when history is incomplete or the shot cannot be
+identified. Respawn always takes priority. Keep team seats unchanged.
+
 ### Capture the flag (two built layouts)
 
 Two flags, one per side on a stand in its back third. Take theirs home while

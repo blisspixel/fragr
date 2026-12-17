@@ -1168,26 +1168,9 @@ fn reclamation_gulch() -> MapDef {
     }
 }
 
-/// Tripoint Works: a reclamation plant where three jurisdictions meet.
-///
-/// Built for the three-cornered mode rather than for a duel. Three identical
-/// compounds at a hundred and twenty degrees to each other, three capture
-/// yards on the arcs between them, and a plaza in the middle that everything
-/// is fastest through. The three-way problem is that whoever is ahead gets
-/// attacked by both of the others, so the middle is worth taking and cannot be
-/// held: it is open ground with three ridge spurs looking into it and no cover
-/// on it at all, so standing in it is a commitment rather than a camp.
-///
-/// The compounds differ inside on purpose, so you can tell whose ground you
-/// are on without reading a sign. The Continuance's is a regular grid of
-/// identical stencilled slabs, laid out to a pitch. The free side's is
-/// scavenged: no two blocks the same size and nothing square to anything. The
-/// Inheritance's is one unbroken drum with no smaller parts anywhere near it, which
-/// is what an unmarked machine builds when it is not trying to be read.
-///
-/// The server does not yet have three-faction spawns or zone capture; the
-/// geometry is here and what is still missing is written down in
-/// `docs/plans/map-roster-2026.md`.
+/// Tripoint Works is a reclamation plant. Receiving and dispatch flank the
+/// northern approach. Sorting narrows into the south hall. The plaza is
+/// a fast exposed link, with a longer return through each working yard.
 fn tripoint_works() -> MapDef {
     let half = 160.0;
     let spawn = 105.0;
@@ -1265,7 +1248,7 @@ fn tripoint_works() -> MapDef {
             &[Side::East, Side::West],
         ));
         match i {
-            // Continuance: a grid, to pitch, every slab the same.
+            // Sorting racks repeat at a fixed pitch.
             0 => {
                 for dx in [-10.0f32, 10.0] {
                     for dz in [2.0f32, 14.0] {
@@ -1273,8 +1256,8 @@ fn tripoint_works() -> MapDef {
                     }
                 }
             }
-            // The free side: scavenged, no two alike, nothing square to
-            // anything else.
+            // Receiving sorts mixed salvage, with no two loads quite like
+            // each other.
             1 => {
                 for (dx, dz, hx, hz) in [
                     (-13.0f32, 3.0f32, 4.5f32, 1.8f32),
@@ -1286,12 +1269,12 @@ fn tripoint_works() -> MapDef {
                     s.push(Solid::from_center(bx + dx, bz + dz, hx, hz));
                 }
             }
-            // The Inheritance: one drum, no seams, no smaller parts.
+            // Dispatch has a single large drum beside the loading lane.
             _ => s.push(Solid::from_center(bx, bz + 8.0, 9.0, 9.0)),
         }
     }
 
-    // Three capture yards on the arcs between the compounds. Each is a raised
+    // Three yards on the arcs between the compounds. Each is a raised
     // pad with three ways up and four flanking blocks, so taking one is a
     // three-sided problem rather than a doorway.
     for angle_deg in [30.0f32, 150.0, 270.0] {
