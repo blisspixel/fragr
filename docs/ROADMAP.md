@@ -96,9 +96,8 @@ waves B through D. Start the local correctness work alongside asset production.
 
 - The v0.99.40 wave updates the Serde lockfile (#643) and covers adapter
   help, respawn observations and unknown tool handling (#644 to #646).
-  The packaged Linux adapter passed a death and return. #672 adds strict
-  field checks for actions and event retrieval. Repeat the packaged probe
-  with malformed calls and verify the same agent can continue.
+  The packaged Linux adapter in v0.99.56 rejected malformed actions and
+  event requests, then continued through death and respawn (#672).
 - In #434 the resume regression covers queued stale input. Remote stance
   now follows the same midpoint rule as Rust. Local traffic checks reject
   incomplete tick windows and include a single slow tick in p99 of sixty.
@@ -108,9 +107,14 @@ waves B through D. Start the local correctness work alongside asset production.
   paired fighter reveals with a spectator control.
 - The #624 follow-up counts playable starts, early deaths, completed windows,
   exits and cutoffs. Sabotage starts at Live. Both statistical upper bounds
-  use the worst case for incomplete lives. Start with the Central Parking
-  team spawns and both Low Water deathmatch modes. Compare seeds 42 and 43
-  before and after each change, then confirm on fresh seeds.
+  use the worst case for incomplete lives. Low Water's northern starts
+  now use the houses as cover. Both ten-player deathmatch modes still
+  missed the three-second target on held-out seeds 201 through 212.
+  Next trace the first turn and incoming fire from the east tote bay in
+  Central Parking team deathmatch. Moving it into the Impound made the
+  held-out result worse. Keep that bay until a second exit holds up.
+  Recheck Compliance Yard, Directive 17 and Tripoint Works team starts
+  with independent seeds before changing the shared placement rule.
 - Start the [campaign experiments](plans/campaign-experiments.md) at Annex 67
   (#641). Compare the sightline from the queue to Latch’s belongings, then
   to the departing car. Exercise play, skip and retry in all four languages.

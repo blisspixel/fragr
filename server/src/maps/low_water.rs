@@ -59,20 +59,22 @@ pub(crate) const LAMP_TOP: f32 = STREET + 6.4;
 /// lanes. Each slot here is tucked behind a terrace, a house, the depot or
 /// the dock, in the lee of the trench's tram, shed and piers, or on a bank
 /// out of the other slots' lanes, and no two slots see each other inside
-/// 30 m (`tests.rs`). Each faces its
+/// 30 m (`tests.rs`). The north corners face the houses, keeping the first
+/// steps behind cover. The trench bay beside the tram leaves the Scatter
+/// outside automatic pickup range. Each slot faces its
 /// open side, never a wall.
 pub(crate) const SPAWNS: [[f32; 4]; 16] = [
-    [-24.0, STREET, -21.0, 0.719],
+    [-19.0, STREET, -16.5, PI],
     [-21.0, STREET, 24.0, -0.852],
-    [24.0, STREET, -24.0, 2.356],
+    [19.0, STREET, -16.5, 0.0],
     [18.0, STREET, 21.0, -FRAC_PI_2],
-    [-33.0, STREET, -39.0, FRAC_PI_2],
+    [-40.0, STREET, -40.0, FRAC_PI_2],
     [-33.0, STREET, 39.0, -FRAC_PI_2],
     [-18.0, 0.0, -1.0, PI],
     [-24.0, 0.0, 3.0, PI],
-    [-10.0, 0.0, 1.0, 0.0],
+    [-9.0, 0.0, 1.0, 0.0],
     [-4.0, 0.0, -3.0, 0.0],
-    [33.0, STREET, -39.0, FRAC_PI_2],
+    [40.0, STREET, -40.0, FRAC_PI_2],
     [40.0, STREET, 16.0, -FRAC_PI_2],
     [32.0, STREET, 27.0, FRAC_PI_2],
     [40.0, STREET, 30.0, PI],
