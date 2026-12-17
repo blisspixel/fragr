@@ -1051,8 +1051,15 @@ busy shared machine, diagnostic). The current probe times a fighter's strafe
 press to first displacement on a simulated 60 Hz spectator timeline.
 A fighter can receive a different set of bodies. Measuring an advantage at
 a corner requires the visibility transition for both players. The two-tick
-comparison replays the same arrivals. In peek schema 2 each press has one
+comparison replays the same arrivals. In peek schema 3 each press has one
 entry in `observations` with a null delay on any timeline that missed it.
+The baseline is the last frame strictly before the press. A move on the
+first following frame counts. Each null has an `adaptive_miss` or `fixed_miss`
+reason. `no_baseline` means no pre-press body, `lost_body` means the body
+disappeared before a move, and `incomplete_window` means the socket trace
+ended too soon. `no_displacement` means no visible horizontal movement
+above 1 cm in one second. It does not identify the cause. `--assert`
+requires both timelines to resolve every press in every requested row.
 The separate summaries describe each timeline's resolved trials.
 `paired_gain_ms` averages fixed minus adaptive delay only where both saw
 the same move. A positive gain means the adaptive timeline was earlier.

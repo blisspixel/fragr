@@ -23,8 +23,8 @@ use tokio::sync::{oneshot, watch};
 use tokio_tungstenite::{client_async, tungstenite::Message};
 use uuid::Uuid;
 
-/// Version 2 keeps press order and compares only matched trials.
-pub const PEEK_SCHEMA: u32 = 2;
+/// Version 3 records why a timeline missed a press.
+pub const PEEK_SCHEMA: u32 = 3;
 /// The round trips the probe covers by default.
 pub const RTTS_MS: [u32; 4] = [0, 50, 100, 150];
 /// Default one-way jitter rows (ms): clean link and a small real-world jitter (#626).
@@ -71,6 +71,28 @@ pub struct PeekRow {
 pub struct Observation {
     pub adaptive_ms: Option<f64>,
     pub fixed_ms: Option<f64>,
+    pub adaptive_miss: Option<Miss>,
+    pub fixed_miss: Option<Miss>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Miss {
+    NoBaseline,
+    LostBody,
+    IncompleteWindow,
+    NoDisplacement,
+}
+
+impl Observation {
+    fn new(adaptive: Trial, fixed: Trial) -> Self {
+        Self {
+            adaptive_ms: adaptive.ok().map(|d| d.0),
+            fixed_ms: fixed.ok().map(|d| d.0),
+            adaptive_miss: adaptive.err(),
+            fixed_miss: fixed.err(),
+        }
+    }
 }
 
 fn paired_gain(observations: &[Observation]) -> Option<f64> {
@@ -104,7 +126,7 @@ pub struct Arrival {
 
 /// What the holder drew and when, from `arrivals` read at 60 Hz frames
 /// starting at `phase_usec`. Returns the delay from each press to the first
-/// frame drawing the peeker `MOVED_M` from where that press's frame drew it,
+/// frame drawing the peeker `MOVED_M` from the last pre-press frame,
 /// the buffer then, and the count of starved frames inside the peeks.
 pub fn holder_delays(
     arrivals: &[Arrival],
@@ -115,7 +137,7 @@ pub fn holder_delays(
     (samples.into_iter().flatten().collect(), starved)
 }
 
-type Trial = Option<(f64, f64)>;
+type Trial = Result<(f64, f64), Miss>;
 
 fn holder_delays_on(
     mut timeline: Timeline,
@@ -123,7 +145,7 @@ fn holder_delays_on(
     presses: &[i64],
     phase_usec: i64,
 ) -> (Vec<Trial>, u32) {
-    let mut delays = vec![None; presses.len()];
+    let mut delays = vec![Err(Miss::NoBaseline); presses.len()];
     let Some(first) = arrivals.first() else {
         return (delays, 0);
     };
@@ -153,23 +175,28 @@ fn holder_delays_on(
     }
     let mut starved = 0u32;
     for (&press, result) in presses.iter().zip(&mut delays) {
-        let Some(start) = drawn.iter().position(|frame| frame.0 >= press) else {
+        let start = drawn.partition_point(|frame| frame.0 < press);
+        let Some(rest) = drawn[..start].last().and_then(|frame| frame.1) else {
             continue;
         };
-        let Some(rest) = drawn[start].1 else {
-            continue;
-        };
-        let window = drawn[start..]
-            .iter()
-            .take_while(|frame| frame.0 < press + 1_000_000);
+        // A frozen final sample after the socket trace ends cannot establish
+        // that the body stayed still for an entire observation window.
+        let deadline = press + 1_000_000;
+        *result = Err(if arrivals.last().is_some_and(|a| a.usec >= deadline) {
+            Miss::NoDisplacement
+        } else {
+            Miss::IncompleteWindow
+        });
+        let window = drawn[start..].iter().take_while(|frame| frame.0 < deadline);
         for frame in window {
             starved += u32::from(frame.3);
             let Some(at) = frame.1 else {
+                *result = Err(Miss::LostBody);
                 break;
             };
             let moved = ((at[0] - rest[0]).powi(2) + (at[2] - rest[2]).powi(2)).sqrt();
             if moved > MOVED_M {
-                *result = Some(((frame.0 - press) as f64 / 1000.0, frame.2));
+                *result = Ok(((frame.0 - press) as f64 / 1000.0, frame.2));
                 break;
             }
         }
@@ -211,7 +238,7 @@ async fn connect(relay: SocketAddr, url: &str, name: &str, role: Role) -> Result
 async fn holder_task(
     mut socket: Socket,
     epoch: Instant,
-    mut peeker: watch::Receiver<Option<Uuid>>,
+    peeker: watch::Receiver<Option<Uuid>>,
     mut stop: watch::Receiver<bool>,
     ready: oneshot::Sender<()>,
 ) -> Result<Vec<Arrival>, Error> {
@@ -221,7 +248,6 @@ async fn holder_task(
     loop {
         let message = tokio::select! {
             _ = stop.changed() => break,
-            _ = peeker.changed() => continue,
             message = socket.next() => message,
         };
         let Some(Ok(Message::Text(text))) = message else {
@@ -430,10 +456,7 @@ pub async fn run_row(
     let observations: Vec<_> = delays
         .iter()
         .zip(&before)
-        .map(|(a, b)| Observation {
-            adaptive_ms: a.map(|d| d.0),
-            fixed_ms: b.map(|d| d.0),
-        })
+        .map(|(&a, &b)| Observation::new(a, b))
         .collect();
     let mut before: Vec<f64> = before.iter().flatten().map(|d| d.0).collect();
     before.sort_by(f64::total_cmp);
@@ -488,15 +511,26 @@ pub async fn run(
 }
 
 /// Problems for `--assert`: the 50 ms rows (at 0 and small jitter up to
-/// `JITTER_GATE_MS`) whose mean exceeds the target, or rows that measured too
-/// few peeks to say anything.
+/// `JITTER_GATE_MS`) whose mean misses the target, or any unpaired press.
 pub fn check(report: &PeekReport) -> Vec<String> {
     let mut problems = Vec::new();
+    if report.rows.is_empty() {
+        problems.push("watcher probe has no timing rows".into());
+    }
     for row in &report.rows {
-        if row.measured * 2 < row.trials {
+        let paired = row
+            .observations
+            .iter()
+            .filter(|o| o.adaptive_ms.is_some() && o.fixed_ms.is_some())
+            .count();
+        if row.trials == 0
+            || row.measured != row.trials
+            || paired != row.trials as usize
+            || paired != row.observations.len()
+        {
             problems.push(format!(
-                "{} ms ({} ms jitter): measured {} of {} peeks",
-                row.rtt_ms, row.jitter_ms, row.measured, row.trials
+                "{} ms ({} ms jitter): paired {paired} of {} peeks ({} adaptive). Inspect observations for misses",
+                row.rtt_ms, row.jitter_ms, row.trials, row.measured
             ));
         }
         if row.rtt_ms == 50 && row.jitter_ms <= JITTER_GATE_MS && row.mean_ms >= TARGET_MS {
@@ -553,27 +587,46 @@ mod tests {
     #[test]
     fn missing_trials_never_shift_a_timeline_comparison() {
         let (empty, _) = holder_delays_on(Timeline::default(), &[], &[1, 2], 0);
-        assert_eq!(empty, [None, None]);
+        assert_eq!(empty, [Err(Miss::NoBaseline); 2]);
         let trials = [
-            Observation {
-                adaptive_ms: Some(5.0),
-                fixed_ms: None,
-            },
-            Observation {
-                adaptive_ms: None,
-                fixed_ms: Some(200.0),
-            },
-            Observation {
-                adaptive_ms: Some(80.0),
-                fixed_ms: Some(120.0),
-            },
-            Observation {
-                adaptive_ms: Some(100.0),
-                fixed_ms: Some(90.0),
-            },
+            Observation::new(Ok((5.0, 1.0)), Err(Miss::LostBody)),
+            Observation::new(Err(Miss::IncompleteWindow), Ok((200.0, 2.0))),
+            Observation::new(Ok((80.0, 1.0)), Ok((120.0, 2.0))),
+            Observation::new(Ok((100.0, 1.0)), Ok((90.0, 2.0))),
         ];
         assert_eq!(paired_gain(&trials[..2]), None);
         assert_eq!(paired_gain(&trials), Some(15.0));
+    }
+
+    #[test]
+    fn first_post_press_frame_can_already_have_moved() {
+        let arrivals = arrivals(25_000);
+        let (initial, _) = holder_delays(&arrivals, &[1_950_000], 0);
+        let moved_at = 1_950_000 + (initial[0].0 * 1000.0).round() as i64;
+        let (at_edge, _) = holder_delays(&arrivals, &[moved_at], 0);
+        assert_eq!(at_edge[0].0, 0.0);
+    }
+
+    #[test]
+    fn incomplete_and_interrupted_windows_are_distinct_from_still_bodies() {
+        let mut trace = arrivals(0);
+        trace.iter_mut().for_each(|a| a.peeker = Some([0.0; 3]));
+        trace[39].peeker = None;
+        let (outcomes, _) = holder_delays_on(
+            Timeline::default(),
+            &trace,
+            &[1, 500_000, 1_900_000, 3_800_000],
+            0,
+        );
+        assert_eq!(
+            outcomes,
+            [
+                Err(Miss::NoBaseline),
+                Err(Miss::NoDisplacement),
+                Err(Miss::LostBody),
+                Err(Miss::IncompleteWindow)
+            ]
+        );
     }
 
     #[test]
@@ -625,7 +678,7 @@ mod tests {
                     mean_buffer_ms: 67.0,
                     before_mean_ms: 184.0,
                     before_p95_ms: 205.0,
-                    observations: vec![],
+                    observations: vec![Observation::new(Ok((155.0, 1.0)), Ok((184.0, 2.0))); 10],
                     paired_gain_ms: None,
                     starved_frames: 0,
                 },
@@ -636,6 +689,21 @@ mod tests {
         assert!(problems
             .iter()
             .any(|p| p.contains("5 ms jitter") && p.contains("p95 181 ms")));
+        let mut complete = report;
+        complete.rows.remove(0);
+        let row = &mut complete.rows[0];
+        row.mean_ms = 100.0;
+        assert!(check(&complete).is_empty());
+        complete.rows[0].observations[9] = Observation::new(Ok((90.0, 1.0)), Err(Miss::LostBody));
+        assert!(check(&complete)[0].contains("paired 9 of 10"));
+        complete.rows[0].measured = 5;
+        complete.rows[0].observations[5..].fill(Observation::new(
+            Err(Miss::NoDisplacement),
+            Err(Miss::NoDisplacement),
+        ));
+        assert!(check(&complete)[0].contains("paired 5 of 10"));
+        complete.rows.clear();
+        assert_eq!(check(&complete).len(), 1);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

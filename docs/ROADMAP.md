@@ -103,7 +103,8 @@ waves B through D. Start the local correctness work alongside asset production.
   incomplete tick windows and include a single slow tick in p99 of sixty.
   Short presses now survive a full queue for one input burst per socket.
   The local fanout report now shows input age, evictions and peak lifecycle
-  backlog. A forced full queue covers join and departure churn. Next compare
+  backlog. A forced full queue covers join and departure churn. The watcher
+  probe requires every press on both timelines and records misses. Next compare
   paired fighter reveals with a spectator control.
 - The #624 follow-up counts playable starts, early deaths, completed windows,
   exits and cutoffs. Sabotage starts at Live. Both statistical upper bounds
