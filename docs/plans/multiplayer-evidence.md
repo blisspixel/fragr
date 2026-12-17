@@ -77,6 +77,15 @@ opening views and routes before adding more bots across the board.
 
 ## B. Watch, join and return
 
+The first-person director tests the presented eye and facing against map
+cover and the perimeter. On entry it can skip a view blocked within 2.5 m.
+During ordinary follow it allows 1.25 s to turn the corner. It checks up to
+four alternatives per sample for 8 m of clear sight. If nobody qualifies it
+continues around the roster on the next sample. The three-second hold after
+a switch yields to combat cues. Check a long obstruction, a quick turn, a
+manual pick and a pinned fighter. A single still can catch a brief turn or
+a priority hold. Count the time spent facing cover in motion.
+
 1. **Show the approach on Central Parking (#528, #434).** The director in
    `client/scripts/spectator_cam.gd` already anticipates a returning power pad.
    `nearest_fighter` uses straight-line distance, so someone directly above

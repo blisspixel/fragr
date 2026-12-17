@@ -97,6 +97,16 @@ var _director_pads: Dictionary = {}
 ## A director's cut is a cut: the chase camera's next frame stands at its
 ## new fighter instead of sweeping across the map to it.
 var _director_snap: bool = false
+## Check the centre of the presented view on entry and at most four times
+## a second afterwards. Give a fighter time to turn or round a corner.
+const WALL_CHECK_MS: int = 250
+const WALL_GRACE_MS: int = 1250
+const WALL_NEAR: float = 2.5
+const CLEAR_LANE: float = 8.0
+var _watch_subject: int = 0
+var _wall_cut_at: int = -1
+var _next_wall_check: int = 0
+var _wall_offset: int = 0
 
 var mouse_motion = Vector2.ZERO
 ## Sniper scope magnification from the HUD: 1.0 is the player's own view. Look
@@ -503,6 +513,54 @@ func director_rest(seconds: float = DIRECTOR_REST_SECONDS) -> void:
 func director_can_cut() -> bool:
 	return director_enabled and not fp_mode and not death_view and not tip_pose_lock \
 		and pinned_player_id.is_empty() and follow_mode and _director_rest <= 0.0
+
+## The perimeter is drawn separately from the MapInfo cover boxes.
+func _open_view(target: Node3D, half: float, distance: float) -> bool:
+	var eye: Vector3 = target.global_position + Vector3.UP * eye_lift(target)
+	var ray: Vector3 = ServerYaw.aim_direction(_target_presentation_yaw(target), _target_presentation_pitch(target))
+	var end: Vector3 = eye + ray * distance
+	return absf(end.x) < half and absf(end.z) < half and AimAssist.line_of_sight(eye, end, assist_solids)
+
+## Only the automatic first-person broadcast can take this low-priority cut.
+## Keep the actual fighter's aim. A manual pick or a live cue always wins.
+func director_check_view(half: float, now_ms: int) -> void:
+	var subject: Node3D = get_followed_target()
+	if not director_can_cut() or not spectator_first_person or seat_locked or _director_hold > 0.0 \
+			or frag_follow_timer > 0.0 or not is_instance_valid(subject) or available_targets.size() < 2 \
+			or not is_finite(half) or half <= 0.0:
+		_wall_cut_at = -1
+		_watch_subject = 0
+		return
+	var fresh: bool = _watch_subject != subject.get_instance_id()
+	if not fresh and now_ms < _next_wall_check:
+		return
+	_watch_subject = subject.get_instance_id()
+	_next_wall_check = now_ms + WALL_CHECK_MS
+	if _open_view(subject, half, WALL_NEAR):
+		_wall_cut_at = -1
+		_wall_offset = 0
+		return
+	if fresh:
+		_wall_offset = 0
+		_wall_cut_at = now_ms
+	elif _wall_cut_at < 0:
+		_wall_cut_at = now_ms + WALL_GRACE_MS
+	if now_ms < _wall_cut_at:
+		return
+	# Bound the cover tests even in large rooms. Continue around the roster
+	# next time if everybody in this group is also looking into cover.
+	var others: int = available_targets.size() - 1
+	for _attempt: int in range(mini(4, others)):
+		var index: int = (follow_target_index + 1 + _wall_offset % others) % available_targets.size()
+		_wall_offset = (_wall_offset + 1) % others
+		if not is_instance_valid(available_targets[index]):
+			continue
+		var candidate: Node3D = available_targets[index]
+		if int(candidate.get("hp")) <= 0 or not _open_view(candidate, half, CLEAR_LANE):
+			continue
+		if director_cut(str(candidate.get("player_id")), Cue.NONE, 3.0, "clear view"):
+			_wall_cut_at = -1
+			return
 
 ## Cut the follow camera to a fighter for at least `hold` seconds. Refused
 ## while the watcher drives, while a cut of the same or a bigger cue holds,

@@ -4,6 +4,10 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.59 - 2026-12-17
+
+- First-person spectators can start on a fighter with a clear view and switch away if a wall fills the view for too long. Manual picks, pinned players, team death views and priority cuts keep control.
+
 ## v0.99.58 - 2026-12-16
 
 - Low Water's north bank starts use the houses for cover. The trench start beside the tram now requires a step to collect the Scatter. Sabotage keeps its separate starting positions.
