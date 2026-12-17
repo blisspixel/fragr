@@ -44,6 +44,8 @@ pub(crate) use authored::walker::overlaps as walker_solids_overlap;
 mod runtime;
 mod steps;
 pub mod timing;
+#[cfg(test)]
+mod tour_tests;
 pub use authored::AuthoredMap;
 pub use runtime::RuntimeMap;
 pub(crate) use steps::{MapStep, MAX_MAP_STEPS};

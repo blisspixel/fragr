@@ -116,6 +116,8 @@ waves B through D. Start the local correctness work alongside asset production.
   held-out result worse. Keep that bay until a second exit holds up.
   Recheck Compliance Yard, Directive 17 and Tripoint Works team starts
   with independent seeds before changing the shared placement rule.
+  Use the [Low Water weapon tour](plans/multiplayer-evidence.md#low-water-weapon-tour)
+  after moving bays. It covers the Scatter and the bridge Rail (#676).
 - Start the [campaign experiments](plans/campaign-experiments.md) at Annex 67
   (#641). Compare the sightline from the queue to Latch’s belongings, then
   to the departing car. Exercise play, skip and retry in all four languages.
