@@ -1193,6 +1193,34 @@ fn tripoint_works() -> MapDef {
     let spawn = 105.0;
     let mut s = Vec::with_capacity(180);
 
+    // Cut the playable outline into the surrounding plant. The two north
+    // wings wrap around the scale house and freight sheds. The south narrows
+    // to a sorting hall with a service lane around its back. Keep the
+    // structural grid outside the yards solid, including the four corners.
+    for sign in [-1.0_f32, 1.0] {
+        for (edge, near, far, top) in [
+            (19.0, -160.0, -115.0, 14.0),
+            (55.0, -115.0, -101.0, 10.0),
+            (111.0, -101.0, -96.0, 16.0),
+            (140.0, -96.0, -24.0, 12.0),
+            (122.0, -24.0, 20.0, 18.0),
+            (113.0, 20.0, 52.0, 11.0),
+            (94.0, 52.0, 81.0, 15.0),
+            (58.0, 81.0, 110.0, 9.0),
+            (37.0, 110.0, 160.0, 13.0),
+        ] {
+            s.push(Solid::from_center_top(
+                sign * (half + edge) * 0.5,
+                (near + far) * 0.5,
+                (half - edge) * 0.5,
+                (far - near) * 0.5,
+                top,
+            ));
+        }
+    }
+    s.push(Solid::from_center_top(0.0, -145.0, 19.0, 15.0, 9.0));
+    s.push(Solid::from_center_top(0.0, 157.0, 37.0, 3.0, 16.0));
+
     // Three compounds. Same shell, three different interiors.
     for (i, angle_deg) in [90.0f32, 210.0, 330.0].into_iter().enumerate() {
         let angle = angle_deg.to_radians();
@@ -1297,6 +1325,48 @@ fn tripoint_works() -> MapDef {
             2.5,
             &[Side::North, Side::South],
         ));
+    }
+
+    // Receiving. Take the truck scale for height or pass along either side.
+    // The weighhouse breaks the diagonal from the northern Rail platform.
+    s.extend(deck_with_stairs(
+        -56.0,
+        -59.0,
+        9.0,
+        5.0,
+        1.5,
+        2.5,
+        &[Side::East, Side::West],
+    ));
+    s.push(Solid::from_center_top(-58.0, -72.0, 7.0, 3.0, 6.0));
+    s.push(Solid::from_center_top(-46.0, -46.0, 6.0, 2.5, 3.0));
+
+    // Dispatch. A straight loading lane between offset trailer bays has
+    // two crossovers. Approach the Rail from the exposed apron or behind
+    // the long trailer, then exit towards the east gate.
+    for (x, z, hx, hz, height) in [
+        (64.0, -67.0, 7.0, 3.0, 4.0),
+        (52.0, -51.0, 8.0, 3.0, 3.5),
+        (37.0, -68.0, 3.0, 7.0, 5.5),
+        (77.0, -21.0, 4.0, 10.0, 6.0),
+        (-77.0, -21.0, 4.0, 10.0, 6.0),
+        (91.0, 13.0, 7.0, 3.0, 3.5),
+        (-91.0, 13.0, 7.0, 3.0, 3.5),
+    ] {
+        s.push(Solid::from_center_top(x, z, hx, hz, height));
+    }
+
+    // Sorting. Split the conveyor runs to give both flanks a crossing.
+    // A tall transfer tower screens the approach to each side deck.
+    for sign in [-1.0_f32, 1.0] {
+        for (x, z, hx, hz, height) in [
+            (12.0, 60.0, 3.0, 8.0, 2.5),
+            (12.0, 81.0, 3.0, 6.0, 2.5),
+            (28.0, 71.0, 4.0, 5.0, 8.0),
+            (54.0, 62.0, 7.0, 2.0, 3.5),
+        ] {
+            s.push(Solid::from_center_top(sign * x, z, hx, hz, height));
+        }
     }
 
     // Sorting bays interrupt the outer ring's opening rail lanes. Their inward

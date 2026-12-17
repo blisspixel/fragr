@@ -21,6 +21,7 @@ const BOUNDARY_HEIGHT: float = 8.0
 ## A solid at or under this is a step or a kerb rather than a wall, and gets
 ## the lighter surface so a player can read it as walkable at a glance.
 const LOW_TOP: float = 1.6
+const TRIPOINT = preload("res://scripts/tripoint_works.gd")
 
 var _built_info: Dictionary = {}
 var _half_extent: float = 0.0
@@ -139,6 +140,8 @@ func apply_map_info(info: Dictionary) -> void:
 		var ocean: IslandWater = IslandWater.new()
 		add_child(ocean)
 		ocean.build(info)
+	if map_id == 6 and str(info.get("map_name", "")) == "Tripoint Works" and _half_extent == 160.0 and presentation.is_empty():
+		TRIPOINT.new().build(self, _solid_views)
 	if venue == "common_carrier":
 		ShipFurnishings.build(self, info, _solid_views)
 		M10Dressing.restyle_ship(self, info, _solid_views)

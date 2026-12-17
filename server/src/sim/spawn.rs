@@ -233,6 +233,14 @@ impl GameState {
                 candidates[0]
             });
         }
+        // On the long freight wings, prefer the nearest equally screened bay
+        // with at least 50 m of clearance. Below that, keep maximizing space.
+        const RETURN_DISTANCE: f32 = 50.0;
+        let freight = self.map == MapKind::TripointWorks
+            && matches!(
+                self.config.rules.mode(),
+                crate::protocol::GameMode::Ffa | crate::protocol::GameMode::Duel
+            );
         let mut best_spawn = None;
         let mut best: Option<(bool, usize, f32)> = None;
         for spawn in candidates {
@@ -281,10 +289,17 @@ impl GameState {
                     corner + lane
                 })
                 .sum::<usize>();
+            let better_gap = |gap: f32| {
+                if freight && nearest >= RETURN_DISTANCE && gap >= RETURN_DISTANCE {
+                    nearest < gap
+                } else {
+                    nearest > gap
+                }
+            };
             if best.is_none_or(|(was_clear, threats, gap)| {
                 (clear && !was_clear)
                     || (clear == was_clear
-                        && (exposed < threats || (exposed == threats && nearest > gap)))
+                        && (exposed < threats || (exposed == threats && better_gap(gap))))
             }) {
                 best = Some((clear, exposed, nearest));
                 best_spawn = Some(spawn);

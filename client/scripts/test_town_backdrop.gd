@@ -61,6 +61,7 @@ func _run() -> void:
 	_check(signs.any(func(sign: Node) -> bool: return (sign as Label3D).text.contains("67")), "the 67 ritual mark remains on the venue wall")
 	legacy.free()
 	_check_industrial_venues()
+	_check_tripoint_works()
 	for map_id: int in [1002, 1003, 1015, 1016, 1017, 1018]:
 		var campaign: ArenaBackdrop = ArenaBackdrop.new()
 		root.add_child(campaign)
@@ -102,3 +103,71 @@ func _check_industrial_venues() -> void:
 				_check(area.position.x >= half + 0.5 or area.end.x <= -half - 0.5 \
 					or area.position.z >= half + 0.5 or area.end.z <= -half - 0.5, "scenery inside map %d" % map_id)
 		shell.free()
+
+
+## The headless renderer returns identity transforms for MultiMesh. Capture
+## the geometry immediately before upload so these spatial checks still run.
+class PlantProbe extends "res://scripts/tripoint_works.gd":
+	var areas: Dictionary[String, Array] = {}
+
+	func _submit(_parent: Node3D, unit: BoxMesh, title: String) -> void:
+		var boxes: Array[AABB] = []
+		for pose: Transform3D in _frames:
+			boxes.append(pose * unit.get_aabb())
+		areas[title] = boxes
+		_frames.clear()
+		_colours.clear()
+
+
+func _check_tripoint_works() -> void:
+	var arena: ArenaCover = ArenaCover.new()
+	root.add_child(arena)
+	var info: Dictionary = {"map_id": 6, "map_name": "Tripoint Works", "half_extent": 160.0, "solids": [
+		{"min_x": -160, "max_x": -140, "min_z": -96, "max_z": -24, "top": 12},
+		{"min_x": 140, "max_x": 160, "min_z": -96, "max_z": -24, "top": 12},
+		{"min_x": 122, "max_x": 160, "min_z": -24, "max_z": 20, "top": 18},
+		{"min_x": -37, "max_x": 37, "min_z": 154, "max_z": 160, "top": 16},
+		{"min_x": -65, "max_x": -47, "min_z": -64, "max_z": -54, "top": 1.5},
+		{"min_x": 57, "max_x": 71, "min_z": -70, "max_z": -64, "top": 4},
+		{"min_x": 9, "max_x": 15, "min_z": 52, "max_z": 68, "top": 2.5},
+		{"min_x": 24, "max_x": 32, "min_z": 66, "max_z": 76, "top": 8},
+	]}
+	arena.apply_map_info(info)
+	var surfaces: Array[AABB] = []
+	for view: MeshInstance3D in arena._solid_views:
+		surfaces.append((view.transform * view.mesh.get_aabb()).grow(0.16))
+	var probe: PlantProbe = PlantProbe.new()
+	probe.build(arena, arena._solid_views)
+	var upper_return: bool = false
+	for yard: String in ["Receiving", "Dispatch", "Sorting"]:
+		var detail: MultiMeshInstance3D = arena.get_node_or_null(yard) as MultiMeshInstance3D
+		_check(detail != null, "missing Tripoint details in " + yard)
+		if detail == null:
+			continue
+		_check(detail.layers == ArenaSky.WORLD_LAYERS, "yard lighting")
+		_check(detail.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no detail shadows")
+		var batch: MultiMesh = detail.multimesh
+		_check(batch.instance_count > 0 and batch.instance_count <= 1600, "bounded factory details")
+		var marked: bool = false
+		_check(probe.areas[yard].size() == batch.instance_count, "all faces uploaded in " + yard)
+		for area: AABB in probe.areas[yard]:
+			var at: Vector3 = area.get_center()
+			var floor_mark: bool = yard == "Dispatch" and area.end.y <= 0.02 and absf(at.z + 59) <= 3
+			_check(floor_mark or surfaces.any(func(surface: AABB) -> bool: return surface.encloses(area)),
+				"yard detail must stay flush to a server surface in " + yard)
+			if at.y > 12 and absf(at.z + 24) < 0.16 and at.x > 122 and at.x < 140:
+				upper_return = true
+			match yard:
+				"Receiving":
+					marked = marked or (is_equal_approx(at.y, 1.5) and at.x == -56)
+				"Dispatch":
+					marked = marked or (floor_mark and at.x == 68)
+				"Sorting":
+					marked = marked or (at.y > 2.5 and at.x == 12 and at.z < 68)
+		_check(marked, "missing working surface in " + yard)
+	_check(upper_return, "the exposed factory return carries upper storey trim")
+	info["map_name"] = "Different plant"
+	arena.apply_map_info(info)
+	for yard: String in ["Receiving", "Dispatch", "Sorting"]:
+		_check(not arena.has_node(yard), "rotation removes old " + yard)
+	arena.free()

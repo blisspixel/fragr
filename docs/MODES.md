@@ -334,12 +334,12 @@ through connected machinery under one server controller. It has no player
 slots, team picker, standings or respawn queue. An agent driving an ordinary
 fighter retains control. A takeover never silently changes a player's side.
 
-**Tripoint Works.** Start with free-for-all and team deathmatch. Give the
-three compounds jobs a reclamation plant needs. Receiving has truck scales,
-sorting has conveyor lines, and dispatch has weighbills and outbound bays.
-A player should be able to call a route after one lap. Compare travel time,
-first contact, three-second spawn outcomes and side swaps with the same seeds
-before adding pressure. Three buildings do not require three teams.
+**Tripoint Works.** Receiving has a raised truck scale with stairs at both
+ends. Dispatch splits the approach between trailers. Sorting has a crossing
+between two runs of conveyor. Start with free-for-all and team deathmatch.
+Compare travel time, first contact, three-second spawn outcomes and side
+swaps with the same seeds before adding pressure. Three buildings do not
+require three teams.
 
 **Last ferry.** A separate opt-in Wipe variant opens as team deathmatch.
 The first clue is familiar work equipment changing direction in unison.

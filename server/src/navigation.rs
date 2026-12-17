@@ -146,14 +146,31 @@ impl Navigation {
                 .collect(),
             edges: Vec::new(),
         };
+        // Cells are visited in row order. A body and all four support
+        // probes fit within one radius of the row. Charge the full scan
+        // once per row and retain candidate order for the exact tests.
+        let mut row = Arena {
+            half: navigation.arena.half,
+            solids: Vec::new(),
+        };
         for cell in 0..count {
             let [x, _, z] = navigation.point(cell);
-            budget.charge(navigation.arena.solids.len())?;
+            if cell % width == 0 {
+                budget.charge(navigation.arena.solids.len())?;
+                row.solids.clear();
+                row.solids.extend(
+                    navigation
+                        .arena
+                        .solids
+                        .iter()
+                        .copied()
+                        .filter(|s| z >= s.min_z - RADIUS && z <= s.max_z + RADIUS),
+                );
+            }
+            budget.charge(row.solids.len())?;
             let mut floors = vec![0.0];
             floors.extend(
-                navigation
-                    .arena
-                    .solids
+                row.solids
                     .iter()
                     .filter(|solid| solid.covers(x, z))
                     .map(|solid| solid.top),
@@ -166,10 +183,9 @@ impl Navigation {
                 // Base ground needs only the filled-volume and body scans.
                 // Its four support probes below return before reading solids.
                 let scans = if floor == 0.0 { 2 } else { 6 };
-                budget.charge(navigation.arena.solids.len().saturating_mul(scans))?;
+                budget.charge(row.solids.len().saturating_mul(scans))?;
                 // A lower surface inside another filled volume is not a floor.
-                if navigation
-                    .arena
+                if row
                     .solids
                     .iter()
                     .any(|solid| solid.bottom <= floor && solid.top > floor && solid.covers(x, z))
@@ -181,18 +197,14 @@ impl Navigation {
                 let supported = [-0.3, 0.3].iter().all(|dx| {
                     [-0.3, 0.3].iter().all(|dz| {
                         floor == 0.0
-                            || navigation.arena.solids.iter().any(|solid| {
+                            || row.solids.iter().any(|solid| {
                                 solid.bottom <= floor
                                     && solid.top >= floor
                                     && solid.covers(x + dx, z + dz)
                             })
                     })
                 });
-                if !supported
-                    || navigation
-                        .arena
-                        .blocked_body_at(x, z, floor, floor + STEP_UP)
-                {
+                if !supported || row.blocked_body_at(x, z, floor, floor + STEP_UP) {
                     continue;
                 }
                 layers += 1;
@@ -986,6 +998,27 @@ pub(crate) mod tests {
                 .status,
             RouteStatus::Unreachable
         );
+    }
+
+    #[test]
+    fn row_filter_keeps_both_edges_of_body_contact() {
+        // The thin barrier never covers a cell centre, but the two adjacent
+        // rows touch it exactly at the body radius. Compare every base cell
+        // with the full collision scan, including the rows beyond the wall.
+        let layout = arena(vec![
+            Solid::from_center(0.0, 0.125, 4.0, 0.125),
+            Solid::from_center(0.0, 5.875, 4.0, 0.125),
+        ]);
+        let nav = Navigation::new(layout.clone()).unwrap();
+        for cell in 0..nav.width * nav.width {
+            let [x, _, z] = nav.point(cell);
+            let ground = nav.layers(cell).any(|i| nav.nodes[i].height == 0.0);
+            assert_eq!(
+                ground,
+                !layout.blocked_body_at(x, z, 0.0, STEP_UP),
+                "{x}, {z}"
+            );
+        }
     }
 
     #[test]
