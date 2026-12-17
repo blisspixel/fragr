@@ -3488,6 +3488,27 @@ fn main() -> ExitCode {
         .await
         .expect("free-for-all loadout");
 
+        for (tool, arguments, field) in [
+            (
+                "act",
+                serde_json::json!({"forward":true, "fire":"yes"}),
+                "fire",
+            ),
+            (
+                "get_events",
+                serde_json::json!({"clear":true, "limit":-1}),
+                "limit",
+            ),
+        ] {
+            let reply = mcp_tool(&url, &mut session, &state, tool, arguments).await;
+            let text = tool_message(&reply);
+            assert!(reply.contains("\"isError\":true"), "{reply}");
+            assert!(
+                text.contains("schema error") && text.contains(field),
+                "{text}"
+            );
+        }
+
         let rocket = mcp_tool(
             &url,
             &mut session,

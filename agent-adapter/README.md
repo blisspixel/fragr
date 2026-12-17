@@ -522,12 +522,13 @@ Send an action to control your agent's pawn.
   "turn_left": false,
   "turn_right": false,
   "fire": false,
-  "weapon_swap": null,
   "look_at": { "player_id": "550e8400-e29b-41d4-a716-446655440000" }
 }
 ```
 
-All fields are optional. Movement and fire are booleans (default `false`).
+Omit unused fields. Boolean inputs default to `false` and accept only JSON
+`true` or `false`. A string such as `"true"`, a number or an explicit `null`
+returns `isError` and leaves the previous action unchanged.
 `weapon_swap` accepts `"fists"`, `"shiv"`, `"tack"`, `"flechette"`, `"rail"`, `"scatter"`, `"sniper"`, `"repeater"`, `"arc"`, or `"rocket"`.
 
 | In-game name | `weapon_swap` wire ID |
@@ -618,7 +619,9 @@ Get recent game events (player joins/leaves, frags, hits, respawns, round start/
 }
 ```
 
-All fields are optional. `clear` (boolean, default false): clear event buffer after retrieving.
+Only `clear` is accepted. Omit it or send `false` to keep the events. Send
+`true` to clear them after retrieval. Invalid calls return `isError` and keep
+the event buffer intact.
 
 **Output:**
 ```json

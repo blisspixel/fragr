@@ -96,7 +96,9 @@ waves B through D. Start the local correctness work alongside asset production.
 
 - The v0.99.40 wave updates the Serde lockfile (#643) and covers adapter
   help, respawn observations and unknown tool handling (#644 to #646).
-  Verify the packaged agent quick start through a death and return.
+  The packaged Linux adapter passed a death and return. #672 adds strict
+  field checks for actions and event retrieval. Repeat the packaged probe
+  with malformed calls and verify the same agent can continue.
 - In #434 the resume regression covers queued stale input. Remote stance
   now follows the same midpoint rule as Rust. Local traffic checks reject
   incomplete tick windows and include a single slow tick in p99 of sixty.
