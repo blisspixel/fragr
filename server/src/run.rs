@@ -35,6 +35,7 @@ pub struct RunMetrics {
     pub queue_overflows: u64,
     pub replaced_worlds: u64,
     writer: std::sync::Arc<crate::net::WriterProbe>,
+    input: std::sync::Arc<std::sync::Mutex<crate::net::InputPressure>>,
     tick_starts: std::collections::VecDeque<(u64, std::time::Instant)>,
 }
 
@@ -58,6 +59,7 @@ pub struct RunMetricsReport {
     pub queue_overflows: u64,
     pub replaced_worlds: u64,
     pub writer: crate::net::WriterReport,
+    pub input: crate::net::InputPressure,
 }
 
 impl RunMetrics {
@@ -75,6 +77,7 @@ impl RunMetrics {
             queue_overflows: self.queue_overflows,
             replaced_worlds: self.replaced_worlds,
             writer: self.writer.report(),
+            input: *self.input.lock().unwrap_or_else(|e| e.into_inner()),
         }
     }
 
@@ -92,6 +95,7 @@ impl RunMetrics {
         self.queue_overflows = 0;
         self.replaced_worlds = 0;
         self.writer.reset();
+        *self.input.lock().unwrap_or_else(|e| e.into_inner()) = Default::default();
         self.tick_starts.clear();
     }
 
@@ -485,7 +489,10 @@ async fn run_server_impl(
     if session.state.map.mission().is_some() {
         tracing::info!(rules = ?session.state.campaign_rules(), "Campaign rules selected");
     }
-    let (game_tx, mut game_rx) = crate::net::game_channel();
+    let probe = metrics
+        .as_ref()
+        .map(|m| std::sync::Arc::clone(&m.lock().unwrap_or_else(|e| e.into_inner()).input));
+    let (game_tx, mut game_rx) = crate::net::game_channel_with_probe(probe);
 
     // Rotation advertises the maximum requirement before a client joins, so
     // switching maps cannot strand a legacy client inside a misrendered slab.
@@ -1407,6 +1414,52 @@ mod durable_run_tests {
 mod metrics_tests {
     use super::{RunMetrics, TICK};
     use std::time::Duration;
+    #[test]
+    fn input_pressure_counts_one_batch_through_churn_and_resets() {
+        use crate::net::{game_channel_with_probe, GameCommand, InputPressure};
+        let mut metrics = RunMetrics::default();
+        let (tx, mut rx) = game_channel_with_probe(Some(metrics.input.clone()));
+        let id = uuid::Uuid::from_u128(1);
+        let send = || {
+            tx.send(GameCommand::Action {
+                client_id: id,
+                action: Default::default(),
+            })
+            .unwrap()
+        };
+        let limit = rx.max_capacity();
+        for _ in 0..limit + 66 {
+            send();
+        }
+        for i in 1..=8 {
+            tx.send(GameCommand::Detached {
+                id: uuid::Uuid::from_u128(i),
+            })
+            .unwrap();
+        }
+        // The receive-first path has already taken one queued action.
+        rx.try_recv().unwrap();
+        send();
+        assert_eq!(tx.drain_batch(&mut rx).count(), limit - 1 + 8 + 64);
+        let input = metrics.report().input;
+        assert_eq!(input.actions_received, limit as u64 + 67);
+        assert_eq!(input.action_batches, 1);
+        assert_eq!(input.actions_deferred, 67);
+        assert_eq!(input.actions_evicted, 3);
+        assert_eq!(input.peak_deferred, 64);
+        assert_eq!(input.peak_lifecycle_backlog, 8);
+        assert!(input.oldest_action_us.is_some());
+        metrics.reset();
+        assert_eq!(metrics.report().input, InputPressure::default());
+        send();
+        assert_eq!(tx.drain_batch(&mut rx).count(), 1);
+        let recovered = metrics.report().input;
+        assert_eq!(recovered.actions_received, 1);
+        assert_eq!(
+            (recovered.actions_deferred, recovered.peak_lifecycle_backlog),
+            (0, 0)
+        );
+    }
 
     #[test]
     fn measured_ticks_count_lateness_skips_and_budget() {

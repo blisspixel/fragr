@@ -3931,3 +3931,88 @@ fn spill_is_bounded_per_socket_and_refills_wait_for_the_next_batch() {
     drop(rx);
     assert!(send(a, limit + 5).is_err());
 }
+
+#[test]
+fn input_pressure_distinguishes_lifecycle_only_and_keeps_the_oldest_age() {
+    let now = std::time::Instant::now();
+    let mut input = InputPressure::default();
+    let mut batch = Overflow::default();
+    batch
+        .lifecycle
+        .push(GameCommand::Detached { id: Uuid::nil() });
+    input.record(&batch, now);
+    assert_eq!(input.peak_lifecycle_backlog, 1);
+    assert_eq!(input.oldest_action_us, None);
+    batch.first_action = Some(now);
+    batch.received = 1;
+    input.record(&batch, now + Duration::from_micros(6789));
+    input.record(&batch, now + Duration::from_micros(32));
+    assert_eq!(input.oldest_action_us, Some(6789));
+    assert_eq!(input.action_batches, 2);
+}
+
+#[tokio::test]
+async fn saturated_input_probe_tracks_socket_churn_and_returns_to_normal() {
+    let probe = Arc::new(std::sync::Mutex::new(InputPressure::default()));
+    let (tx, mut rx) = game_channel_with_probe(Some(probe.clone()));
+    let server = NetServer::bind("127.0.0.1:0", tx.clone()).await.unwrap();
+    let address = server.local_addr().unwrap();
+    let accept = tokio::spawn(server.accept_loop());
+    // Hold the consumer until four real sockets have joined, sent input
+    // and left. Fill the main channel without inventing any input samples.
+    for _ in 0..GAME_COMMAND_CAPACITY {
+        tx.send(GameCommand::Speak {
+            player_id: Uuid::nil(),
+            text: "queued".into(),
+        })
+        .unwrap();
+    }
+    for _ in 0..4 {
+        let mut socket = welcome_fighter(address, false).await;
+        socket
+            .send(Message::Text(r#"{"type":"action","forward":true}"#.into()))
+            .await
+            .unwrap();
+        socket.close(None).await.unwrap();
+    }
+    timeout(Duration::from_secs(5), async {
+        loop {
+            let left = tx
+                .overflow
+                .lock()
+                .unwrap()
+                .lifecycle
+                .iter()
+                .filter(|cmd| matches!(cmd, GameCommand::Disconnected { .. }))
+                .count();
+            if left == 4 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("all disconnects reach the lifecycle queue");
+    let mut session = crate::session::GameSession::new();
+    for cmd in tx.drain_batch(&mut rx).skip(GAME_COMMAND_CAPACITY) {
+        session.apply_command(cmd);
+    }
+    assert!(session.state.players.is_empty());
+    let measured = *probe.lock().unwrap();
+    assert_eq!(measured.actions_received, 4);
+    assert_eq!(measured.actions_deferred, 4);
+    assert_eq!(measured.actions_evicted, 0);
+    assert_eq!(measured.peak_deferred, 4);
+    assert!(measured.peak_lifecycle_backlog >= 8);
+    assert!(measured.oldest_action_us.is_some());
+    let _next = welcome_fighter(address, false).await;
+    let cmd = timeout(Duration::from_secs(2), skip_seat_notes(&mut rx))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(matches!(cmd, GameCommand::Connected { .. }));
+    session.apply_command(cmd);
+    assert_eq!(session.state.players.len(), 1);
+    assert!(!session.state.players[0].pending_action.forward);
+    accept.abort();
+}

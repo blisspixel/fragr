@@ -103,7 +103,8 @@ waves B through D. Start the local correctness work alongside asset production.
   now follows the same midpoint rule as Rust. Local traffic checks reject
   incomplete tick windows and include a single slow tick in p99 of sixty.
   Short presses now survive a full queue for one input burst per socket.
-  Next measure input age during connection churn and compare paired
+  The local fanout report now shows input age, evictions and peak lifecycle
+  backlog. A forced full queue covers join and departure churn. Next compare paired
   fighter reveals with a spectator control.
 - Reconcile playable lives, incomplete windows and independent matches
   with the 1.0 bar (#624) before tuning maps. Start Sabotage at Live.

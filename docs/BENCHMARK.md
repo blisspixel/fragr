@@ -131,6 +131,10 @@ The stages stay separate, all from one process and one monotonic clock:
 
 | Field | Stage |
 |---|---|
+| `server_metrics.input.action_batches`, `actions_received` | Drains with at least one input, and total action samples offered to those drains before session checks |
+| `server_metrics.input.oldest_action_us` | Maximum elapsed microseconds from the first offered action in a batch to its drain boundary, including an offer later evicted. Null when no batch had input |
+| `server_metrics.input.actions_deferred`, `actions_evicted` | Samples sent to overflow, including those displaced at the per-socket burst limit, and the subset displaced |
+| `server_metrics.input.peak_deferred`, `peak_lifecycle_backlog` | Largest retained action spill and largest pending lifecycle FIFO beyond the main channel, in commands |
 | `server_metrics.session_ms` | Authoritative tick construction |
 | `server_metrics.broadcast_encode_ms` | The tick task encoding each broadcast once, which also counts its bytes |
 | `server_metrics.fanout_enqueue_ms` | Queueing that tick's broadcasts and targeted sends for connected clients |
@@ -148,6 +152,12 @@ The stages stay separate, all from one process and one monotonic clock:
 | `input.input_to_ack_ms` | A probe writing an action to reading the first applied Ack whose sequence covers it |
 | `connection_losses_ms` | When `GET /status`, polled every 100 ms, first showed each lost connection |
 | `sockets` | Kernel memory of the server's established sockets at the window's end (`ss -m`, Linux) |
+
+The input probe counts the entire batch in the window where the server
+drains it. In the receive-first path the wakeup command is part of the same
+batch. Its age can include handling that first command. These measurements
+exclude client and network time. A server can drain every sample and still
+apply only the latest held state on a tick. Compare with the probe Acks.
 
 A probe's action sent while an Ack shows it down, or before the server has
 applied its first input, is counted in `actions_unapplied` and not timed. A

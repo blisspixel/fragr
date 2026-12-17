@@ -1522,6 +1522,10 @@ mod tests {
         let settled = input.actions_acked + input.actions_unapplied;
         assert!(settled > 0 && settled <= input.actions_sent, "{input:?}");
         assert!(slow.server_metrics["tick_ms"]["count"].as_u64().unwrap() > 0);
+        let queue = &slow.server_metrics["input"];
+        assert!(queue["actions_received"].as_u64().unwrap() > 0);
+        assert!(queue["action_batches"].as_u64().unwrap() > 0);
+        assert!(queue["oldest_action_us"].is_u64());
         let stalled = one_row(
             RowSpec {
                 scenario: "stalled_readers",
