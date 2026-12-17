@@ -1168,30 +1168,41 @@ fn reclamation_gulch() -> MapDef {
     }
 }
 
-/// Tripoint Works: a reclamation plant where three jurisdictions meet.
-///
-/// Built for the three-cornered mode rather than for a duel. Three identical
-/// compounds at a hundred and twenty degrees to each other, three capture
-/// yards on the arcs between them, and a plaza in the middle that everything
-/// is fastest through. The three-way problem is that whoever is ahead gets
-/// attacked by both of the others, so the middle is worth taking and cannot be
-/// held: it is open ground with three ridge spurs looking into it and no cover
-/// on it at all, so standing in it is a commitment rather than a camp.
-///
-/// The compounds differ inside on purpose, so you can tell whose ground you
-/// are on without reading a sign. The Continuance's is a regular grid of
-/// identical stencilled slabs, laid out to a pitch. The free side's is
-/// scavenged: no two blocks the same size and nothing square to anything. The
-/// Inheritance's is one unbroken drum with no smaller parts anywhere near it, which
-/// is what an unmarked machine builds when it is not trying to be read.
-///
-/// The server does not yet have three-faction spawns or zone capture; the
-/// geometry is here and what is still missing is written down in
-/// `docs/plans/map-roster-2026.md`.
+/// Tripoint Works is a reclamation plant. Receiving and dispatch flank the
+/// northern approach. Sorting narrows into the south hall. The plaza is
+/// a fast exposed link, with a longer return through each working yard.
 fn tripoint_works() -> MapDef {
     let half = 160.0;
     let spawn = 105.0;
     let mut s = Vec::with_capacity(180);
+
+    // Cut the playable outline into the surrounding plant. The two north
+    // wings wrap around the scale house and freight sheds. The south narrows
+    // to a sorting hall with a service lane around its back. Keep the
+    // structural grid outside the yards solid, including the four corners.
+    for sign in [-1.0_f32, 1.0] {
+        for (edge, near, far, top) in [
+            (19.0, -160.0, -115.0, 14.0),
+            (55.0, -115.0, -101.0, 10.0),
+            (111.0, -101.0, -96.0, 16.0),
+            (140.0, -96.0, -24.0, 12.0),
+            (122.0, -24.0, 20.0, 18.0),
+            (113.0, 20.0, 52.0, 11.0),
+            (94.0, 52.0, 81.0, 15.0),
+            (58.0, 81.0, 110.0, 9.0),
+            (37.0, 110.0, 160.0, 13.0),
+        ] {
+            s.push(Solid::from_center_top(
+                sign * (half + edge) * 0.5,
+                (near + far) * 0.5,
+                (half - edge) * 0.5,
+                (far - near) * 0.5,
+                top,
+            ));
+        }
+    }
+    s.push(Solid::from_center_top(0.0, -145.0, 19.0, 15.0, 9.0));
+    s.push(Solid::from_center_top(0.0, 157.0, 37.0, 3.0, 16.0));
 
     // Three compounds. Same shell, three different interiors.
     for (i, angle_deg) in [90.0f32, 210.0, 330.0].into_iter().enumerate() {
@@ -1237,7 +1248,7 @@ fn tripoint_works() -> MapDef {
             &[Side::East, Side::West],
         ));
         match i {
-            // Continuance: a grid, to pitch, every slab the same.
+            // Sorting racks repeat at a fixed pitch.
             0 => {
                 for dx in [-10.0f32, 10.0] {
                     for dz in [2.0f32, 14.0] {
@@ -1245,8 +1256,8 @@ fn tripoint_works() -> MapDef {
                     }
                 }
             }
-            // The free side: scavenged, no two alike, nothing square to
-            // anything else.
+            // Receiving sorts mixed salvage, with no two loads quite like
+            // each other.
             1 => {
                 for (dx, dz, hx, hz) in [
                     (-13.0f32, 3.0f32, 4.5f32, 1.8f32),
@@ -1258,12 +1269,12 @@ fn tripoint_works() -> MapDef {
                     s.push(Solid::from_center(bx + dx, bz + dz, hx, hz));
                 }
             }
-            // The Inheritance: one drum, no seams, no smaller parts.
+            // Dispatch has a single large drum beside the loading lane.
             _ => s.push(Solid::from_center(bx, bz + 8.0, 9.0, 9.0)),
         }
     }
 
-    // Three capture yards on the arcs between the compounds. Each is a raised
+    // Three yards on the arcs between the compounds. Each is a raised
     // pad with three ways up and four flanking blocks, so taking one is a
     // three-sided problem rather than a doorway.
     for angle_deg in [30.0f32, 150.0, 270.0] {
@@ -1297,6 +1308,48 @@ fn tripoint_works() -> MapDef {
             2.5,
             &[Side::North, Side::South],
         ));
+    }
+
+    // Receiving. Take the truck scale for height or pass along either side.
+    // The weighhouse breaks the diagonal from the northern Rail platform.
+    s.extend(deck_with_stairs(
+        -56.0,
+        -59.0,
+        9.0,
+        5.0,
+        1.5,
+        2.5,
+        &[Side::East, Side::West],
+    ));
+    s.push(Solid::from_center_top(-58.0, -72.0, 7.0, 3.0, 6.0));
+    s.push(Solid::from_center_top(-46.0, -46.0, 6.0, 2.5, 3.0));
+
+    // Dispatch. A straight loading lane between offset trailer bays has
+    // two crossovers. Approach the Rail from the exposed apron or behind
+    // the long trailer, then exit towards the east gate.
+    for (x, z, hx, hz, height) in [
+        (64.0, -67.0, 7.0, 3.0, 4.0),
+        (52.0, -51.0, 8.0, 3.0, 3.5),
+        (37.0, -68.0, 3.0, 7.0, 5.5),
+        (77.0, -21.0, 4.0, 10.0, 6.0),
+        (-77.0, -21.0, 4.0, 10.0, 6.0),
+        (91.0, 13.0, 7.0, 3.0, 3.5),
+        (-91.0, 13.0, 7.0, 3.0, 3.5),
+    ] {
+        s.push(Solid::from_center_top(x, z, hx, hz, height));
+    }
+
+    // Sorting. Split the conveyor runs to give both flanks a crossing.
+    // A tall transfer tower screens the approach to each side deck.
+    for sign in [-1.0_f32, 1.0] {
+        for (x, z, hx, hz, height) in [
+            (12.0, 60.0, 3.0, 8.0, 2.5),
+            (12.0, 81.0, 3.0, 6.0, 2.5),
+            (28.0, 71.0, 4.0, 5.0, 8.0),
+            (54.0, 62.0, 7.0, 2.0, 3.5),
+        ] {
+            s.push(Solid::from_center_top(sign * x, z, hx, hz, height));
+        }
     }
 
     // Sorting bays interrupt the outer ring's opening rail lanes. Their inward

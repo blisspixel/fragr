@@ -140,6 +140,18 @@ waves B through D. Start the local correctness work alongside asset production.
   checkpoint gaps across all episodes (#527). Check landmarks on the Moon,
   aboard Common Carrier and on Mars from both directions, alongside enemy
   and companion readability (#432). Verify both endings from earned saves.
+- Test a skippable [first-person death replay](MODES.md#death-replay-proposal)
+  in free-for-all (#683) after checking the live camera and respawn handoff.
+  Keep the team camera and server respawn timing intact.
+- Reshape the [playable routes](MAP-DESIGN.md) by mode (#681). Start from
+  [the daily use of each place](lore/gazetteer.md#where-the-routes-come-from). Tripoint
+  Works now has a stepped industrial perimeter, a raised scale, staggered
+  freight bays and split conveyors. Next cut the empty walks on Reclamation
+  Gulch, then separate flag routes on Directive 17. Test retakes on Sector 9
+  and Low Water before revisiting infantry crossings on Holdfast. Use
+  Central Parking and Compliance Yard as compact comparisons throughout.
+  Repeat fixed and held-out matches and inspect the approaches after each
+  change. Record human play separately as it becomes available.
 - Maps 3 to 7 have new sightlines to working infrastructure beyond the
   boundary (#662). Compare first turns and wall-facing spawns from both
   ends. The long open crossings on Holdfast and sparse five-player matches

@@ -7308,6 +7308,64 @@ mod map_roster {
     }
 
     #[test]
+    fn tripoint_respawn_uses_a_screened_bay_within_one_yard_of_the_fight() {
+        let mut state = GameState::with_map(MapKind::TripointWorks, false);
+        let opponent = Uuid::from_u128(1);
+        let returning = Uuid::from_u128(2);
+        state.add_player(opponent, "A".into(), Role::Human);
+        state.add_player(returning, "B".into(), Role::Agent);
+        // The next shelter is 41 m away. The second is about 80 m away.
+        let (x, z, _, floor) = state.map.spawn(0.0);
+        let player = state.players.iter_mut().find(|p| p.id == opponent).unwrap();
+        player.x = x;
+        player.z = z;
+        player.y = floor + PLAYER_FLOOR_Y;
+        let (sx, sz, _, _) = state.select_spawn(returning, None, None).unwrap();
+        let distance = (sx - x).hypot(sz - z);
+        assert!((80.0..81.0).contains(&distance), "{distance}");
+    }
+
+    #[test]
+    fn tripoint_factory_wings_screen_the_perimeter_and_keep_the_yards_connected() {
+        let map = MapKind::TripointWorks;
+        for sign in [-1.0, 1.0] {
+            // Neither the old corner shortcut nor a lap along the square
+            // boundary can bypass the three approaches.
+            for (x, z) in [
+                (150.0, 150.0),
+                (150.0, -150.0),
+                (72.0, 98.0),
+                (65.0, -110.0),
+            ] {
+                assert!(maps::blocked_at(map, sign * x, z, 0.6));
+            }
+            for (x, z) in [(133.0, -59.0), (32.0, 120.0), (80.0, 60.0)] {
+                assert!(!maps::blocked_at(map, sign * x, z, 0.6));
+            }
+            // A crossing behind the sorting tower, and the gap between
+            // conveyor runs. A top-down line on the plan must be walkable.
+            for z in [71.0, 85.0] {
+                let a = [0.0, 0.0, z];
+                let b = [sign * 38.0, 0.0, z];
+                assert!(maps::walk_route(map, a, b, 360).is_some());
+                assert!(maps::walk_route(map, b, a, 360).is_some());
+            }
+        }
+        assert!(maps::sight_length(map, [0.0, 1.6, 60.0], [1.0, 0.0]) < 10.0);
+        assert!(maps::sight_length(map, [0.0, 1.6, 71.0], [1.0, 0.0]) > 20.0);
+        // Climb the receiving scale from both ends, or bypass it on foot.
+        for x in [-73.0, -39.0] {
+            let deck = [-56.0, 1.5, -59.0];
+            let floor = [x, 0.0, -59.0];
+            assert!(maps::walk_route(map, floor, deck, 180).is_some());
+            assert!(maps::walk_route(map, deck, floor, 180).is_some());
+        }
+        for z in [-66.0, -51.0] {
+            assert!(maps::sight_length(map, [-73.0, 1.6, z], [1.0, 0.0]) > 32.0);
+        }
+    }
+
+    #[test]
     fn every_map_validates() {
         for map in MapKind::ALL {
             let problems = maps::validate(map);

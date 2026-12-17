@@ -98,6 +98,23 @@ need different geometry. A rectangular building can work well when its walls,
 openings and floors create choices. A large footprint with scattered low cover
 does not become a battlefield through scale alone.
 
+Start each pass with the playable outline and a route sketch. The square
+simulation limit is a guardrail. Fill unused corners with buildings or cut
+them away with terrain. Break perimeter laps where they bypass every fight.
+Walk from each start to the first decision, through a contested place and
+back by a different path. A defender should be able to explain what their
+position controls and where they can be flanked.
+
+Dave Johnston describes [Dust's route structure](https://www.johnsto.co.uk/design/making-dust2/)
+as two connected loops with branches. Apply that connectivity lesson to
+original places. For [compact matches](research/compact-map-lessons-20261004.md),
+give the exposed shortcut a prize and the longer route an exit behind it.
+For [objective play](research/objective-map-lessons-20261004.md), walk the
+retake as well as the attack. On [combined-arms maps](research/combined-arms-map-lessons-20261004.md),
+disable vehicles and verify each infantry crossing before timing the faster
+road. Compare by mode and roster. A distant silhouette helps orientation,
+but only real collision can give a player cover.
+
 The following is source and capture assessment, not a claim of human enjoyment
 or balance. It identifies design work within the roadmap's sequence, not a
 second implementation queue. Existing captures may predate current dressing;
@@ -105,14 +122,14 @@ authoritative geometry determines which routes actually exist.
 
 | Multiplayer map | Preserve | Spatial work still needed |
 |---|---|---|
-| Central Parking | Five walking levels, underpass, drops, stair returns and separated item routes | Keep this compact layered standard; judge actual route use and spawn fairness in play |
-| Compliance Yard | Nine rooms with their own jobs (records stacks, inspection hall and gantry, evidence lockup, intake queue, sorting court with inspection lanes, relay room, weighbridge, offices, dock), staggered doorways, a chicane corridor turning round L-shaped corner posts, an 82 m block crossed corner to corner in 24.5 s; no line over 46 m (was 110 m); Union night lighting, floor paint and work lamps | Judge in play whether the rooms read without signs and whether the gantry window over the court is too strong a perch |
-| Directive 17 | Exposed central pickup and reachable quadrant decks | Give its repeated stairs and square combat bowl distinct approaches and contested positions |
-| Sector 9 | Central, side and perimeter routes; two Sabotage sites; B's loading stack breaks the freight approach with passages at either end | Judge B's entry turns and retakes in human play; eight-bot site A still favours attackers; distinguish rotations |
-| Reclamation Gulch | Centre-versus-flank choice and compound approaches | Replace the impression of flat ground with slab ridges with purposeful terrain screening and connected local fights; it currently has no vehicle roster |
-| Tripoint Works | Three compound destinations in a reclamation plant | Dress receiving, sorting and dispatch for FFA and two-team play. Test the [Wipe variant](MODES.md#multiplayer-variants-for-local-trials) separately. The Inheritance controls machinery and has no fighter seats. |
-| Holdfast Atoll | Horseshoe shore, coastal FFA bays, Conquest points, roads and land/sea/air vehicles; TDM deploys inside the airfield hangars with screened north exits | Shape terrain and sheltered infantry connections around its existing fronts; its land remains broad flat panels. Judge TDM opening advantage and late-round pressure on the hangar exits |
-| Low Water | Three bridges, a walk-under trench broken by a tram, a shed and two piers (32 m longest line, was 84 m), four stair returns; a close walled clinic forecourt at A and an open, overlooked tram stop at B; terraces on both banks, an evening town of lamps, bunting and the market clock; sixteen screened spawn slots | The banks still carry long diagonals (about 100 m); bot Sabotage now favours the attack (61 to 69 percent of rounds); judge both in human Sabotage |
+| Central Parking | Five walking levels, underpass, drops, stair returns and separated item routes | Check whether the drop and stair return offer different exits under pressure. Keep a fast route to the underpass from both ends. |
+| Compliance Yard | Nine rooms with their own jobs (records stacks, inspection hall and gantry, evidence lockup, intake queue, sorting court with inspection lanes, relay room, weighbridge, offices, dock), staggered doorways, a chicane corridor turning round L-shaped corner posts, an 82 m block crossed corner to corner in 24.5 s; no line over 46 m (was 110 m); Union night lighting, floor paint and work lamps | Walk the offset room loop behind the gantry. Test whether a player can flank its window without entering the watched court. |
+| Directive 17 | Exposed central pickup and reachable quadrant decks | Step the switchyards in from opposite corners. Test a screened cable trench against a fast exposed flag return. Keep an interception route across the pickup deck. |
+| Sector 9 | Central, side and perimeter routes; two Sabotage sites; B's loading stack breaks the freight approach with passages at either end | Taper the concourse toward the platforms and test a service passage for retakes. Time both approaches to B and check the eight-bot attack advantage at A. |
+| Reclamation Gulch | Centre-versus-flank choice and compound approaches | Bend the dry bed around rock spurs. Give infantry a short exposed crossing and a sheltered wash that rejoins behind the compound. No vehicles are assigned here. |
+| Tripoint Works | Two freight wings and a narrow sorting hall. Cross the raised truck scale or skirt the weighhouse at receiving. Enter dispatch through staggered loading bays. Cut between the conveyors or circle the transfer towers at sorting. | Test the quieter outer walks with small rosters and watch both approaches to each yard. Keep vehicle trials and the [Wipe variant](MODES.md#multiplayer-variants-for-local-trials) separate. |
+| Holdfast Atoll | Horseshoe shore, coastal FFA bays, Conquest points, roads and land/sea/air vehicles; TDM deploys inside the airfield hangars with screened north exits | Cut coves into the flat shore. Connect revetments on foot beside the faster road and keep vehicle turning space. Judge TDM opening advantage and late-round pressure on the hangar exits |
+| Low Water | Three bridges, a walk-under trench broken by a tram, a shed and two piers (32 m longest line, was 84 m), four stair returns; a close walled clinic forecourt at A and an open, overlooked tram stop at B; terraces on both banks, an evening town of lamps, bunting and the market clock; sixteen screened spawn slots | The banks still carry long diagonals (about 100 m); bot Sabotage now favours the attack (61 to 69 percent of rounds); test a staggered market frontage with crossings behind it and time both retakes |
 
 For compact multiplayer, use the interconnection and recognizable-room lessons
 of GoldenEye. For objective play, use Counter-Strike's distinct approach and

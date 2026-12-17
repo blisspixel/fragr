@@ -32,6 +32,10 @@ fn tripoint_opening_places_a_full_roster_behind_cover() {
         for other in state.players.iter().filter(|p| p.id != player.id) {
             let distance = (player.x - other.x).hypot(player.z - other.z);
             assert!(distance >= crate::movement::RADIUS * 2.0);
+            assert!(
+                distance >= 40.0,
+                "two starts share a shelter at {distance} m"
+            );
             if distance > WeaponType::Rail.range_units() {
                 continue;
             }

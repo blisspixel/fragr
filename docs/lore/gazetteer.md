@@ -78,6 +78,45 @@ The other arena myths await floor plans. The arena size
 ladder is in [map-scale](../plans/map-scale.md); campaign scale follows its story
 and encounter needs rather than a square arena's dimensions.
 
+## Where the routes come from
+
+Use the [mid-2050s opening](history.md) and the years of recovery around
+2060 as a design reference. Date a return through the work people have
+done since the last visit. A sealed doorway should leave a trace of the
+old route. Give the new way around a reason to exist.
+
+The eight current venues share [Earth's](../design/earth.md) built
+environment. These are design cues for their layout passes. Check the
+[spatial review](../MAP-DESIGN.md#layout-variety-and-current-gaps) for
+what is playable today.
+
+| Place | Before the match | Route to test |
+|---|---|---|
+| Central Parking | Office workers paid at the exit. | Drivers took the ramp. A pedestrian can drop past the queue and return by the stairs. |
+| Compliance Yard | Clerks moved records between intake and inspection. | Follow the public queue under the gantry or take the staff passage behind it. |
+| Directive 17 Substation | Crews serviced switchgear from below. | A cable trench offers a flag carrier concealment at the cost of a climb out. |
+| Sector 9 Transit Hall | Heavy freight and people crossed at the platforms. | A loader can cross the apron quickly. A late defender can circle through service access. |
+| Reclamation Gulch | Two weigh stations served a recovery operation. | Walk the dry wash below the ridge or risk the short exposed crossing. |
+| Tripoint Works | Trucks brought mixed salvage to the scale. Sorted loads left by the outbound bays. | Look over freight from the scale, cross between belts or hurry through the plaza. |
+| Holdfast Atoll | Airfield crews kept the coast road open for deliveries. | A convoy needs a turning circle. Infantry need a way between revetments out of its sight. |
+| Low Water | People lived above the market and took the tram to the clinic. | The trench cuts under the bridges. The stalls give a slower way back to the clinic. |
+
+### Proposed offworld multiplayer venues
+
+The campaign visits these places. Their [multiplayer layouts](../plans/multiplayer-maps.md)
+remain proposals. Build each around a journey a resident could describe.
+
+- [Moon](../design/moon.md), Custody Archive. A pressure gallery links the
+  workshops. The short spoke crosses the dome in view of the upper gallery.
+  The longer service ring passes suit lockers and comes out behind the overlook.
+- [Space](../design/space.md), Common Carrier. Cargo travels down the ship's
+  spine. Crew can cross above the hold on the crane walk or take a side
+  passage below the sightline from command. Keep the bow recognizable from both.
+- [Mars](../design/mars.md), Launch Works. Freight needs a wide road from
+  the depot to the pad. Crews maintaining the habitat's shared lifelines
+  need a sheltered crossing. Make the road fast enough to contest the pad
+  and give people on foot an exit behind the loading equipment.
+
 ## Related
 
 - [The Perimeter](./the-perimeter.md): what all of this sits inside.

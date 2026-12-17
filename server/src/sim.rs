@@ -255,7 +255,7 @@ impl MapKind {
             Self::Directive17 => "Transformer bowl. Four terraces down to a pit you can see into.",
             Self::Sector9 => "Freight interchange. Two halls, one door between them.",
             Self::ReclamationGulch => "Recovery site. Two compounds, open ground, two ridges.",
-            Self::TripointWorks => "Three compounds, three capture yards, a plaza nobody holds.",
+            Self::TripointWorks => "A truck scale, freight bays and a crossing between conveyors.",
             Self::HoldfastAtoll => "Coastal roads, five capture sites and a contested airfield.",
             Self::LowWater => {
                 "Clinic, repair market and tram trench. Two plant sites, three bridges."
