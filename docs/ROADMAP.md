@@ -104,11 +104,13 @@ waves B through D. Start the local correctness work alongside asset production.
   incomplete tick windows and include a single slow tick in p99 of sixty.
   Short presses now survive a full queue for one input burst per socket.
   The local fanout report now shows input age, evictions and peak lifecycle
-  backlog. A forced full queue covers join and departure churn. Next compare paired
-  fighter reveals with a spectator control.
-- Reconcile playable lives, incomplete windows and independent matches
-  with the 1.0 bar (#624) before tuning maps. Start Sabotage at Live.
-  Capture baseline runs with fixed seeds and reserve fresh seeds for confirmation.
+  backlog. A forced full queue covers join and departure churn. Next compare
+  paired fighter reveals with a spectator control.
+- The #624 follow-up counts playable starts, early deaths, completed windows,
+  exits and cutoffs. Sabotage starts at Live. Both statistical upper bounds
+  use the worst case for incomplete lives. Start with the Central Parking
+  team spawns and both Low Water deathmatch modes. Compare seeds 42 and 43
+  before and after each change, then confirm on fresh seeds.
 - Start the [campaign experiments](plans/campaign-experiments.md) at Annex 67
   (#641). Compare the sightline from the queue to Latch’s belongings, then
   to the departing car. Exercise play, skip and retry in all four languages.

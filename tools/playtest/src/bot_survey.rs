@@ -701,6 +701,7 @@ fn fold(scenario: &Scenario, tally: &Tally) -> ScenarioReport {
         spawn_evidence: SpawnEvidence::assess(
             base.spawn_deaths,
             base.spawns,
+            tally.shared.unresolved_spawns(),
             tally.matches,
             tally.spawn_blocks.clone(),
         ),
@@ -1137,6 +1138,7 @@ fn survey_match(
         seed,
         deaths: observed.spawn_deaths,
         spawns: observed.spawns,
+        unresolved: observed.unresolved_spawns(),
     });
     tally.shared.add(&observed);
 }
@@ -1191,11 +1193,20 @@ mod tests {
         assert!(row.frags > 0, "{row:?}");
         assert!(row.spawns >= 4, "{row:?}");
         assert_eq!(
+            row.spawns,
+            row.opening_spawns + row.late_spawns + row.respawns
+        );
+        assert_eq!(
+            row.spawns,
+            row.spawn_deaths + row.spawn_survivors + row.spawn_exits + row.spawn_truncated
+        );
+        assert_eq!(
             row.spawn_evidence.blocks,
             vec![SpawnMatch {
                 seed: 3,
                 deaths: row.spawn_deaths,
-                spawns: row.spawns
+                spawns: row.spawns,
+                unresolved: row.spawn_exits + row.spawn_truncated,
             }]
         );
         assert!(row.spawn_finding().contains("1 distinct seeds"));
@@ -1513,7 +1524,7 @@ mod tests {
             spawns: 100,
             spawn_deaths: 3,
             spawn_deaths_per_spawn: 0.03,
-            spawn_evidence: SpawnEvidence::assess(3, 100, 1, vec![]),
+            spawn_evidence: SpawnEvidence::assess(3, 100, 0, 1, vec![]),
             ..good
         };
         assert_eq!(kill_and_spawn.top_kill_gun(), ("Rail".to_string(), 0.5));

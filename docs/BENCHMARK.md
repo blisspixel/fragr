@@ -104,9 +104,9 @@ in-process reflex agents and also receive every broadcast, so a row has
 fighters plus spectators recipients. The server admits eight loopback
 spectators per address, so each eight watchers connect from the next 127/8
 source address (Linux routes all of 127/8 to loopback; elsewhere the
-sixteen-watcher rows fail at the bind). Report schema 4 carries the build
+sixteen-watcher rows fail at the bind). Report schema 5 carries the build
 commit and the host environment beside the rows, and names each row's
-`scenario`. It also includes linked watchers and whole and delta worlds.
+`scenario`. It includes linked watchers, whole and delta worlds, and the server input queue measurements below.
 
 Fanout, peek and the playtest summary's `Quantiles` use the
 [inverse empirical CDF](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html)

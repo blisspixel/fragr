@@ -107,6 +107,12 @@ impl FunStore {
     /// the time of day. Written beside the name and renamed into it, so a
     /// reader never sees half a record.
     pub fn write(&self, record: &FunRecord, now: SystemTime) -> io::Result<PathBuf> {
+        if record.schema != RECORD_SCHEMA || !record.tally.reconciles_spawns() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "invalid match schema or inconsistent spawn totals",
+            ));
+        }
         let json = serde_json::to_vec_pretty(record)?;
         let day = day_stamp(now);
         for number in 1..=DAILY_LIMIT {
@@ -213,18 +219,32 @@ impl FunStore {
                     continue;
                 }
             };
-            match serde_json::from_str::<FunRecord>(&text) {
-                Ok(record) if record.schema == RECORD_SCHEMA => records.push(record),
-                Ok(record) => refused.push(format!(
-                    "{}: schema {} is not the current {RECORD_SCHEMA}; delete it or let the shredder have it",
-                    path.display(),
-                    record.schema
-                )),
+            match parse_record(&text) {
+                Ok(record) => records.push(record),
                 Err(error) => refused.push(format!("{}: {error}", path.display())),
             }
         }
         Ok((records, refused))
     }
+}
+
+fn parse_record(text: &str) -> Result<FunRecord, String> {
+    // Recognize a previous version even when its tally lacks current fields.
+    #[derive(serde::Deserialize)]
+    struct Header {
+        schema: u32,
+    }
+    let schema = serde_json::from_str::<Header>(text)
+        .map_err(|e| e.to_string())?
+        .schema;
+    if schema != RECORD_SCHEMA {
+        return Err(format!("schema {schema} is not the current {RECORD_SCHEMA}. Archive this file outside the metrics directory."));
+    }
+    let record = serde_json::from_str::<FunRecord>(text).map_err(|e| e.to_string())?;
+    if !record.tally.reconciles_spawns() {
+        return Err("inconsistent spawn totals".into());
+    }
+    Ok(record)
 }
 
 /// When the next shred is due: at start, then every day of wall time. A
@@ -267,6 +287,26 @@ mod tests {
         ));
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn old_incomplete_and_overflowing_spawn_records_are_refused() {
+        assert!(parse_record(r#"{"schema":1,"tally":{"spawns":20}}"#)
+            .unwrap_err()
+            .contains("schema 1 is not the current 2"));
+        let dir = scratch("inconsistent-spawns");
+        let store = FunStore::open(&dir).unwrap();
+        let mut r = record();
+        r.tally.spawns = 1;
+        r.tally.opening_spawns = 1;
+        assert!(store.write(&r, SystemTime::now()).is_err());
+        let parse = |r: &FunRecord| parse_record(&serde_json::to_string(r).unwrap());
+        assert!(parse(&r).unwrap_err().contains("inconsistent spawn totals"));
+        r.tally.spawn_exits = 1;
+        assert_eq!(parse(&r).unwrap(), r);
+        r.tally.respawns = u64::MAX;
+        assert!(parse(&r).is_err());
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     fn record() -> FunRecord {

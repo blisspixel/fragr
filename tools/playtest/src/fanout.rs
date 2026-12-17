@@ -40,7 +40,8 @@ impl Distribution {
 
 /// Report schema. 3 added the stress scenarios and the tick schedule; 4 the
 /// linked watchers, their whole and delta worlds, and the link report.
-pub const FANOUT_SCHEMA: u32 = 4;
+/// Schema 5 adds server input pressure per measured window.
+pub const FANOUT_SCHEMA: u32 = 5;
 
 /// How a watcher reads its stream.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -1277,7 +1278,7 @@ mod tests {
             rows: vec![row],
         })
         .unwrap();
-        assert_eq!(json["schema"], 4);
+        assert_eq!(json["schema"], 5);
         assert_eq!(json["rows"][0]["scenario"], "baseline");
         assert_eq!(json["rows"][0]["missing_snapshot_ticks"], 1);
         assert_eq!(json["rows"][0]["relative_snapshot_age_ms"]["samples"], 3);

@@ -68,6 +68,10 @@ When they are on:
 
 ### Exactly what a file holds
 
+Match schema 2 counts opening placements, late arrivals and respawns. It
+separates completed three-second windows, early deaths, exits and truncated
+windows. Schema 1 files cannot distinguish these outcomes and are refused.
+
 Each match file holds these fields and nothing else. The server refuses to
 read a file with any other field, and a test fails the build if the record
 type gains a field that is not on this list or a field name that reads like
@@ -77,6 +81,8 @@ something about a person. A per-gun table (`*`) is keyed only by gun.
 - The match: `schema`, `map_id`, `mode`, `mutators`, `friendly_fire`,
   `bot_tier`, `finished`, `match_ticks`, `fighters_peak`, `bots_peak`.
 - Pace and fights: `tally.rounds`, `tally.live_ticks`, `tally.frags`,
+  `tally.opening_spawns`, `tally.late_spawns`, `tally.respawns`,
+  `tally.spawn_survivors`, `tally.spawn_exits`, `tally.spawn_truncated`,
   `tally.spawns`, `tally.spawn_deaths`, `tally.hits`, `tally.self_deaths`,
   `tally.lead_changes`, `tally.shots.*`, `tally.frag_weapons.*`,
   `tally.zone_hits.head`, `tally.zone_hits.torso`, `tally.zone_hits.legs`,

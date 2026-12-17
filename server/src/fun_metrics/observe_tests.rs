@@ -91,6 +91,7 @@ fn a_seeded_free_for_all_folds_into_one_finished_record() {
     assert_eq!(tally.rounds, 1);
     assert!(tally.frags >= 4, "{tally:?}");
     assert!(tally.spawns >= 4 && tally.live_ticks > 0);
+    assert!(tally.reconciles_spawns());
     let by_gun: u64 = tally.frag_weapons.0.iter().sum();
     assert!(by_gun <= tally.frags && by_gun > 0);
     assert!(tally.total_shots() > tally.hits / 2, "{tally:?}");
@@ -166,6 +167,7 @@ fn kill_time_spawn_deaths_distance_and_contact_follow_the_events() {
             victim_team: None,
         }),
     );
+    assert_eq!(observer.tally().spawn_deaths, 1, "dead 2 s after the spawn");
     // A blast of one's own is a self death, never a hit or a kill time.
     observer.message(
         &session,
@@ -181,7 +183,8 @@ fn kill_time_spawn_deaths_distance_and_contact_follow_the_events() {
     let tally = observer.tally().clone();
     assert_eq!((tally.frags, tally.hits, tally.self_deaths), (1, 1, 1));
     assert_eq!(tally.time_to_kill_ticks.0, vec![30]);
-    assert_eq!(tally.spawn_deaths, 1, "dead 2 s after the spawn");
+    assert_eq!(tally.spawn_deaths, 2, "the lethal self-hit has no Frag");
+    assert!(tally.reconciles_spawns());
     assert_eq!(*tally.frag_weapons.get(WeaponType::Rail), 1);
     assert_eq!(tally.kill_distance_cm.get(WeaponType::Rail).0, vec![300]);
     assert_eq!(tally.respawn_to_hit_ticks.0, vec![10, 10]);
@@ -204,6 +207,154 @@ fn kill_time_spawn_deaths_distance_and_contact_follow_the_events() {
         }),
     );
     assert_eq!(observer.tally().frags, 1);
+}
+
+fn frag(victim_id: Uuid) -> ServerMessage {
+    event(GameEvent::Frag {
+        killer: "Opponent".into(),
+        victim: "Fighter".into(),
+        killer_score: 1,
+        killer_id: Some(Uuid::from_u128(1000)),
+        victim_id: Some(victim_id),
+        weapon: None,
+        killer_team: None,
+        victim_team: None,
+    })
+}
+
+#[test]
+fn only_playable_placements_start_lives_and_a_retry_counts_once() {
+    let mut session = arcade(MapKind::ArenaDuel, GameMode::Ffa, None, 0);
+    let id = Uuid::from_u128(1);
+    session.state.add_player(id, "Fighter".into(), Role::Human);
+    session.state.players[0].hp = 0;
+    session.state.players[0].respawn_timer = Some(1);
+    session
+        .state
+        .add_player(Uuid::from_u128(2), "Watcher".into(), Role::Spectator);
+    let mut observer = Observer::new(&session);
+    observer.observe(&session, &[event(round_start()), event(round_start())]);
+    for _ in 0..3 {
+        session.state.tick += 1;
+        observer.observe(&session, &[]);
+    }
+    assert_eq!(observer.tally().rounds, 1);
+    assert_eq!(observer.tally().spawns, 0);
+    // The ordinary Respawn signal can also mark the first placement of
+    // an obstructed admission. It must not double count the new body.
+    let placed = || {
+        event(GameEvent::Respawn {
+            player: "Fighter".into(),
+        })
+    };
+    session.state.tick += 1;
+    session.state.players[0].hp = 100;
+    session.state.players[0].respawn_timer = None;
+    observer.observe(&session, &[placed(), placed()]);
+    assert_eq!(observer.tally().late_spawns, 1);
+    session.state.tick += 60;
+    session.state.players[0].hp = 0;
+    session.state.players[0].respawn_timer = Some(1);
+    observer.observe(&session, &[frag(id), frag(id)]);
+    assert_eq!(observer.tally().spawn_deaths, 1);
+    assert_eq!(observer.tally().spawn_survivors, 0);
+    for _ in 0..3 {
+        session.state.tick += 1;
+        observer.observe(&session, &[]);
+    }
+    assert_eq!(observer.tally().spawns, 1);
+    session.state.tick += 1;
+    session.state.players[0].hp = 100;
+    session.state.players[0].respawn_timer = None;
+    observer.observe(&session, &[placed(), placed()]);
+    session.state.tick += 60;
+    observer.observe(&session, &[]);
+    let tally = observer.tally();
+    assert_eq!(
+        (tally.spawns, tally.respawns, tally.spawn_survivors),
+        (2, 1, 1)
+    );
+    assert!(tally.reconciles_spawns());
+}
+
+#[test]
+fn live_joins_and_same_tick_casualties_use_their_own_windows() {
+    let mut session = arcade(MapKind::ArenaDuel, GameMode::Ffa, None, 0);
+    let opening = Uuid::from_u128(1);
+    let late = Uuid::from_u128(2);
+    session
+        .state
+        .add_player(opening, "First".into(), Role::Agent);
+    session.state.players[0].hp = 0;
+    let mut observer = Observer::new(&session);
+    observer.observe(&session, &[event(round_start()), frag(opening)]);
+    assert_eq!(observer.tally().opening_spawns, 1);
+    session.state.tick += 70;
+    session.state.add_player(late, "Second".into(), Role::Human);
+    session.state.players[1].hp = 0;
+    observer.observe(&session, &[frag(late)]);
+    // A successful placement and a later impact can share a tick.
+    session.state.tick += 80;
+    observer.observe(
+        &session,
+        &[
+            event(GameEvent::Respawn {
+                player: "First".into(),
+            }),
+            frag(opening),
+        ],
+    );
+    let tally = observer.into_record(None).tally;
+    assert_eq!(
+        (tally.opening_spawns, tally.late_spawns, tally.respawns),
+        (1, 1, 1)
+    );
+    assert_eq!(tally.spawn_deaths, 3);
+    assert!(tally.reconciles_spawns());
+}
+
+#[test]
+fn departures_resumes_and_cutoffs_close_each_life_once() {
+    for ended in [false, true] {
+        let mut session = arcade(MapKind::ArenaDuel, GameMode::Ffa, None, 0);
+        for i in 1..=3 {
+            session
+                .state
+                .add_player(Uuid::from_u128(i), format!("Fighter {i}"), Role::Human);
+        }
+        let mut observer = Observer::new(&session);
+        observer.observe(&session, &[event(round_start())]);
+        session.state.tick = 12;
+        session.state.players[0].detached = true;
+        session.state.remove_player(Uuid::from_u128(2));
+        observer.observe(&session, &[]);
+        assert_eq!(observer.tally().spawn_exits, 2);
+        session.state.tick = 13;
+        session.state.players[0].detached = false;
+        session
+            .state
+            .add_player(Uuid::from_u128(4), "Late".into(), Role::Agent);
+        observer.observe(&session, &[]);
+        session.state.tick = 60;
+        observer.begin_tick(&session);
+        if ended {
+            observer.message(&session, &event(round_end(None, None)));
+        }
+        let tally = observer.into_record(None).tally;
+        assert_eq!(
+            (tally.opening_spawns, tally.late_spawns, tally.respawns),
+            (3, 1, 0)
+        );
+        assert_eq!(
+            (
+                tally.spawn_exits,
+                tally.spawn_truncated,
+                tally.spawn_survivors
+            ),
+            (2, 1, 1)
+        );
+        assert!(tally.reconciles_spawns());
+    }
 }
 
 #[test]
@@ -235,6 +386,16 @@ fn sabotage_opening_lives_start_once_at_live_after_muster() {
     session.state.tick += 1;
     observer.message(&session, &signal);
     assert_eq!(observer.tally().spawns, 4);
+    session
+        .state
+        .add_player(Uuid::from_u128(800), "Waiting".into(), Role::Human);
+    assert!(session.state.players.last().unwrap().eliminated);
+    observer.begin_tick(&session);
+    assert_eq!(
+        observer.tally().spawns,
+        4,
+        "a late joiner waits for the next round"
+    );
 
     // Supply known frag times after the real opening, independent of bot aim.
     let killer = &session.state.players[0];
@@ -392,4 +553,46 @@ fn a_host_recorder_files_each_match_once_and_an_unplayed_one_never() {
     assert!(health.ticks > 0 && health.over_budget == 0);
     assert!((300..=500).contains(&health.p50_us), "{health:?}");
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn a_shared_callsign_cannot_credit_the_wrong_respawn() {
+    let mut session = arcade(MapKind::ArenaDuel, GameMode::Ffa, None, 0);
+    let first = Uuid::from_u128(101);
+    let second = Uuid::from_u128(102);
+    for id in [first, second] {
+        session.state.add_player(id, "Same".into(), Role::Human);
+    }
+    let mut observer = Observer::new(&session);
+    observer.observe(&session, &[event(round_start())]);
+    session.state.tick += 70;
+    for p in &mut session.state.players {
+        p.hp = 0;
+        p.respawn_timer = Some(3);
+    }
+    observer.observe(&session, &[frag(first), frag(second)]);
+    session.state.tick += 3;
+    let p = session
+        .state
+        .players
+        .iter_mut()
+        .find(|p| p.id == second)
+        .unwrap();
+    p.hp = 100;
+    p.respawn_timer = None;
+    observer.observe(
+        &session,
+        &[event(GameEvent::Respawn {
+            player: "Same".into(),
+        })],
+    );
+    assert_eq!(observer.tally().respawns, 1);
+    session.state.tick += 1;
+    observer.observe(&session, &[frag(second)]);
+    let tally = observer.into_record(None).tally;
+    assert_eq!(
+        (tally.spawns, tally.spawn_survivors, tally.spawn_deaths),
+        (3, 2, 1)
+    );
+    assert!(tally.reconciles_spawns());
 }

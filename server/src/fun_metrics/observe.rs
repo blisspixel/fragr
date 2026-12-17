@@ -21,6 +21,16 @@ enum Leader {
     Side(Team),
 }
 
+/// Retain the outcome while the pawn exists. A survivor is still in the
+/// same life, and resuming a detached pawn is not another placement.
+#[derive(Debug, Clone, Copy)]
+enum Life {
+    Window(u64),
+    Survived,
+    Dead(u64),
+    Detached,
+}
+
 /// The match's settings as the record names them.
 #[derive(Debug, Clone, PartialEq)]
 struct Setting {
@@ -50,7 +60,7 @@ impl Setting {
 #[derive(Debug)]
 pub struct Observer {
     setting: Setting,
-    live: bool,
+    live_since: Option<u64>,
     in_muster: bool,
     finished: bool,
     first_round_tick: Option<u64>,
@@ -59,7 +69,7 @@ pub struct Observer {
     fighters_peak: u32,
     bots_peak: u32,
     leader: Option<Leader>,
-    spawned_at: HashMap<Uuid, u64>,
+    lives: HashMap<Uuid, Life>,
     /// Spawned and not yet in contact, with the spawn tick.
     awaiting: HashMap<Uuid, u64>,
     /// Spawned and not yet in a landed shot either way.
@@ -127,7 +137,7 @@ impl Observer {
     pub fn new(session: &GameSession) -> Self {
         let mut observer = Self {
             setting: Setting::of(session),
-            live: false,
+            live_since: None,
             in_muster: false,
             finished: false,
             first_round_tick: None,
@@ -136,7 +146,7 @@ impl Observer {
             fighters_peak: 0,
             bots_peak: 0,
             leader: None,
-            spawned_at: HashMap::new(),
+            lives: HashMap::new(),
             awaiting: HashMap::new(),
             unhit: HashMap::new(),
             first_damage: HashMap::new(),
@@ -168,7 +178,7 @@ impl Observer {
 
     /// Whether the match is in live play right now.
     pub fn live(&self) -> bool {
-        self.live
+        self.live_since.is_some()
     }
 
     /// Whether the match reached its end: the round outside Sabotage, the
@@ -192,6 +202,7 @@ impl Observer {
         for message in messages {
             self.message(session, message);
         }
+        self.complete_windows(session.state.tick);
     }
 
     /// The state half of a tick: leads, sight contact, live time, pads,
@@ -228,7 +239,8 @@ impl Observer {
         }
         *self.tally.shots.get_mut(WeaponType::Rocket) += rockets;
         let mode = self.setting.mode;
-        if self.live {
+        if self.live() {
+            self.track_roster(state);
             if let Some(now) = sole_leader(state, mode) {
                 if self.leader.is_some_and(|before| before != now) {
                     self.tally.lead_changes += 1;
@@ -264,7 +276,7 @@ impl Observer {
             if index >= self.was_available.len() {
                 break;
             }
-            if self.live && pad.available && !self.was_available[index] && power(pad.kind) {
+            if self.live() && pad.available && !self.was_available[index] && power(pad.kind) {
                 self.tally.power_returns += 1;
                 self.returned[index] = Some(tick);
                 self.waiting[index] = true;
@@ -278,7 +290,7 @@ impl Observer {
                     continue;
                 }
                 if self.site_owners[index] != point.owner {
-                    if self.live && point.owner.is_some() {
+                    if self.live() && point.owner.is_some() {
                         self.tally.conquest.site_flips += 1;
                     }
                     self.site_owners[index] = point.owner;
@@ -305,14 +317,116 @@ impl Observer {
     }
 
     fn spawn(&mut self, id: Uuid, tick: u64) {
-        self.spawned_at.insert(id, tick);
+        match self.lives.get(&id) {
+            None if self.live_since == Some(tick) => self.tally.opening_spawns += 1,
+            None => self.tally.late_spawns += 1,
+            Some(Life::Dead(at)) if tick > *at => self.tally.respawns += 1,
+            Some(_) => return,
+        }
+        self.lives.insert(id, Life::Window(tick));
         self.awaiting.insert(id, tick);
         self.unhit.insert(id, tick);
         self.first_damage.remove(&id);
         self.tally.spawns += 1;
     }
 
+    fn go_live(&mut self, state: &GameState) {
+        self.live_since = Some(state.tick);
+        self.track_roster(state);
+    }
+
+    fn track_roster(&mut self, state: &GameState) {
+        // A seat can be admitted while all its spawn points are obstructed.
+        // Live joins can also be bots without a PlayerJoined message.
+        let mut present = 0;
+        for player in &state.players {
+            if player.detached || player.role == Role::Spectator {
+                continue;
+            }
+            // Respawn events name a fighter by display name, which can be
+            // shared. Only a playable body with this id proves a return.
+            if player.standing() {
+                self.spawn(player.id, state.tick);
+                present += 1;
+            } else if self.lives.contains_key(&player.id) {
+                present += 1;
+            }
+        }
+        if present == self.lives.len() {
+            return;
+        }
+        self.lives.retain(|id, life| {
+            let player = state.players.iter().find(|p| p.id == *id);
+            if player.is_none_or(|p| p.detached) {
+                if let Life::Window(at) = *life {
+                    // A disconnect before this tick misses the tick itself.
+                    if state.tick.saturating_sub(at) > SPAWN_DEATH_TICKS {
+                        self.tally.spawn_survivors += 1;
+                    } else {
+                        self.tally.spawn_exits += 1;
+                    }
+                }
+                if !matches!(life, Life::Dead(_)) {
+                    *life = Life::Detached;
+                }
+                self.awaiting.remove(id);
+                self.unhit.remove(id);
+                self.first_damage.remove(id);
+            }
+            player.is_some()
+        });
+    }
+
+    fn death(&mut self, state: &GameState, id: Uuid) {
+        // The post-tick roster may already show a new fighter down on the
+        // very tick they joined. A lethal event proves a playable placement.
+        if matches!(self.lives.get(&id), None | Some(Life::Dead(_)))
+            && state.players.iter().any(|p| {
+                p.id == id && p.is_participant() && p.role != Role::Spectator && !p.detached
+            })
+        {
+            self.spawn(id, state.tick);
+        }
+        if let Some(life) = self.lives.get_mut(&id) {
+            if let Life::Window(at) = *life {
+                if state.tick.saturating_sub(at) <= SPAWN_DEATH_TICKS {
+                    self.tally.spawn_deaths += 1;
+                } else {
+                    self.tally.spawn_survivors += 1;
+                }
+            }
+            *life = Life::Dead(state.tick);
+        }
+    }
+
+    /// Only after this tick's events can a life at exactly 60 ticks survive.
+    fn complete_windows(&mut self, tick: u64) {
+        for life in self.lives.values_mut() {
+            if matches!(*life, Life::Window(at) if tick.saturating_sub(at) >= SPAWN_DEATH_TICKS) {
+                self.tally.spawn_survivors += 1;
+                *life = Life::Survived;
+            }
+        }
+    }
+
+    fn close_lives(&mut self, tick: u64) {
+        self.complete_windows(tick);
+        self.tally.spawn_truncated += self
+            .lives
+            .values()
+            .filter(|life| matches!(life, Life::Window(_)))
+            .count() as u64;
+        self.lives.clear();
+        self.live_since = None;
+        self.awaiting.clear();
+        self.unhit.clear();
+        self.first_damage.clear();
+    }
+
     fn round_started(&mut self, session: &GameSession) {
+        if self.live() || self.in_muster {
+            return;
+        }
         if self.first_round_tick.is_none() {
             let setting = Setting::of(session);
             if setting.map_id != self.setting.map_id {
@@ -323,18 +437,16 @@ impl Observer {
         }
         self.tally.rounds += 1;
         self.in_muster = self.setting.mode == GameMode::Sabotage;
-        self.live = !self.in_muster;
-        if self.live {
-            for player in &session.state.players {
-                self.spawn(player.id, session.state.tick);
-            }
+        if !self.in_muster {
+            self.go_live(&session.state);
         }
     }
 
     /// One message the tick broadcast.
     pub fn message(&mut self, session: &GameSession, message: &ServerMessage) {
+        self.last_tick = session.state.tick;
         match message {
-            ServerMessage::Snapshot(snapshot) if self.live => {
+            ServerMessage::Snapshot(snapshot) if self.live() => {
                 for shot in &snapshot.shot_results {
                     if let Some(trace) = &shot.trace {
                         *self.tally.shots.get_mut(trace.weapon) += 1;
@@ -362,14 +474,11 @@ impl Observer {
             GameEvent::Sabotage { kind, .. } if rounds => match kind {
                 SabotageEventKind::Live if self.in_muster => {
                     self.in_muster = false;
-                    self.live = true;
                     // Placement precedes RoundStart and the roster can change
                     // during muster. Start each opening life at the signal.
-                    for player in state.players.iter().filter(|p| p.standing()) {
-                        self.spawn(player.id, tick);
-                    }
+                    self.go_live(state);
                 }
-                SabotageEventKind::Planted if self.live => self.tally.sabotage.plants += 1,
+                SabotageEventKind::Planted if self.live() => self.tally.sabotage.plants += 1,
                 _ => {}
             },
             GameEvent::RoundStart { .. } => self.round_started(session),
@@ -378,9 +487,10 @@ impl Observer {
                 winning_team,
                 ..
             } => {
+                let was_live = self.live();
+                self.close_lives(tick);
                 if rounds {
                     self.in_muster = false;
-                    self.live = false;
                     if let Some(result) = sabotage {
                         let tally = &mut self.tally.sabotage;
                         tally.rounds += 1;
@@ -400,8 +510,7 @@ impl Observer {
                             self.finished = true;
                         }
                     }
-                } else if self.live {
-                    self.live = false;
+                } else if was_live {
                     self.finished = true;
                     if let Some(conquest) = &state.conquest {
                         let tally = &mut self.tally.conquest;
@@ -423,25 +532,19 @@ impl Observer {
                     }
                 }
             }
-            GameEvent::Respawn { player } if self.live => {
-                if let Some(id) = state
-                    .players
-                    .iter()
-                    .find(|p| &p.name == player)
-                    .map(|p| p.id)
-                {
-                    self.spawn(id, tick);
-                }
-            }
             GameEvent::Hit {
                 shooter_id,
                 target_id,
                 target_hp_after,
                 ..
-            } if self.live && shooter_id == target_id => {
+            } if self.live() && shooter_id == target_id => {
                 // A fighter's own blast is not a hit on anybody else.
                 if *target_hp_after <= 0 {
                     self.tally.self_deaths += 1;
+                    self.death(state, *target_id);
+                    self.awaiting.remove(target_id);
+                    self.unhit.remove(target_id);
+                    self.first_damage.remove(target_id);
                 }
             }
             GameEvent::Hit {
@@ -449,7 +552,7 @@ impl Observer {
                 target_id,
                 damage,
                 ..
-            } if self.live => {
+            } if self.live() => {
                 self.tally.hits += 1;
                 self.landed(*shooter_id, tick);
                 self.landed(*target_id, tick);
@@ -462,12 +565,12 @@ impl Observer {
                 killer_id,
                 weapon,
                 ..
-            } if self.live => self.frag(state, *victim_id, *killer_id, *weapon),
-            GameEvent::Pickup { pickup_id, .. } if self.live => self.pickup(state, pickup_id),
+            } if self.live() => self.frag(state, *victim_id, *killer_id, *weapon),
+            GameEvent::Pickup { pickup_id, .. } if self.live() => self.pickup(state, pickup_id),
             GameEvent::Flag {
                 kind: FlagEventKind::Captured,
                 ..
-            } if self.live => self.tally.captures += 1,
+            } if self.live() => self.tally.captures += 1,
             _ => {}
         }
     }
@@ -487,6 +590,7 @@ impl Observer {
         let Some(victim_id) = victim_id else {
             return;
         };
+        self.death(state, victim_id);
         self.landed(victim_id, tick);
         let other = killer_id.filter(|killer| *killer != victim_id);
         let first_damage = self.first_damage.remove(&victim_id);
@@ -505,13 +609,6 @@ impl Observer {
                 .push(centimetres(
                     (killer.x - victim.x).hypot(killer.z - victim.z),
                 ));
-        }
-        if self
-            .spawned_at
-            .get(&victim_id)
-            .is_some_and(|at| tick.saturating_sub(*at) <= SPAWN_DEATH_TICKS)
-        {
-            self.tally.spawn_deaths += 1;
         }
         let places: Vec<(f32, f32)> = [Some(victim_id), killer_id]
             .into_iter()
@@ -571,7 +668,8 @@ impl Observer {
 
     /// The record for disk: the settings, the tally with every list sorted,
     /// and how the server kept time when something timed it.
-    pub fn into_record(self, tick_health: Option<TickHealth>) -> FunRecord {
+    pub fn into_record(mut self, tick_health: Option<TickHealth>) -> FunRecord {
+        self.close_lives(self.last_tick);
         let mut tally = self.tally;
         tally.settle();
         FunRecord {
