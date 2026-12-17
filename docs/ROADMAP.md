@@ -124,6 +124,10 @@ waves B through D. Start the local correctness work alongside asset production.
 - Run the [eight-arena checks](plans/multiplayer-evidence.md#all-eight-arenas) for shared
   presentation changes. Check admission names, camera handoff and return to watch
   on both renderers. Keep objective trials on their supported maps.
+  The automatic first-person director now checks cover and the perimeter
+  on entry and after sustained obstruction. Compare wall time and cuts per
+  minute on fresh seeds before changing the grace period. Inspect fighter
+  spawn facing separately from spectator selection (#662).
 - On Central Parking replay watch, join, death, respawn, leave and rejoin
   (#528, #548). Compare pickup camera cuts across floors, then test whether
   the recap leaves a useful landmark visible. Track rematches separately

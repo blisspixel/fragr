@@ -4,6 +4,7 @@ const TOUR = preload("res://scripts/qa_tour.gd")
 
 class Fighter extends Node3D:
 	var player_id: String = ""
+	var hp: int = 100
 	var target_yaw: float = 0.0
 	var target_pitch: float = 0.0
 	var local_fp: bool = false
@@ -34,7 +35,58 @@ func _check(condition: bool, message: String) -> void:
 		_failures += 1
 		push_error("test_spectator_camera: " + message)
 
+func _check_watch_opening() -> void:
+	var cam: Node3D = load("res://scripts/spectator_cam.gd").new()
+	root.add_child(cam)
+	cam.set_process(false)
+	var roster: Array[BufferedFighter] = []
+	for index: int in range(6):
+		var actor: BufferedFighter = BufferedFighter.new()
+		actor.player_id = str(index)
+		actor.position = Vector3(19.0, 1.5, index * 2.0)
+		actor.target_yaw = PI
+		root.add_child(actor)
+		roster.append(actor)
+	roster[5].presentation_yaw = PI
+	roster[2].presentation_yaw = PI
+	roster[2].hp = 0
+	cam.set_available_targets(roster)
+	cam.director_check_view(20.0, 0)
+	_check(cam.get_followed_target() == roster[0], "a fallen fighter cannot provide a clear view among the first four alternatives")
+	cam.director_check_view(20.0, 250)
+	_check(cam.get_followed_target() == roster[5], "a later group clears the perimeter using buffered facing")
+	_check(cam.director_cut("0", cam.Cue.ROCKET, 4.0, "rocket"), "a real fight interrupts a clear-view cut")
+	cam.director_check_view(20.0, 500)
+	_check(cam.get_followed_target() == roster[0], "a held rocket cue outranks the wall check")
+	cam._director_hold = 0.0
+	roster[0].position = Vector3(0, 1.5, 0)
+	cam.director_check_view(20.0, 5000)
+	cam.assist_solids = [{"min_x": 1, "max_x": 2, "min_z": -1, "max_z": 1, "bottom": 0, "top": 3}]
+	cam.director_check_view(20.0, 5250)
+	cam.director_check_view(20.0, 6250)
+	_check(cam.get_followed_target() == roster[0], "brief cover does not cut away")
+	cam.set_available_targets([roster[0], roster[5]])
+	cam.director_check_view(20.0, 6500)
+	_check(cam.get_followed_target() == roster[5], "sustained cover yields a clear view")
+	cam.follow_target_index = 0
+	cam.director_rest()
+	cam.director_check_view(20.0, 7000)
+	_check(cam.get_followed_target() == roster[0], "manual choice survives a blocked view")
+	cam._director_rest = 0.0
+	for lock: String in ["seat_locked", "death_view", "fp_mode", "tip_pose_lock"]:
+		cam.set(lock, true)
+		cam.director_check_view(20.0, 25000)
+		_check(cam.follow_target_index == 0, lock + " prevents wall cuts")
+		cam.set(lock, false)
+	cam.spectator_first_person = false
+	cam.director_check_view(20.0, 26000)
+	_check(cam.follow_target_index == 0, "chase framing is independent of fighter facing")
+	cam.free()
+	for actor: BufferedFighter in roster:
+		actor.free()
+
 func _run() -> void:
+	_check_watch_opening()
 	var body_feet: Vector3 = Vector3(8, 0, 0)
 	var open_body: Vector3 = TOUR.body_camera_position(body_feet, [])
 	_check(open_body.is_equal_approx(Vector3(5, 1.3, 0)), "body capture prefers the arena centre when clear")

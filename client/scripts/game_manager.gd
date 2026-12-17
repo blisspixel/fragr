@@ -3436,6 +3436,8 @@ func _on_snapshot_received(data):
 			targets.append(pawn)
 	if camera:
 		camera.set_available_targets(_watch_targets(targets, player_list, str(data.get("round_state", ""))))
+		if not is_human_player and not _benchmark and not _mission_map() and data.get("round_state") == "Active":
+			camera.director_check_view(float(current_map_info.get("half_extent", 0.0)), Time.get_ticks_msec())
 		if is_instance_valid(_seat_pick):
 			var picked: int = camera.available_targets.find(_seat_pick)
 			if picked >= 0:
