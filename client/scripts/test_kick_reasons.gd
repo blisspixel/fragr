@@ -185,6 +185,7 @@ func _check_idle_timeout_keeps_resume() -> bool:
 	var idle: Node = _new_client()
 	idle.set("role", "human")
 	idle.set("_resume_token", "v1.kept")
+	idle.set("_resume_audience", idle.call("audience_for", idle.get("server_url")))
 	var seen: Array[String] = []
 	idle.connect("server_error", func(message: String) -> void: seen.append(message))
 	if bool(idle.call("_admission_error", "idle_timeout")):

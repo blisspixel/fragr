@@ -13,6 +13,20 @@ use uuid::Uuid;
 
 type ServerSocket = tokio_tungstenite::WebSocketStream<TcpStream>;
 
+// Transport diagnostics may contain peer-provided bytes. Only stable local
+// categories belong in the operator log, including for wrapped errors.
+fn connection_error_class(error: &(dyn std::error::Error + 'static)) -> &'static str {
+    if error.is::<tokio_tungstenite::tungstenite::Error>() {
+        "websocket"
+    } else if error.is::<std::io::Error>() {
+        "io"
+    } else if error.is::<serde_json::Error>() {
+        "json"
+    } else {
+        "session"
+    }
+}
+
 /// Leave each write immediately. The default waits to coalesce a short tail.
 pub(crate) fn disable_nagle(stream: &TcpStream) {
     if let Err(error) = stream.set_nodelay(true) {
@@ -1840,7 +1854,10 @@ impl NetServer {
                         )
                         .await
                         {
-                            tracing::warn!("Connection error: {}", e);
+                            tracing::warn!(
+                                class = connection_error_class(e.as_ref()),
+                                "Connection failed"
+                            );
                         }
                         drop(permit);
                     });

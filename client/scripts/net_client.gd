@@ -103,7 +103,7 @@ func _init():
 	var env_server = OS.get_environment("LOCALEXCEPTION_SERVER")
 	if env_server != "":
 		set_server_host(env_server)
-		print("Using server from LOCALEXCEPTION_SERVER: ", server_url)
+		print("Using configured server.")
 
 var role = "spectator"
 var player_name = "Spectator"
@@ -218,19 +218,20 @@ func connect_to_server(p_role: String = "spectator", p_name: String = "Player"):
 
 	connection_state = socket.get_ready_state()
 	set_process(true)
-	print("Connecting to ", server_url, " as ", role)
+	print("Connecting to server.")
 	return true
 
 func leave_match() -> void:
 	_leaving = true
-	_resume_token = ""
-	_resume_audience = ""
 	if connection_state == WebSocketPeer.STATE_OPEN:
 		send_json({"type": "leave"})
 	disconnect_from_server()
 
 func disconnect_from_server():
 	_leaving = true
+	_resume_token = ""
+	_resume_audience = ""
+	_resume_used = false
 	if connection_state != WebSocketPeer.STATE_CLOSED:
 		socket.close()
 	connection_state = WebSocketPeer.STATE_CLOSED
@@ -410,7 +411,7 @@ static func _hex_group(part: String) -> int:
 	return value
 
 func _try_resume() -> bool:
-	if _leaving or _resume_used or _resume_token == "" or (role != "human" and role != "agent"):
+	if _leaving or _resume_used or _resume_for_this_server().is_empty() or (role != "human" and role != "agent"):
 		return false
 	_resume_used = true
 	socket = _new_socket()
@@ -491,8 +492,6 @@ static func valid_seat_token(value: Variant) -> bool:
 	return true
 
 func _pass_seat() -> void:
-	_resume_token = ""
-	_resume_audience = ""
 	disconnect_from_server()
 	seat_passed.emit()
 
@@ -609,11 +608,7 @@ func _process(delta: float) -> void:
 		connection_state = state
 		
 		if state == WebSocketPeer.STATE_OPEN:
-			print("Connected to server!")
 			send_hello()
-			connected_to_server.emit()
-			if _resume_used:
-				session_resumed.emit()
 	
 	# A rejection and close frame may arrive in the same poll. Drain the final
 	# messages before retiring the session so the useful error is not discarded.
@@ -653,14 +648,13 @@ func _process(delta: float) -> void:
 			return
 		if _admission_error(reason):
 			return
-		# idle_timeout keeps the plain-drop resume path below; it only needs
-		# its message shown, never a hard stop.
-		if reason == "idle_timeout":
-			server_error.emit(_close_message(reason))
+		# A successful idle recovery should never open the failure card.
 		if _try_resume():
 			return
 		print("Disconnected from server")
 		disconnect_from_server()
+		if reason == "idle_timeout":
+			server_error.emit(_close_message(reason))
 
 ## The releases page and the checksum file published beside the archives.
 ## Join does not request it.
@@ -782,17 +776,33 @@ func _handle_message(text: String):
 			if role == "spectator" and valid_seat_token(data.get("seat")):
 				seat_called.emit(str(data["seat"]))
 		"welcome":
-			_movement_ack_previous.clear()
-			_world.clear()
 			var body_problem: String = PlayerBody.welcome_error(data, role)
 			if not body_problem.is_empty():
 				disconnect_from_server()
 				server_error.emit(body_problem)
 				return
+			var tally: Variant = data.get("fun_metrics", false)
+			var presentation: Variant = data.get("world_presentation", false)
+			var token: Variant = data.get("resume", "")
+			var resumed: bool = _resume_used
+			var pawn: Variant = data.get("player_id")
+			var valid_pawn: bool = pawn == null if role == "spectator" else (pawn is String and not pawn.is_empty() and pawn.length() <= 64)
+			if not tally is bool or not presentation is bool or not token is String \
+					or data.get("role") != role or not valid_pawn or token.length() > 256 \
+					or (role == "spectator" and not token.is_empty()):
+				disconnect_from_server()
+				server_error.emit("The server sent an invalid welcome. Connection closed.")
+				return
+			# An open WebSocket alone does not confirm the previous pawn.
+			if resumed and (token.is_empty() or player_id == null or pawn != player_id \
+					or _resume_for_this_server().is_empty()):
+				_admission_error("resume_rejected")
+				return
+			_movement_ack_previous.clear()
+			_world.clear()
 			accepted_body = PlayerBody.accepted(data, role)
-			if data.get("resume") is String and str(data["resume"]) != "":
-				_resume_token = str(data["resume"])
-				_resume_audience = audience_for(server_url)
+			_resume_token = token
+			_resume_audience = "" if token.is_empty() else audience_for(server_url)
 			_resume_used = false
 			equipment.clear()
 			aim.clear()
@@ -801,19 +811,16 @@ func _handle_message(text: String):
 			_m14_intact_geometry.clear()
 			walker_geometry.clear()
 			_mission_previous.clear()
-			player_id = data.get("player_id")
-			var tally: Variant = data.get("fun_metrics", false)
-			var presentation: Variant = data.get("world_presentation", false)
-			if not tally is bool or not presentation is bool:
-				disconnect_from_server()
-				server_error.emit("The server sent an invalid welcome. Connection closed.")
-				return
+			player_id = pawn
 			fun_metrics = tally
 			_awaiting_presentation_map = presents_world and presentation
 			_fun_metrics_notice = tally
 			duck_supported = data.get("duck") == true
 			welcome_map = data["playlist"] if data.get("playlist") is String else ""
-			print("Welcome received! Role: ", data.get("role"), " Mode: ", data.get("mode_name", "Scrap League"), "/", welcome_map)
+			print("Connected to server!")
+			connected_to_server.emit()
+			if resumed:
+				session_resumed.emit()
 		
 		"map_info":
 			var problem: String = MapGeometry.validation_error(data)
@@ -1066,11 +1073,6 @@ func _handle_message(text: String):
 
 		"event":
 			event_received.emit(data)
-			var event_type = data.get("event", "")
-			if event_type == "frag":
-				print("FRAG: ", data.get("killer"), " → ", data.get("victim"))
-			elif event_type == "respawn":
-				print("Respawn: ", data.get("player"))
 
 ## True once per Welcome from a host that keeps fun metrics, so the match
 ## feed says so before the first fight.

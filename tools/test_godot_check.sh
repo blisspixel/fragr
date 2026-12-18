@@ -62,6 +62,9 @@ case "$CASE" in
     fi
     ;;
   missing-pass) exit 0 ;;
+  quoted-pass) echo "expected $name: PASS"; exit 0 ;;
+  partial-pass) echo "$name: PASSING"; exit 0 ;;
+  detailed-pass) printf '%s: PASS, checked details\r\n' "$name"; exit 0 ;;
   error-and-pass) echo 'SCRIPT ERROR: fixture' ;;
   debug-socket) echo 'Socket error: 10054.' ;;
   long-error-and-pass|long-pass)
@@ -84,7 +87,7 @@ echo "$name: PASS"
 if [ "$CASE" = exit-and-pass ]; then exit 9; fi
 FAKE
 chmod +x "$fake"
-for scenario in pass debug-socket import-exit import-error ordinary-parse-error harness-parse-error missing-pass error-and-pass exit-and-pass long-error-and-pass long-pass verbose-failure timeout pass-then-timeout; do
+for scenario in pass debug-socket import-exit import-error ordinary-parse-error harness-parse-error missing-pass quoted-pass partial-pass detailed-pass error-and-pass exit-and-pass long-error-and-pass long-pass verbose-failure timeout pass-then-timeout; do
   status=0
   transcript="$fixture/scenario-$scenario.log"
   guard_diagnostic="$fixture/scenario-$scenario.guard.log"
@@ -108,7 +111,7 @@ for scenario in pass debug-socket import-exit import-error ordinary-parse-error 
     exit 1
   fi
   expected_pass=false
-  if [ "$scenario" = pass ] || [ "$scenario" = debug-socket ] || [ "$scenario" = long-pass ]; then expected_pass=true; fi
+  if [ "$scenario" = pass ] || [ "$scenario" = debug-socket ] || [ "$scenario" = long-pass ] || [ "$scenario" = detailed-pass ]; then expected_pass=true; fi
   if { "$expected_pass" && [ "$status" -ne 0 ]; } ||
      { ! "$expected_pass" && [ "$status" -eq 0 ]; }; then
     echo "FAIL godot verifier scenario: $scenario (exit $status)"

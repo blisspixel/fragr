@@ -6,13 +6,23 @@
 
 Run the [one-line installer](../README.md#quick-start) as your ordinary user.
 On Linux have curl, unzip and sha256sum or shasum installed. Allow space for
-both the download and the unpacked game. Use the printed paths to play or
+both the download and the unpacked game. Use the printed commands to play or
 [host](HOSTING.md). No service starts automatically. Run the same command
 again to install a newer release. Previous version directories stay available
 for rollback. To use a downloaded release, put its ZIP and SHA256SUMS.txt in
 one directory and pass that directory to `bash install.sh` or
 `.\install.ps1`. Checksums catch damage in transit. The script and checksums
 both rely on the repository publisher. Platform signing limitations still apply.
+
+On a repeat install the installer rechecks the client, server and adapter
+against local SHA-256 receipts. On macOS it also checks the app manifest
+and game data. The first check of an older install needs its ZIP again to
+create those receipts. If verification fails, close the game and server,
+move the indicated version directory aside and rerun the installer. Keep
+the old directory until the new copy starts. The installer leaves existing
+files alone when the check fails. A local receipt can detect accidental
+changes. Anyone who can replace both the files and their receipts can
+also change the result of this check.
 
 | System | Play | Server |
 |---|---|---|

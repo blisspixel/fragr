@@ -14,7 +14,9 @@ you’ve crossed a lunar depot, a blockaded ship and the greenhouses of Mars.
 ## Quick start
 
 Run **one command** for your system. It picks the matching archive from the latest GitHub release. The client, server and agent
-adapter install together after checksum verification. The installer prints both launch paths.
+adapter install together after checksum verification. Copy the printed Play or
+Server command into the same terminal. Run the installer again to update or
+[check the installed files](docs/DESKTOP.md#install-update-or-roll-back).
 You can inspect [install.sh](install.sh) and [install.ps1](install.ps1)
 or [download the ZIP](https://github.com/blisspixel/fragr/releases/latest).
 
@@ -32,7 +34,7 @@ installer=$(curl -fsSL --proto '=https' https://raw.githubusercontent.com/blissp
 
 ### Play or host
 
-- **Play solo.** Open the app at the printed Play path and choose **Single Player > Recall Notice**.
+- **Play solo.** Run the printed Play command and choose **Single Player > Recall Notice**.
 - **Join a match.** Choose **Multiplayer > Find / join a match**. Press **J** to join, **L** to watch and **Esc** for the menu. Keyboard, mouse and gamepads are supported.
 - **Host a match.** Choose **Multiplayer > Run a match**, pick a map and start the server. For friends on your network, enable **Allow players on this LAN** under **Rules, LAN and port**.
 - **Run a dedicated server.** From the printed server directory, run the command below for a local four-fighter match. On Windows use `.\localexception-server.exe` in place of `./localexception-server`. See [hosting](docs/HOSTING.md) before opening access.
