@@ -952,40 +952,47 @@ fn test_sim_dead_player_excluded_from_snapshot() {
 
 #[test]
 fn test_sim_arena_boundary_clamping() {
-    // Open ground runs to the edge here; Central Parking's shell is walls.
-    let mut state = GameState::with_map(LANE_MAP, false);
-    state.start_round();
+    for map in [MapKind::ReclamationGulch, MapKind::Sector9] {
+        // The east bank now reaches the edge. Test clamping on its top so
+        // the out-of-bounds fixture has a clear landing at the clamped point.
+        let mut state = GameState::with_map(map, false);
+        state.start_round();
 
-    let player_id = Uuid::new_v4();
-    state.add_player(player_id, "TestPlayer".to_string(), Role::Agent);
+        let player_id = Uuid::new_v4();
+        state.add_player(player_id, "TestPlayer".to_string(), Role::Agent);
 
-    let idx = state
-        .players
-        .iter()
-        .position(|p| p.id == player_id)
-        .unwrap();
-    state.players[idx].x = 1000.0;
-    state.players[idx].z = 0.0;
-    state.players[idx].y = crate::sim::PLAYER_FLOOR_Y;
+        let idx = state
+            .players
+            .iter()
+            .position(|p| p.id == player_id)
+            .unwrap();
+        state.players[idx].x = 1000.0;
+        state.players[idx].z = 0.0;
+        let limit = map.half_extent() - crate::movement::RADIUS;
+        let floor = crate::sim::floor_height_for_test(map, limit, 0.0, f32::INFINITY);
+        assert_eq!(floor > 0.0, map == MapKind::ReclamationGulch);
+        state.players[idx].y = crate::sim::PLAYER_FLOOR_Y + floor;
 
-    state.set_action(
-        player_id,
-        Action {
-            forward: true,
-            ..Default::default()
-        },
-    );
+        state.set_action(
+            player_id,
+            Action {
+                forward: true,
+                ..Default::default()
+            },
+        );
 
-    state.tick(0.05);
+        state.tick(0.05);
 
-    // The bound is the arena's own half extent, not a number copied from it,
-    // so widening the map does not silently turn this assertion off.
-    let half = LANE_MAP.half_extent();
-    assert!(
-        state.players[idx].x <= half,
-        "walked past the edge: {} > {half}",
-        state.players[idx].x
-    );
+        assert!((state.players[idx].x - limit).abs() < 0.001);
+        // The bound is the arena's own half extent, not a number copied from it,
+        // so widening the map does not silently turn this assertion off.
+        let half = map.half_extent();
+        assert!(
+            state.players[idx].x <= half,
+            "walked past the edge: {} > {half}",
+            state.players[idx].x
+        );
+    }
 }
 
 #[test]
@@ -7303,6 +7310,38 @@ mod map_roster {
                     player.x,
                     player.z
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn gulch_crossings_join_the_wash_and_both_station_approaches() {
+        let map = MapKind::ReclamationGulch;
+        for sign in [-1.0, 1.0] {
+            let point = |x, z| [x * sign, 0.0, z * sign];
+            // The dry channel cuts through each ridge, with a spur
+            // screening the channel mouth from the far side of mid.
+            let cut = point(81.0, -14.0);
+            let inner = point(45.0, -14.0);
+            for (a, b, limit) in [
+                (cut, inner, 200),
+                (point(0.0, 80.0), point(13.0, 45.0), 280),
+                (point(0.0, 80.0), point(-26.0, 41.0), 320),
+                (point(37.0, 104.0), point(44.0, 74.0), 190),
+            ] {
+                for (start, end) in [(a, b), (b, a)] {
+                    assert!(
+                        maps::walk_route(map, start, end, limit).is_some(),
+                        "{start:?} to {end:?}"
+                    );
+                }
+            }
+            let view = |x, z| maps::sight_length(map, [sign * x, 1.6, sign * z], [-sign, 0.0]);
+            assert!((40.0..44.0).contains(&view(81.0, -14.0)));
+            assert!(view(81.0, -7.0) < 13.0);
+            assert!(maps::sight_length(map, [0.0, 1.6, sign * 80.0], [0.0, -sign]) < 17.0);
+            for z in [-130.0, -65.0, 0.0, 65.0, 130.0] {
+                assert!(maps::blocked_at(map, sign * 120.0, z, 0.6));
             }
         }
     }

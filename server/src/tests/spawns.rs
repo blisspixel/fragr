@@ -7,6 +7,42 @@ use uuid::Uuid;
 mod sector9_exits;
 
 #[test]
+fn gulch_seats_use_the_sixteen_shelters_even_after_a_wipeout() {
+    let mut state = GameState::with_map(MapKind::ReclamationGulch, false);
+    let slots = state.map.spawn_slots();
+    assert_eq!(slots, 16);
+    let sheltered = |x: f32, z: f32| {
+        let angle = z.atan2(x) * 16.0 / std::f32::consts::TAU;
+        (angle - angle.round()).abs() < 0.001 && (x.hypot(z) - 92.0).abs() < 0.01
+    };
+    for index in 0..16 {
+        let id = Uuid::from_u128(index + 1);
+        let (x, z, _, floor) = state.select_spawn(id, None, None).unwrap();
+        assert!(sheltered(x, z) && floor == 0.0);
+    }
+    for index in 0..16 {
+        state.add_player(
+            Uuid::from_u128(index + 1),
+            format!("Crew {index}"),
+            Role::Agent,
+        );
+    }
+    // Check the return separately from a full opening. A second fighter
+    // can use a screened shelter two bays away from the first.
+    let mut duel = GameState::with_map(MapKind::ReclamationGulch, false);
+    duel.add_player(Uuid::from_u128(1), "Solo".into(), Role::Human);
+    let (x, z, _, _) = duel.select_spawn(Uuid::from_u128(2), None, None).unwrap();
+    let gap = (duel.players[0].x - x).hypot(duel.players[0].z - z);
+    assert!((70.0..71.0).contains(&gap), "{gap}");
+    for player in &state.players {
+        assert!(sheltered(player.x, player.z));
+        for other in state.players.iter().filter(|p| p.id != player.id) {
+            assert!((player.x - other.x).hypot(player.z - other.z) > 35.0);
+        }
+    }
+}
+
+#[test]
 fn tripoint_opening_places_a_full_roster_behind_cover() {
     let mut state = GameState::with_map(MapKind::TripointWorks, false);
     for index in 0..16 {

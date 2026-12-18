@@ -4,6 +4,10 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.61 - 2026-12-17
+
+- Reclamation Gulch now winds between the weigh stations. Take the exposed Rail knoll, cut through either ridge or skirt the rock spurs to reach a side gate. All 16 starts use the sheltered bays.
+
 ## v0.99.60 - 2026-12-17
 
 - Tripoint Works now follows the factory grounds. Cross the raised truck scale at receiving, weave between trailers at dispatch or slip between the conveyors at sorting. Factory wings close the old corner shortcuts.
