@@ -83,7 +83,6 @@ func configure_map(info: Dictionary) -> void:
 		return
 	_root = Node3D.new()
 	_root.name = "CurfewTown"
-	add_child(_root)
 	var solids: Array = info["solids"]
 	for detail: Dictionary in info["presentation"]["decorations"]:
 		var host: Dictionary = solids[int(detail["solid"])]
@@ -118,7 +117,10 @@ func configure_map(info: Dictionary) -> void:
 	dressing.name = "TownDressing"
 	_root.add_child(dressing)
 	dressing.configure_map(info)
+	# Pair the town with its lights only after assigning the world layer.
+	# Layer changes in the live tree can leave stale Forward+ light pairs.
 	ArenaSky.mark_world(_root)
+	add_child(_root)
 
 ## Server facts drive the curfew: the chime runs while the mission is live,
 ## and clearing the post starts the lamp line one fixture at a time.

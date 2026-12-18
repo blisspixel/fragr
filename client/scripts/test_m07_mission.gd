@@ -128,7 +128,15 @@ func _presentation(info: Dictionary, first: Dictionary, post: Dictionary, end: D
 	root.add_child(town)
 	var notices: Array[String] = []
 	town.notice_requested.connect(func(copy: String) -> void: notices.append(copy))
+	var initial_layers: Array[int] = []
+	var observe: Callable = func(node: Node) -> void:
+		if node is GeometryInstance3D and town.is_ancestor_of(node):
+			initial_layers.append((node as GeometryInstance3D).layers)
+	node_added.connect(observe)
 	town.configure_map(info)
+	node_added.disconnect(observe)
+	_check(not initial_layers.is_empty() and initial_layers.count(ArenaSky.WORLD_LAYERS) == initial_layers.size(),
+		"town geometry must enter the scene on its final light layer")
 	_check(town._root != null and town.lamps.size() == 3 and town.lamps_lit_count == 0, "three curfew lamps start dark")
 	_check(town._root.find_child("ShutterRow", true, false) != null and town._root.find_child("MarketAwning", true, false) != null,
 		"shutters and a market awning present their registered faces")

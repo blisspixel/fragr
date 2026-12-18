@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.63 - 2026-12-17
+
+- Evening clouds catch the light over Central Parking and Low Water. Look for sea clouds at Holdfast, a cold front over Tripoint and high, thin cloud above the Gulch.
+- The campaign carries that change of sky off Earth, with sparse stars beyond the lunar rim and bands of dust over the Martian launch works.
+- Fixed a renderer error when leaving the lunar town in Declared Goods.
+
 ## v0.99.62 - 2026-12-17
 
 - Reconnection waits for the server to confirm your pawn. Successful idle recovery no longer opens the connection failure screen.

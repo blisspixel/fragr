@@ -154,7 +154,9 @@ waves B through D. Start the local correctness work alongside asset production.
   Repeat fixed and held-out matches and inspect the approaches after each
   change. Record human play separately as it becomes available.
 - Maps 3 to 7 have new sightlines to working infrastructure beyond the
-  boundary (#662). Compare first turns and wall-facing spawns from both
+  boundary (#662). The arenas now have baked weather above the skyline,
+  from the low banks over the Gulch to the cold front over Tripoint.
+  Compare first turns and wall-facing spawns from both
   ends. The long open crossings on Holdfast and sparse five-player matches
   on Reclamation Gulch and Tripoint Works still need attention. Keep
   collision fixed during the visual comparison. Retest contrast (#528).

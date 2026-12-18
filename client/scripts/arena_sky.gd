@@ -9,24 +9,9 @@ class_name ArenaSky
 ## silently ignored, and the black sky still black. The environment built here
 ## is applied to the one that already exists.
 ##
-## The arena environment drew its background as a flat colour, and the colour
-## was palette ink, so everything above the wall line was a black void. In a
-## first person shot taken beside cover that void was most of the frame; in
-## every spectator shot it was the top quarter. The visual QA tour measured the
-## HUD in each of those frames and never measured this, because nothing was
-## wrong with the HUD.
-##
-## Doom solved it with a sky texture on outdoor sectors and a ceiling
-## everywhere else, and never showed you nothing. This is the cheap version of
-## the same rule: a graded sky the arena sits under, and distance fog in the
-## same hues so the far wall recedes instead of ending.
-##
-## A venue gets its own sky because the sky is the cheapest way to tell two
-## maps apart. Two arenas built from the same tiles under the same sky are the
-## same place with the furniture moved; change what is above them and they are
-## two places. It also carries faction: a scrapyard nobody maintains sits under
-## a warm sodium haze, and a Union facility sits under something colder and
-## more even, because the Union does not permit weather in its car parks.
+## The gradient supplies the horizon. A baked, stepped panorama carries each
+## venue's weather above it. The lunar backdrop owns the Earth disc so the
+## same clear star field can appear through ship windows.
 ##
 ## The venue also owns its light plan: how strong the scene's key light is,
 ## what colour the practical fixtures burn, the red authority accents on Union
@@ -53,8 +38,17 @@ const GLOW_THRESHOLD: float = 0.85
 const GLOW_HDR_SCALE: float = 1.0
 const GLOW_LUMINANCE_CAP: float = 2.0
 
+const COAST: String = "res://assets/environment/sky/coast.png"
+const FRONT: String = "res://assets/environment/sky/front.png"
+const DUST: String = "res://assets/environment/sky/dust.png"
+const STARS: String = "res://assets/environment/sky/stars.png"
+const DUSK: String = "res://assets/environment/sky/dusk.png"
+const DRY: String = "res://assets/environment/sky/dry.png"
+
 ## One venue's sky and light plan.
 class Preset extends RefCounted:
+	var sky_cover: String = ""
+	var cover_tint: Color = Color.WHITE
 	var sky_top: Color
 	var sky_horizon: Color
 	var ground_horizon: Color
@@ -158,6 +152,8 @@ static func scrapyard() -> Preset:
 	preset.view_fill_attenuation = 0.0
 	preset.contrast = 1.06
 	preset.glow_intensity = 0.35
+	preset.sky_cover = DUSK
+	preset.cover_tint = Color("958db2")
 	return preset
 
 
@@ -186,6 +182,8 @@ static func compliance() -> Preset:
 	preset.view_fill_energy = 0.7
 	preset.view_fill_range = 45.0
 	preset.view_fill_attenuation = 0.0
+	preset.sky_cover = FRONT
+	preset.cover_tint = Color("9eb7ab")
 	return preset
 
 
@@ -377,6 +375,7 @@ static func mars_launch() -> Preset:
 	preset.view_fill_range = 60.0
 	preset.contrast = 1.05
 	preset.saturation = 0.9
+	preset.sky_cover = DUST
 	return preset
 
 ## Protected habitat courts retain amber daylight with quieter, neutral work
@@ -416,6 +415,7 @@ static func mars_foundry() -> Preset:
 	preset.contrast = 1.12
 	preset.saturation = 0.95
 	preset.glow_intensity = 0.5
+	preset.sky_cover = ""
 	return preset
 
 static func holdfast() -> Preset:
@@ -437,6 +437,7 @@ static func holdfast() -> Preset:
 	preset.view_fill_energy = 0.0
 	preset.contrast = 1.04
 	preset.saturation = 0.93
+	preset.sky_cover = COAST
 	return preset
 
 static func carrier() -> Preset:
@@ -449,6 +450,8 @@ static func carrier() -> Preset:
 	preset.practical_range = 8.0
 	preset.key_energy = 0.0
 	preset.scene_fill_energy = 0.1
+	preset.sky_cover = STARS
+	preset.cover_tint = Color("b3c1ce")
 	return preset
 
 ## Common Carrier (docs/design/space.md): the occupied ship shaped by its own
@@ -490,6 +493,8 @@ static func moon_port() -> Preset:
 	preset.view_fill_range = 65.0
 	preset.contrast = 1.08
 	preset.saturation = 0.90
+	preset.sky_cover = STARS
+	preset.cover_tint = Color("99a7bb")
 	return preset
 
 ## Port of Entry (docs/design/moon.md): the port's lunar light with a lower
@@ -541,6 +546,7 @@ static func custodian_of_record() -> Preset:
 	preset.view_fill_energy = 0.6
 	preset.contrast = 1.08
 	preset.saturation = 0.95
+	preset.sky_cover = ""
 	return preset
 
 ## The curfew town: a low sun behind the town wall, so the streets lie in
@@ -605,6 +611,8 @@ static func low_water() -> Preset:
 	preset.contrast = 1.1
 	preset.saturation = 1.0
 	preset.glow_intensity = 0.4
+	preset.sky_cover = DUSK
+	preset.cover_tint = Color("ffe5cc")
 	return preset
 
 ## All Systems Normal (docs/campaign/l18-all-systems-normal.md): the recovery
@@ -629,6 +637,8 @@ static func all_systems_normal() -> Preset:
 	preset.contrast = 1.04
 	preset.saturation = 1.0
 	preset.glow_intensity = 0.25
+	preset.sky_cover = COAST
+	preset.cover_tint = Color("c0dcf2")
 	return preset
 
 ## Notice to Vacate, late afternoon (docs/design/earth.md "M04 Low Water"):
@@ -650,6 +660,7 @@ static func notice_to_vacate() -> Preset:
 	preset.contrast = 1.08
 	preset.saturation = 0.98
 	preset.glow_intensity = 0.35
+	preset.sky_cover = DRY
 	return preset
 
 ## No Forwarding Address (docs/design/earth.md "M05 Low Water roofs"): the
@@ -704,6 +715,7 @@ static func larak_lot() -> Preset:
 	preset.contrast = 1.1
 	preset.saturation = 1.0
 	preset.glow_intensity = 0.8
+	preset.sky_cover = DUSK
 	return preset
 
 ## Low Water the night of the wipe. A cool moon key and a deep blue sky keep
@@ -728,6 +740,8 @@ static func planned_works() -> Preset:
 	preset.contrast = 1.06
 	preset.saturation = 0.9
 	preset.glow_intensity = 0.55
+	preset.sky_cover = FRONT
+	preset.cover_tint = Color("5c6280")
 	return preset
 
 ## Local Exception: the waterworks and the refuge pier at the last blue hour.
@@ -749,6 +763,8 @@ static func waterworks() -> Preset:
 	preset.contrast = 1.07
 	preset.saturation = 0.94
 	preset.glow_intensity = 0.55
+	preset.sky_cover = DUSK
+	preset.cover_tint = Color("95869e")
 	return preset
 
 ## Still Here, the first light after the reprieve: the blue hour gone to a
@@ -772,6 +788,8 @@ static func still_here() -> Preset:
 	preset.contrast = 1.05
 	preset.saturation = 0.84
 	preset.glow_intensity = 0.4
+	preset.sky_cover = FRONT
+	preset.cover_tint = Color("b5a59e")
 	return preset
 
 ## Still Here, years later: a clear morning over clean water, the sun well up
@@ -795,6 +813,8 @@ static func still_here_later() -> Preset:
 	preset.contrast = 1.08
 	preset.saturation = 1.0
 	preset.glow_intensity = 0.2
+	preset.sky_cover = COAST
+	preset.cover_tint = Color("c4dbdf")
 	return preset
 
 static func freight_yard() -> Preset:
@@ -811,6 +831,8 @@ static func freight_yard() -> Preset:
 	preset.practical_energy = 0.8
 	preset.contrast = 1.08
 	preset.saturation = 0.94
+	preset.sky_cover = DRY
+	preset.cover_tint = Color("d8ecff")
 	return preset
 
 
@@ -827,6 +849,11 @@ static func build_environment(map_name: String = "") -> Environment:
 	sky_material.ground_horizon_color = preset.ground_horizon
 	sky_material.sun_angle_max = 30.0
 	sky_material.energy_multiplier = 1.0
+	# Load only the active venue's baked panorama. The separate ambient floor
+	# keeps changes to the weather out of the fight lighting.
+	if not preset.sky_cover.is_empty():
+		sky_material.sky_cover = load(preset.sky_cover) as Texture2D
+		sky_material.sky_cover_modulate = preset.cover_tint
 
 	var sky: Sky = Sky.new()
 	sky.sky_material = sky_material
@@ -961,22 +988,30 @@ static func _industrial_sky(key: String) -> Preset:
 	preset.outdoor_embers = false
 	match key:
 		"directive 17 substation":
+			preset.sky_cover = FRONT
+			preset.cover_tint = Color("bfcdd6")
 			preset.sky_top = Color("24364c")
 			preset.sky_horizon = Color("99afb0")
 			preset.fog_color = Color("607c87")
 			preset.fog_density = 0.003
 			preset.key_color = Color("e3e7df")
 		"sector 9 transit hall":
+			preset.sky_cover = DUSK
+			preset.cover_tint = Color("ffdbc2")
 			preset.sky_top = Color("302f4f")
 			preset.sky_horizon = Color("ecaa79")
 			preset.fog_color = Color("946b64")
 			preset.fog_density = 0.0024
 		"reclamation gulch":
+			preset.sky_cover = DRY
+			preset.cover_tint = Color("ffffff")
 			preset.sky_top = Color("688699")
 			preset.sky_horizon = Color("dbbe94")
 			preset.fog_color = Color("bc9068")
 			preset.fog_density = 0.002
 		"tripoint works":
+			preset.sky_cover = FRONT
+			preset.cover_tint = Color("93abae")
 			preset.sky_top = Color("132236")
 			preset.sky_horizon = Color("52716d")
 			preset.fog_color = Color("354d50")
