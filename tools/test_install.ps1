@@ -25,9 +25,32 @@ try {
     if (Test-Path -LiteralPath $dest) { throw 'Published a partial install' }
     Set-Content -LiteralPath $sums -Value "$hash  $name.zip" -Encoding Ascii
     & ./install.ps1 $tmp
+    Move-Item -LiteralPath $zip -Destination "$zip.saved"
     & ./install.ps1 $tmp
+    Move-Item -LiteralPath "$zip.saved" -Destination $zip
+    $receipt = Join-Path $dest 'files.sha256'
+    Remove-Item -LiteralPath $receipt
+    & ./install.ps1 $tmp
+    if (-not (Test-Path -LiteralPath $receipt)) { throw 'Missing per-file receipt' }
     foreach ($file in $files) {
         if (-not (Test-Path -LiteralPath (Join-Path $dest $file))) { throw "Missing $file" }
+        $installed = Join-Path $dest $file
+        Add-Content -LiteralPath $installed -Value 'changed'
+        try {
+            & ./install.ps1 $tmp
+            throw "Accepted changed $file"
+        } catch {
+            if ($_.Exception.Message -notlike 'Cannot verify *') { throw }
+        }
+        Copy-Item -LiteralPath (Join-Path $folder $file) -Destination $installed -Force
+    }
+    & ./install.ps1 $tmp
+    Add-Content -LiteralPath $sums -Value "$hash  $name.zip" -Encoding Ascii
+    try {
+        & ./install.ps1 $tmp
+        throw 'Accepted duplicate checksums'
+    } catch {
+        if ($_.Exception.Message -ne 'Expected one Windows release checksum.') { throw }
     }
     Write-Host 'install.ps1 PASS'
 } finally {

@@ -27,7 +27,7 @@ fail=0
 # Godot may print an error and return zero, or fail without a script diagnostic.
 # A PASS line cannot cancel an earlier error in the same run.
 check() {
-  local label="$1" marker="$2" out status log
+  local label="$1" marker="$2" status log
   shift 2
   check_number=$((check_number + 1))
   log="$logs/$check_number.log"
@@ -35,20 +35,23 @@ check() {
   "$runner" --timeout-ms "${LOCALEXCEPTION_CHECK_TIMEOUT_MS:-180000}" --output "$log" -- \
     "${engine[@]}" --headless --path client "$@"
   status=$?
-  out=$(cat "$log" 2>/dev/null)
   echo "END  $label (exit $status)"
   # Engine severity labels are uppercase. Verbose socket diagnostics also say
   # "error", including the intentional child crash in test_local_campaign.
-  # Direct input avoids SIGPIPE from early matches under pipefail.
-  if [ "$status" -ne 0 ] || grep -qE 'SCRIPT ERROR|Parse Error|(^|[[:space:]])ERROR:' <<<"$out"; then
+  # Read the retained log directly. An unreadable log cannot establish a pass.
+  if [ "$status" -ne 0 ] || [ ! -r "$log" ] || grep -qE 'SCRIPT ERROR|Parse Error|(^|[[:space:]])ERROR:' "$log"; then
     echo "FAIL $label (exit $status)"
-    printf '%s\n' "$out"
+    cat "$log"
     fail=1
     return 1
   fi
-  if [ -n "$marker" ] && ! grep -qF "$marker" <<<"$out"; then
+  # A diagnostic quoting a marker, or PASSING, is not a harness result.
+  if [ -n "$marker" ] && ! awk -v marker="$marker" '
+    index($0, marker) == 1 && substr($0, length(marker)+1) ~ /^($|[[:space:],])/ { seen=1 }
+    END { exit !seen }
+  ' "$log"; then
     echo "FAIL $label (missing $marker)"
-    printf '%s\n' "$out"
+    cat "$log"
     fail=1
     return 1
   fi

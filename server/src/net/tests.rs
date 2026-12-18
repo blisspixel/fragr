@@ -5,6 +5,18 @@ use tokio::time::{timeout, Duration};
 use tokio_tungstenite::connect_async;
 
 #[test]
+fn connection_diagnostics_use_fixed_categories_only() {
+    let io = std::io::Error::other("untrusted address or session data");
+    assert_eq!(connection_error_class(&io), "io");
+    let ws = tokio_tungstenite::tungstenite::Error::Io(io);
+    assert_eq!(connection_error_class(&ws), "websocket");
+    let json = serde_json::from_str::<u64>("false").unwrap_err();
+    assert_eq!(connection_error_class(&json), "json");
+    let other: Box<dyn std::error::Error> = "private details".into();
+    assert_eq!(connection_error_class(other.as_ref()), "session");
+}
+
+#[test]
 fn websocket_buffers_and_frame_limits_remain_bounded() {
     let config = websocket_limits();
     assert_eq!(config.read_buffer_size, 8 * 1024);

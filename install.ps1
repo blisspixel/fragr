@@ -15,12 +15,22 @@ function Get-FragrAsset([string] $Route, [string] $Name) {
         Invoke-WebRequest -UseBasicParsing -Uri "$release/$Route/$Name" -OutFile $path
     }
 }
-function Test-FragrPackage([string] $Directory) {
-    foreach ($file in 'localexception.exe','localexception-server.exe','localexception-agent-adapter.exe') {
-        if (-not (Test-Path -LiteralPath (Join-Path $Directory $file) -PathType Leaf)) {
-            throw "Incomplete Fragr package, missing $file"
-        }
+function Get-FragrItem([string] $Path, [bool] $Folder = $false) {
+    $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+    if (-not $item -or $item.PSIsContainer -ne $Folder -or
+            ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            (-not $Folder -and $item.Length -eq 0)) {
+        throw "Expected a regular Fragr package item at $Path"
     }
+    return $item
+}
+function Get-FragrFingerprint([string] $Directory) {
+    $null = Get-FragrItem $Directory $true
+    $hashes = foreach ($file in 'localexception.exe','localexception-server.exe','localexception-agent-adapter.exe') {
+        $item = Get-FragrItem (Join-Path $Directory $file)
+        (Get-FileHash -Algorithm SHA256 -LiteralPath $item.FullName).Hash
+    }
+    return ($hashes -join ' ')
 }
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
 try {
@@ -30,22 +40,44 @@ try {
     if ($rows.Count -ne 1 -or $rows[0] -cnotmatch $pattern) { throw 'Expected one Windows release checksum.' }
     $expected, $archive, $tag = $Matches[1], $Matches[2], $Matches[3]
     $dest = Join-Path $root $tag
-    if (-not (Test-Path -LiteralPath $dest)) {
-        Write-Host "Downloading Fragr $tag (Windows x64)"
+    $receipt = Join-Path $dest 'files.sha256'
+    $existing = Test-Path -LiteralPath $dest
+    $damaged = "Cannot verify $dest. Close Fragr, move that version folder aside and rerun the installer."
+    if ($existing) {
+        try {
+            $installed = Get-FragrFingerprint $dest
+            $archiveReceipt = Get-FragrItem (Join-Path $dest 'archive.sha256')
+            if ([IO.File]::ReadAllText($archiveReceipt.FullName).Trim() -ne $expected) { throw $damaged }
+            if (Test-Path -LiteralPath $receipt) {
+                $item = Get-FragrItem $receipt
+                if ([IO.File]::ReadAllText($item.FullName).Trim() -ne $installed) { throw $damaged }
+            }
+        } catch { throw $damaged }
+    }
+    if (-not $existing -or -not (Test-Path -LiteralPath $receipt)) {
+        Write-Host "Verifying Fragr $tag (Windows x64)"
         Get-FragrAsset "download/$tag" $archive
         $zip = Join-Path $stage $archive
         if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne $expected) { throw 'Checksum mismatch.' }
         Expand-Archive -LiteralPath $zip -DestinationPath $stage
         $payload = Join-Path $stage ([IO.Path]::GetFileNameWithoutExtension($archive))
-        Test-FragrPackage $payload
-        Set-Content -LiteralPath (Join-Path $payload 'archive.sha256') -Value $expected -Encoding Ascii
-        [IO.Directory]::Move($payload, $dest)
+        $verified = Get-FragrFingerprint $payload
+        $newReceipt = Join-Path $stage 'files.sha256'
+        Set-Content -LiteralPath $newReceipt -Value $verified -Encoding Ascii
+        if ($existing) {
+            if ($installed -ne $verified) { throw $damaged }
+            [IO.File]::Move($newReceipt, $receipt)
+        } else {
+            [IO.File]::Move($newReceipt, (Join-Path $payload 'files.sha256'))
+            [IO.File]::WriteAllText((Join-Path $stage 'archive.sha256'), $expected)
+            [IO.File]::Move((Join-Path $stage 'archive.sha256'), (Join-Path $payload 'archive.sha256'))
+            [IO.Directory]::Move($payload, $dest)
+        }
     }
-    Test-FragrPackage $dest
-    if ((Get-Content -LiteralPath (Join-Path $dest 'archive.sha256') -Raw).Trim() -ne $expected) { throw 'Existing version differs.' }
-    Write-Host "Fragr $tag installed."
-    Write-Host "Play: $dest\localexception.exe"
-    Write-Host "Server: $dest\localexception-server.exe"
+    Write-Host "Fragr $tag ready."
+    $quoted = $dest.Replace("'", "''")
+    Write-Host "Play: & '$quoted\localexception.exe'"
+    Write-Host "Server: & '$quoted\localexception-server.exe'"
 } finally {
     Remove-Item -LiteralPath $stage -Recurse -Force
 }

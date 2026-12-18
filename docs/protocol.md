@@ -114,6 +114,12 @@ than parking it. A hello without `resume` still removes the pawn
 on close, which is what older clients do. The resume token is not a join ticket
 and does not rewind ticks, input sequence, or inventory.
 
+The desktop client reports a connection after accepting `Welcome`. An
+automatic retry uses the issuing server's address and reports recovery
+only after the same role and player ID return with a nonempty resume
+token. A rejection or an explicit disconnect clears the held credential.
+An idle close that recovers successfully leaves the match on screen.
+
 ## Message Types
 
 ### Client → Server

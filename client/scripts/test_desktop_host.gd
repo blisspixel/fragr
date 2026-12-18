@@ -177,10 +177,11 @@ func _preset(mode: String) -> bool:
 		_expect(partner.equipment.get("selected") == "tack", "5v5 human starts with actual pistol loadout")
 	# Close only this client's socket. The existing resume path must retain its pawn.
 	var resumed: Array[bool] = []
-	partner.session_resumed.connect(func() -> void: resumed.append(true))
+	partner.session_resumed.connect(func() -> void: resumed.append(partner.player_id == partner_id and not partner._resume_used))
 	partner.socket.close()
 	if not await _until(func() -> bool: return not resumed.is_empty() and partner.connection_state == WebSocketPeer.STATE_OPEN and partner.player_id == partner_id and not partner._resume_used, "ordinary dropped socket resumes the same pawn"):
 		return false
+	_expect(resumed == [true], "recovery is announced once, after server acceptance")
 	await _tap(JOY_BUTTON_START)
 	if not await _until(func() -> bool: return current_scene.pause_menu.is_open() and root.gui_get_focus_owner() != null, "pad opens the live match menu"):
 		return false
