@@ -500,6 +500,17 @@ sky and story context together. Offworld settlement silhouettes share a plausibl
 industrial ancestry but have local adaptations. Do not add different gravity to
 a scene without an authored, implemented movement rule.
 
+Keep the weather behind the route landmarks. Central Parking catches the last
+orange light above the lamps. Holdfast has broken banks of sea cloud. At Low
+Water, follow the same waterfront from evening through the dark front to a
+clear morning years later. On Mars, stretch the dust along the horizon. Leave
+the lunar rim and the carrier windows against sparse stars. The Earth disc
+belongs to the lunar backdrop alone.
+
+Bake the six panoramas with `tools/bake_sky.gd`. Choose the texture and tint
+in `ArenaSky`. Keep the playable light levels independent of the sky and
+inspect both renderers from the floor, with the weapon up.
+
 Team colors, aim feedback, damage and pickup cues keep their gameplay meanings.
 Use outline, silhouette, insignia and behavior as well as color for allegiance,
 as the [faction readability contract](#faction-readability-contract) requires.

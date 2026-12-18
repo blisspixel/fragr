@@ -11,6 +11,7 @@ func _check(condition: bool, message: String) -> void:
 		push_error("test_arena_sky: " + message)
 
 func _run() -> void:
+	_check_weather()
 	var recall: ArenaSky.Preset = ArenaSky.preset_for("Recall Notice")
 	var scrap: ArenaSky.Preset = ArenaSky.preset_for("Arena Duel")
 	var yard: ArenaSky.Preset = ArenaSky.preset_for("Compliance Yard")
@@ -142,3 +143,51 @@ func _run() -> void:
 	if _failures == 0:
 		print("test_arena_sky: PASS venue presets, interior fixtures, red seal lamps, actor-only view fill and world layers")
 	quit(0 if _failures == 0 else 1)
+
+func _check_weather() -> void:
+	var venues: Dictionary[String, String] = {
+		"Central Parking": ArenaSky.DUSK,
+		"Compliance Yard": ArenaSky.FRONT,
+		"Directive 17 Substation": ArenaSky.FRONT,
+		"Sector 9 Transit Hall": ArenaSky.DUSK,
+		"Reclamation Gulch": ArenaSky.DRY,
+		"Tripoint Works": ArenaSky.FRONT,
+		"Holdfast Atoll": ArenaSky.COAST,
+		"Low Water": ArenaSky.DUSK,
+		"Launch Authority": ArenaSky.DUST,
+		"Terms of Cooperation": ArenaSky.DUST,
+		"Declared Goods": ArenaSky.STARS,
+		"Common Carrier": ArenaSky.STARS,
+		"Still Here, years later": ArenaSky.COAST,
+		"Recall Notice": "",
+		"The Weight of Permission": "",
+	}
+	var seen: Dictionary[String, Texture2D] = {}
+	for venue: String in venues:
+		var env: Environment = ArenaSky.build_environment(venue)
+		var mat: ProceduralSkyMaterial = env.sky.sky_material
+		var path: String = venues[venue]
+		if path.is_empty():
+			_check(mat.sky_cover == null, venue + " inherited exterior weather")
+			continue
+		_check(mat.sky_cover != null and mat.sky_cover.resource_path == path, venue + " has the wrong sky")
+		if mat.sky_cover == null:
+			continue
+		if seen.has(path):
+			_check(mat.sky_cover == seen[path], "duplicated panorama for " + venue)
+			continue
+		seen[path] = mat.sky_cover
+		var pixels: Image = mat.sky_cover.get_image()
+		var size: Vector2i = pixels.get_size()
+		_check(size.x == 2 * size.y, "panorama aspect ratio changed for " + venue)
+		var marks: int = 0
+		for y: int in range(0, size.y, 4):
+			for x: int in range(0, size.x, 4):
+				if pixels.get_pixel(x, y).get_luminance() > 0.05:
+					if y >= size.y / 2:
+						_check(false, "weather below the horizon in " + venue)
+						return
+					marks += 1
+		_check(marks > 20, "empty panorama for " + venue)
+	_check(ArenaSky.planned_works().cover_tint.v < ArenaSky.compliance().cover_tint.v,
+		"night at Low Water lost its subdued clouds")
