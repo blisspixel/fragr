@@ -44,7 +44,7 @@ flowchart TB
  API["Session API<br/>WS / binary later"]
  end
 
- subgraph Clients["Godot 4.7.x clients"]
+ subgraph Clients["Godot 4.8 clients"]
  SPEC["Spectator client<br/>(default human mode)"]
  HUM["Human player client<br/>(optional join stub)"]
  end
@@ -71,8 +71,8 @@ All game truth lives in **localexception-server**. Godot never simulates combat/
 
 ## 3. Tech choices (concrete)
 
-### Client - Godot **4.7.2-stable**
-- **Pin:** `4.7.2-stable` (latest stable as of 2026-08-18). Avoid 4.8-dev for Slice 1.
+### Client - Godot **4.8-stable**
+- **Pin:** `4.8-stable` (latest stable as of 2026-12-20).
 - **Language:** GDScript only (no .NET export template). Fewer deps, free, fine for FPS prototype.
 - **Why Godot:** Fast iteration on arena/feel; MultiplayerAPI is *not* our authority - we use Godot as a **networked renderer**.
 - **Net transport (Slice 1):** `WebSocketPeer` ↔ Rust `tokio-tungstenite`. Godot has first-class WS; loopback is trivial; agents and spectators share one protocol.
@@ -179,8 +179,8 @@ localexception/
 │ ├── sim.rs # tick, combat, arena
 │ ├── net.rs # WS accept, sessions
 │ └── protocol.rs # shared message types
-├── client/ # Godot 4.7.2 project
-│ ├── project.godot # config/features pin 4.7
+├── client/ # Godot 4.8 project
+│ ├── project.godot # config/features pin 4.8
 │ ├── scenes/
 │ │ ├── main.tscn # spectator default
 │ │ └── arena.tscn
@@ -254,7 +254,7 @@ Anything that costs money is **blocked** for Slice 1 and flagged here:
 
 ## Assumptions (explicit)
 
-- Nick’s machine (or Buildy’s box) can run Godot 4.7.2 editor + Rust stable toolchain offline-friendly.
+- Nick’s machine (or Buildy’s box) can run Godot 4.8 editor + Rust stable toolchain offline-friendly.
 - “Massive concurrent players” is a **direction**, not a Slice 1 requirement; architecture keeps a single authoritative process so we can shard later.
 - Default human experience is **watch**; join is secondary.
 - blisspixel is the only GitHub org/user for this project.
@@ -265,7 +265,7 @@ Anything that costs money is **blocked** for Slice 1 and flagged here:
 
 | Decision | Choice |
 |----------|--------|
-| Engine client | Godot **4.7.2-stable**, GDScript |
+| Engine client | Godot **4.8-stable**, GDScript |
 | Authority | Rust tokio server, 20 Hz tick |
 | Transport Slice 1 | WebSocket JSON on localhost |
 | Agents | MCP adapter + structured observe/act; scripted bots first |

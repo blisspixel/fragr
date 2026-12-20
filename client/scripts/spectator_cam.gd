@@ -658,17 +658,20 @@ static func pad_position(pickups: Array, pad_id: String) -> Vector3:
 			return at
 	return Vector3(NAN, NAN, NAN)
 
-## The followable fighter nearest a point inside `reach`, or empty.
+## The followable fighter nearest a point inside `reach` who can see it, or
+## empty. Straight-line distance would prefer someone on the floor above.
 func nearest_fighter(spot: Vector3, reach: float) -> String:
 	var best: String = ""
 	var best_distance: float = reach
 	for target: Variant in available_targets:
 		if not is_instance_valid(target) or int(target.get("hp")) <= 0:
 			continue
-		var distance: float = (target as Node3D).global_position.distance_to(spot)
-		if distance <= best_distance:
-			best_distance = distance
-			best = str(target.get("player_id"))
+		var at: Vector3 = (target as Node3D).global_position
+		var distance: float = at.distance_to(spot)
+		if distance > best_distance or not AimAssist.line_of_sight(at, spot, assist_solids):
+			continue
+		best_distance = distance
+		best = str(target.get("player_id"))
 	return best
 
 func lock_on_frag(killer_id: String, duration: float = 1.5):

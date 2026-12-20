@@ -50,16 +50,16 @@ trap cleanup EXIT
 GODOT_BIN="${LOCALEXCEPTION_GODOT:-${GODOT_BIN:-}}"
 if [ -z "$GODOT_BIN" ]; then
   for candidate in \
-    "/c/GitHub/_toolchains/godot/Godot_v4.7.2-stable_win64_console.exe" \
-    "/c/Program Files/Godot/Godot_v4.7.2-stable_win64_console.exe"; do
+    "/c/GitHub/_toolchains/godot/Godot_v4.8-stable_win64_console.exe" \
+    "/c/Program Files/Godot/Godot_v4.8-stable_win64_console.exe"; do
     [ -x "$candidate" ] && GODOT_BIN="$candidate" && break
   done
 fi
 if [ -z "$GODOT_BIN" ]; then
-  GODOT_BIN="$(command -v godot || command -v Godot_v4.7.2-stable_linux.x86_64 || true)"
+  GODOT_BIN="$(command -v godot || command -v Godot_v4.8-stable_linux.x86_64 || true)"
 fi
 if [ -z "$GODOT_BIN" ]; then
-  echo "qa_watch: Godot 4.7.2 is required; set LOCALEXCEPTION_GODOT" >&2
+  echo "qa_watch: Godot 4.8 is required; set LOCALEXCEPTION_GODOT" >&2
   exit 1
 fi
 if (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then

@@ -4,6 +4,12 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.64 - 2026-12-20
+
+- The game runs on Godot 4.8. Fullscreen still follows Settings. Alt+Enter no longer changes the window on its own.
+- Leaving a match stops positional voices as well as the radio. If a playback is still alive at exit, the log names its stream and where it was playing.
+- A spectator cut to a returning power pad follows someone who can see it. A fighter on the floor above, through the deck, no longer wins that cut.
+
 ## v0.99.63 - 2026-12-17
 
 - Evening clouds catch the light over Central Parking and Low Water. Look for sea clouds at Holdfast, a cold front over Tripoint and high, thin cloud above the Gulch.

@@ -247,6 +247,36 @@ func _check_director() -> void:
 	camera.queue_free()
 	for fighter: Node in fighters:
 		fighter.queue_free()
+	# The Roof plate sits under a deck. The closer fighter is above that deck.
+	var above := Fighter.new()
+	above.player_id = "above"
+	above.position = Vector3(31.0, 14.0, -22.0)
+	var ramp := Fighter.new()
+	ramp.player_id = "ramp"
+	ramp.position = Vector3(20.0, 9.5, -22.0)
+	root.add_child(above)
+	root.add_child(ramp)
+	var slab: Array = [{"min_x": 26.0, "max_x": 36.0, "min_z": -27.0, "max_z": -17.0, "bottom": 11.0, "top": 12.5}]
+	var deck: Node3D = load("res://scripts/spectator_cam.gd").new()
+	root.add_child(deck)
+	deck.set_available_targets([above, ramp])
+	deck.follow_target_index = 0
+	deck.assist_solids = slab
+	var plate_soon: Dictionary = SpectatorFacts.parse({"type": "spectator_facts", "tick": 10, "spree_step": 5,
+		"plate": {"id": "plate", "up": false, "back_in": 20}})
+	deck.director_observe_facts(plate_soon, pickups)
+	_check(deck.get_followed_target() == ramp and deck.director_reason == "power", "a fighter through the deck loses the pad to a clear approach")
+	deck.queue_free()
+	var blocked: Node3D = load("res://scripts/spectator_cam.gd").new()
+	root.add_child(blocked)
+	blocked.set_available_targets([above])
+	blocked.follow_target_index = 0
+	blocked.assist_solids = slab
+	blocked.director_observe_facts(plate_soon, pickups)
+	_check(blocked.follow_target_index == 0 and blocked.director_reason == "", "a pad seen only through a floor makes no cut")
+	blocked.queue_free()
+	above.queue_free()
+	ramp.queue_free()
 
 static func spectator_rest_seconds(camera: Node3D) -> float:
 	return float((camera.get_script() as Script).get_script_constant_map()["DIRECTOR_REST_SECONDS"])

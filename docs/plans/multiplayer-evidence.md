@@ -90,13 +90,12 @@ manual pick and a pinned fighter. A single still can catch a brief turn or
 a priority hold. Count the time spent facing cover in motion.
 
 1. **Show the approach on Central Parking (#528, #434).** The director in
-   `client/scripts/spectator_cam.gd` already anticipates a returning power pad.
-   `nearest_fighter` uses straight-line distance, so someone directly above
-   the pad can win the cut through a concrete deck. Test that case in
-   `test_spectator_booth.gd` alongside a clear ramp approach and an empty
-   pad. Compare the current cut to following the nearest living contender
-   with a clear view of the pad, staying on the current subject if none
-   qualifies. Use only the spectator's existing facts and geometry.
+   `client/scripts/spectator_cam.gd` anticipates a returning power pad.
+   `nearest_fighter` keeps the nearest living fighter inside range who can
+   see the pad. A fighter above the pad through a deck does not win, and an
+   empty approach leaves the current subject in place. That case is in
+   `test_spectator_booth.gd`. Use only the spectator's existing facts and
+   geometry.
    [Research into FPS camera timing](https://www.jstage.jst.go.jp/article/digrajprocsummer/2023/0/2023_142/_article/-char/en)
    motivates testing the build-up. In paired replays count all returns,
    pads visible before pickup, contests shown through resolution, cuts per
