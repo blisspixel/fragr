@@ -1171,6 +1171,7 @@ func _retire_scene() -> void:
 	# frees. Quitting on the capture frame can leave textures pending retirement.
 	if self.current_scene != null:
 		_track_scene_audio()
+		ClientRetirement.for_tree(self).silence(self.root)
 		self.current_scene.queue_free()
 	await process_frame
 	if DisplayServer.get_name() != "headless":

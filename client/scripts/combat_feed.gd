@@ -65,7 +65,13 @@ func set_text_size(value: int) -> void:
 		entry.label.add_theme_font_size_override("font_size", text_size)
 
 func set_region(rect: Rect2) -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	# The scene anchors this lane to the right and grows it left. Wrapped rows
+	# measure narrower than the lane, and assigning the lane size then slides
+	# the corner. Pin the top left before placing the rect.
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	# Grow right and down so the assigned size cannot slide this corner.
+	grow_horizontal = Control.GROW_DIRECTION_END
+	grow_vertical = Control.GROW_DIRECTION_END
 	position = rect.position
 	size = rect.size
 

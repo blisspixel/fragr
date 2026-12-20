@@ -205,10 +205,10 @@ jobs:
       matrix:
         include:
           - os: windows-2025
-            asset: Godot_v4.7.2-stable_win64.exe.zip
-            binary: Godot_v4.7.2-stable_win64_console.exe
+            asset: Godot_v4.8-stable_win64.exe.zip
+            binary: Godot_v4.8-stable_win64_console.exe
           - os: macos-26
-            asset: Godot_v4.7.2-stable_macos.universal.zip
+            asset: Godot_v4.8-stable_macos.arm64.zip
             binary: Godot.app/Contents/MacOS/Godot
     runs-on: ${{ matrix.os }}
     steps:
@@ -225,12 +225,12 @@ jobs:
           if ($IsWindows) { & ./tools/test_install.ps1 } else { bash tools/test_install.sh }
       - name: Build owned local server for client lifecycle checks
         run: cargo build -p localexception-server --release --locked
-      - name: Download Godot 4.7.2-stable
+      - name: Download Godot 4.8-stable
         shell: pwsh
         env:
           GODOT_ASSET: ${{ matrix.asset }}
         run: |
-          Invoke-WebRequest "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$env:GODOT_ASSET" -OutFile godot.zip
+          Invoke-WebRequest "https://github.com/godotengine/godot/releases/download/4.8-stable/$env:GODOT_ASSET" -OutFile godot.zip
       - name: Verify the Godot archive against the committed pin
         shell: bash
         env:
@@ -324,13 +324,13 @@ jobs:
       - name: Build owned local server for client lifecycle checks
         run: cargo build -p localexception-server --release --locked
 
-      - name: Install Godot 4.7.2-stable
+      - name: Install Godot 4.8-stable
         run: |
-          curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
-          bash tools/check_godot_archive.sh godot.zip Godot_v4.7.2-stable_linux.x86_64.zip
+          curl -fsSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          bash tools/check_godot_archive.sh godot.zip Godot_v4.8-stable_linux.x86_64.zip
           unzip -q godot.zip
-          chmod +x Godot_v4.7.2-stable_linux.x86_64
-          echo "GODOT_BIN=$PWD/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+          chmod +x Godot_v4.8-stable_linux.x86_64
+          echo "GODOT_BIN=$PWD/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
 
       - name: Headless client checks
         timeout-minutes: 35

@@ -54,8 +54,8 @@ instead of the Godot mark.
   - `server`: `localexception-server --release --locked` on ubuntu-22.04 (glibc 2.35
     floor), windows-2025, and macos-26 (aarch64 and x86_64 joined with `lipo`,
     x86_64 targeting macOS 10.13).
-  - `client`: Godot 4.7.2-stable for Linux plus the official
-    `Godot_v4.7.2-stable_export_templates.tpz`, both checked against the
+  - `client`: Godot 4.8-stable for Linux plus the official
+    `Godot_v4.8-stable_export_templates.tpz`, both checked against the
     release's `SHA512-SUMS.txt`. Only `linux_release.x86_64`,
     `windows_release_x86_64.exe`, `windows_release_x86_64_console.exe`,
     `macos.zip` and `version.txt` are kept and cached. On a tag the preset

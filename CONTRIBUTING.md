@@ -35,7 +35,7 @@ packaged dependencies retain their required legal notices.
 ## Run from source
 
 For development install [Rust stable](https://rustup.rs/) and Godot
-4.7.2-stable. Run these commands from the repository root.
+4.8-stable. Run these commands from the repository root.
 
 ```bash
 cargo build -p localexception-server -p localexception-agent-adapter --release --locked

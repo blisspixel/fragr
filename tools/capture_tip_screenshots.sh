@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Capture tip-of-tree Godot stills via Xvfb + opengl3 (not bare --headless).
-# Requires: Godot 4.7.2-stable on PATH as `godot` (or Godot_v4.7.2-stable_linux.x86_64),
+# Requires: Godot 4.8-stable on PATH as `godot` (or Godot_v4.8-stable_linux.x86_64),
 # Xvfb, and a running localexception-server. See docs/plans/tip-screenshots.md.
 set -euo pipefail
 
@@ -13,10 +13,10 @@ SERVER_URL="${LOCALEXCEPTION_SERVER:-127.0.0.1:6767}"
 GODOT_BIN=""
 if command -v godot >/dev/null 2>&1; then
   GODOT_BIN="$(command -v godot)"
-elif command -v Godot_v4.7.2-stable_linux.x86_64 >/dev/null 2>&1; then
-  GODOT_BIN="$(command -v Godot_v4.7.2-stable_linux.x86_64)"
+elif command -v Godot_v4.8-stable_linux.x86_64 >/dev/null 2>&1; then
+  GODOT_BIN="$(command -v Godot_v4.8-stable_linux.x86_64)"
 else
-  echo "godot (4.7.2-stable) not on PATH; install editor binary first" >&2
+  echo "godot (4.8-stable) not on PATH; install editor binary first" >&2
   exit 1
 fi
 if ! command -v Xvfb >/dev/null 2>&1; then

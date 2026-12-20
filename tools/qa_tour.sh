@@ -86,25 +86,25 @@ else
   export LOCALEXCEPTION_RUN_DIR="$OUT_DIR/run"
 fi
 
-# Godot 4.7.2. LOCALEXCEPTION_GODOT wins; then the console binary on Windows; then PATH.
+# Godot 4.8. LOCALEXCEPTION_GODOT wins; then the console binary on Windows; then PATH.
 GODOT_BIN="${LOCALEXCEPTION_GODOT:-${GODOT_BIN:-}}"
 if [ -z "$GODOT_BIN" ]; then
   for candidate in \
-    "/c/GitHub/_toolchains/godot/Godot_v4.7.2-stable_win64_console.exe" \
-    "/c/Program Files/Godot/Godot_v4.7.2-stable_win64_console.exe" \
-    "$HOME/godot/Godot_v4.7.2-stable_win64_console.exe"; do
+    "/c/GitHub/_toolchains/godot/Godot_v4.8-stable_win64_console.exe" \
+    "/c/Program Files/Godot/Godot_v4.8-stable_win64_console.exe" \
+    "$HOME/godot/Godot_v4.8-stable_win64_console.exe"; do
     [ -x "$candidate" ] && GODOT_BIN="$candidate" && break
   done
 fi
 if [ -z "$GODOT_BIN" ]; then
   if command -v godot >/dev/null 2>&1; then
     GODOT_BIN="$(command -v godot)"
-  elif command -v Godot_v4.7.2-stable_linux.x86_64 >/dev/null 2>&1; then
-    GODOT_BIN="$(command -v Godot_v4.7.2-stable_linux.x86_64)"
+  elif command -v Godot_v4.8-stable_linux.x86_64 >/dev/null 2>&1; then
+    GODOT_BIN="$(command -v Godot_v4.8-stable_linux.x86_64)"
   fi
 fi
 if [ -z "$GODOT_BIN" ]; then
-  echo "qa_tour: no Godot 4.7.2 found. Set LOCALEXCEPTION_GODOT to the binary." >&2
+  echo "qa_tour: no Godot 4.8 found. Set LOCALEXCEPTION_GODOT to the binary." >&2
   exit 1
 fi
 

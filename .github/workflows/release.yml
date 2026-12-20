@@ -29,8 +29,8 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
-  GODOT_RELEASE: https://github.com/godotengine/godot/releases/download/4.7.2-stable
-  GODOT_TEMPLATES: 4.7.2.stable
+  GODOT_RELEASE: https://github.com/godotengine/godot/releases/download/4.8-stable
+  GODOT_TEMPLATES: 4.8.stable
 
 jobs:
   server:
@@ -115,30 +115,30 @@ jobs:
         with:
           path: ~/.local/share/godot/export_templates/${{ env.GODOT_TEMPLATES }}
           key: godot-export-templates-${{ env.GODOT_TEMPLATES }}-desktop-sha512
-      - name: Install Godot 4.7.2-stable and its desktop templates
+      - name: Install Godot 4.8-stable and its desktop templates
         env:
           TEMPLATES_HIT: ${{ steps.templates.outputs.cache-hit }}
         run: |
           set -euo pipefail
-          curl -fsSL -o Godot_v4.7.2-stable_linux.x86_64.zip "$GODOT_RELEASE/Godot_v4.7.2-stable_linux.x86_64.zip"
-          bash tools/check_godot_archive.sh Godot_v4.7.2-stable_linux.x86_64.zip Godot_v4.7.2-stable_linux.x86_64.zip
+          curl -fsSL -o Godot_v4.8-stable_linux.x86_64.zip "$GODOT_RELEASE/Godot_v4.8-stable_linux.x86_64.zip"
+          bash tools/check_godot_archive.sh Godot_v4.8-stable_linux.x86_64.zip Godot_v4.8-stable_linux.x86_64.zip
           if [ "$TEMPLATES_HIT" != "true" ]; then
-            curl -fsSL -o Godot_v4.7.2-stable_export_templates.tpz "$GODOT_RELEASE/Godot_v4.7.2-stable_export_templates.tpz"
-            bash tools/check_godot_archive.sh Godot_v4.7.2-stable_export_templates.tpz Godot_v4.7.2-stable_export_templates.tpz
+            curl -fsSL -o Godot_v4.8-stable_export_templates.tpz "$GODOT_RELEASE/Godot_v4.8-stable_export_templates.tpz"
+            bash tools/check_godot_archive.sh Godot_v4.8-stable_export_templates.tpz Godot_v4.8-stable_export_templates.tpz
           fi
-          unzip -q Godot_v4.7.2-stable_linux.x86_64.zip
-          chmod +x Godot_v4.7.2-stable_linux.x86_64
-          echo "GODOT_BIN=$PWD/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+          unzip -q Godot_v4.8-stable_linux.x86_64.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+          echo "GODOT_BIN=$PWD/Godot_v4.8-stable_linux.x86_64" >> "$GITHUB_ENV"
           dest="$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATES"
           if [ "$TEMPLATES_HIT" != "true" ]; then
             mkdir -p "$dest"
-            unzip -q -j -o Godot_v4.7.2-stable_export_templates.tpz -d "$dest" \
+            unzip -q -j -o Godot_v4.8-stable_export_templates.tpz -d "$dest" \
               templates/version.txt \
               templates/linux_release.x86_64 \
               templates/windows_release_x86_64.exe \
               templates/windows_release_x86_64_console.exe \
               templates/macos.zip
-            rm Godot_v4.7.2-stable_export_templates.tpz
+            rm Godot_v4.8-stable_export_templates.tpz
           fi
           test "$(cat "$dest/version.txt")" = "$GODOT_TEMPLATES"
           ls -l "$dest"
@@ -256,8 +256,8 @@ jobs:
           cp stage/server/THIRD_PARTY_LICENSES.txt "$root/licenses/THIRD_PARTY_LICENSES.txt"
           cp client/assets/fonts/OFL.txt "$root/licenses/fonts-OFL.txt"
           cp client/assets/fonts/silkscreen/OFL.txt "$root/licenses/silkscreen-OFL.txt"
-          curl -fsSL -o "$root/licenses/godot-LICENSE.txt" https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/LICENSE.txt
-          curl -fsSL -o "$root/licenses/godot-COPYRIGHT.txt" https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/COPYRIGHT.txt
+          curl -fsSL -o "$root/licenses/godot-LICENSE.txt" https://raw.githubusercontent.com/godotengine/godot/4.8-stable/LICENSE.txt
+          curl -fsSL -o "$root/licenses/godot-COPYRIGHT.txt" https://raw.githubusercontent.com/godotengine/godot/4.8-stable/COPYRIGHT.txt
           mkdir -p packages
           case "$PLATFORM" in
             linux-x86_64) (cd dist && zip -qry "../packages/$name.zip" "$name") ;;

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Headless Godot checks for the client: import, parse production scripts, and
 # parse/run every harness in one invocation. Godot can exit 0 with errors, so log lines
-# are the verdict. Set GODOT_BIN to a 4.7.2-stable binary, or have `godot` on PATH.
+# are the verdict. Set GODOT_BIN to a 4.8-stable binary, or have `godot` on PATH.
 # Shell substitutes can set LOCALEXCEPTION_CHECK_ENGINE_SHELL to their interpreter.
 # Build localexception-server --release --locked first; local campaign checks spawn it.
 set -uo pipefail

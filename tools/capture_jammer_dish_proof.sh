@@ -8,8 +8,8 @@ DISPLAY_NUM="${DISPLAY_NUM:-98}"
 GODOT_BIN=""
 if command -v godot >/dev/null 2>&1; then
   GODOT_BIN="$(command -v godot)"
-elif command -v Godot_v4.7.2-stable_linux.x86_64 >/dev/null 2>&1; then
-  GODOT_BIN="$(command -v Godot_v4.7.2-stable_linux.x86_64)"
+elif command -v Godot_v4.8-stable_linux.x86_64 >/dev/null 2>&1; then
+  GODOT_BIN="$(command -v Godot_v4.8-stable_linux.x86_64)"
 else
   echo "godot not on PATH" >&2
   exit 1

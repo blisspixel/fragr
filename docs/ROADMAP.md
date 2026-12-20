@@ -20,7 +20,9 @@ Scale grows with evidence: small squads (four to twelve fighters) for 1.0, then 
 
 <a id="now-in-development"></a>
 
-## Where we are (2026-12-15)
+## Where we are (2026-12-20)
+
+The client pin is Godot 4.8-stable. macOS packages stay universal, so Intel and Apple Silicon still install the same archive. The editor used on macOS CI is the Apple Silicon build, because 4.8 no longer publishes a universal editor.
 
 The four-language opening, distinct Ascender and multiplayer advisory shipped
 in v0.99.41. The first campaign translation pass now covers all 54 recorded

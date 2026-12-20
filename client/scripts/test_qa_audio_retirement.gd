@@ -25,6 +25,10 @@ func _run() -> void:
 		return
 	var original: WeakRef = weakref(voice.get_stream_playback())
 	_check(not TOUR.audio_reference_retired(original), "live playback remains owned")
+	var retirement := ClientRetirement.for_tree(self)
+	retirement.track_audio(voice)
+	var notes := retirement.playback_notes()
+	_check(notes.size() == 1 and notes[0].contains("AudioStreamWAV") and notes[0].contains(L07Assets.CURFEW_CHIME_SOUND) and notes[0].contains(String(voice.get_path())), "live chime names its stream and owner without retaining either")
 	# Replace a live playback, then remove its owner, as a repeated chime and a
 	# map handoff do. Both retiring playback references must actually release.
 	voice.stop()
@@ -42,6 +46,7 @@ func _run() -> void:
 		await create_timer(0.01).timeout
 	_check(TOUR.audio_reference_retired(original) and TOUR.audio_reference_retired(replacement),
 		"both actual stopped playbacks release within the unchanged two-second bound")
+	_check(await retirement.drain() and retirement.playback_notes().is_empty(), "named chime playback releases inside the same deadline")
 	if _failures == 0:
 		print("test_qa_audio_retirement: PASS real repeated playback, stopped owner, synchronous weak-reference checks and bounded release")
 	quit(0 if _failures == 0 else 1)

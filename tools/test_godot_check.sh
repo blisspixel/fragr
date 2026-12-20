@@ -39,7 +39,7 @@ cat >"$fake" <<'FAKE'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$CALLS_FILE"
 case "$*" in
-  *--version*) echo '4.7.2 verifier fixture'; exit 0 ;;
+  *--version*) echo '4.8 verifier fixture'; exit 0 ;;
   *--import*)
     case "$CASE" in
       import-exit) exit 7 ;;

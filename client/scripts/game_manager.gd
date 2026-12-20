@@ -1326,16 +1326,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		pause_menu.toggle()
 		get_viewport().set_input_as_handled()
 
-## Drop match voices before the scene is freed. The radio clears its own stream.
+## Drop every match voice before the scene is freed, including positional
+## combat, footsteps and vehicles. A player freed while it is still mixing
+## can keep one playback until process exit.
 func _release_match_audio() -> void:
-	var audio_parent: Node = get_node_or_null("AudioPlayers")
-	if audio_parent == null:
+	# get_tree() on a node that was never added reports an error. Harnesses
+	# release that way, and the checker treats the error as a failure.
+	if is_inside_tree():
+		ClientRetirement.for_tree(get_tree()).silence(self)
 		return
-	for node: Node in audio_parent.get_children():
-		if node is AudioStreamPlayer:
-			var voice: AudioStreamPlayer = node as AudioStreamPlayer
-			voice.stop()
-			voice.stream = null
+	# A harness can release a manager that was never added to a tree.
+	# Stopping here is safe: those voices are not leaving a process group.
+	var retirement := ClientRetirement.new()
+	retirement.silence(self)
+	retirement.free()
 
 ## The background match radio lives under AudioPlayers and reads the audiogen manifest.
 func _setup_radio() -> void:

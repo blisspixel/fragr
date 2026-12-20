@@ -2,7 +2,7 @@
 
 **Goal:** Smallest exceptional playable: one arena, agent/bots fight, spectator watches, optional human join stub. **$0 spend. Loopback only.**
 
-**Pin:** Godot `4.7.2-stable` · Rust stable · `ws://127.0.0.1:6767`
+**Pin:** Godot `4.8-stable` · Rust stable · `ws://127.0.0.1:6767`
 
 **Done when all success criteria below are green.**
 
@@ -99,7 +99,7 @@
 cd server && cargo run -- --bind 127.0.0.1:6767 --bots 4
 
 # T2 - Godot spectator
-# Open client/ in Godot 4.7.2 → F5 (main scene = spectator)
+# Open client/ in Godot 4.8 → F5 (main scene = spectator)
 
 # T3 - optional adapter / human
 cd agent-adapter && cargo run -- # or join as human in Godot UI
