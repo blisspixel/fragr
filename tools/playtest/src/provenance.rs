@@ -29,6 +29,12 @@ pub(super) struct Provenance {
 struct PositionReceipt {
     last: (f32, f32),
     spawn: (f32, f32),
+    /// Facing when this life was first drawn, and the latest finite facing.
+    /// A non-finite yaw leaves the previous sample in place.
+    #[serde(default)]
+    spawn_yaw: Option<f32>,
+    #[serde(default)]
+    last_yaw: Option<f32>,
     off_field: bool,
 }
 
@@ -78,11 +84,16 @@ impl Provenance {
                 continue;
             }
             let position = (player.x, player.z);
+            let yaw = player.yaw.is_finite().then_some(player.yaw);
             if let Some(receipt) = self.positions.get_mut(&player.id) {
                 if receipt.off_field {
                     receipt.spawn = position;
+                    receipt.spawn_yaw = yaw;
                 }
                 receipt.last = position;
+                if yaw.is_some() {
+                    receipt.last_yaw = yaw;
+                }
                 receipt.off_field = false;
             } else if self.positions.len() < LIMIT {
                 self.positions.insert(
@@ -90,6 +101,8 @@ impl Provenance {
                     PositionReceipt {
                         last: position,
                         spawn: position,
+                        spawn_yaw: yaw,
+                        last_yaw: yaw,
                         off_field: false,
                     },
                 );
@@ -103,6 +116,18 @@ impl Provenance {
 
     pub fn spawn(&self, id: Option<Uuid>) -> Option<(f32, f32)> {
         self.positions.get(&id?).map(|receipt| receipt.spawn)
+    }
+
+    pub fn yaw(&self, id: Option<Uuid>) -> Option<f32> {
+        self.positions
+            .get(&id?)
+            .and_then(|receipt| receipt.last_yaw)
+    }
+
+    pub fn spawn_yaw(&self, id: Option<Uuid>) -> Option<f32> {
+        self.positions
+            .get(&id?)
+            .and_then(|receipt| receipt.spawn_yaw)
     }
 
     pub fn observe(&mut self, id: Uuid, name: &str) {
