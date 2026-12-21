@@ -5,7 +5,7 @@ local view. These are development mix candidates, with listening acceptance
 still open. They are separate from body impacts and do not represent measured
 ballistics or a vacuum sound treatment.
 
-Rebuild from the repository root with Godot 4.7.2-stable:
+Rebuild from the repository root with the pinned Godot editor:
 
 ```text
 godot --headless --path client --script ../tools/bake_near_miss_audio.gd

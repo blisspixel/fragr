@@ -11,9 +11,12 @@ Level 1 map file (`client/qa/readme_m01.json`). The older `m01_*.png` files
 are Recall Notice gameplay from
 `FRAGR_QA_BOTS=0 FRAGR_QA_MAP_FILE=server/maps/m01-recall-notice.json FRAGR_QA_MANIFEST=res://qa/m01-rooms.json tools/qa_tour.sh`.
 Inspect every frame before it is named anywhere. A nonblank image is not
-proof of good art. The README uses at most four stills: the boot menu,
-first-person Central Parking, Recall Notice intake and watched Central Parking match. Refresh a selected still
-when its presentation changes; the remaining files (including the multiplayer menu) stay as dated tour evidence.
+proof of good art. The README uses two stills: first-person Central Parking
+and the watched Central Parking match. Recall Notice arrival
+(`m01_intake_16x9.png`, arriving at Annex 67), the boot menu
+(`tour_menu_16x9.png`) and finding or hosting a match
+(`tour_multiplayer_16x9.png`) stay on this page. Refresh a selected still
+when its presentation changes. The other files stay as dated tour evidence.
 The project tour runs the engine binary. Packaged desktop games use the original
 game icon checked by the release workflow; these stills do not prove taskbar icons.
 
