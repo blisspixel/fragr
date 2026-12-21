@@ -10,6 +10,9 @@ extends SceneTree
 ##   heard past MAX_DISTANCE;
 ## - direction: the left-right level difference at 45 degree bearings;
 ## - surfaces from MapInfo kits, both shipped takes, own-feet level;
+## - the step bank: a fresh or reset bank can play every clip, a run skips
+##   only its previous step, and a jump, landing or other bank does not
+##   inherit that skip;
 ## - the Master limiter holding an overdriven tone under its ceiling.
 ## Prints the measured table. Run:
 ## godot --headless --path client --script res://scripts/test_footsteps.gd
@@ -42,9 +45,11 @@ func _check(condition: bool, message: String) -> void:
 
 func _run() -> void:
 	_check_gait()
+	_check_selector()
 	_check_surfaces()
 	_check_clips()
 	_setup_world()
+	await _check_step_history()
 	await _check_curve()
 	await _check_direction()
 	await _check_playback()
@@ -54,6 +59,105 @@ func _run() -> void:
 	if _failures == 0:
 		print("test_footsteps: PASS")
 	quit(0 if _failures == 0 else 1)
+
+
+## A fresh bank reaches every slot. After a step, the next draw is one of the
+## other slots and nothing else.
+func _check_selector() -> void:
+	var fresh: Array[int] = []
+	for roll: int in range(Footsteps.STEP_VARIANTS):
+		fresh.append(Footsteps.variant_index(Footsteps.STEP_VARIANTS, -1, roll))
+	_check(fresh == [0, 1, 2], "a fresh bank can play every step: %s" % [fresh])
+	_check(Footsteps.variant_index(Footsteps.STEP_VARIANTS, -1, 2) == 2, "a reset bank can play the last step")
+	for previous: int in range(Footsteps.STEP_VARIANTS):
+		var nxt: Array[int] = []
+		for roll: int in range(Footsteps.STEP_VARIANTS - 1):
+			nxt.append(Footsteps.variant_index(Footsteps.STEP_VARIANTS, previous, roll))
+		nxt.sort()
+		var expect: Array[int] = []
+		for slot: int in range(Footsteps.STEP_VARIANTS):
+			if slot != previous:
+				expect.append(slot)
+		_check(nxt == expect, "after step %d the run plays the other two: %s" % [previous, nxt])
+	_check(Footsteps.variant_index(1, 0, 4) == 0, "a single clip stays on that clip")
+
+
+## The slot encoded in a played step path (`concrete_step_2` is slot 1).
+func _played_slot(feet: Footsteps) -> int:
+	var stem: String = str(feet.player.stream.resource_path).get_file().get_basename()
+	return int(stem.substr(stem.rfind("_") + 1)) - 1
+
+
+## The pawn's player: every fresh slot, no carry from a jump or another bank,
+## and a missing clip leaves the banks that did play.
+func _check_step_history() -> void:
+	var saved_take: String = Footsteps.take
+	Footsteps.take = "a"
+	var feet: Footsteps = Footsteps.new()
+	_world.add_child(feet)
+	await process_frame
+	for slot: int in range(Footsteps.STEP_VARIANTS):
+		feet.clear()
+		feet.forced_roll = slot
+		feet.play(FootstepGait.STEP, FootstepSurface.CONCRETE)
+		_check(_played_slot(feet) == slot and feet.previous_step("a", FootstepSurface.CONCRETE) == slot, "a fresh bank plays step %d" % slot)
+	for previous: int in range(Footsteps.STEP_VARIANTS):
+		var heard: Array[int] = []
+		for roll: int in range(Footsteps.STEP_VARIANTS - 1):
+			feet.clear()
+			feet.forced_roll = previous
+			feet.play(FootstepGait.STEP, FootstepSurface.CONCRETE)
+			feet.forced_roll = roll
+			feet.play(FootstepGait.STEP, FootstepSurface.CONCRETE)
+			heard.append(_played_slot(feet))
+		heard.sort()
+		var expect: Array[int] = []
+		for slot: int in range(Footsteps.STEP_VARIANTS):
+			if slot != previous:
+				expect.append(slot)
+		_check(heard == expect, "after step %d the played run uses the other two: %s" % [previous, heard])
+	feet.clear()
+	feet.forced_roll = 2
+	feet.play(FootstepGait.STEP, FootstepSurface.CONCRETE)
+	feet.play(FootstepGait.JUMP, FootstepSurface.CONCRETE)
+	feet.play(FootstepGait.LAND, FootstepSurface.CONCRETE)
+	_check(feet.previous_step("a", FootstepSurface.CONCRETE) == 2, "a jump and a landing leave the step bank")
+	feet.forced_roll = 2
+	feet.play(FootstepGait.STEP, FootstepSurface.CONCRETE)
+	_check(_played_slot(feet) == 1, "the next step still avoids the step before the jump")
+	feet.clear()
+	feet.forced_roll = 0
+	feet.play(FootstepGait.STEP, FootstepSurface.CONCRETE)
+	feet.forced_roll = 0
+	feet.play(FootstepGait.STEP, FootstepSurface.METAL)
+	_check(_played_slot(feet) == 0 and str(feet.player.stream.resource_path).contains("metal_step_1"), "metal does not inherit the concrete exclusion")
+	_check(feet.previous_step("a", FootstepSurface.CONCRETE) == 0, "concrete still excludes its own last step")
+	Footsteps.take = "b"
+	feet.forced_roll = 0
+	feet.play(FootstepGait.STEP, FootstepSurface.CONCRETE)
+	_check(_played_slot(feet) == 0 and str(feet.player.stream.resource_path).contains("/b/"), "take B does not inherit take A's exclusion")
+	_check(feet.previous_step("a", FootstepSurface.CONCRETE) == 0, "take A keeps its own last step")
+	Footsteps.take = "a"
+	feet.clear()
+	feet.forced_roll = 0
+	feet.play(FootstepGait.STEP, "glass")
+	_check(feet.previous_step("a", FootstepSurface.CONCRETE) == 0, "an unknown surface uses the concrete bank")
+	feet.forced_roll = 0
+	feet.play(FootstepGait.STEP, FootstepSurface.CONCRETE)
+	_check(_played_slot(feet) == 1, "the fallback bank excludes the step just played")
+	var kept: int = feet.previous_step("a", FootstepSurface.CONCRETE)
+	Footsteps.take = "missing"
+	feet.forced_roll = 1
+	feet.last_event = ""
+	feet.play(FootstepGait.STEP, FootstepSurface.CONCRETE)
+	_check(feet.previous_step("missing", FootstepSurface.CONCRETE) == -1, "a missing bank records nothing")
+	_check(feet.previous_step("a", FootstepSurface.CONCRETE) == kept, "a missing draw leaves the shipped bank")
+	_check(feet.last_event.is_empty(), "a missing clip does not count as a step")
+	Footsteps.take = saved_take
+	feet.player.stop()
+	feet.player.stream = null
+	feet.queue_free()
+	await process_frame
 
 
 ## Seconds of running at `speed` on flat ground, 60 frames a second.

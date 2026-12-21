@@ -4,6 +4,10 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.66 - 2026-12-20
+
+- Running steps can use every clip in a surface bank. A jump, a landing, or a step on another surface no longer skips or repeats the next footfall.
+
 ## v0.99.64 - 2026-12-20
 
 - The game runs on Godot 4.8. Fullscreen still follows Settings. Alt+Enter no longer changes the window on its own.
