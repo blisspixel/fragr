@@ -3,7 +3,7 @@
 Checked 2026-10-24 against primary sources (official docs, API references, changelogs, official guides), then reviewed a second time against those sources, the tool source on `main` (`9010d6ad`; `origin/wave2/integration` has merged and no longer exists), the canon docs, the candidate receipts in `client/art/model-candidates/*.glb.json` and the round ledger. This is a working guide, not canon. Lines marked **Proposal** need Nick's agreement. Detailed evidence is in [`higgsfield.md`](higgsfield.md), [`meshy.md`](meshy.md), [`elevenlabs.md`](elevenlabs.md), [`lore-gate.md`](lore-gate.md) and [`brief-template.md`](brief-template.md); where this file and those notes disagree, this file is the corrected one. Raw results from free endpoints are saved beside them. No paid call was made and no tracked file changed.
 
 **Game target:**
-- Godot 4.7.2-stable, retro-modern boomer shooter with chunky pixel surfaces. Boltgun is the production reference (`docs/VISION.md`, `docs/ART_STORY_BIBLE.md`).
+- Godot 4.8-stable, retro-modern boomer shooter with chunky pixel surfaces. Boltgun is the production reference (`docs/VISION.md`, `docs/ART_STORY_BIBLE.md`).
 - Nearest filtering, no mipmaps, colours from `docs/palette.json`.
 - Model paint is resampled to 32 texels per metre by `tools/prepare_model_candidates.gd` (`TARGET_TEXELS_PER_METRE`). That is the trial importer's constant, not yet a documented project rule.
 - Characters will be either live 3D with pixel treatment or baked directional sprites (trial pending). Everything below works for both.
