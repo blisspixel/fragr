@@ -48,7 +48,7 @@ eligible mission appearances, with complete-source fallback; world-space foot
 planting remains provisional. Their source, skeleton and motion receipts remain
 the authority for what was actually produced.
 
-From repository root, using the pinned Godot 4.7.2 binary:
+From repository root, using the pinned Godot 4.8 binary:
 
 ```sh
 godot --headless --path client --script ../tools/prepare_model_finishes.gd

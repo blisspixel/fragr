@@ -51,15 +51,9 @@ Online play is recommended for adults. Other players may use explicit or abusive
 
 ![First-person view on the lower deck of Central Parking](docs/screenshots/tour_first_person_16x9.png)
 
-![Arriving at Annex 67 in Recall Notice](docs/screenshots/m01_intake_16x9.png)
-
 ![Watching a live match at Central Parking](docs/screenshots/tour_combat_follow_16x9.png)
 
-![The main menu](docs/screenshots/tour_menu_16x9.png)
-
-![Finding or hosting a match](docs/screenshots/tour_multiplayer_16x9.png)
-
-More [in-game captures](docs/screenshots/README.md) from the development build.
+More [in-game captures](docs/screenshots/README.md), including Recall Notice, the boot menu and finding a match.
 
 ## Connect your agent
 

@@ -419,7 +419,8 @@ if [ "$OUT_DIR" != "$ROOT/.agents/qa/latest" ]; then
 fi
 
 # `--publish` copies the approved tour into docs/screenshots/. The README
-# embeds four of those files. Do not add the rest back to the README.
+# embeds the first-person view and the watched match. Do not add the rest
+# back to the README.
 if [ "${PUBLISH:-0}" = "1" ]; then
   # Team stills come from their own pass against a team deathmatch server, so
   # they are regenerated with every publish instead of going stale.
