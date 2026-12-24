@@ -41,6 +41,8 @@ jobs:
           # 22.04 keeps the glibc floor at 2.35 so older Linux desktops can run it.
           - platform: linux-x86_64
             os: ubuntu-22.04
+          - platform: linux-arm64
+            os: ubuntu-22.04-arm
           - platform: windows-x86_64
             os: windows-2025
           - platform: macos-universal
@@ -93,6 +95,7 @@ jobs:
           case "${{ matrix.platform }}" in
             macos-universal) targets=(--target aarch64-apple-darwin --target x86_64-apple-darwin) ;;
             windows-x86_64) targets=(--target x86_64-pc-windows-msvc) ;;
+            linux-arm64) targets=(--target aarch64-unknown-linux-gnu) ;;
             *) targets=(--target x86_64-unknown-linux-gnu) ;;
           esac
           # Fails when any linked crate lacks a license the deny.toml allowlist accepts,
@@ -114,7 +117,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.local/share/godot/export_templates/${{ env.GODOT_TEMPLATES }}
-          key: godot-export-templates-${{ env.GODOT_TEMPLATES }}-desktop-sha512
+          key: godot-export-templates-${{ env.GODOT_TEMPLATES }}-desktop-arm64-sha512
       - name: Install Godot 4.8-stable and its desktop templates
         env:
           TEMPLATES_HIT: ${{ steps.templates.outputs.cache-hit }}
@@ -135,6 +138,7 @@ jobs:
             unzip -q -j -o Godot_v4.8-stable_export_templates.tpz -d "$dest" \
               templates/version.txt \
               templates/linux_release.x86_64 \
+              templates/linux_release.arm64 \
               templates/windows_release_x86_64.exe \
               templates/windows_release_x86_64_console.exe \
               templates/macos.zip
@@ -158,12 +162,12 @@ jobs:
         run: |
           set -euo pipefail
           "$GODOT_BIN" --headless --path client --import
-          mkdir -p builds/windows builds/linux builds/macos
-          for preset in "Windows Desktop|../builds/windows/localexception.exe" "Linux/X11|../builds/linux/localexception.x86_64" "macOS|../builds/macos/localexception.zip"; do
+          mkdir -p builds/windows builds/linux builds/linux-arm64 builds/macos
+          for preset in "Windows Desktop|../builds/windows/localexception.exe" "Linux/X11|../builds/linux/localexception.x86_64" "Linux ARM64|../builds/linux-arm64/localexception.arm64" "macOS|../builds/macos/localexception.zip"; do
             log=$("$GODOT_BIN" --headless --path client --export-release "${preset%%|*}" "${preset#*|}" 2>&1) || { printf '%s\n' "$log"; exit 1; }
             if grep -qE 'SCRIPT ERROR|(^|[[:space:]])ERROR:' <<<"$log"; then printf '%s\n' "$log"; exit 1; fi
           done
-          ls -l builds/windows builds/linux builds/macos
+          ls -l builds/windows builds/linux builds/linux-arm64 builds/macos
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: client-windows-x86_64
@@ -175,6 +179,13 @@ jobs:
         with:
           name: client-linux-x86_64
           path: builds/linux/
+          compression-level: 1
+          retention-days: 3
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: client-linux-arm64
+          path: builds/linux-arm64/
           compression-level: 1
           retention-days: 3
           if-no-files-found: error
@@ -195,6 +206,8 @@ jobs:
           # Smoke on a runner image other than the server build, like a player's machine.
           - platform: linux-x86_64
             os: ubuntu-24.04
+          - platform: linux-arm64
+            os: ubuntu-24.04-arm
           - platform: windows-x86_64
             os: windows-2025
           - platform: macos-universal
@@ -223,9 +236,10 @@ jobs:
           mkdir -p "$root/licenses"
           # local_match.gd looks for localexception-server in the game executable's own directory.
           case "$PLATFORM" in
-            linux-x86_64)
-              cp stage/client/localexception.x86_64 stage/server/localexception-server stage/server/localexception-agent-adapter "$root/"
-              chmod +x "$root/localexception.x86_64" "$root/localexception-server" "$root/localexception-agent-adapter"
+            linux-*)
+              client="localexception.${PLATFORM#linux-}"
+              cp "stage/client/$client" stage/server/localexception-server stage/server/localexception-agent-adapter "$root/"
+              chmod +x "$root/$client" "$root/localexception-server" "$root/localexception-agent-adapter"
               ;;
             windows-x86_64)
               cp stage/client/localexception.exe stage/server/localexception-server.exe stage/server/localexception-agent-adapter.exe "$root/"
@@ -260,7 +274,7 @@ jobs:
           curl -fsSL -o "$root/licenses/godot-COPYRIGHT.txt" https://raw.githubusercontent.com/godotengine/godot/4.8-stable/COPYRIGHT.txt
           mkdir -p packages
           case "$PLATFORM" in
-            linux-x86_64) (cd dist && zip -qry "../packages/$name.zip" "$name") ;;
+            linux-*) (cd dist && zip -qry "../packages/$name.zip" "$name") ;;
             windows-x86_64) (cd dist && 7z a -tzip -bso0 "../packages/$name.zip" "$name") ;;
             macos-universal) ditto -c -k --keepParent "$root" "packages/$name.zip" ;;
           esac
@@ -280,7 +294,7 @@ jobs:
           esac
           root="$check/$PACKAGE_NAME"
           case "$PLATFORM" in
-            linux-x86_64) game="$root/localexception.x86_64"; server="$root/localexception-server" ;;
+            linux-*) game="$root/localexception.${PLATFORM#linux-}"; server="$root/localexception-server" ;;
             windows-x86_64) game="$root/localexception.exe"; server="$root/localexception-server.exe" ;;
             macos-universal)
               app="$root/Local Exception.app"
@@ -362,15 +376,16 @@ jobs:
           pattern: package-*
           path: packages
           merge-multiple: true
-      - name: Checksum the three packaged archives
+      - name: Checksum the four packaged archives
         working-directory: packages
         env:
           TAG: ${{ github.ref_name }}
-        run: sha256sum "localexception-$TAG-"{linux-x86_64,macos-universal,windows-x86_64}.zip > SHA256SUMS.txt
+        run: sha256sum "localexception-$TAG-"{linux-arm64,linux-x86_64,macos-universal,windows-x86_64}.zip > SHA256SUMS.txt
       - name: Attest the archives and their checksum file
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: |
+            packages/localexception-${{ github.ref_name }}-linux-arm64.zip
             packages/localexception-${{ github.ref_name }}-linux-x86_64.zip
             packages/localexception-${{ github.ref_name }}-macos-universal.zip
             packages/localexception-${{ github.ref_name }}-windows-x86_64.zip
@@ -386,4 +401,4 @@ jobs:
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" --draft --verify-tag --title "$TAG" --notes "Desktop packages for $TAG."
           fi
-          gh release upload "$TAG" "localexception-$TAG-"{linux-x86_64,macos-universal,windows-x86_64}.zip SHA256SUMS.txt --clobber
+          gh release upload "$TAG" "localexception-$TAG-"{linux-arm64,linux-x86_64,macos-universal,windows-x86_64}.zip SHA256SUMS.txt --clobber

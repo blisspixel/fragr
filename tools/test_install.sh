@@ -5,7 +5,9 @@ trap 'rm -rf -- "$tmp"' EXIT
 export HOME="$tmp/Player One"
 case "$(uname -s)" in
   Darwin) platform=macos-universal; root="$HOME/Applications/Fragr"; bin='Local Exception.app/Contents/MacOS'; game='Local Exception' ;;
-  Linux) platform=linux-x86_64; root="$HOME/.local/share/fragr"; bin=.; game=localexception.x86_64 ;;
+  Linux)
+    case "$(uname -m)" in aarch64|arm64) arch=arm64 ;; *) arch=x86_64 ;; esac
+    platform=linux-$arch; root="$HOME/.local/share/fragr"; bin=.; game=localexception.$arch ;;
   *) exit 1 ;;
 esac
 package=localexception-v1.2.3-$platform

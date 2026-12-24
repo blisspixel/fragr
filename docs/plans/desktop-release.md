@@ -51,15 +51,15 @@ instead of the Godot mark.
   server and a real answer.
 - **Release workflow.** `.github/workflows/release.yml` runs on `v*` tags,
   manual dispatch, and pull requests that touch packaging files.
-  - `server`: `localexception-server --release --locked` on ubuntu-22.04 (glibc 2.35
-    floor), windows-2025, and macos-26 (aarch64 and x86_64 joined with `lipo`,
+  - `server`: `localexception-server --release --locked` on ubuntu-22.04 and
+    ubuntu-22.04-arm (glibc 2.35 floor), windows-2025, and macos-26 (aarch64 and x86_64 joined with `lipo`,
     x86_64 targeting macOS 10.13).
   - `client`: Godot 4.8-stable for Linux plus the official
     `Godot_v4.8-stable_export_templates.tpz`, both checked against the
-    release's `SHA512-SUMS.txt`. Only `linux_release.x86_64`,
+    release's `SHA512-SUMS.txt`. Only `linux_release.x86_64`, `linux_release.arm64`,
     `windows_release_x86_64.exe`, `windows_release_x86_64_console.exe`,
     `macos.zip` and `version.txt` are kept and cached. On a tag the preset
-    versions are stamped from the tag. All three presets export with a clean log.
+    versions are stamped from the tag. All four presets export with a clean log.
   - `package`: per platform on its own runner, place the server beside the
     game (inside `Contents/MacOS` for the app), add license files (Local Exception,
     both font OFLs, Godot's `LICENSE.txt` and `COPYRIGHT.txt`), zip, then
