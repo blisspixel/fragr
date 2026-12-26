@@ -20,7 +20,7 @@ Server command into the same terminal. Run the installer again to update or
 You can inspect [install.sh](install.sh) and [install.ps1](install.ps1)
 or [download the ZIP](https://github.com/blisspixel/fragr/releases/latest).
 
-**Linux x86_64, SteamOS Desktop Mode or macOS**
+**Linux (x86_64 or ARM64), SteamOS Desktop Mode or macOS**
 
 ```bash
 installer=$(curl -fsSL --proto '=https' https://raw.githubusercontent.com/blisspixel/fragr/main/install.sh) && bash -c "$installer"

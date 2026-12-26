@@ -9,7 +9,7 @@ extends RefCounted
 const API_URL: String = "https://api.github.com/repos/blisspixel/fragr/releases/latest"
 const PAGE_URL: String = "https://github.com/blisspixel/fragr/releases/latest"
 const SUMS_NAME: String = "SHA256SUMS.txt"
-const PLATFORMS: PackedStringArray = ["windows-x86_64", "linux-x86_64", "macos-universal"]
+const PLATFORMS: PackedStringArray = ["windows-x86_64", "linux-x86_64", "linux-arm64", "macos-universal"]
 const MANIFEST_LIMIT: int = 262144
 const SUMS_LIMIT: int = 65536
 const ARCHIVE_LIMIT: int = 1024 * 1024 * 1024
@@ -39,6 +39,8 @@ static func platform_id() -> String:
 		return "windows-x86_64"
 	if OS.has_feature("linux") and OS.has_feature("x86_64"):
 		return "linux-x86_64"
+	if OS.has_feature("linux") and OS.has_feature("arm64"):
+		return "linux-arm64"
 	if OS.has_feature("macos"):
 		return "macos-universal"
 	return ""
@@ -65,12 +67,14 @@ static func game_relative(platform: String) -> String:
 			return "localexception.exe"
 		"linux-x86_64":
 			return "localexception.x86_64"
+		"linux-arm64":
+			return "localexception.arm64"
 		"macos-universal":
 			return "Local Exception.app/Contents/MacOS/Local Exception"
 		_:
 			return ""
 
-## Only the three published archives and SHA256SUMS.txt, on the releases host.
+## Only the published archives and SHA256SUMS.txt, on the releases host.
 static func download_url(tag: String, filename: String) -> String:
 	if not valid_tag(tag) or filename.contains("/") or filename.contains("\\") or filename.contains(".."):
 		return ""
@@ -281,7 +285,7 @@ static func replace_directory(executable_path: String, editor: bool, blocked_roo
 	if file.contains("godot"):
 		return ""
 	var root: String = ""
-	if file == "localexception.exe" or file == "localexception.x86_64":
+	if file == "localexception.exe" or file == "localexception.x86_64" or file == "localexception.arm64":
 		root = exe.get_base_dir()
 	elif file == "local exception" and exe.get_base_dir().trim_suffix("/").ends_with("Local Exception.app/Contents/MacOS"):
 		root = exe.get_base_dir().get_base_dir().get_base_dir().get_base_dir()

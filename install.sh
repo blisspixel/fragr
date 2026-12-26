@@ -8,8 +8,9 @@ fail() { printf 'Fragr install failed: %s\n' "$*" >&2; exit 1; }
 source_dir=${1:-}
 case "$(uname -s):$(uname -m)" in
   Linux:x86_64) platform=linux-x86_64; root="$HOME/.local/share/fragr"; client=localexception.x86_64; bin="" ;;
+  Linux:aarch64|Linux:arm64) platform=linux-arm64; root="$HOME/.local/share/fragr"; client=localexception.arm64; bin="" ;;
   Darwin:arm64|Darwin:x86_64) platform=macos-universal; root="$HOME/Applications/Fragr"; client='Local Exception.app'; bin="$client/Contents/MacOS" ;;
-  *) fail "expected Linux x86_64 or macOS on Intel or Apple Silicon" ;;
+  *) fail "expected Linux on x86_64 or ARM64, or macOS on Intel or Apple Silicon" ;;
 esac
 mkdir -p "$root"
 stage=$(mktemp -d "$root/.install.XXXXXXXX")

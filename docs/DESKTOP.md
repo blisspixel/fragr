@@ -27,6 +27,7 @@ also change the result of this check.
 | System | Play | Server |
 |---|---|---|
 | Linux x86_64 | `~/.local/share/fragr/current/localexception.x86_64` | `localexception-server` beside it |
+| Linux ARM64 | `~/.local/share/fragr/current/localexception.arm64` | `localexception-server` beside it |
 | macOS | `~/Applications/Fragr/current/Local Exception.app` | `Contents/MacOS/localexception-server` inside the app |
 | Windows x64 | `%LOCALAPPDATA%\Fragr\<tag>\localexception.exe` | `localexception-server.exe` beside it |
 
@@ -38,10 +39,12 @@ Return to Gaming Mode, select the matching [graphics target](GRAPHICS.md)
 and run the benchmark while the device is on its usual power profile.
 This is a native Linux shortcut. Steam hardware verification remains open.
 
-Tagged releases attach three archives and `SHA256SUMS.txt` on the
+Tagged releases attach four archives and `SHA256SUMS.txt` on the
 [releases page](https://github.com/blisspixel/fragr/releases):
-`localexception-<tag>-windows-x86_64.zip`, `localexception-<tag>-linux-x86_64.zip`, and
-`localexception-<tag>-macos-universal.zip`. Keep the extracted game and bundled
+`localexception-<tag>-windows-x86_64.zip`, `localexception-<tag>-linux-x86_64.zip`,
+`localexception-<tag>-linux-arm64.zip`, and
+`localexception-<tag>-macos-universal.zip`. Releases through v0.99.65 have no
+Linux ARM64 archive. Keep the extracted game and bundled
 `localexception-server` together. Current releases also include the
 matching `localexception-agent-adapter` for MCP clients, beside the server (macOS:
 `Local Exception.app/Contents/MacOS`). If an older release lacks the adapter,
@@ -62,6 +65,7 @@ it speaks the server's version.
 |---|---|---|
 | Windows | `localexception.exe` | The executable is unsigned; Windows may ask you to choose **More info > Run anyway**. |
 | Linux x86_64 | `./localexception.x86_64` | Requires glibc 2.35 or newer. |
+| Linux ARM64 | `./localexception.arm64` | Requires glibc 2.35 or newer. |
 | macOS, Apple Silicon or Intel | Open `Local Exception.app` | The app is ad-hoc signed but not notarized. Use **Open Anyway** in System Settings, Privacy and Security after the first blocked open. |
 
 The game window and desktop package metadata use **Fragr: Local Exception**.
@@ -106,7 +110,7 @@ See [hosting](HOSTING.md) for LAN invitations and dedicated commands.
 ## Check an installation
 
 The packaged client accepts `localexception.exe --headless -- --check-install` on
-Windows, `./localexception.x86_64 --headless -- --check-install` on Linux, or
+Windows, `./localexception.x86_64 --headless -- --check-install` on Linux (`localexception.arm64` on ARM64), or
 `'Local Exception.app/Contents/MacOS/Local Exception' --headless -- --check-install` on macOS.
 It checks exported resources, finds the bundled server, reads its campaign run
 preview and starts TDM then 5v5 Sabotage through the actual desktop Host path.
@@ -127,10 +131,11 @@ root:
 
 ```bash
 cargo build -p localexception-server -p localexception-agent-adapter --release --locked
-mkdir -p builds/windows builds/macos builds/linux
+mkdir -p builds/windows builds/macos builds/linux builds/linux-arm64
 godot --headless --path client --export-release "Windows Desktop" ../builds/windows/localexception.exe
 godot --headless --path client --export-release "macOS" ../builds/macos/localexception.zip
 godot --headless --path client --export-release "Linux/X11" ../builds/linux/localexception.x86_64
+godot --headless --path client --export-release "Linux ARM64" ../builds/linux-arm64/localexception.arm64
 ```
 
 These presets export the client only. Put the matching `localexception-server` and `localexception-agent-adapter`
