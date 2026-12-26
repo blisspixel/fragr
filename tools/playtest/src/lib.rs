@@ -451,12 +451,56 @@ pub struct AgentTrack {
     pub last_weapon: Option<String>,
 }
 
-/// Positions last seen for the two fighters in one frag.
+/// Positions and facing last seen for the two fighters in one frag.
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq)]
 struct FragPlace {
     victim_spawn: Option<(f32, f32)>,
     victim: Option<(f32, f32)>,
     killer: Option<(f32, f32)>,
+    /// Facing when this life was first drawn, and facing on the last snapshot
+    /// before the frag. Radians, the same zero as `PlayerState::yaw`.
+    #[serde(default)]
+    victim_spawn_yaw: Option<f32>,
+    #[serde(default)]
+    victim_yaw: Option<f32>,
+}
+
+/// Shortest signed turn from `from` to `to`, in `[-PI, PI)`.
+fn signed_angle(from: f32, to: f32) -> f32 {
+    let pi = std::f32::consts::PI;
+    (to - from + pi).rem_euclid(2.0 * pi) - pi
+}
+
+/// How far the victim turned after spawning, and where the killer sat relative
+/// to the facing at death. `incoming` is unset when the killer has no distinct
+/// horizontal position.
+struct FacingTrace {
+    turn: f32,
+    incoming: Option<f32>,
+}
+
+fn facing_trace(place: FragPlace) -> Option<FacingTrace> {
+    let spawn_yaw = place.victim_spawn_yaw?;
+    let death_yaw = place.victim_yaw?;
+    if !spawn_yaw.is_finite() || !death_yaw.is_finite() {
+        return None;
+    }
+    let incoming = match (place.victim, place.killer) {
+        (Some(victim), Some(killer)) => {
+            let dx = killer.0 - victim.0;
+            let dz = killer.1 - victim.1;
+            if dx.hypot(dz) > 1.0e-4 {
+                Some(signed_angle(death_yaw, dz.atan2(dx)))
+            } else {
+                None
+            }
+        }
+        _ => None,
+    };
+    Some(FacingTrace {
+        turn: signed_angle(spawn_yaw, death_yaw),
+        incoming,
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -986,6 +1030,8 @@ impl Observation {
                     victim_spawn: self.provenance.spawn(accepted_victim),
                     victim: victim_pos,
                     killer: killer_pos,
+                    victim_spawn_yaw: self.provenance.spawn_yaw(accepted_victim),
+                    victim_yaw: self.provenance.yaw(accepted_victim),
                 });
                 let distance = evidence
                     .filter(|e| {
@@ -1298,6 +1344,7 @@ pub fn compute_report(obs: &Observation, agents: usize) -> Report {
                 victim_report.deaths += 1;
                 if let Some(&(spawned, opening)) = last_spawn.get(victim) {
                     if timed.tick.saturating_sub(spawned) <= SPAWN_DEATH_WINDOW_TICKS {
+                        let trace = facing_trace(place);
                         tracing::warn!(
                             spawn_tick = spawned,
                             death_tick = timed.tick,
@@ -1306,6 +1353,10 @@ pub fn compute_report(obs: &Observation, agents: usize) -> Report {
                             victim_spawn = ?place.victim_spawn,
                             victim_at = ?place.victim,
                             killer_at = ?place.killer,
+                            spawn_yaw = ?place.victim_spawn_yaw,
+                            death_yaw = ?place.victim_yaw,
+                            turn = ?trace.as_ref().map(|item| item.turn),
+                            incoming = ?trace.as_ref().and_then(|item| item.incoming),
                             opening,
                             "spawn death evidence"
                         );
@@ -3328,6 +3379,8 @@ mod tests {
                 victim_spawn: Some((5.0, 0.0)),
                 victim: Some((5.0, 0.0)),
                 killer: Some((1.0, 0.0)),
+                victim_spawn_yaw: Some(0.0),
+                victim_yaw: Some(0.0),
             }
         );
         assert_eq!(report.pickups, 1);
@@ -3388,6 +3441,62 @@ mod tests {
         assert_eq!(obs.frag_places[0].victim_spawn, Some((50.0, 0.0)));
         assert_eq!(obs.frag_places[1].victim_spawn, Some((30.0, 0.0)));
         assert_eq!(obs.frag_places[1].victim, Some((31.0, 0.0)));
+    }
+
+    #[test]
+    fn spawn_death_records_the_turn_and_the_incoming_shot() {
+        let pi = std::f32::consts::PI;
+        assert!((signed_angle(0.0, pi / 2.0) - pi / 2.0).abs() < 1e-5);
+        assert!((signed_angle(0.0, pi) + pi).abs() < 1e-5);
+        let short = signed_angle(3.0, -3.0);
+        assert!(short > 0.2 && short < 0.3, "{short}");
+
+        let a = Uuid::from_u128(11);
+        let b = Uuid::from_u128(12);
+        let born = player("b", b, 0.0, 0.0, false);
+        let mut turned = player("b", b, 0.0, 0.0, false);
+        turned.yaw = pi / 2.0;
+        let killer = player("a", a, 0.0, 10.0, false);
+        let mut obs = Observation::default();
+        obs.ingest_snapshot(&snapshot(0, vec![killer.clone(), born]), 80);
+        obs.ingest_event(round_start(&["a", "b"]));
+        obs.ingest_snapshot(&snapshot(10, vec![killer.clone(), turned.clone()]), 80);
+        obs.ingest_event(frag("a", "b"));
+        let place = obs.frag_places[0];
+        assert_eq!(place.victim_spawn, Some((0.0, 0.0)));
+        assert_eq!(place.victim_spawn_yaw, Some(0.0));
+        assert_eq!(place.victim_yaw, Some(pi / 2.0));
+        let trace = facing_trace(place).expect("both facings were drawn");
+        assert!((trace.turn - pi / 2.0).abs() < 1e-5, "{}", trace.turn);
+        let incoming = trace.incoming.expect("the killer is not on the victim");
+        assert!(
+            incoming.abs() < 1e-4,
+            "a quarter turn toward +Z meets fire from +Z, got {incoming}"
+        );
+
+        let mut blank = player("b", b, 2.0, 0.0, false);
+        blank.yaw = f32::NAN;
+        let mut later = player("b", b, 2.0, 1.0, false);
+        later.yaw = 0.4;
+        let mut lost = Observation::default();
+        lost.ingest_snapshot(&snapshot(0, vec![killer.clone(), blank]), 40);
+        lost.ingest_snapshot(&snapshot(5, vec![killer.clone(), later]), 40);
+        lost.ingest_event(frag("a", "b"));
+        assert_eq!(lost.frag_places[0].victim_spawn_yaw, None);
+        assert_eq!(lost.frag_places[0].victim_yaw, Some(0.4));
+        assert!(facing_trace(lost.frag_places[0]).is_none());
+
+        let mut returned = player("b", b, 3.0, 0.0, false);
+        returned.yaw = pi;
+        let mut reset = Observation::default();
+        reset.ingest_snapshot(&snapshot(0, vec![killer.clone(), turned]), 40);
+        reset.ingest_snapshot(&snapshot(1, vec![killer.clone()]), 40);
+        reset.ingest_snapshot(&snapshot(2, vec![killer, returned]), 40);
+        reset.ingest_event(frag("a", "b"));
+        assert_eq!(reset.frag_places[0].victim_spawn_yaw, Some(pi));
+        assert_eq!(reset.frag_places[0].victim_yaw, Some(pi));
+        let same = facing_trace(reset.frag_places[0]).expect("the return has a facing");
+        assert!(same.turn.abs() < 1e-5, "{}", same.turn);
     }
 
     #[test]
