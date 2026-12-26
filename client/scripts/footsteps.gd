@@ -66,7 +66,11 @@ var walks: bool = true
 var last_event: String = ""
 var last_surface: String = ""
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-var _last_variant: int = -1
+## Last successful running step in each take and surface bank. A jump, a
+## landing and a clip that fails to load do not write it.
+var _step_slot: Dictionary[String, int] = {}
+## One harness draw. Negative uses the local generator, then the value clears.
+var forced_roll: int = -1
 ## Server airborne edges by tick, so a remote body lands when it is drawn
 ## landing, not when the newest snapshot says so.
 var _airborne_ticks: Array[Vector2i] = []
@@ -174,6 +178,39 @@ func clear() -> void:
 	gait.reset()
 	_airborne_ticks.clear()
 	_latest_airborne = false
+	_step_slot.clear()
+
+
+## Which clip a bank plays. `previous` is the last successful step in this
+## bank, or -1 when the bank is fresh. `roll` is a uniform draw over the clips
+## still available: every clip on a fresh bank, and every clip except the
+## previous one after that.
+static func variant_index(count: int, previous: int, roll: int) -> int:
+	if count <= 1:
+		return 0
+	var known: bool = previous >= 0 and previous < count
+	var choices: int = count - 1 if known else count
+	var index: int = clampi(roll, 0, choices - 1)
+	if known and index >= previous:
+		index += 1
+	return index
+
+
+## The last successful step in this take and surface, or -1 when that bank
+## has not played one since the last clear. An unknown surface shares the
+## concrete bank, the same clips `clip_names` loads.
+func previous_step(of_take: String, surface: String) -> int:
+	var key: String = _bank_key(of_take, surface)
+	return _step_slot[key] if _step_slot.has(key) else -1
+
+
+func _bank_key(of_take: String, surface: String) -> String:
+	var set_name: String = surface if surface in FootstepSurface.SETS else FootstepSurface.CONCRETE
+	return "%s/%s" % [of_take, set_name]
+
+
+func _remember_step(of_take: String, surface: String, index: int) -> void:
+	_step_slot[_bank_key(of_take, surface)] = index
 
 
 ## One frame from the pawn. Plays at most one sound. Returns the event.
@@ -190,15 +227,22 @@ func play(event: String, surface: String) -> void:
 	if names.is_empty() or player == null:
 		return
 	var index: int = 0
-	if names.size() > 1:
-		index = _rng.randi_range(0, names.size() - 2)
-		if index >= _last_variant and _last_variant >= 0:
-			index += 1
-		index = clampi(index, 0, names.size() - 1)
-	_last_variant = index
+	var stepping: bool = event == FootstepGait.STEP and names.size() > 1
+	if stepping:
+		var previous: int = previous_step(take, surface)
+		var choices: int = names.size()
+		if previous >= 0 and previous < names.size():
+			choices -= 1
+		var roll: int = _rng.randi_range(0, choices - 1)
+		if forced_roll >= 0:
+			roll = forced_roll
+			forced_roll = -1
+		index = variant_index(names.size(), previous, roll)
 	var stream: AudioStream = stream_for(names[index])
 	if stream == null:
 		return
+	if stepping:
+		_remember_step(take, surface, index)
 	var event_db: float = STEP_DB
 	if event == FootstepGait.LAND:
 		event_db = LAND_DB + gait.landing_db
