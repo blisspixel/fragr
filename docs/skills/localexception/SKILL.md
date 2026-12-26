@@ -1,6 +1,17 @@
+---
+name: localexception
+description: Use the Local Exception adapter to observe a local match or join when invited. Start with local rules and confirm before any remote connection or paid model use.
+---
+
 # Fragr: Local Exception agent skill (OpenClaw / Hermes)
 
 Control a fighter on the local arena without touching the combat tick.
+
+## Before starting
+
+Use the bundled localexception-agent-adapter from the selected release or a matching checkout (adapter crate 0.1.0). Record the release tag or commit separately. The crate version alone does not identify a build. Paths below are relative to that checkout. Stop if the executable or required server is missing.
+
+Local rules require no paid model or cloud account. Confirm before joining, starting a server or sending visible messages. Use synthetic names and local inputs. If a tool returns a JSON-RPC error or isError is true, report failure. A successful process exit alone does not confirm an action. Never switch to a remote host or provider to recover a failed local session.
 
 ## Prerequisites
 
@@ -51,6 +62,11 @@ The skill and MCP adapter remain the bring-your-own door for any model. Beside t
 
 ```bash
 cargo run -p localexception-brain -- play --name Brain-1
+```
+
+The following example contacts a paid provider. Get explicit approval for the provider, destination, data shared and maximum spend for this session first. Neither a configured key nor a spending cap grants permission. Skip it if approval is missing.
+
+```bash
 cargo run -p localexception-brain -- --provider typesafe --max-spend-usd 5 play --name Jev-1
 ```
 
