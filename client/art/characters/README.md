@@ -61,7 +61,7 @@ atlases and do not establish finished character art.
 
 ## Bake and verify
 
-Use the pinned Godot 4.7.2 binary with a real graphics context. From repository
+Use the pinned Godot 4.8 binary with a real graphics context. From repository
 root, replacing `godot` with the local binary path when necessary:
 
 ```sh
