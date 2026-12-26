@@ -113,9 +113,12 @@ waves B through D. Start the local correctness work alongside asset production.
   use the worst case for incomplete lives. Low Water's northern starts
   now use the houses as cover. Both ten-player deathmatch modes still
   missed the three-second target on held-out seeds 201 through 212.
-  Next trace the first turn and incoming fire from the east tote bay in
-  Central Parking team deathmatch. Moving it into the Impound made the
-  held-out result worse. Keep that bay until a second exit holds up.
+  Spawn-death evidence now records how far the victim turned from the
+  facing they spawned with, and where the killer sat relative to the
+  facing at death. Run that trace on the east tote bay in Central
+  Parking team deathmatch before moving the bay. Moving it into the
+  Impound made the held-out result worse. Keep that bay until a second
+  exit holds up.
   Recheck Compliance Yard, Directive 17 and Tripoint Works team starts
   with independent seeds before changing the shared placement rule.
   Use the [Low Water weapon tour](plans/multiplayer-evidence.md#low-water-weapon-tour)
