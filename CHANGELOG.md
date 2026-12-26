@@ -4,6 +4,10 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.66 - 2026-12-20
+
+- Running steps can use every clip in a surface bank. A jump, a landing, or a step on another surface no longer skips or repeats the next footfall.
+
 ## v0.99.65 - 2026-12-20
 
 - The project front page shows the first-person garage and a match you can watch and join. Recall Notice, the boot menu and finding a match stay on the captures page.
