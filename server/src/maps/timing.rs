@@ -113,7 +113,7 @@ fn mean(values: impl Iterator<Item = Option<f32>>) -> Option<f32> {
         total += value?;
         count += 1.0;
     }
-    (count > 0.0).then(|| total / count)
+    (count > 0.0).then_some(total / count)
 }
 
 /// The standing point nearest a corner of the playable square that a body

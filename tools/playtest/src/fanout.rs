@@ -1573,7 +1573,7 @@ mod tests {
             let _ = stop.borrow_and_update();
             drop(stop_tx);
             let mut stream = futures_util::stream::iter([Ok(Message::Close(None))]);
-            let mut finish = Box::pin(finish_stalled_watch(&mut stream, &mut stop));
+            let mut finish = std::pin::pin!(finish_stalled_watch(&mut stream, &mut stop));
             assert_eq!(
                 futures_util::poll!(finish.as_mut()),
                 std::task::Poll::Ready(true)
