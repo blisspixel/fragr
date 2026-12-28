@@ -4,6 +4,11 @@ Release history, newest first. Planned work stays in
 [docs/ROADMAP.md](docs/ROADMAP.md). Older tags are on the
 [releases page](https://github.com/blisspixel/fragr/releases).
 
+## v0.99.67 - 2026-12-26
+
+- Linux ARM64 desktop packages are now built, verified and published alongside the Linux x86_64, Windows and macOS archives.
+- Playtest surveys can retain optional spawn-death traces alongside match evidence for spawn safety review.
+
 ## v0.99.66 - 2026-12-20
 
 - Running steps can use every clip in a surface bank. A jump, a landing, or a step on another surface no longer skips or repeats the next footfall.
