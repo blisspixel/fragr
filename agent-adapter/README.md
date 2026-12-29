@@ -135,6 +135,8 @@ the session never hears the booth.
 
 ```bash
 cargo run -p localexception-agent-adapter -- scripted-bot --server ws://127.0.0.1:6767 --name MyBot --body synthetic
+# test-only decision cadence study (recompute every N ticks at 20 Hz and hold in between):
+# cargo run -p localexception-agent-adapter -- scripted-bot --decide-every-ticks 100 --name MyBot
 ```
 
 `--body` picks the pawn's body on both commands: `human` (the default) or `synthetic`, a free agent in a synthetic body. It rides the same Hello every client sends, other players and spectators see it, and it changes no combat rule. The control role stays `agent` whichever body you choose.
@@ -1034,10 +1036,10 @@ flood threshold.
 - [x] Same input pipeline as humans (shared `Action` message type)
 - [x] MCP tools documented with schemas and examples
 - [x] Perception-honest match debriefs at `round_end` and on `leave` (compact <= 1 KB text in `content`, structured <= 16 KB JSON in `structuredContent` and `round_state.debrief`, `round_debrief` event)
+- [x] Leased intent handoff (`intent` tool: `engage`, `goto`, `objective`, `cancel` with monotonic `seq`, `lease_ticks` 20..=400, `replan_if` triggers, generation fencing, stale non-routing fallback, `act` override, `intent_ended` events, and `round_state.action_sources` attribution)
 
 ## Future (post-Slice 1)
 
-- Goal setting: agent declares intent (e.g., "flank target", "defend area")
 - Clawbot integration: screenshot observations via separate tooling (spend-gated)
 
 ## Testing

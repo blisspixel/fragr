@@ -4666,3 +4666,23 @@ excluding explicit `clear: true`), and `truncated` (true when any returned event
 exceeded 2 KiB and carries `"truncated": true`), and brief `observe` prints
 `EVENTS next=N dropped=M`. Every adapter `isError: true` tool error states
 explicitly whether game or session state changed.
+
+### MCP leased intent handoff (adapter-only, no wire change)
+
+Without changing the game server or WebSocket wire protocol, the MCP adapter
+exposes an opt-in `intent` tool (`kind`: `engage`, `goto`, `objective`, or
+`cancel`; optional monotonic `seq >= 1`; `lease_ticks` in `20..=400`, default
+`200`; optional `replan_if` triggers `lost_sight`, `hp_below`, `reached`,
+`blocked`). An accepted intent is executed at 20 Hz by the adapter's existing
+controller strictly from the session's own interest-filtered snapshot,
+perceived pads, loadout, mission state and shared `Navigator`, sending ordinary
+`Action` messages. Raw `act` always suspends the active intent immediately
+(`overridden_by_act`), lease expiry transitions `running` to `stale` (stopping
+routing and keeping only non-advancing engagement of directly visible hostiles,
+or idle `Action::default()` when none is visible), and death, round end or
+disconnect revokes the active intent and bumps the adapter's generation fence.
+Every ended or expired intent appends an `intent_ended` event (`seq`,
+`generation`, `kind`, `reason`, `elapsed_ticks`, `lease_ticks`) to `get_events`,
+brief `observe` adds one `INTENT ...` line while an intent is active or ended,
+and `round_state` reports `intent` plus per-round `action_sources` (`raw`,
+`intent`, `stale`, `last_source`). No new behavior chips are published.

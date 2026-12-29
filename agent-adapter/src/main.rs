@@ -1,4 +1,5 @@
 mod debrief;
+mod intent;
 mod mcp;
 mod pads;
 
@@ -83,6 +84,10 @@ enum Commands {
         /// Body for the pawn: `human` or `synthetic`. Presentation only.
         #[arg(long, default_value = "human", value_parser = parse_body)]
         body: protocol::BodyKind,
+
+        /// Recompute actions every N ticks (20 Hz) and hold in between (test-only latency study).
+        #[arg(long, default_value_t = 1, value_parser = parse_decide_every_ticks)]
+        decide_every_ticks: u64,
     },
 }
 
@@ -90,6 +95,14 @@ enum Commands {
 fn parse_body(value: &str) -> Result<protocol::BodyKind, String> {
     serde_json::from_value(Value::String(value.to_string()))
         .map_err(|_| format!("unknown body '{value}'; use human or synthetic"))
+}
+
+fn parse_decide_every_ticks(value: &str) -> Result<u64, String> {
+    value
+        .parse::<u64>()
+        .ok()
+        .filter(|&n| n >= 1)
+        .ok_or_else(|| format!("decide-every-ticks must be an integer >= 1, got '{value}'"))
 }
 
 #[tokio::main]
@@ -122,11 +135,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             )
             .await?
         }
-        Commands::ScriptedBot { server, name, body } => {
-            run_scripted_bot(
+        Commands::ScriptedBot {
+            server,
+            name,
+            body,
+            decide_every_ticks,
+        } => {
+            run_scripted_bot_cadence(
                 server,
                 resolve_agent_name(name.as_deref(), "ScriptedBot"),
                 body,
+                decide_every_ticks,
             )
             .await?
         }
@@ -159,6 +178,7 @@ type McpSink = futures_util::stream::SplitSink<
 struct McpWsSession {
     sink: std::sync::Arc<tokio::sync::Mutex<Option<McpSink>>>,
     recv_task: tokio::task::JoinHandle<()>,
+    executor_task: tokio::task::JoinHandle<()>,
 }
 
 /// Bounded backoff delays inside the server's 200-tick (10 s) park window:
@@ -199,6 +219,7 @@ async fn mcp_connect_and_hello_with_backoff(
         state.resume_slot = None;
         state.round_log.reset_session();
         state.latest_debrief = None;
+        state.intent.reset_session();
     }
     let (ws_stream, _) =
         connect_async_with_config(server_url, Some(socket_config()), false).await?;
@@ -296,6 +317,9 @@ async fn mcp_connect_and_hello_with_backoff(
                     state.resuming = false;
                     state.resume_slot = None;
                     state.player_id = None;
+                    if let Some(ended) = state.intent.revoke("disconnected") {
+                        mcp::push_recent_event(&mut state, ended.to_event_json());
+                    }
                     if state.connection_error.is_none() {
                         state.connection_error = Some(mcp::ConnectionError {
                             code: "connection_closed".into(),
@@ -315,6 +339,9 @@ async fn mcp_connect_and_hello_with_backoff(
                     None => {
                         state.resuming = false;
                         state.player_id = None;
+                        if let Some(ended) = state.intent.revoke("disconnected") {
+                            mcp::push_recent_event(&mut state, ended.to_event_json());
+                        }
                         state.connection_error = Some(mcp::ConnectionError {
                             code: "connection_closed".into(),
                             message: "Server connection closed; explicitly join to retry".into(),
@@ -419,6 +446,9 @@ async fn mcp_connect_and_hello_with_backoff(
             state.resuming = false;
             state.resume_slot = None;
             state.player_id = None;
+            if let Some(ended) = state.intent.revoke("disconnected") {
+                mcp::push_recent_event(&mut state, ended.to_event_json());
+            }
             if state.connection_error.is_none() {
                 state.connection_error = Some(mcp::ConnectionError {
                     code: "resume_failed".into(),
@@ -430,9 +460,143 @@ async fn mcp_connect_and_hello_with_backoff(
         }
     });
 
+    let exec_state = tool_state.clone();
+    let exec_sink = ws_sink.clone();
+    let executor_task = tokio::spawn(async move {
+        let mut tick = tokio::time::interval(std::time::Duration::from_millis(50));
+        tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        let mut cached_map_key: Option<(u32, u32, usize)> = None;
+        let mut building_map_key: Option<(u32, u32, usize)> = None;
+        let mut nav_build: Option<
+            tokio::task::JoinHandle<
+                Result<std::sync::Arc<localexception_server::navigation::Navigation>, &'static str>,
+            >,
+        > = None;
+        let mut cached_nav: Option<std::sync::Arc<localexception_server::navigation::Navigation>> =
+            None;
+        let mut navigator = localexception_server::navigation::Navigator::default();
+
+        loop {
+            tick.tick().await;
+
+            // Harvest a completed background Navigation build without stalling 20 Hz ticks.
+            if nav_build
+                .as_ref()
+                .is_some_and(|handle| handle.is_finished())
+            {
+                if let Some(handle) = nav_build.take() {
+                    if let Ok(Ok(nav)) = handle.await {
+                        cached_nav = Some(nav);
+                        cached_map_key = building_map_key.take();
+                        navigator.clear();
+                    } else {
+                        building_map_key = None;
+                    }
+                }
+            }
+
+            // Start a background Navigation build lazily when an active intent needs a new map.
+            if nav_build.is_none() {
+                let pending_arena = {
+                    let state = exec_state.lock().await;
+                    if state.intent.active.is_none() {
+                        None
+                    } else {
+                        state.map.as_ref().and_then(|map| {
+                            let map_id = map.get("map_id")?.as_u64()? as u32;
+                            let geom_v = map.get("geometry_version")?.as_u64()? as u32;
+                            let solids_arr = map.get("solids")?.as_array()?;
+                            let key = (map_id, geom_v, solids_arr.len());
+                            if cached_map_key == Some(key) {
+                                return None;
+                            }
+                            let half = map.get("half_extent")?.as_f64()? as f32;
+                            let solids: Vec<localexception_server::movement::Solid> =
+                                serde_json::from_value(Value::Array(solids_arr.clone())).ok()?;
+                            Some((key, localexception_server::movement::Arena { half, solids }))
+                        })
+                    }
+                };
+                if let Some((key, arena)) = pending_arena {
+                    building_map_key = Some(key);
+                    nav_build = Some(tokio::task::spawn_blocking(move || {
+                        localexception_server::navigation::Navigation::shared(arena)
+                    }));
+                }
+            }
+
+            let step = {
+                let mut state = exec_state.lock().await;
+                intent::step_mcp_intent(&mut state, cached_nav.as_deref(), &mut navigator)
+            };
+
+            let maybe_send = match step {
+                intent::ExecutorStep::Idle => None,
+                intent::ExecutorStep::Send {
+                    generation,
+                    action,
+                    source,
+                } => {
+                    tracing::trace!(
+                        generation,
+                        source = source.as_str(),
+                        "Intent executor queued action"
+                    );
+                    Some((generation, action))
+                }
+                intent::ExecutorStep::Ended {
+                    generation,
+                    reason,
+                    stop_action: Some(action),
+                } => {
+                    tracing::debug!(generation, reason, "Intent ended with stop action");
+                    Some((generation, action))
+                }
+                intent::ExecutorStep::Ended {
+                    generation,
+                    reason,
+                    stop_action: None,
+                } => {
+                    tracing::debug!(generation, reason, "Intent ended without stop action");
+                    None
+                }
+            };
+
+            if let Some((generation, action)) = maybe_send {
+                // Fence on generation and live connection before touching the socket sink.
+                let still_valid = {
+                    let state = exec_state.lock().await;
+                    state.connected
+                        && !state.resuming
+                        && (state.intent.generation == generation
+                            || state.intent.active.is_none()
+                                && state.intent.generation == generation.saturating_add(1))
+                };
+                if !still_valid {
+                    continue;
+                }
+                if let Ok(payload) = serde_json::to_string(&ClientMessage::Action(action)) {
+                    let mut guard = exec_sink.lock().await;
+                    if let Some(sink) = guard.as_mut() {
+                        if tokio::time::timeout(
+                            MCP_SEND_TIMEOUT,
+                            sink.send(Message::Text(payload.into())),
+                        )
+                        .await
+                        .is_err()
+                        {
+                            tracing::debug!("Intent executor action send timed out");
+                        }
+                    }
+                }
+            }
+        }
+    });
+
     Ok(McpWsSession {
         sink: ws_sink,
         recv_task,
+        executor_task,
     })
 }
 
@@ -481,6 +645,7 @@ async fn mcp_leave_session(
                 .await;
             let _ = sink.send(Message::Close(None)).await;
         }
+        s.executor_task.abort();
         s.recv_task.abort();
     }
     let mut state = tool_state.lock().await;
@@ -494,6 +659,7 @@ async fn mcp_leave_session(
     state.record = None;
     state.last_speak_tick = None;
     state.round_log.reset_session();
+    state.intent.reset_session();
 }
 
 const MCP_MAX_LINE_BYTES: usize = 100_000;
@@ -557,11 +723,15 @@ async fn mcp_send_text(
     if let Err((drop_session, message)) = send_result {
         if drop_session {
             if let Some(dead) = session.take() {
+                dead.executor_task.abort();
                 dead.recv_task.abort();
             }
             let mut state = tool_state.lock().await;
             state.connected = false;
             state.resuming = false;
+            if let Some(ended) = state.intent.revoke("disconnected") {
+                mcp::push_recent_event(&mut state, ended.to_event_json());
+            }
             state.connection_error = Some(mcp::ConnectionError {
                 code: "send_failed".into(),
                 message: message.clone(),
@@ -659,6 +829,7 @@ async fn apply_mcp_line(
             if let Some(mut sink) = s.sink.lock().await.take() {
                 let _ = sink.send(Message::Close(None)).await;
             }
+            s.executor_task.abort();
             s.recv_task.abort();
         }
         match mcp_connect_and_hello(server_url, &join_name, tool_state).await {
@@ -1023,14 +1194,26 @@ async fn run_mcp_server(
     Ok(())
 }
 
+#[cfg(test)]
 async fn run_scripted_bot(
     server_url: String,
     name: String,
     body: protocol::BodyKind,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    run_scripted_bot_cadence(server_url, name, body, 1).await
+}
+
+async fn run_scripted_bot_cadence(
+    server_url: String,
+    name: String,
+    body: protocol::BodyKind,
+    decide_every_ticks: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let decide_every_ticks = decide_every_ticks.max(1);
     tracing::info!(
-        "Starting scripted bot '{}', connecting to {}",
+        "Starting scripted bot '{}' (decide_every_ticks={}), connecting to {}",
         name,
+        decide_every_ticks,
         server_url
     );
 
@@ -1074,6 +1257,8 @@ async fn run_scripted_bot(
     let mut navigator = localexception_server::navigation::Navigator::default();
     let mut mission_client = localexception_server::mission::MissionClient::default();
     let mut sabotage_map: Option<protocol::SabotageMap> = None;
+    let mut held_action: Option<protocol::Action> = None;
+    let mut decision_ticks: u64 = 0;
     let mut action_tick = tokio::time::interval(std::time::Duration::from_millis(50));
     action_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
 
@@ -1160,28 +1345,26 @@ async fn run_scripted_bot(
 
             _ = action_tick.tick() => {
                 if let (Some(snapshot), Some(world)) = (last_snapshot.as_ref(), navigation.as_ref()) {
-                    // Sabotage: a plant or defuse is a held Use standing still,
-                    // sent as is; otherwise the shared objective leads unless an
-                    // enemy is close.
-                    let sabotage = sabotage_map.as_ref().filter(|_| snapshot.sabotage.is_some());
-                    if let Some(hold) = sabotage.and_then(|map| sabotage_hold(bot_id, snapshot, map)) {
-                        if ws_sink.send(Message::Text(serde_json::to_string(&ClientMessage::Action(hold))?.into())).await.is_err() {
-                            tracing::info!("Bot disconnected: action send failed");
-                            break;
-                        }
-                        continue;
-                    }
-                    let live_solids = mission_client.live_visibility_solids();
-                    let wanted = match live_solids.as_deref() {
-                        Some(solids) => compute_bot_action_filtered(bot_id, snapshot, |mine, other| fighter_visible_in_solids(mine, other, solids)),
-                        None => compute_bot_action(bot_id, snapshot),
+                    let recompute = held_action.is_none() || decision_ticks.is_multiple_of(decide_every_ticks);
+                    let action = if recompute {
+                        let next = intent::compute_scripted_controller_action(
+                            bot_id,
+                            snapshot,
+                            &mut navigator,
+                            &mut mission_client,
+                            intent::ControllerContext {
+                                navigation: Some(world),
+                                loadout: loadout.as_ref(),
+                                sabotage_map: sabotage_map.as_ref(),
+                                preferred_target: None,
+                            },
+                        );
+                        held_action = Some(next.clone());
+                        next
+                    } else {
+                        held_action.clone().unwrap_or_default()
                     };
-                    let wanted = sabotage
-                        .filter(|_| !enemy_within(bot_id, snapshot, SABOTAGE_FIGHT_RANGE))
-                        .and_then(|map| localexception_server::sim::sabotage::controller::objective_action(bot_id, snapshot, map))
-                        .unwrap_or(wanted);
-                    let wanted = localexception_server::inventory::control_action_with_target_filter(bot_id, snapshot, loadout.as_ref(), wanted, mission_client.state.is_some(), |mine, other| live_solids.as_deref().is_none_or(|solids| fighter_visible_in_solids(mine, other, solids)));
-                    let action = mission_client.steer_with_equipment(&mut navigator, world, bot_id, snapshot, wanted, loadout.as_ref());
+                    decision_ticks = decision_ticks.saturating_add(1);
                     let action_msg = ClientMessage::Action(action);
 
                     if ws_sink.send(Message::Text(serde_json::to_string(&action_msg)?.into())).await.is_err() {
@@ -1208,35 +1391,21 @@ async fn run_scripted_bot(
     Ok(())
 }
 
-/// A scripted Sabotage fighter turns to fight an enemy this close.
-const SABOTAGE_FIGHT_RANGE: f32 = 20.0;
+#[cfg(test)]
+use intent::{fighter_visible_in_solids, SABOTAGE_FIGHT_RANGE};
 
-/// The held Use for a plant or defuse the shared controller asks for now.
+#[cfg(test)]
 fn sabotage_hold(
     bot_id: uuid::Uuid,
     snapshot: &protocol::Snapshot,
     map: &protocol::SabotageMap,
 ) -> Option<protocol::Action> {
-    use localexception_server::sim::sabotage::controller::{objective, Objective};
-    matches!(
-        objective(bot_id, snapshot, map),
-        Objective::Plant | Objective::Defuse
-    )
-    .then(|| protocol::Action {
-        interact: true,
-        ..protocol::Action::default()
-    })
+    intent::sabotage_hold(bot_id, snapshot, map)
 }
 
-/// A living enemy within `range` metres.
+#[cfg(test)]
 fn enemy_within(bot_id: uuid::Uuid, snapshot: &protocol::Snapshot, range: f32) -> bool {
-    let Some(me) = snapshot.players.iter().find(|p| p.id == bot_id) else {
-        return false;
-    };
-    snapshot
-        .players
-        .iter()
-        .any(|p| me.is_hostile_to(p) && p.hp > 0 && (p.x - me.x).hypot(p.z - me.z) < range)
+    intent::enemy_within(bot_id, snapshot, range)
 }
 
 const BOT_TAUNTS: &[&str] = &[
@@ -1262,83 +1431,18 @@ fn maybe_bot_taunt(tick: u64, bot_id: uuid::Uuid) -> Option<String> {
     Some(BOT_TAUNTS[idx].to_string())
 }
 
+#[cfg(test)]
 fn compute_bot_action(bot_id: uuid::Uuid, snapshot: &protocol::Snapshot) -> protocol::Action {
     compute_bot_action_filtered(bot_id, snapshot, |_, _| true)
 }
 
-fn fighter_visible_in_solids(
-    mine: &protocol::PlayerState,
-    other: &protocol::PlayerState,
-    solids: &[localexception_server::movement::Solid],
-) -> bool {
-    localexception_server::combat::line_of_sight(
-        [
-            mine.x,
-            mine.y - localexception_server::sim::PLAYER_FLOOR_Y
-                + localexception_server::movement::EYE_HEIGHT,
-            mine.z,
-        ],
-        [
-            other.x,
-            other.y - localexception_server::sim::PLAYER_FLOOR_Y
-                + localexception_server::combat::aim_height(other.campaign),
-            other.z,
-        ],
-        solids,
-    )
-}
-
+#[cfg(test)]
 fn compute_bot_action_filtered(
     bot_id: uuid::Uuid,
     snapshot: &protocol::Snapshot,
     visible: impl Fn(&protocol::PlayerState, &protocol::PlayerState) -> bool,
 ) -> protocol::Action {
-    let bot = snapshot.players.iter().find(|p| p.id == bot_id);
-
-    let Some(bot) = bot else {
-        return protocol::Action::default();
-    };
-
-    let mut nearest_dist = f32::MAX;
-    let mut nearest_key = (true, f32::MAX);
-    let mut nearest_target = None;
-
-    for target in &snapshot.players {
-        if !bot.is_hostile_to(target) || !visible(bot, target) {
-            continue;
-        }
-
-        let dx = target.x - bot.x;
-        let dz = target.z - bot.z;
-        let dist = (dx * dx + dz * dz).sqrt();
-        // A channeling Auditor comes first: break the repair before it lands.
-        let key = localexception_server::combat::engagement_key(target.campaign, dist);
-
-        if nearest_target.is_none()
-            || localexception_server::combat::engagement_before(key, nearest_key)
-        {
-            nearest_dist = dist;
-            nearest_key = key;
-            nearest_target = Some(target);
-        }
-    }
-
-    let Some(target) = nearest_target else {
-        return protocol::Action::default();
-    };
-
-    protocol::Action {
-        look_at: Some(protocol::LookAt {
-            y: None,
-            player_id: Some(target.id),
-            x: None,
-            z: None,
-        }),
-        forward: nearest_dist > 3.0,
-        // With look_at, yaw is authoritative on the next tick; fire when close enough.
-        fire: nearest_dist < 20.0,
-        ..Default::default()
-    }
+    intent::compute_combat_action(bot_id, snapshot, None, true, visible)
 }
 
 #[cfg(test)]
@@ -3386,10 +3490,16 @@ fn main() -> ExitCode {
         ])
         .expect("scripted-bot");
         match args.command {
-            Commands::ScriptedBot { server, name, body } => {
+            Commands::ScriptedBot {
+                server,
+                name,
+                body,
+                decide_every_ticks,
+            } => {
                 assert_eq!(server, "ws://127.0.0.1:9999");
                 assert_eq!(name.as_deref(), Some("ScrapFox"));
                 assert_eq!(body, protocol::BodyKind::Synthetic);
+                assert_eq!(decide_every_ticks, 1);
             }
             other => panic!("expected ScriptedBot, got {other:?}"),
         }
@@ -5739,5 +5849,202 @@ fn main() -> ExitCode {
             );
             debrief::assert_all_facts_tagged(&debrief.structured);
         }
+    }
+
+    #[test]
+    fn scripted_bot_decide_every_ticks_cli_parsing_and_validation() {
+        let parsed = Args::try_parse_from([
+            "localexception-agent-adapter",
+            "scripted-bot",
+            "--decide-every-ticks",
+            "100",
+        ])
+        .expect("valid decide-every-ticks");
+        match parsed.command {
+            Commands::ScriptedBot {
+                decide_every_ticks, ..
+            } => assert_eq!(decide_every_ticks, 100),
+            other => panic!("expected ScriptedBot, got {other:?}"),
+        }
+        assert!(Args::try_parse_from([
+            "localexception-agent-adapter",
+            "scripted-bot",
+            "--decide-every-ticks",
+            "0",
+        ])
+        .is_err());
+    }
+
+    #[tokio::test]
+    async fn mcp_leased_intent_executes_at_20hz_and_yields_to_act_and_cancel_over_live_server() {
+        let (ready_tx, ready_rx) = tokio::sync::oneshot::channel();
+        let (stop_tx, stop_rx) = tokio::sync::oneshot::channel();
+        let server = tokio::spawn(localexception_server::run::run_server(
+            localexception_server::run::ServerOptions {
+                bind: "127.0.0.1:0".into(),
+                bots: 1,
+                seed: 42,
+                status_every_s: 0,
+                ..Default::default()
+            },
+            async {
+                let _ = stop_rx.await;
+            },
+            Some(ready_tx),
+        ));
+        let url = format!("ws://{}", ready_rx.await.unwrap());
+        let tool_state = std::sync::Arc::new(tokio::sync::Mutex::new(ToolState::default()));
+        let mut session = Some(
+            mcp_connect_and_hello(&url, "IntentRunner", &tool_state)
+                .await
+                .unwrap(),
+        );
+
+        let mut seated = false;
+        for _ in 0..60 {
+            {
+                let st = tool_state.lock().await;
+                if st.connected
+                    && st.player_id.is_some()
+                    && st.map.is_some()
+                    && st.last_snapshot.is_some()
+                {
+                    seated = true;
+                    break;
+                }
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        assert!(seated, "adapter never seated on live loopback server");
+
+        let mut out = Vec::new();
+        let intent_req = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 10,
+            "method": "tools/call",
+            "params": {
+                "name": "intent",
+                "arguments": {"kind": "engage", "seq": 1, "lease_ticks": 40}
+            }
+        });
+        apply_mcp_line(
+            &intent_req.to_string(),
+            &url,
+            &mut session,
+            &tool_state,
+            &mut out,
+        )
+        .await
+        .unwrap();
+        let reply: Value = serde_json::from_slice(&out).unwrap();
+        assert_ne!(
+            reply["result"]["isError"],
+            serde_json::json!(true),
+            "{reply}"
+        );
+        assert_eq!(reply["result"]["structuredContent"]["seq"], 1);
+
+        let mut saw_intent_actions = false;
+        for _ in 0..100 {
+            if tool_state.lock().await.intent.sources.intent >= 2 {
+                saw_intent_actions = true;
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        }
+        assert!(
+            saw_intent_actions,
+            "20 Hz executor never sent intent actions"
+        );
+
+        out.clear();
+        let act_req = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 11,
+            "method": "tools/call",
+            "params": {"name": "act", "arguments": {"forward": false, "fire": false}}
+        });
+        apply_mcp_line(
+            &act_req.to_string(),
+            &url,
+            &mut session,
+            &tool_state,
+            &mut out,
+        )
+        .await
+        .unwrap();
+        let act_reply: Value = serde_json::from_slice(&out).unwrap();
+        assert_ne!(act_reply["result"]["isError"], serde_json::json!(true));
+        {
+            let st = tool_state.lock().await;
+            assert!(st.intent.active.is_none());
+            assert_eq!(st.intent.sources.raw, 1);
+            assert!(st.recent_events.iter().any(|ev| {
+                ev["event"] == "intent_ended" && ev["reason"] == "overridden_by_act"
+            }));
+        }
+
+        out.clear();
+        let goto_req = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 12,
+            "method": "tools/call",
+            "params": {"name": "intent", "arguments": {"kind": "goto", "seq": 2, "x": 0.0, "z": 0.0, "lease_ticks": 40}}
+        });
+        apply_mcp_line(
+            &goto_req.to_string(),
+            &url,
+            &mut session,
+            &tool_state,
+            &mut out,
+        )
+        .await
+        .unwrap();
+        out.clear();
+        let cancel_req = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 13,
+            "method": "tools/call",
+            "params": {"name": "intent", "arguments": {"kind": "cancel", "seq": 3}}
+        });
+        apply_mcp_line(
+            &cancel_req.to_string(),
+            &url,
+            &mut session,
+            &tool_state,
+            &mut out,
+        )
+        .await
+        .unwrap();
+        let cancel_reply: Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(
+            cancel_reply["result"]["structuredContent"]["status"],
+            "cancelled"
+        );
+
+        out.clear();
+        let rs_req = serde_json::json!({
+            "jsonrpc": "2.0",
+            "id": 14,
+            "method": "tools/call",
+            "params": {"name": "round_state", "arguments": {}}
+        });
+        apply_mcp_line(
+            &rs_req.to_string(),
+            &url,
+            &mut session,
+            &tool_state,
+            &mut out,
+        )
+        .await
+        .unwrap();
+        let rs_reply: Value = serde_json::from_slice(&out).unwrap();
+        let rs = &rs_reply["result"]["structuredContent"];
+        assert!(rs["action_sources"]["intent"].as_u64().unwrap() >= 2);
+        assert_eq!(rs["action_sources"]["raw"], 1);
+
+        mcp_leave_session(&mut session, &tool_state).await;
+        let _ = stop_tx.send(());
+        server.await.unwrap().unwrap();
     }
 }

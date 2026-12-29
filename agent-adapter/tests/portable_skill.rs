@@ -198,6 +198,7 @@ async fn portable_skill_empty_profile_observes_locally_and_fails_closed_when_mis
     for expected in [
         "observe",
         "act",
+        "intent",
         "speak",
         "get_events",
         "join",
