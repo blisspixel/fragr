@@ -1,3 +1,4 @@
+mod debrief;
 mod mcp;
 mod pads;
 
@@ -178,6 +179,8 @@ async fn mcp_connect_and_hello(
         state.mission = Default::default();
         state.recent_events.clear();
         state.ignored_notices.clear();
+        state.round_log.reset_session();
+        state.latest_debrief = None;
     }
     let (ws_stream, _) =
         connect_async_with_config(server_url, Some(socket_config()), false).await?;
@@ -308,6 +311,7 @@ async fn mcp_leave_session(
     state.last_snapshot = None;
     state.record = None;
     state.last_speak_tick = None;
+    state.round_log.reset_session();
 }
 
 const MCP_MAX_LINE_BYTES: usize = 100_000;
@@ -4362,5 +4366,362 @@ fn main() -> ExitCode {
         );
 
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[tokio::test]
+    async fn mcp_round_end_and_leave_deliver_bounded_tagged_debriefs_over_real_server() {
+        let match_config = localexception_server::sim::MatchConfig {
+            warmup_ticks: 2,
+            time_limit_ticks: Some(25),
+            end_delay_ticks: 20,
+            compliance_ping_ticks: None,
+            boss_spawn_ticks: None,
+            rules: localexception_server::rules::RuleSet::new(protocol::GameMode::Duel, &[], false)
+                .unwrap(),
+            ..Default::default()
+        };
+
+        let (server, url, stop_tx) = parked_server(localexception_server::run::ServerOptions {
+            bind: "127.0.0.1:0".into(),
+            bots: 1,
+            status_every_s: 0,
+            match_config: Some(match_config),
+            ..Default::default()
+        })
+        .await;
+
+        let state = std::sync::Arc::new(tokio::sync::Mutex::new(ToolState::default()));
+        let mut session = Some(
+            mcp_connect_and_hello(&url, "DebriefAgent", &state)
+                .await
+                .unwrap(),
+        );
+
+        // Wait until round 1 ends and the terminal record refreshes the debrief.
+        tokio::time::timeout(std::time::Duration::from_secs(8), async {
+            loop {
+                {
+                    let guard = state.lock().await;
+                    if let Some(d) = &guard.latest_debrief {
+                        if d.structured["identity"]["status"]["value"] == "complete" {
+                            break;
+                        }
+                    }
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+            }
+        })
+        .await
+        .expect("round 1 must end and produce a complete debrief");
+
+        let round_state_reply = mcp_tool(
+            &url,
+            &mut session,
+            &state,
+            "round_state",
+            serde_json::json!({}),
+        )
+        .await;
+        let round_state_json: Value = serde_json::from_str(&round_state_reply).unwrap();
+        let debrief_json = &round_state_json["result"]["structuredContent"]["debrief"];
+        assert!(debrief_json.is_object(), "round_state must retain debrief");
+        assert_eq!(debrief_json["trigger"]["value"], "round_end");
+        assert_eq!(debrief_json["identity"]["mode"]["value"], "duel");
+        assert_eq!(debrief_json["identity"]["ticks_per_second"]["value"], 20);
+        assert_eq!(debrief_json["identity"]["status"]["value"], "complete");
+        assert!(debrief_json["identity"]["session_id"]["value"].is_string());
+        debrief::assert_all_facts_tagged(debrief_json);
+
+        let events_reply = mcp_tool(
+            &url,
+            &mut session,
+            &state,
+            "get_events",
+            serde_json::json!({}),
+        )
+        .await;
+        assert!(
+            events_reply.contains("round_debrief"),
+            "get_events must include round_debrief: {events_reply}"
+        );
+        {
+            let guard = state.lock().await;
+            let summary = &guard.latest_debrief.as_ref().unwrap().summary;
+            assert!(
+                summary.len() <= debrief::MAX_DEBRIEF_TEXT_BYTES,
+                "compact debrief exceeded 1 KB: {}",
+                summary.len()
+            );
+        }
+
+        // Wait for round 2 to start: round_state.debrief must clear, then a fresh record arrives.
+        tokio::time::timeout(std::time::Duration::from_secs(8), async {
+            loop {
+                {
+                    let guard = state.lock().await;
+                    if guard.latest_debrief.is_none()
+                        && guard.record.as_ref().is_some_and(|r| r.round >= 2)
+                    {
+                        break;
+                    }
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+            }
+        })
+        .await
+        .expect("round 2 must clear prior debrief and deliver a fresh record");
+
+        let cleared_round_state: Value = serde_json::from_str(
+            &mcp_tool(
+                &url,
+                &mut session,
+                &state,
+                "round_state",
+                serde_json::json!({}),
+            )
+            .await,
+        )
+        .unwrap();
+        assert!(
+            cleared_round_state["result"]["structuredContent"]["debrief"].is_null(),
+            "debrief must clear once next round starts"
+        );
+
+        // Leave while seated with a record: leave returns compact content + structuredContent.
+        let leave_reply =
+            mcp_tool(&url, &mut session, &state, "leave", serde_json::json!({})).await;
+        let leave_json: Value = serde_json::from_str(&leave_reply).unwrap();
+        let leave_text = leave_json["result"]["content"][0]["text"]
+            .as_str()
+            .expect("leave compact text");
+        let leave_structured = &leave_json["result"]["structuredContent"];
+        assert!(
+            leave_text.starts_with("DEBRIEF trigger=leave"),
+            "leave must return compact debrief text: {leave_text}"
+        );
+        assert!(
+            leave_text.len() <= debrief::MAX_DEBRIEF_TEXT_BYTES,
+            "leave compact debrief exceeded 1 KB: {}",
+            leave_text.len()
+        );
+        assert_eq!(leave_structured["trigger"]["value"], "leave");
+        assert_eq!(leave_structured["identity"]["round"]["value"], 2);
+        debrief::assert_all_facts_tagged(leave_structured);
+
+        // round_state still retains the leave debrief until the next join.
+        let after_leave_rs: Value = serde_json::from_str(
+            &mcp_tool(
+                &url,
+                &mut session,
+                &state,
+                "round_state",
+                serde_json::json!({}),
+            )
+            .await,
+        )
+        .unwrap();
+        assert_eq!(
+            after_leave_rs["result"]["structuredContent"]["debrief"]["trigger"]["value"],
+            "leave"
+        );
+
+        stop_tx.send(()).unwrap();
+        server.await.unwrap().unwrap();
+    }
+
+    #[tokio::test]
+    async fn mcp_debrief_perception_honesty_across_ffa_team_and_sabotage_fixtures() {
+        use localexception_server::interest::{redact, Sense};
+        use localexception_server::rules::{RuleSet, SabotageConfig};
+        use localexception_server::sim::{GameState, MapKind, MatchConfig};
+
+        // 1. Live in-process servers for FFA, TDM (team), and Sabotage verify
+        //    real-socket debrief delivery, mode metadata, bounds, and source tags.
+        let cases: &[(&str, MapKind, protocol::GameMode, usize)] = &[
+            ("ffa", MapKind::ArenaDuel, protocol::GameMode::Ffa, 2),
+            ("tdm", MapKind::ArenaDuel, protocol::GameMode::Tdm, 3),
+            (
+                "sabotage",
+                MapKind::Sector9,
+                protocol::GameMode::Sabotage,
+                3,
+            ),
+        ];
+
+        for &(expected_mode, map_kind, game_mode, bots) in cases {
+            let match_config = MatchConfig {
+                warmup_ticks: 2,
+                time_limit_ticks: Some(25),
+                end_delay_ticks: 25,
+                compliance_ping_ticks: None,
+                boss_spawn_ticks: None,
+                rules: RuleSet::new(game_mode, &[], false).unwrap(),
+                sabotage: SabotageConfig {
+                    muster_ticks: 2,
+                    live_ticks: 22,
+                    round_end_ticks: 20,
+                    swap_end_ticks: 20,
+                    ..SabotageConfig::default()
+                },
+                ..MatchConfig::default()
+            };
+
+            let (server, url, stop_tx) = parked_server(localexception_server::run::ServerOptions {
+                bind: "127.0.0.1:0".into(),
+                map: map_kind,
+                bots,
+                status_every_s: 0,
+                match_config: Some(match_config),
+                ..Default::default()
+            })
+            .await;
+
+            let state = std::sync::Arc::new(tokio::sync::Mutex::new(ToolState::default()));
+            let mut session = Some(
+                mcp_connect_and_hello(&url, "HonestAgent", &state)
+                    .await
+                    .unwrap(),
+            );
+
+            // Wait for at least one record and then leave (or round end).
+            tokio::time::timeout(std::time::Duration::from_secs(8), async {
+                loop {
+                    {
+                        let guard = state.lock().await;
+                        if guard.latest_debrief.is_some()
+                            || (guard.record.is_some()
+                                && guard.last_snapshot.is_some()
+                                && guard.map.is_some())
+                        {
+                            break;
+                        }
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+                }
+            })
+            .await
+            .unwrap_or_else(|_| panic!("{expected_mode} server must deliver record and snapshot"));
+
+            let leave_reply =
+                mcp_tool(&url, &mut session, &state, "leave", serde_json::json!({})).await;
+            let leave_json: Value = serde_json::from_str(&leave_reply).unwrap();
+            let text = leave_json["result"]["content"][0]["text"]
+                .as_str()
+                .expect("debrief text");
+            let structured = &leave_json["result"]["structuredContent"];
+            assert!(
+                text.len() <= debrief::MAX_DEBRIEF_TEXT_BYTES,
+                "{expected_mode} compact debrief exceeded 1 KB"
+            );
+            assert_eq!(
+                structured["identity"]["mode"]["value"], expected_mode,
+                "{expected_mode} debrief mode mismatch: {structured}"
+            );
+            if expected_mode == "tdm" || expected_mode == "sabotage" {
+                assert!(
+                    structured["outcome"]["self_team"]["value"].is_string(),
+                    "{expected_mode} debrief must include self_team: {structured}"
+                );
+            }
+            // No booth facts or raw rival coordinates ever appear in a fighter debrief.
+            let raw_json = serde_json::to_string(structured).unwrap();
+            assert!(
+                !raw_json.contains("\"booth\""),
+                "{expected_mode}: {raw_json}"
+            );
+            assert!(
+                !raw_json.contains("\"solids\""),
+                "{expected_mode}: {raw_json}"
+            );
+            assert!(!raw_json.contains("\"x\":"), "{expected_mode}: {raw_json}");
+            debrief::assert_all_facts_tagged(structured);
+
+            stop_tx.send(()).unwrap();
+            server.await.unwrap().unwrap();
+        }
+
+        // 2. Direct perception-honesty check across FFA, TDM, and Sabotage:
+        //    only messages delivered to this fighter's socket enter ToolState;
+        //    hidden rivals' withheld weapons/positions and opposing team side calls
+        //    never enter the debrief.
+        for (mode, map_kind) in [
+            (protocol::GameMode::Ffa, MapKind::ArenaDuel),
+            (protocol::GameMode::Tdm, MapKind::ArenaDuel),
+            (protocol::GameMode::Sabotage, MapKind::Sector9),
+        ] {
+            let config = MatchConfig {
+                rules: RuleSet::new(mode, &[], false).unwrap(),
+                ..MatchConfig::default()
+            };
+            let mut sim = GameState::with_map(map_kind, false);
+            sim.apply_config(config);
+            let me_id = uuid::Uuid::new_v4();
+            let rival_id = uuid::Uuid::new_v4();
+            sim.add_player(me_id, "Viewer".into(), Role::Agent);
+            sim.add_player(rival_id, "HiddenRival".into(), Role::Agent);
+            sim.start_round();
+            if let Some(rival) = sim.players.iter_mut().find(|p| p.id == rival_id) {
+                rival.x = -35.0;
+                rival.z = -35.0;
+                rival.weapon = protocol::WeaponType::Rail;
+            }
+            if let Some(me) = sim.players.iter_mut().find(|p| p.id == me_id) {
+                me.x = 35.0;
+                me.z = 35.0;
+            }
+            let mut tool_state = ToolState::default();
+            let welcome = serde_json::to_string(&ServerMessage::Welcome {
+                player_id: Some(me_id),
+                role: Role::Agent,
+                mode_name: "Scrap League".into(),
+                playlist: map_kind.name().into(),
+                resume: None,
+                body: Some(protocol::BodyKind::Human),
+                duck: true,
+                fun_metrics: false,
+                world_presentation: false,
+            })
+            .unwrap();
+            ingest_server_text(&mut tool_state, &welcome).unwrap();
+            ingest_server_text(
+                &mut tool_state,
+                &serde_json::to_string(&sim.map_info()).unwrap(),
+            )
+            .unwrap();
+
+            // Redact the hidden rival row the exact way the server's interest filter does.
+            let mut filtered = sim.snapshot();
+            for row in &mut filtered.players {
+                if row.id == rival_id {
+                    *row = redact(row, Sense::Hidden);
+                }
+            }
+            ingest_server_text(
+                &mut tool_state,
+                &serde_json::to_string(&ServerMessage::Snapshot(filtered)).unwrap(),
+            )
+            .unwrap();
+
+            let debrief = debrief::build_debrief(&debrief::DebriefInput {
+                trigger: "leave",
+                player_id: Some(me_id),
+                session_name: Some("Viewer"),
+                record: tool_state.record.as_ref(),
+                last_snapshot: tool_state.last_snapshot.as_ref(),
+                map: tool_state.map.as_ref(),
+                log: &tool_state.round_log,
+            });
+            let serialized = serde_json::to_string(&debrief.structured).unwrap();
+            assert!(!serialized.contains("SECRET_ENEMY_PLAN"));
+            assert!(
+                !serialized.contains("\"rail\""),
+                "hidden rival gun must not leak in {mode:?}: {serialized}"
+            );
+            assert!(
+                !serialized.contains("HiddenRival"),
+                "unperceived rival must not be named in {mode:?}: {serialized}"
+            );
+            debrief::assert_all_facts_tagged(&debrief.structured);
+        }
     }
 }
