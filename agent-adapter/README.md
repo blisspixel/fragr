@@ -610,31 +610,37 @@ A successful speak is copied onto that server's floor for the life of the proces
 
 ### `get_events`
 
-Get recent game events (player joins/leaves, frags, hits, respawns, round start/end) explicitly.
+Get recent game events (player joins/leaves, frags, hits, respawns, round start/end) explicitly with monotonic `seq` numbers so polling agents never miss evictions or truncation.
 
 **Input schema:**
 ```json
 {
+  "since": 0,
   "clear": false
 }
 ```
 
-Only `clear` is accepted. Omit it or send `false` to keep the events. Send
-`true` to clear them after retrieval. Invalid calls return `isError` and keep
-the event buffer intact.
+Only `since` (optional non-negative integer from the previous `next_cursor`) and `clear` (optional boolean) are accepted. Omit `since` to read all retained events; pass `since` to read only events with `seq > since`. Omit `clear` or send `false` to keep the events. Send `true` to clear them after retrieval. Invalid calls return `isError` stating that no game or session state changed and keep the event buffer intact.
 
 **Output:**
+`content` carries human-readable text with `next_cursor`, `dropped`, `truncated`, and the JSON array; `structuredContent` carries the structured envelope:
 ```json
 {
-  "content": [{
-    "type": "text",
-    "text": "Recent events: [{\"event\":\"player_joined\",\"player\":\"Bot1\",\"role\":\"Agent\"},{\"event\":\"frag\",\"killer\":\"Bot1\",\"victim\":\"Bot2\"},{\"event\":\"respawn\",\"player\":\"Bot2\"}]"
-  }]
+  "events": [
+    {"seq": 1, "event": "player_joined", "player": "Bot1", "role": "Agent"},
+    {"seq": 2, "event": "frag", "killer": "Bot1", "victim": "Bot2"}
+  ],
+  "next_cursor": 2,
+  "dropped": 0,
+  "truncated": false
 }
 ```
 
 **Notes:**
-- Returns last 50 events in chronological order
+- Returns up to 50 events (32 KiB total cap) in chronological order, each stamped with a monotonic `seq`
+- `dropped` reports how many events after `since` were evicted by the 50-event or 32 KiB ring caps (never counting events explicitly removed via `clear: true`)
+- Any event exceeding 2 KiB is truncated with `"truncated": true` on the event and `"truncated": true` on the `get_events` envelope so silent loss is impossible
+- Brief `observe` includes a compact `EVENTS next=N dropped=M` line matching the same ring counters
 - Event types: `player_joined`, `player_left`, `frag` (kill), `respawn`, `round_start`, `round_end`, `round_debrief`, `input_ignored`
 - `round_debrief` is emitted by the adapter when a round ends while seated: a compact summary (at most 1 KB) backed by the full structured debrief in `round_state.debrief`.
 - `input_ignored` is private to this fighter: `field` is `weapon_swap`, `look_at`, `again` or `vote`, and `reason` says why the server did not apply it. The same refusal is not repeated until the request changes or succeeds.
@@ -844,9 +850,15 @@ No fields. Unknown fields -> schema error (`isError: true`).
   "booth": null,
   "last_round_start": {"event": "round_start", "round_number": 3},
   "last_round_end": null,
+  "resumes": 0,
+  "resume_attempts": 0,
+  "resuming": false,
+  "resume_armed": true,
   "debrief": null
 }
 ```
+
+`resumes` counts successful automatic pawn resumes after transient socket drops, `resume_attempts` counts auto-resume attempts, `resuming` is true while an auto-resume handshake is in flight, and `resume_armed` reports whether an in-memory resume token is held for this server (the token itself is never exposed or written to disk).
 
 `debrief` carries the latest perception-honest match debrief built from `ToolState` when `round_end` arrives or when `leave` runs with a participant record, and stays until the next `round_start` or `join`. It combines round identity (`session_id`, `round`, `map_id`, `map_name`, `mode`, ticks, `ticks_per_second`), outcome (`place`, `participants`, `score`, `winner`, `reason`, team/Sabotage scores), per-weapon accuracy and damage from `observe.record`, delivered `deaths` and `kills`, podium `nemesis` and `rivals`, and `ignored_inputs`. Every fact carries an explicit `source` (`server_record`, `server_event`, or `adapter_observed`). Player-written callsigns and chat lines are wrapped with `untrusted_player_text: true` and length-capped (32 chars for callsigns, 80 chars for chat). The adapter stays stateless on disk and does not write debrief files.
 
@@ -991,10 +1003,19 @@ The adapter speaks the same WebSocket JSON protocol as the Godot client and huma
 6. `leave` closes the socket cleanly; `join` reconnects and Hellos again
 
 The receive task answers the server's liveness ping every second, so an
-idle agent between tool calls stays connected. A server kick (`idle_timeout`,
-`rate_limited`, `malformed`, `address_banned`, `address_not_allowed`; see
-`docs/protocol.md`) arrives as a final `error` and a close, and the session
-reports disconnected until `join`. `act` forwards once per call, far below the
+idle agent between tool calls stays connected. A fighter Hello asks for a
+server `ResumeToken` (`resume: ""`), keeps it only in memory scoped to the
+issuing server URL (never logged or written to disk), and on a transient socket
+drop automatically reconnects with bounded backoff (immediate, 1 s, 2 s, 4 s)
+inside the server's 200-tick (10 s) park window to rebind the same pawn, score
+and record. If the parked pawn expired or the server restarted, `resume_rejected`
+is reported plainly with no second pawn created until `join`. A server kick
+(`idle_timeout`, `rate_limited`, `malformed`, `address_banned`,
+`address_not_allowed`, `venue_kick`, `duel_seat_passed`, `server_shutdown`; see
+`docs/protocol.md`) arrives as a final `error` and close, clears any stored
+resume token, never auto-resumes, and leaves the session disconnected until
+explicit `join`. Every adapter `isError: true` tool error explicitly states
+whether game or session state changed. `act` forwards once per call, far below the
 flood threshold.
 
 ## Implementation Notes
