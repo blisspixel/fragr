@@ -159,6 +159,8 @@ pub struct ToolState {
     /// Latest match debrief built at `RoundEnd` or `leave`, kept in `round_state`
     /// until the next round or session starts.
     pub latest_debrief: Option<crate::debrief::RenderedDebrief>,
+    /// Leased 20 Hz intent handoff state and per-round action source counters.
+    pub intent: crate::intent::IntentState,
 }
 
 impl Default for ToolState {
@@ -197,6 +199,7 @@ impl Default for ToolState {
             fun_metrics: false,
             round_log: crate::debrief::RoundLog::default(),
             latest_debrief: None,
+            intent: crate::intent::IntentState::default(),
         }
     }
 }
@@ -1011,6 +1014,8 @@ pub fn build_round_state_result(state: &ToolState) -> Value {
             .as_ref()
             .map(|debrief| debrief.structured.clone())
             .unwrap_or(Value::Null),
+        "intent": state.intent.summary_json(),
+        "action_sources": state.intent.sources.to_json(),
     })
 }
 
@@ -1058,6 +1063,64 @@ fn tools_list_result() -> Value {
             "description": "On the podium of a rotating server, vote for the next map: one map_id from round_state.podium.vote.options. Send it once; a later vote replaces it. The leader loads when the podium closes, ties going to the earlier option. Refused when the latest snapshot has no open vote or the map is not offered. Ignored mid-round, from a spectator and for a map not offered."
         });
     }
+    if let Some(list) = tools["tools"].as_array_mut() {
+        list.push(serde_json::json!({
+            "name": "intent",
+            "description": "Hand a short-lived leased intent to the adapter's existing 20 Hz controller (engage, goto, objective, or cancel). The executor reads only this session's own snapshot, pads, loadout and map, sends ordinary Action messages tagged with their source, stops routing and falls back to stale self-defense when the lease expires, and yields immediately to raw act, death, round end or disconnect.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": ["engage", "goto", "objective", "cancel"],
+                        "description": "Intent goal: engage (target_id or nearest visible hostile), goto (perceived pad or x/z), objective (Sabotage), or cancel"
+                    },
+                    "seq": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Optional monotonic sequence number (> last accepted seq). Omitted auto-increments."
+                    },
+                    "target_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Optional visible hostile UUID for kind=engage"
+                    },
+                    "pad": {
+                        "type": "string",
+                        "description": "Perceived available pad for kind=goto (health, armor, plate, or weapon.<name>)"
+                    },
+                    "x": {
+                        "type": "number",
+                        "description": "World X coordinate for kind=goto (paired with z; mutually exclusive with pad)"
+                    },
+                    "z": {
+                        "type": "number",
+                        "description": "World Z coordinate for kind=goto (paired with x; mutually exclusive with pad)"
+                    },
+                    "lease_ticks": {
+                        "type": "integer",
+                        "minimum": crate::intent::LEASE_MIN_TICKS,
+                        "maximum": crate::intent::LEASE_MAX_TICKS,
+                        "default": crate::intent::LEASE_DEFAULT_TICKS,
+                        "description": "Lease duration in 20 Hz ticks (20 to 400, default 200)"
+                    },
+                    "replan_if": {
+                        "type": "object",
+                        "description": "Optional early stop triggers that end the intent and emit intent_ended",
+                        "properties": {
+                            "lost_sight": {"type": "boolean", "default": false},
+                            "hp_below": {"type": "integer", "minimum": 1, "maximum": 200},
+                            "reached": {"type": "boolean", "default": true},
+                            "blocked": {"type": "boolean", "default": false}
+                        },
+                        "additionalProperties": false
+                    }
+                },
+                "required": ["kind"],
+                "additionalProperties": false
+            }
+        }));
+    }
     annotate_tools(&mut tools);
     tools
 }
@@ -1084,6 +1147,7 @@ fn annotate_tools(tools: &mut Value) {
     const ROWS: &[(&str, &str, bool)] = &[
         ("observe", "Observe the match", true),
         ("act", "Send input", false),
+        ("intent", "Set leased intent", false),
         ("get_events", "Read recent events", true),
         ("speak", "Speak", false),
         ("join", "Join the match", false),
@@ -1688,6 +1752,9 @@ pub(crate) fn observe_brief(state: &mut ToolState) -> (String, Value) {
     text.push_str(&format!(
         "EVENTS next={events_next} dropped={events_dropped}\n"
     ));
+    if let Some(intent_line) = state.intent.brief_line() {
+        text.push_str(&intent_line);
+    }
 
     let threat_json: Vec<Value> = threats
         .iter()
@@ -1737,8 +1804,12 @@ pub(crate) fn observe_brief(state: &mut ToolState) -> (String, Value) {
         "events": {
             "next_cursor": events_next,
             "dropped": events_dropped,
-        }
+        },
+        "action_sources": state.intent.sources.to_json(),
     });
+    if state.intent.active.is_some() || state.intent.last_ended.is_some() {
+        structured["intent"] = state.intent.summary_json();
+    }
     if me.is_none() && waiting_after_frag(state) {
         structured["self_status"] = Value::from("dead");
     }
@@ -2024,6 +2095,9 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                         Ok(action) => match reject_impossible_act(&action, state) {
                             Err(message) => tool_error_unchanged(&message),
                             Ok(()) => {
+                                if let Some(ended) = state.intent.suspend_for_raw_act() {
+                                    push_recent_event(state, ended.to_event_json());
+                                }
                                 pending_action = Some(action);
                                 serde_json::json!({
                                     "content": [{
@@ -2033,6 +2107,71 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                                 })
                             }
                         },
+                        Err(msg) => tool_error_unchanged(&msg),
+                    }
+                }
+
+                "intent" => {
+                    let arguments = request
+                        .params
+                        .as_ref()
+                        .and_then(|p| p.get("arguments"))
+                        .cloned()
+                        .unwrap_or(Value::Null);
+
+                    match crate::intent::validate_intent_arguments(&arguments)
+                        .and_then(|req| crate::intent::apply_intent_request(req, state))
+                    {
+                        Ok(crate::intent::AcceptOutcome::Accepted {
+                            seq,
+                            generation,
+                            kind,
+                            lease_ticks,
+                            replaced_seq,
+                        }) => {
+                            let structured = serde_json::json!({
+                                "status": "running",
+                                "seq": seq,
+                                "generation": generation,
+                                "kind": kind,
+                                "lease_ticks": lease_ticks,
+                                "replaced_seq": replaced_seq,
+                                "intent": state.intent.summary_json(),
+                                "action_sources": state.intent.sources.to_json(),
+                            });
+                            let text = match replaced_seq {
+                                Some(prev) => format!(
+                                    "Intent seq={seq} ({kind}, lease={lease_ticks}t, generation={generation}) accepted; replaced seq={prev}"
+                                ),
+                                None => format!(
+                                    "Intent seq={seq} ({kind}, lease={lease_ticks}t, generation={generation}) accepted"
+                                ),
+                            };
+                            tool_text_result(text, structured)
+                        }
+                        Ok(crate::intent::AcceptOutcome::Cancelled {
+                            seq,
+                            generation,
+                            cancelled_seq,
+                        }) => {
+                            if cancelled_seq.is_some() {
+                                pending_action = Some(Action::default());
+                            }
+                            let structured = serde_json::json!({
+                                "status": "cancelled",
+                                "seq": seq,
+                                "generation": generation,
+                                "cancelled_seq": cancelled_seq,
+                                "action_sources": state.intent.sources.to_json(),
+                            });
+                            let text = match cancelled_seq {
+                                Some(prev) => {
+                                    format!("Intent seq={prev} cancelled; returned to idle")
+                                }
+                                None => "No active intent to cancel".to_string(),
+                            };
+                            tool_text_result(text, structured)
+                        }
                         Err(msg) => tool_error_unchanged(&msg),
                     }
                 }
@@ -2150,6 +2289,7 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                                 state.record = None;
                                 state.last_speak_tick = None;
                                 state.round_log.reset_session();
+                                state.intent.reset_session();
                                 pending_leave = true;
                                 if let Some(rendered) = debrief {
                                     let text = rendered.summary.clone();
@@ -2726,6 +2866,9 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
             {
                 if Some(*id) == state.player_id {
                     state.fragged_player = Some(*id);
+                    if let Some(ended) = state.intent.revoke("died") {
+                        push_recent_event(state, ended.to_event_json());
+                    }
                 }
             }
             if matches!(event, protocol::GameEvent::InputIgnored { .. }) {
@@ -2737,6 +2880,9 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
                 state.fragged_player = None;
                 state.pads.reset_round();
                 state.latest_debrief = None;
+                if let Some(ended) = state.intent.reset_round() {
+                    push_recent_event(state, ended.to_event_json());
+                }
             }
             // A joined fighter does not hear a dropped gun taken out of its
             // sight; the booth (no seat) still hears every claim.
@@ -2762,6 +2908,11 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
             );
             if let Ok(event_value) = serde_json::to_value(event) {
                 push_recent_event(state, event_value);
+            }
+            if is_round_end {
+                if let Some(ended) = state.intent.revoke("round_ended") {
+                    push_recent_event(state, ended.to_event_json());
+                }
             }
             if is_round_end && (state.player_id.is_some() || state.record.is_some()) {
                 let rendered = build_tool_debrief(state, "round_end");
@@ -2809,6 +2960,9 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
             if !state.resuming {
                 state.round_log.reset_session();
                 state.latest_debrief = None;
+                if !same_resumed_pawn {
+                    state.intent.reset_session();
+                }
             }
         }
         Ok(protocol::ServerMessage::Error { code, message }) => {
@@ -2842,6 +2996,9 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
                 });
                 state.ignored_notices.clear();
                 state.round_log.reset_session();
+                if let Some(ended) = state.intent.revoke("disconnected") {
+                    push_recent_event(state, ended.to_event_json());
+                }
             }
         }
         Ok(protocol::ServerMessage::Board(_)) => {}
@@ -5435,7 +5592,7 @@ mod mcp_tests {
         let tools = list.response.result.unwrap()["tools"].clone();
         let tools = tools.as_array().unwrap();
         let read_only = ["observe", "get_events", "round_state"];
-        assert_eq!(tools.len(), 9);
+        assert_eq!(tools.len(), 10);
         for tool in tools {
             let name = tool["name"].as_str().unwrap();
             let title = tool["title"].as_str().unwrap();
@@ -6595,6 +6752,7 @@ mod mcp_tests {
             let name = tool["name"].as_str().unwrap();
             let arguments = match name {
                 "speak" => serde_json::json!({"text": "hi"}),
+                "intent" => serde_json::json!({"kind": "cancel"}),
                 "mission_ready" => serde_json::json!({"id": "recall_notice", "attempt": 1}),
                 "mission_continue" => serde_json::json!({
                     "id": "recall_notice",
