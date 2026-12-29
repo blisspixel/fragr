@@ -573,7 +573,24 @@ async fn loopback_status_schema_two(addr: std::net::SocketAddr) -> bool {
 }
 
 fn localexception_server_bin() -> std::io::Result<std::path::PathBuf> {
-    if let Some(explicit) = std::env::var_os("LOCALEXCEPTION_SERVER_BIN") {
+    localexception_server_bin_from(
+        std::env::var_os("LOCALEXCEPTION_SERVER_BIN").as_deref(),
+        std::env::current_exe().ok().as_deref(),
+        std::env::var_os("PATH").as_deref(),
+    )
+}
+
+fn localexception_server_bin_from(
+    explicit: Option<&std::ffi::OsStr>,
+    current_exe: Option<&std::path::Path>,
+    path_var: Option<&std::ffi::OsStr>,
+) -> std::io::Result<std::path::PathBuf> {
+    let name = if cfg!(windows) {
+        "localexception-server.exe"
+    } else {
+        "localexception-server"
+    };
+    if let Some(explicit) = explicit {
         let path = std::path::PathBuf::from(explicit);
         if path.is_file() {
             return Ok(path);
@@ -583,24 +600,14 @@ fn localexception_server_bin() -> std::io::Result<std::path::PathBuf> {
             path.display()
         )));
     }
-    if let Some(path) = std::env::current_exe().ok().and_then(|exe| {
-        let name = if cfg!(windows) {
-            "localexception-server.exe"
-        } else {
-            "localexception-server"
-        };
+    if let Some(path) = current_exe.and_then(|exe| {
         let path = exe.parent()?.join(name);
         path.is_file().then_some(path)
     }) {
         return Ok(path);
     }
-    if let Some(path_var) = std::env::var_os("PATH") {
-        let name = if cfg!(windows) {
-            "localexception-server.exe"
-        } else {
-            "localexception-server"
-        };
-        for dir in std::env::split_paths(&path_var) {
+    if let Some(path_var) = path_var {
+        for dir in std::env::split_paths(path_var) {
             let path = dir.join(name);
             if path.is_file() {
                 return Ok(path);
@@ -4270,5 +4277,90 @@ fn main() -> ExitCode {
         .expect("scripted bot timeout");
         assert!(result.is_ok(), "{result:?}");
         peer.await.unwrap();
+    }
+
+    #[test]
+    fn server_bin_lookup_covers_explicit_sibling_path_and_missing_empty_profile() {
+        let root = std::env::temp_dir().join(format!(
+            "localexception-server-bin-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let bin_dir = root.join("bin");
+        let path_dir = root.join("path");
+        let empty_dir = root.join("empty");
+        std::fs::create_dir_all(&bin_dir).unwrap();
+        std::fs::create_dir_all(&path_dir).unwrap();
+        std::fs::create_dir_all(&empty_dir).unwrap();
+
+        let server_name = if cfg!(windows) {
+            "localexception-server.exe"
+        } else {
+            "localexception-server"
+        };
+        let sibling_adapter = bin_dir.join("localexception-agent-adapter");
+        let sibling_server = bin_dir.join(server_name);
+        let path_server = path_dir.join(server_name);
+        let explicit_server = root.join("custom-server");
+        let missing_server = root.join("missing-server");
+        std::fs::write(&sibling_server, b"fixture").unwrap();
+        std::fs::write(&path_server, b"fixture").unwrap();
+        std::fs::write(&explicit_server, b"fixture").unwrap();
+
+        // Explicit LOCALEXCEPTION_SERVER_BIN wins when it exists and fails closed when missing.
+        let found_explicit = localexception_server_bin_from(
+            Some(explicit_server.as_os_str()),
+            Some(&sibling_adapter),
+            Some(path_dir.as_os_str()),
+        )
+        .unwrap();
+        assert_eq!(found_explicit, explicit_server);
+
+        let missing_explicit = localexception_server_bin_from(
+            Some(missing_server.as_os_str()),
+            Some(&sibling_adapter),
+            Some(path_dir.as_os_str()),
+        )
+        .unwrap_err();
+        assert!(
+            missing_explicit
+                .to_string()
+                .contains("LOCALEXCEPTION_SERVER_BIN is not a file"),
+            "{missing_explicit}"
+        );
+
+        // Sibling binary beside the adapter resolves without PATH.
+        let found_sibling =
+            localexception_server_bin_from(None, Some(&sibling_adapter), None).unwrap();
+        assert_eq!(found_sibling, sibling_server);
+
+        // PATH lookup resolves when no sibling exists.
+        let isolated_adapter = empty_dir.join("localexception-agent-adapter");
+        let found_path = localexception_server_bin_from(
+            None,
+            Some(&isolated_adapter),
+            Some(path_dir.as_os_str()),
+        )
+        .unwrap();
+        assert_eq!(found_path, path_server);
+
+        // Empty profile with neither sibling nor PATH binary fails closed with clear guidance.
+        let err = localexception_server_bin_from(
+            None,
+            Some(&isolated_adapter),
+            Some(empty_dir.as_os_str()),
+        )
+        .unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("localexception-server was not found")
+                && err.to_string().contains("LOCALEXCEPTION_SERVER_BIN"),
+            "{err}"
+        );
+
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
