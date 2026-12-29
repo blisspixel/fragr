@@ -483,3 +483,23 @@ verdict. A small sample can show an observed miss but even zero deaths can
 leave insufficient evidence. Inspect `spawn_evidence.blocks` in the JSON
 before using the [conditional seed bound](../../docs/plans/multiplayer-evidence.md).
 The two-second CI alarm is separate.
+
+## Cross-system trace comparison (#698)
+
+`--compare-traces <DIR>` reads per-leg subdirectories containing `bench.json`,
+`trace.ndjson`, optional `meta.json` and optional `m19-departure.json`. It
+verifies each trace with `localexception_server::trace::verify_trace`, checks
+local `--bench-check` determinism and config parity, compares `trace_sha256`
+and `frags`, streams any mismatch to the first differing record, tick and JSON
+path, and compares `m19-departure` deliberate/Assisted outcomes when at least
+two legs supply them.
+
+```bash
+cargo run -p localexception-playtest --release --locked -- \
+  --compare-traces .agents/trace-compare/legs \
+  --report .agents/trace-compare/comparison.json \
+  --summary-md .agents/trace-compare/summary.md
+```
+
+Report-only by default; add `--assert` to exit non-zero on fewer than two legs
+or any cross-leg divergence.

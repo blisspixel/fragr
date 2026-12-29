@@ -76,7 +76,7 @@ Toolchain: Rust is pinned in `.github/workflows/ci.yml` and `Dockerfile` (editio
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-cargo run -p localexception-server --release --locked -- --bench 16 --bench-ticks 1200 --bench-check --bench-assert --seed 42
+cargo run -p localexception-server --release --locked -- --bench 16 --bench-ticks 1200 --map 1 --bench-check --bench-assert --seed 42 --bench-trace .agents/trace-compare/ubuntu-24.04/trace.ndjson
 cargo llvm-cov --workspace --locked --fail-under-lines 90 -- --test-threads=2
 cargo build --workspace --release --locked
 cargo deny check licenses bans sources   # advisories are reported, not blocking
@@ -85,6 +85,7 @@ cargo run -p localexception-playtest --locked -- --agents 4 --rounds 1 --frag-li
 cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-seeds 1 --seed 42 --max-seconds 600 --report .agents/playtest/ci-campaign.json
 cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-teaching --survey-seeds 1 --seed 42 --max-seconds 600 --report .agents/playtest/ci-m19-teaching.json
 cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-market --survey-seeds 1 --seed 42 --max-seconds 600 --report .agents/playtest/ci-m19-market.json
+cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-departure --survey-seeds 1 --seed 49 --max-seconds 400 --report .agents/trace-compare/ubuntu-24.04/m19-departure.json
 cargo run -p localexception-playtest --locked -- --agents 4 --rounds 1 --mode tdm --frag-limit 6 --time-limit-seconds 60 --assert --report .agents/playtest/ci-tdm.json
 cargo run -p localexception-playtest --locked -- --agents 4 --rounds 1 --mutator rail-only --frag-limit 3 --time-limit-seconds 45 --assert --report .agents/playtest/ci-rail-only.json
 cargo run -p localexception-playtest --locked -- --agents 4 --rounds 1 --mode tdm --mutator licence-to-kill --frag-limit 6 --time-limit-seconds 60 --assert --report .agents/playtest/ci-tdm-licence.json
@@ -106,7 +107,7 @@ bash tools/test_m02_carry.sh     # saved M01 departure and M02 retry
 bash tools/test_godot_check.sh   # the checker still catches failures
 ```
 
-Other CI jobs: `container` (`docker compose build server`, `docker compose up -d --no-build`, probe `GET /status` for `health.status: ok`, `docker compose down`), `terraform` (`fmt -check`, backend-free `init`, `validate`, `test` in `infra/terraform`, never apply), and `portability` (Windows/macOS tests plus Godot checks). Playable smoke: `cargo run -p localexception-server -- --bind 127.0.0.1:6767 --bots 4`, Godot client (`J` join, `L` leave), `cd agent-adapter && cargo run -- scripted-bot --name Probe`, `cargo run -p localexception-brain -- play --name Brain --max-seconds 30`. Run focused checks while iterating and the full suite before claiming completion. A command that never ran did not pass; report it as not run.
+Other CI jobs: `container` (`docker compose build server`, `docker compose up -d --no-build`, probe `GET /status` for `health.status: ok`, `docker compose down`), `terraform` (`fmt -check`, backend-free `init`, `validate`, `test` in `infra/terraform`, never apply), `portability` (Windows/macOS tests, seeded trace leg and Godot checks), and report-only `trace-newer-glibc` / `trace-compare` (`localexception-playtest --compare-traces`, #698). Playable smoke: `cargo run -p localexception-server -- --bind 127.0.0.1:6767 --bots 4`, Godot client (`J` join, `L` leave), `cd agent-adapter && cargo run -- scripted-bot --name Probe`, `cargo run -p localexception-brain -- play --name Brain --max-seconds 30`. Run focused checks while iterating and the full suite before claiming completion. A command that never ran did not pass; report it as not run.
 
 ## Repository gates
 

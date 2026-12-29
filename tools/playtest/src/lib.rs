@@ -32,6 +32,7 @@ pub mod rewind;
 pub mod sabotage;
 pub mod sight;
 pub mod soak;
+pub mod trace_compare;
 pub mod traffic;
 
 /// Ticks per second of the authoritative loop.
