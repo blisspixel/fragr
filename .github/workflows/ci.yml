@@ -71,7 +71,8 @@ jobs:
           rm -rf "$out"
           mkdir -p "$out"
           cargo run -p localexception-server --release --locked -- --bench 16 --bench-ticks 1200 --map 1 --seed 42 --bench-check --bench-assert --bench-trace "$out/trace.ndjson" | tee "$out/bench.json"
-          libc_info="$(ldd --version | head -n 1 | tr -d '\r\n"\\')"
+          ldd_out="$(ldd --version)"
+          libc_info="$(printf '%s' "${ldd_out%%$'\n'*}" | tr -d '\r\n"\\')"
           printf '{"leg":"ubuntu-24.04","runner":"ubuntu-24.04","libc":"%s","commit":"%s"}\n' "$libc_info" "$GITHUB_SHA" > "$out/meta.json"
 
       - name: Agent playtest smoke
@@ -350,7 +351,8 @@ jobs:
             -e GITHUB_SHA="$GITHUB_SHA" \
             archlinux:latest \
             bash -euo pipefail <<'EOF'
-          libc_info="$(ldd --version | head -n 1 | tr -d '\r\n"\\')"
+          ldd_out="$(ldd --version)"
+          libc_info="$(printf '%s' "${ldd_out%%$'\n'*}" | tr -d '\r\n"\\')"
           echo "container libc: $libc_info"
           /work/bin/localexception-server --bench 16 --bench-ticks 1200 --map 1 --seed 42 --bench-check --bench-trace /work/out/trace.ndjson > /work/out/bench.json
           /work/bin/localexception-playtest --campaign-survey --survey-mission m19-departure --survey-seeds 1 --seed 49 --max-seconds 400 --report /work/out/m19-departure.json
