@@ -156,19 +156,34 @@ type McpSink = futures_util::stream::SplitSink<
 >;
 
 struct McpWsSession {
-    sink: std::sync::Arc<tokio::sync::Mutex<McpSink>>,
+    sink: std::sync::Arc<tokio::sync::Mutex<Option<McpSink>>>,
     recv_task: tokio::task::JoinHandle<()>,
 }
+
+/// Bounded backoff delays inside the server's 200-tick (10 s) park window:
+/// immediate, then 1 s, 2 s, and 4 s (7 s total).
+const RESUME_BACKOFF_MS: &[u64] = &[0, 1000, 2000, 4000];
+const RESUME_HANDSHAKE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 
 async fn mcp_connect_and_hello(
     server_url: &str,
     name: &str,
     tool_state: &std::sync::Arc<tokio::sync::Mutex<ToolState>>,
 ) -> Result<McpWsSession, Box<dyn std::error::Error>> {
+    mcp_connect_and_hello_with_backoff(server_url, name, tool_state, RESUME_BACKOFF_MS).await
+}
+
+async fn mcp_connect_and_hello_with_backoff(
+    server_url: &str,
+    name: &str,
+    tool_state: &std::sync::Arc<tokio::sync::Mutex<ToolState>>,
+    backoff_ms: &'static [u64],
+) -> Result<McpWsSession, Box<dyn std::error::Error>> {
     {
         let mut state = tool_state.lock().await;
         state.connection_error = None;
         state.connected = false;
+        state.resuming = false;
         state.player_id = None;
         state.last_snapshot = None;
         state.map = None;
@@ -176,8 +191,11 @@ async fn mcp_connect_and_hello(
         state.aim = None;
         state.record = None;
         state.mission = Default::default();
-        state.recent_events.clear();
+        state.clear_event_buffer_for_new_session();
         state.ignored_notices.clear();
+        state.server_url = Some(server_url.to_string());
+        // Never carry a resume token across servers or across an explicit fresh join.
+        state.resume_slot = None;
     }
     let (ws_stream, _) =
         connect_async_with_config(server_url, Some(socket_config()), false).await?;
@@ -204,56 +222,208 @@ async fn mcp_connect_and_hello(
     }
 
     let tool_state_clone = tool_state.clone();
-    let ws_sink = std::sync::Arc::new(tokio::sync::Mutex::new(ws_sink));
+    let ws_sink = std::sync::Arc::new(tokio::sync::Mutex::new(Some(ws_sink)));
     let receive_sink = ws_sink.clone();
+    let server_url_owned = server_url.to_string();
+    let name_owned = name.to_string();
     let recv_task = tokio::spawn(async move {
-        while let Some(msg) = ws_stream.next().await {
-            match msg {
-                Ok(Message::Text(text)) => {
-                    let mut state = tool_state_clone.lock().await;
-                    if let Err(error) = ingest_server_text(&mut state, &text) {
-                        tracing::warn!("Closing invalid game session: {error}");
-                        state.connected = false;
-                        state.player_id = None;
-                        state.map = None;
-                        state.mission = Default::default();
-                        state.last_snapshot = None;
-                        state.record = None;
-                        drop(state);
-                        let _ = receive_sink.lock().await.send(Message::Close(None)).await;
+        'session: loop {
+            let mut final_close = false;
+            while let Some(msg) = ws_stream.next().await {
+                match msg {
+                    Ok(Message::Text(text)) => {
+                        let mut state = tool_state_clone.lock().await;
+                        if let Err(error) = ingest_server_text(&mut state, &text) {
+                            tracing::warn!("Closing invalid game session: {error}");
+                            state.connected = false;
+                            state.resuming = false;
+                            state.resume_slot = None;
+                            state.player_id = None;
+                            state.map = None;
+                            state.mission = Default::default();
+                            state.last_snapshot = None;
+                            state.record = None;
+                            state.connection_error = Some(mcp::ConnectionError {
+                                code: "invalid_server_message".into(),
+                                message: format!(
+                                    "Closing invalid game session: {error}; session disconnected"
+                                ),
+                            });
+                            drop(state);
+                            if let Some(mut sink) = receive_sink.lock().await.take() {
+                                let _ = sink.send(Message::Close(None)).await;
+                            }
+                            final_close = true;
+                            break;
+                        }
+                        if state.connection_error.is_some() {
+                            final_close = true;
+                            break;
+                        }
+                    }
+                    Ok(Message::Close(frame)) => {
+                        tracing::info!("Server closed connection");
+                        if let Some(close) = frame {
+                            use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
+                            if matches!(close.code, CloseCode::Policy | CloseCode::Away) {
+                                final_close = true;
+                            }
+                        }
+                        break;
+                    }
+                    Ok(Message::Ping(_)) | Ok(Message::Pong(_)) => {}
+                    Ok(Message::Binary(_)) => {
+                        tracing::warn!("Unexpected binary message, ignoring");
+                    }
+                    Ok(Message::Frame(_)) => {}
+                    Err(e) => {
+                        tracing::error!("WebSocket error: {}", e);
                         break;
                     }
                 }
-                Ok(Message::Close(_)) => {
-                    tracing::info!("Server closed connection");
-                    let mut state = tool_state_clone.lock().await;
-                    state.connected = false;
+            }
+
+            // Clear the broken write half before deciding whether to auto-resume.
+            let _ = receive_sink.lock().await.take();
+
+            let resume_token = {
+                let mut state = tool_state_clone.lock().await;
+                state.connected = false;
+                if final_close || state.connection_error.is_some() || state.watch {
+                    state.resuming = false;
+                    state.resume_slot = None;
                     state.player_id = None;
-                    break;
+                    if state.connection_error.is_none() {
+                        state.connection_error = Some(mcp::ConnectionError {
+                            code: "connection_closed".into(),
+                            message: "Server connection closed; explicitly join to retry".into(),
+                        });
+                    }
+                    break 'session;
                 }
-                Ok(Message::Ping(_)) | Ok(Message::Pong(_)) => {}
-                Ok(Message::Binary(_)) => {
-                    tracing::warn!("Unexpected binary message, ignoring");
+                match state
+                    .resume_token_for(&server_url_owned)
+                    .map(str::to_string)
+                {
+                    Some(token) => {
+                        state.resuming = true;
+                        token
+                    }
+                    None => {
+                        state.resuming = false;
+                        state.player_id = None;
+                        state.connection_error = Some(mcp::ConnectionError {
+                            code: "connection_closed".into(),
+                            message: "Server connection closed; explicitly join to retry".into(),
+                        });
+                        break 'session;
+                    }
                 }
-                Ok(Message::Frame(_)) => {}
-                Err(e) => {
-                    tracing::error!("WebSocket error: {}", e);
+            };
+
+            // Bounded auto-resume inside the server's 200-tick park window.
+            let mut resumed_stream = None;
+            for &delay_ms in backoff_ms {
+                if delay_ms > 0 {
+                    tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+                }
+                let (body, dress) = {
                     let mut state = tool_state_clone.lock().await;
-                    state.connected = false;
-                    state.player_id = None;
+                    if state.connection_error.is_some()
+                        || state.resume_token_for(&server_url_owned).is_none()
+                    {
+                        state.resuming = false;
+                        break 'session;
+                    }
+                    state.resume_attempts = state.resume_attempts.saturating_add(1);
+                    (state.body, state.dress)
+                };
+                let Ok(Ok((next_ws, _))) = tokio::time::timeout(
+                    RESUME_HANDSHAKE_TIMEOUT,
+                    connect_async_with_config(&server_url_owned, Some(socket_config()), false),
+                )
+                .await
+                else {
+                    continue;
+                };
+                let (mut next_sink, mut next_stream) = next_ws.split();
+                let hello = booth_or_fighter_hello_with_resume(
+                    &name_owned,
+                    body,
+                    dress,
+                    false,
+                    Some(resume_token.clone()),
+                );
+                let Ok(hello_json) = serde_json::to_string(&hello) else {
                     break;
+                };
+                if next_sink
+                    .send(Message::Text(hello_json.into()))
+                    .await
+                    .is_err()
+                {
+                    continue;
+                }
+                let first =
+                    tokio::time::timeout(RESUME_HANDSHAKE_TIMEOUT, next_stream.next()).await;
+                match first {
+                    Ok(Some(Ok(Message::Text(text)))) => {
+                        let mut state = tool_state_clone.lock().await;
+                        if let Err(error) = ingest_server_text(&mut state, &text) {
+                            tracing::warn!("Closing invalid resumed session: {error}");
+                            state.connected = false;
+                            state.resuming = false;
+                            state.resume_slot = None;
+                            state.player_id = None;
+                            state.connection_error = Some(mcp::ConnectionError {
+                                code: "invalid_server_message".into(),
+                                message: format!(
+                                    "Closing invalid game session: {error}; session disconnected"
+                                ),
+                            });
+                            break 'session;
+                        }
+                        if state.connected {
+                            state.resume_count = state.resume_count.saturating_add(1);
+                            state.resuming = false;
+                            state.session_name = Some(name_owned.clone());
+                            tracing::info!(
+                                "Auto-resumed parked pawn (resumes={})",
+                                state.resume_count
+                            );
+                            drop(state);
+                            *receive_sink.lock().await = Some(next_sink);
+                            resumed_stream = Some(next_stream);
+                            break;
+                        }
+                        if state.connection_error.is_some() {
+                            state.resuming = false;
+                            state.resume_slot = None;
+                            break 'session;
+                        }
+                    }
+                    _ => continue,
                 }
             }
-        }
-        // EOF is also a disconnect. Preserve a more specific admission error.
-        let mut state = tool_state_clone.lock().await;
-        state.connected = false;
-        state.player_id = None;
-        if state.connection_error.is_none() {
-            state.connection_error = Some(mcp::ConnectionError {
-                code: "connection_closed".into(),
-                message: "Server connection closed; explicitly join to retry".into(),
-            });
+
+            if let Some(next_stream) = resumed_stream {
+                ws_stream = next_stream;
+                continue 'session;
+            }
+
+            let mut state = tool_state_clone.lock().await;
+            state.connected = false;
+            state.resuming = false;
+            state.resume_slot = None;
+            state.player_id = None;
+            if state.connection_error.is_none() {
+                state.connection_error = Some(mcp::ConnectionError {
+                    code: "resume_failed".into(),
+                    message: "Auto-resume failed after socket drop; no new pawn created; call join to enter"
+                        .into(),
+                });
+            }
+            break 'session;
         }
     });
 
@@ -263,13 +433,24 @@ async fn mcp_connect_and_hello(
     })
 }
 
-/// The MCP session's Hello: a fighter with its body, or a booth seat that
-/// watches and never fights.
+/// The MCP session's Hello: a fighter with its body (asking for a resume token),
+/// or a booth seat that watches and never fights (spectators omit resume).
 fn booth_or_fighter_hello(
     name: &str,
     body: protocol::BodyKind,
     dress: Option<protocol::Dress>,
     watch: bool,
+) -> ClientMessage {
+    let resume = (!watch).then(String::new);
+    booth_or_fighter_hello_with_resume(name, body, dress, watch, resume)
+}
+
+fn booth_or_fighter_hello_with_resume(
+    name: &str,
+    body: protocol::BodyKind,
+    dress: Option<protocol::Dress>,
+    watch: bool,
+    resume: Option<String>,
 ) -> ClientMessage {
     let role = if watch { Role::Spectator } else { Role::Agent };
     ClientMessage::Hello {
@@ -282,7 +463,7 @@ fn booth_or_fighter_hello(
         role,
         name: name.to_string(),
         ticket: localexception_server::join_ticket::ticket_for(role),
-        resume: None,
+        resume: if watch { None } else { resume },
     }
 }
 
@@ -291,17 +472,18 @@ async fn mcp_leave_session(
     tool_state: &std::sync::Arc<tokio::sync::Mutex<ToolState>>,
 ) {
     if let Some(s) = session.take() {
-        let _ = s
-            .sink
-            .lock()
-            .await
-            .send(Message::Text(r#"{"type":"leave"}"#.to_string().into()))
-            .await;
-        let _ = s.sink.lock().await.send(Message::Close(None)).await;
+        if let Some(mut sink) = s.sink.lock().await.take() {
+            let _ = sink
+                .send(Message::Text(r#"{"type":"leave"}"#.to_string().into()))
+                .await;
+            let _ = sink.send(Message::Close(None)).await;
+        }
         s.recv_task.abort();
     }
     let mut state = tool_state.lock().await;
     state.connected = false;
+    state.resuming = false;
+    state.resume_slot = None;
     state.connection_error = None;
     state.player_id = None;
     state.session_name = None;
@@ -321,29 +503,69 @@ async fn mcp_send_text(
 ) -> Result<(), String> {
     let send_result = match session.as_mut() {
         Some(s) => {
-            let mut sink = s.sink.lock().await;
-            match tokio::time::timeout(MCP_SEND_TIMEOUT, sink.send(Message::Text(payload.into())))
-                .await
-            {
-                Ok(Ok(())) => Ok(()),
-                Ok(Err(e)) => Err(format!("{context} failed: {e}")),
-                Err(_) => Err(format!("{context} timed out")),
+            let mut guard = s.sink.lock().await;
+            match guard.as_mut() {
+                Some(sink) => {
+                    match tokio::time::timeout(
+                        MCP_SEND_TIMEOUT,
+                        sink.send(Message::Text(payload.into())),
+                    )
+                    .await
+                    {
+                        Ok(Ok(())) => Ok(()),
+                        Ok(Err(e)) => Err((
+                            true,
+                            format!(
+                                "{context} failed: {e}; session disconnected; game state change is unconfirmed; observe or join to recover"
+                            ),
+                        )),
+                        Err(_) => Err((
+                            true,
+                            format!(
+                                "{context} timed out; session disconnected; game state change is unconfirmed; observe or join to recover"
+                            ),
+                        )),
+                    }
+                }
+                None => {
+                    let resuming = tool_state.lock().await.resuming;
+                    if resuming {
+                        return Err(format!(
+                            "{context} rejected: auto-resume in progress for parked pawn; no game or session state changed; observe again shortly"
+                        ));
+                    }
+                    Err((
+                        true,
+                        format!(
+                            "{context} requires a connected session; no game or session state changed; call join first"
+                        ),
+                    ))
+                }
             }
         }
-        None => Err(format!("{context} requires a connected session")),
+        None => Err((
+            true,
+            format!(
+                "{context} requires a connected session; no game or session state changed; call join first"
+            ),
+        )),
     };
-    if let Err(ref message) = send_result {
-        if let Some(dead) = session.take() {
-            dead.recv_task.abort();
+    if let Err((drop_session, message)) = send_result {
+        if drop_session {
+            if let Some(dead) = session.take() {
+                dead.recv_task.abort();
+            }
+            let mut state = tool_state.lock().await;
+            state.connected = false;
+            state.resuming = false;
+            state.connection_error = Some(mcp::ConnectionError {
+                code: "send_failed".into(),
+                message: message.clone(),
+            });
         }
-        let mut state = tool_state.lock().await;
-        state.connected = false;
-        state.connection_error = Some(mcp::ConnectionError {
-            code: "send_failed".into(),
-            message: message.clone(),
-        });
+        return Err(message);
     }
-    send_result
+    Ok(())
 }
 
 /// Read one line from `reader` without allocating beyond `max_bytes + 1` bytes.
@@ -429,11 +651,11 @@ async fn apply_mcp_line(
 
     if let Some(join_name) = outcome.pending_join {
         // Drop any stale socket (recv died) before Hello reconnect.
-        if session.is_some() {
-            if let Some(s) = session.take() {
-                let _ = s.sink.lock().await.send(Message::Close(None)).await;
-                s.recv_task.abort();
+        if let Some(s) = session.take() {
+            if let Some(mut sink) = s.sink.lock().await.take() {
+                let _ = sink.send(Message::Close(None)).await;
             }
+            s.recv_task.abort();
         }
         match mcp_connect_and_hello(server_url, &join_name, tool_state).await {
             Ok(s) => {
@@ -441,27 +663,32 @@ async fn apply_mcp_line(
                 let state = tool_state.lock().await;
                 outcome.response.result = Some(if let Some(error) = &state.connection_error {
                     mcp::tool_error_result(&format!(
-                        "join rejected: {}: {}",
+                        "join rejected: {}: {}; no fighter joined; session is disconnected",
                         error.code, error.message
                     ))
                 } else if state.connected {
                     mcp::tool_ok_text(&format!("Joined as '{}'; observe for your seat", join_name))
                 } else {
-                    mcp::tool_error_result("join failed: server did not send Welcome")
+                    mcp::tool_error_result(
+                        "join failed: server did not send Welcome; no fighter joined; session is disconnected",
+                    )
                 });
             }
             Err(e) => {
                 tracing::error!("MCP join failed: {}", e);
                 let mut state = tool_state.lock().await;
                 state.connected = false;
+                state.resuming = false;
+                state.resume_slot = None;
                 state.player_id = None;
                 state.session_name = None;
                 state.connection_error = Some(mcp::ConnectionError {
                     code: "connection_failed".into(),
                     message: e.to_string(),
                 });
-                outcome.response.result =
-                    Some(mcp::tool_error_result(&format!("join failed: {e}")));
+                outcome.response.result = Some(mcp::tool_error_result(&format!(
+                    "join failed: {e}; no fighter joined; session is disconnected"
+                )));
             }
         }
     }
@@ -817,7 +1044,7 @@ async fn run_scripted_bot(
         role: Role::Agent,
         name: name.clone(),
         ticket: localexception_server::join_ticket::ticket_for(Role::Agent),
-        resume: None,
+        resume: Some(String::new()),
     };
     ws_sink
         .send(Message::Text(serde_json::to_string(&hello)?.into()))
@@ -1240,9 +1467,9 @@ mod tests {
                     ClientMessage::Hello {
                         geometry_version: 2,
                         ticket: None,
-                        resume: None,
+                        resume: Some(ref token),
                         ..
-                    }
+                    } if token.is_empty()
                 ));
                 ws.send(Message::Text(serde_json::json!({"type":"welcome", "role":"agent", "player_id":uuid::Uuid::nil()}).to_string().into())).await.unwrap();
                 ws.send(Message::Text(serde_json::json!({"type":"map_info", "map_id":1, "map_name":"Invalid", "half_extent":12.0, "solids":[], "geometry_version":version}).to_string().into())).await.unwrap();
@@ -4362,5 +4589,794 @@ fn main() -> ExitCode {
         );
 
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    struct FaultRelay {
+        url: String,
+        drop_tx: tokio::sync::broadcast::Sender<()>,
+        connections: std::sync::Arc<std::sync::atomic::AtomicUsize>,
+        task: tokio::task::JoinHandle<()>,
+    }
+
+    impl FaultRelay {
+        async fn start(upstream_url: String) -> Self {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let url = format!("ws://{}", listener.local_addr().unwrap());
+            let (drop_tx, _) = tokio::sync::broadcast::channel::<()>(16);
+            let drop_tx_bg = drop_tx.clone();
+            let connections = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+            let connections_bg = connections.clone();
+            let task = tokio::spawn(async move {
+                while let Ok((stream, _)) = listener.accept().await {
+                    connections_bg.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    let upstream = upstream_url.clone();
+                    let mut drop_rx = drop_tx_bg.subscribe();
+                    tokio::spawn(async move {
+                        let Ok(client_ws) = tokio_tungstenite::accept_async(stream).await else {
+                            return;
+                        };
+                        let Ok((server_ws, _)) =
+                            connect_async_with_config(&upstream, Some(socket_config()), false)
+                                .await
+                        else {
+                            return;
+                        };
+                        let (mut c_sink, mut c_stream) = client_ws.split();
+                        let (mut s_sink, mut s_stream) = server_ws.split();
+                        loop {
+                            tokio::select! {
+                                _ = drop_rx.recv() => {
+                                    // Abruptly drop both halves to simulate a transient socket drop.
+                                    break;
+                                }
+                                c_msg = c_stream.next() => {
+                                    match c_msg {
+                                        Some(Ok(msg)) => {
+                                            if s_sink.send(msg).await.is_err() {
+                                                break;
+                                            }
+                                        }
+                                        _ => break,
+                                    }
+                                }
+                                s_msg = s_stream.next() => {
+                                    match s_msg {
+                                        Some(Ok(msg)) => {
+                                            if c_sink.send(msg).await.is_err() {
+                                                break;
+                                            }
+                                        }
+                                        _ => break,
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+            Self {
+                url,
+                drop_tx,
+                connections,
+                task,
+            }
+        }
+
+        fn drop_now(&self) {
+            let _ = self.drop_tx.send(());
+        }
+
+        fn connection_count(&self) -> usize {
+            self.connections.load(std::sync::atomic::Ordering::SeqCst)
+        }
+
+        fn stop(self) {
+            self.task.abort();
+        }
+    }
+
+    fn assert_error_states_change(response: &str, context: &str) {
+        let value: Value = serde_json::from_str(response).expect("error json");
+        assert_eq!(value["result"]["isError"], true, "{context}: {response}");
+        let text = value["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        let has_state_clause = text.contains("no game or session state changed")
+            || text.contains("no fighter joined")
+            || text.contains("game state change is unconfirmed")
+            || text.contains("no new pawn created");
+        assert!(
+            has_state_clause,
+            "{context}: tool error must state whether game/session state changed: {text}"
+        );
+    }
+
+    #[tokio::test]
+    async fn mcp_auto_resumes_in_window_drops_with_zero_lost_pawns() {
+        let (server, upstream_url, stop_tx) =
+            parked_server(localexception_server::run::ServerOptions {
+                bind: "127.0.0.1:0".into(),
+                bots: 1,
+                status_every_s: 0,
+                ..Default::default()
+            })
+            .await;
+        let relay = FaultRelay::start(upstream_url).await;
+        let state = std::sync::Arc::new(tokio::sync::Mutex::new(ToolState::default()));
+        let mut session = Some(
+            mcp_connect_and_hello(&relay.url, "ResumeAgent", &state)
+                .await
+                .unwrap(),
+        );
+
+        // Wait until seated and resume token is armed.
+        let initial_pid = tokio::time::timeout(std::time::Duration::from_secs(3), async {
+            loop {
+                {
+                    let guard = state.lock().await;
+                    if guard.connected
+                        && guard.resume_slot.is_some()
+                        && guard.last_snapshot.is_some()
+                    {
+                        if let Some(pid) = guard.player_id {
+                            return pid;
+                        }
+                    }
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+            }
+        })
+        .await
+        .expect("initial join must seat fighter and arm resume token");
+
+        // Drop the socket three times inside the 200-tick park window.
+        for drop_idx in 1..=3u64 {
+            relay.drop_now();
+            tokio::time::timeout(std::time::Duration::from_secs(5), async {
+                loop {
+                    {
+                        let guard = state.lock().await;
+                        if guard.connected
+                            && !guard.resuming
+                            && guard.resume_count == drop_idx
+                            && guard.last_snapshot.is_some()
+                        {
+                            assert_eq!(
+                                guard.player_id,
+                                Some(initial_pid),
+                                "drop {drop_idx} must rebind the exact same pawn"
+                            );
+                            break;
+                        }
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+                }
+            })
+            .await
+            .unwrap_or_else(|_| panic!("auto-resume failed on drop {drop_idx}"));
+
+            let rs_reply = mcp_tool(
+                &relay.url,
+                &mut session,
+                &state,
+                "round_state",
+                serde_json::json!({}),
+            )
+            .await;
+            let rs_json: Value = serde_json::from_str(&rs_reply).unwrap();
+            assert_eq!(rs_json["result"]["structuredContent"]["resumes"], drop_idx);
+            assert_eq!(rs_json["result"]["structuredContent"]["resume_armed"], true);
+            assert_eq!(
+                rs_json["result"]["structuredContent"]["self_player_id"],
+                initial_pid.to_string()
+            );
+
+            // Confirm actions still flow after resume.
+            let act_reply = mcp_tool(
+                &relay.url,
+                &mut session,
+                &state,
+                "act",
+                serde_json::json!({"forward": true}),
+            )
+            .await;
+            assert!(
+                tool_message(&act_reply).contains("Action queued"),
+                "act after drop {drop_idx}: {act_reply}"
+            );
+        }
+
+        // Clean leave clears the resume slot.
+        let leave_reply = mcp_tool(
+            &relay.url,
+            &mut session,
+            &state,
+            "leave",
+            serde_json::json!({}),
+        )
+        .await;
+        assert!(!leave_reply.contains("\"isError\":true"), "{leave_reply}");
+        assert!(state.lock().await.resume_slot.is_none());
+
+        relay.stop();
+        stop_tx.send(()).unwrap();
+        server.await.unwrap().unwrap();
+    }
+
+    #[tokio::test]
+    async fn mcp_reports_resume_rejected_plainly_outside_park_window_without_second_pawn() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("ws://{}", listener.local_addr().unwrap());
+        let connections = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let connections_bg = connections.clone();
+        let expected_token = "v1.test-expired-token".to_string();
+        let token_bg = expected_token.clone();
+        let peer = tokio::spawn(async move {
+            // Connection 1: issue Welcome with resume token, then drop socket abruptly.
+            let (sock1, _) = listener.accept().await.unwrap();
+            connections_bg.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let mut ws1 = tokio_tungstenite::accept_async(sock1).await.unwrap();
+            let hello1 = ws1.next().await.unwrap().unwrap();
+            assert!(matches!(
+                serde_json::from_str::<ClientMessage>(hello1.to_text().unwrap()).unwrap(),
+                ClientMessage::Hello { resume: Some(ref t), .. } if t.is_empty()
+            ));
+            let welcome = ServerMessage::Welcome {
+                player_id: Some(uuid::Uuid::from_u128(501)),
+                role: Role::Agent,
+                mode_name: protocol::default_mode_name(),
+                playlist: protocol::default_playlist(),
+                resume: Some(token_bg.clone()),
+                body: Some(protocol::BodyKind::Human),
+                duck: true,
+                fun_metrics: false,
+                world_presentation: false,
+            };
+            ws1.send(Message::Text(
+                serde_json::to_string(&welcome).unwrap().into(),
+            ))
+            .await
+            .unwrap();
+            drop(ws1);
+
+            // Connection 2: adapter presents the issued token; server rejects as expired.
+            let (sock2, _) = listener.accept().await.unwrap();
+            connections_bg.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            let mut ws2 = tokio_tungstenite::accept_async(sock2).await.unwrap();
+            let hello2 = ws2.next().await.unwrap().unwrap();
+            assert!(matches!(
+                serde_json::from_str::<ClientMessage>(hello2.to_text().unwrap()).unwrap(),
+                ClientMessage::Hello { resume: Some(ref t), .. } if t == &token_bg
+            ));
+            let reject = ServerMessage::Error {
+                code: "resume_rejected".into(),
+                message: "The previous pawn is gone.".into(),
+            };
+            ws2.send(Message::Text(
+                serde_json::to_string(&reject).unwrap().into(),
+            ))
+            .await
+            .unwrap();
+            let _ = ws2.send(Message::Close(None)).await;
+
+            // Ensure no third connection (no silent second pawn / retry loop).
+            let third =
+                tokio::time::timeout(std::time::Duration::from_millis(200), listener.accept())
+                    .await;
+            assert!(third.is_err(), "must not retry after resume_rejected");
+        });
+
+        let state = std::sync::Arc::new(tokio::sync::Mutex::new(ToolState::default()));
+        let mut session = Some(
+            mcp_connect_and_hello_with_backoff(&url, "Expired", &state, &[0, 20, 40])
+                .await
+                .unwrap(),
+        );
+        peer.await.unwrap();
+
+        tokio::time::timeout(std::time::Duration::from_secs(2), async {
+            loop {
+                {
+                    let guard = state.lock().await;
+                    if guard
+                        .connection_error
+                        .as_ref()
+                        .is_some_and(|e| e.code == "resume_rejected")
+                    {
+                        assert!(!guard.connected);
+                        assert!(!guard.resuming);
+                        assert!(guard.resume_slot.is_none());
+                        assert_eq!(guard.resume_count, 0);
+                        assert!(guard
+                            .connection_error
+                            .as_ref()
+                            .unwrap()
+                            .message
+                            .contains("no new pawn created"));
+                        break;
+                    }
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("must report resume_rejected plainly");
+
+        assert_eq!(connections.load(std::sync::atomic::Ordering::SeqCst), 2);
+        mcp_leave_session(&mut session, &state).await;
+    }
+
+    #[tokio::test]
+    async fn mcp_never_auto_resumes_on_server_kicks() {
+        use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
+        use tokio_tungstenite::tungstenite::protocol::CloseFrame;
+
+        for kick_code in [
+            "idle_timeout",
+            "rate_limited",
+            "malformed",
+            "address_banned",
+            "address_not_allowed",
+            "venue_kick",
+            "server_shutdown",
+        ] {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let url = format!("ws://{}", listener.local_addr().unwrap());
+            let connections = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+            let connections_bg = connections.clone();
+            let code_owned = kick_code.to_string();
+            let peer = tokio::spawn(async move {
+                let (sock, _) = listener.accept().await.unwrap();
+                connections_bg.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let mut ws = tokio_tungstenite::accept_async(sock).await.unwrap();
+                let _hello = ws.next().await.unwrap().unwrap();
+                let welcome = ServerMessage::Welcome {
+                    player_id: Some(uuid::Uuid::from_u128(600)),
+                    role: Role::Agent,
+                    mode_name: protocol::default_mode_name(),
+                    playlist: protocol::default_playlist(),
+                    resume: Some("v1.kick-test-token".into()),
+                    body: Some(protocol::BodyKind::Human),
+                    duck: true,
+                    fun_metrics: false,
+                    world_presentation: false,
+                };
+                ws.send(Message::Text(
+                    serde_json::to_string(&welcome).unwrap().into(),
+                ))
+                .await
+                .unwrap();
+                let err = ServerMessage::Error {
+                    code: code_owned.clone(),
+                    message: format!("kicked: {code_owned}"),
+                };
+                ws.send(Message::Text(serde_json::to_string(&err).unwrap().into()))
+                    .await
+                    .unwrap();
+                let close_code = if code_owned == "server_shutdown" {
+                    CloseCode::Away
+                } else {
+                    CloseCode::Policy
+                };
+                let _ = ws
+                    .send(Message::Close(Some(CloseFrame {
+                        code: close_code,
+                        reason: code_owned.into(),
+                    })))
+                    .await;
+                let extra =
+                    tokio::time::timeout(std::time::Duration::from_millis(180), listener.accept())
+                        .await;
+                assert!(extra.is_err(), "kick {kick_code} must never auto-resume");
+            });
+
+            let state = std::sync::Arc::new(tokio::sync::Mutex::new(ToolState::default()));
+            let mut session = Some(
+                mcp_connect_and_hello_with_backoff(&url, "Kicked", &state, &[0, 20, 40])
+                    .await
+                    .unwrap(),
+            );
+            peer.await.unwrap();
+
+            tokio::time::timeout(std::time::Duration::from_secs(2), async {
+                loop {
+                    {
+                        let guard = state.lock().await;
+                        if guard
+                            .connection_error
+                            .as_ref()
+                            .is_some_and(|e| e.code == kick_code)
+                        {
+                            assert!(!guard.connected, "{kick_code}");
+                            assert!(!guard.resuming, "{kick_code}");
+                            assert!(guard.resume_slot.is_none(), "{kick_code}");
+                            assert_eq!(guard.resume_attempts, 0, "{kick_code}");
+                            assert_eq!(guard.resume_count, 0, "{kick_code}");
+                            break;
+                        }
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+                }
+            })
+            .await
+            .unwrap_or_else(|_| panic!("kick {kick_code} did not settle as disconnected"));
+
+            assert_eq!(
+                connections.load(std::sync::atomic::Ordering::SeqCst),
+                1,
+                "kick {kick_code} must never trigger a second TCP connection"
+            );
+            mcp_leave_session(&mut session, &state).await;
+        }
+    }
+
+    #[tokio::test]
+    async fn seeded_fault_driver_verifies_mcp_invariants() {
+        fn next_u64(rng: &mut u64) -> u64 {
+            let mut x = *rng;
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            *rng = x;
+            x
+        }
+
+        // Fixed deterministic seeds; print seed on every invariant assertion.
+        for seed in [1u64, 7, 42] {
+            let mut rng = seed;
+            let (server, upstream_url, stop_tx) =
+                parked_server(localexception_server::run::ServerOptions {
+                    bind: "127.0.0.1:0".into(),
+                    bots: 1,
+                    seed,
+                    status_every_s: 0,
+                    ..Default::default()
+                })
+                .await;
+            let relay = FaultRelay::start(upstream_url).await;
+            let state = std::sync::Arc::new(tokio::sync::Mutex::new(ToolState::default()));
+            let mut session = Some(
+                mcp_connect_and_hello(&relay.url, &format!("Chaos{seed}"), &state)
+                    .await
+                    .unwrap(),
+            );
+
+            // Wait for seated fighter + loadout + resume token.
+            let initial_pid = tokio::time::timeout(std::time::Duration::from_secs(3), async {
+                loop {
+                    {
+                        let guard = state.lock().await;
+                        if guard.connected && guard.resume_slot.is_some() && guard.loadout.is_some()
+                        {
+                            if let Some(pid) = guard.player_id {
+                                let seated = guard.last_snapshot.as_ref().is_some_and(|s| {
+                                    s["players"].as_array().is_some_and(|ps| {
+                                        ps.iter()
+                                            .any(|p| p["id"].as_str() == Some(&pid.to_string()))
+                                    })
+                                });
+                                if seated {
+                                    return pid;
+                                }
+                            }
+                        }
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+                }
+            })
+            .await
+            .unwrap_or_else(|_| panic!("seed={seed}: initial seat timed out"));
+
+            // 1. Notifications produce zero bytes; ping returns empty {}; unknown tool returns -32602.
+            let mut notif_out = Vec::new();
+            apply_mcp_line(
+                r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#,
+                &relay.url,
+                &mut session,
+                &state,
+                &mut notif_out,
+            )
+            .await
+            .unwrap();
+            assert!(
+                notif_out.is_empty(),
+                "seed={seed}: notification must emit no response"
+            );
+
+            let mut ping_out = Vec::new();
+            apply_mcp_line(
+                r#"{"jsonrpc":"2.0","id":10,"method":"ping"}"#,
+                &relay.url,
+                &mut session,
+                &state,
+                &mut ping_out,
+            )
+            .await
+            .unwrap();
+            let ping_json: Value = serde_json::from_slice(&ping_out).unwrap();
+            assert_eq!(ping_json["result"], serde_json::json!({}), "seed={seed}");
+
+            let mut unknown_out = Vec::new();
+            apply_mcp_line(
+                r#"{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"no_such_tool","arguments":{}}}"#,
+                &relay.url,
+                &mut session,
+                &state,
+                &mut unknown_out,
+            )
+            .await
+            .unwrap();
+            let unknown_json: Value = serde_json::from_slice(&unknown_out).unwrap();
+            assert_eq!(unknown_json["error"]["code"], -32602, "seed={seed}");
+
+            // 2. Seeded fault schedule: shuffle fault order by seed.
+            let mut faults = vec![0u8, 1, 2, 3, 4];
+            for i in (1..faults.len()).rev() {
+                let j = (next_u64(&mut rng) as usize) % (i + 1);
+                faults.swap(i, j);
+            }
+            let mut expected_resumes = 0u64;
+            for fault in faults {
+                match fault {
+                    0 => {
+                        // In-window socket drop: zero lost pawns.
+                        relay.drop_now();
+                        expected_resumes += 1;
+                        tokio::time::timeout(std::time::Duration::from_secs(5), async {
+                            loop {
+                                {
+                                    let guard = state.lock().await;
+                                    if guard.connected
+                                        && !guard.resuming
+                                        && guard.resume_count == expected_resumes
+                                        && guard.last_snapshot.is_some()
+                                    {
+                                        assert_eq!(
+                                            guard.player_id,
+                                            Some(initial_pid),
+                                            "seed={seed}: drop lost pawn"
+                                        );
+                                        break;
+                                    }
+                                }
+                                tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+                            }
+                        })
+                        .await
+                        .unwrap_or_else(|_| panic!("seed={seed}: in-window drop failed to resume"));
+                    }
+                    1 => {
+                        // Mistyped calls: refused, never coerced, explicit state-change wording.
+                        for (tool, args) in [
+                            ("act", serde_json::json!({"fire": "yes"})),
+                            ("get_events", serde_json::json!({"since": -1})),
+                            ("get_events", serde_json::json!({"clear": "yes"})),
+                            ("speak", serde_json::json!({"text": "hi", "extra": 1})),
+                        ] {
+                            let reply =
+                                mcp_tool(&relay.url, &mut session, &state, tool, args).await;
+                            assert_error_states_change(
+                                &reply,
+                                &format!("seed={seed} mistyped {tool}"),
+                            );
+                        }
+                    }
+                    2 => {
+                        // Impossible calls: unowned weapon, missing player_id, again mid-round.
+                        for args in [
+                            serde_json::json!({"weapon_swap": "rocket"}),
+                            serde_json::json!({"look_at": {"player_id": "00000000-0000-0000-0000-000000000000"}}),
+                            serde_json::json!({"again": true}),
+                        ] {
+                            let reply =
+                                mcp_tool(&relay.url, &mut session, &state, "act", args).await;
+                            assert_error_states_change(
+                                &reply,
+                                &format!("seed={seed} impossible act"),
+                            );
+                        }
+                    }
+                    3 => {
+                        // Event-ring overflow + >2 KiB truncation: zero silent gaps.
+                        let baseline = {
+                            let guard = state.lock().await;
+                            mcp::last_event_seq(&guard)
+                        };
+                        {
+                            let mut guard = state.lock().await;
+                            for i in 0..60u32 {
+                                mcp::push_recent_event(
+                                    &mut guard,
+                                    serde_json::json!({"event": "synthetic_fault", "i": i}),
+                                );
+                            }
+                            mcp::push_recent_event(
+                                &mut guard,
+                                serde_json::json!({
+                                    "event": "oversized_fault",
+                                    "blob": "x".repeat(3000)
+                                }),
+                            );
+                        }
+                        let ev_reply = mcp_tool(
+                            &relay.url,
+                            &mut session,
+                            &state,
+                            "get_events",
+                            serde_json::json!({"since": baseline}),
+                        )
+                        .await;
+                        let ev_json: Value = serde_json::from_str(&ev_reply).unwrap();
+                        let sc = &ev_json["result"]["structuredContent"];
+                        let dropped = sc["dropped"].as_u64().unwrap();
+                        let events = sc["events"].as_array().unwrap();
+                        let next_cursor = sc["next_cursor"].as_u64().unwrap();
+                        assert!(dropped > 0, "seed={seed}: overflow must report dropped > 0");
+                        assert_eq!(
+                            sc["truncated"], true,
+                            "seed={seed}: >2 KiB event must set truncated=true"
+                        );
+                        assert!(
+                            events.iter().any(|e| e["truncated"] == true),
+                            "seed={seed}: truncated event entry must carry truncated=true"
+                        );
+                        // Verify exact accounting: dropped + returned == total new events (zero silent gaps!).
+                        assert_eq!(
+                            baseline + dropped + events.len() as u64,
+                            next_cursor,
+                            "seed={seed}: silent event gap detected"
+                        );
+                        // Brief observe reports EVENTS next=N dropped=M.
+                        let brief_reply = mcp_tool(
+                            &relay.url,
+                            &mut session,
+                            &state,
+                            "observe",
+                            serde_json::json!({}),
+                        )
+                        .await;
+                        let brief_text = tool_message(&brief_reply);
+                        assert!(
+                            brief_text.contains(&format!("EVENTS next={next_cursor}")),
+                            "seed={seed}: brief missing EVENTS line: {brief_text}"
+                        );
+                    }
+                    _ => {
+                        // Respawn wait: frag naming our player_id + snapshot omitting body.
+                        let mut sim_state = ToolState {
+                            connected: true,
+                            player_id: Some(initial_pid),
+                            ..ToolState::default()
+                        };
+                        let frag = serde_json::to_string(&ServerMessage::Event(
+                            protocol::GameEvent::Frag {
+                                killer: "Bot1".into(),
+                                victim: "Chaos".into(),
+                                killer_score: 1,
+                                killer_id: Some(uuid::Uuid::from_u128(999)),
+                                victim_id: Some(initial_pid),
+                                weapon: Some(protocol::WeaponType::Tack),
+                                killer_team: None,
+                                victim_team: None,
+                            },
+                        ))
+                        .unwrap();
+                        ingest_server_text(&mut sim_state, &frag).unwrap();
+                        sim_state.last_snapshot = Some(serde_json::json!({
+                            "tick": 120,
+                            "players": [],
+                            "round_state": "Active"
+                        }));
+                        let (brief, structured) = mcp::observe_brief(&mut sim_state);
+                        assert!(
+                            brief.contains("dead") && brief.contains("respawn"),
+                            "seed={seed}: respawn wait brief: {brief}"
+                        );
+                        assert_eq!(structured["self_status"], "dead", "seed={seed}");
+                        let act_resp = handle_mcp_request(
+                            McpRequest {
+                                jsonrpc: "2.0".into(),
+                                id: Some(Value::from(1)),
+                                method: "tools/call".into(),
+                                params: Some(serde_json::json!({
+                                    "name": "act",
+                                    "arguments": {"forward": true}
+                                })),
+                            },
+                            &mut sim_state,
+                        );
+                        let resp_str = serde_json::to_string(&act_resp.response).unwrap();
+                        assert!(
+                            resp_str.contains("dead") && resp_str.contains("respawn"),
+                            "seed={seed}: {resp_str}"
+                        );
+                        assert_error_states_change(&resp_str, &format!("seed={seed} respawn wait"));
+                    }
+                }
+            }
+
+            // 3. Clean leave then explicit join works and re-arms resume.
+            let leave_reply = mcp_tool(
+                &relay.url,
+                &mut session,
+                &state,
+                "leave",
+                serde_json::json!({}),
+            )
+            .await;
+            assert!(
+                !leave_reply.contains("\"isError\":true"),
+                "seed={seed}: {leave_reply}"
+            );
+            let join_reply = mcp_tool(
+                &relay.url,
+                &mut session,
+                &state,
+                "join",
+                serde_json::json!({"name": format!("ChaosRejoin{seed}")}),
+            )
+            .await;
+            assert!(
+                tool_message(&join_reply).contains("Joined as"),
+                "seed={seed}: rejoin failed: {join_reply}"
+            );
+            assert!(
+                state.lock().await.resume_slot.is_some(),
+                "seed={seed}: rejoin must arm a fresh resume token"
+            );
+            assert!(relay.connection_count() >= 3, "seed={seed}");
+
+            mcp_leave_session(&mut session, &state).await;
+            relay.stop();
+            stop_tx.send(()).unwrap();
+            server.await.unwrap().unwrap();
+        }
+
+        // 4. Full room (`match_full` on a 2-seat Duel server filled by 2 bots):
+        //    join fails cleanly with match_full and explicit state-change wording,
+        //    and observe never stays stuck in "connecting".
+        let full_config = localexception_server::sim::MatchConfig {
+            rules: localexception_server::rules::RuleSet::new(protocol::GameMode::Duel, &[], false)
+                .unwrap(),
+            ..Default::default()
+        };
+        let (full_server, full_url, full_stop) =
+            parked_server(localexception_server::run::ServerOptions {
+                bind: "127.0.0.1:0".into(),
+                bots: 2,
+                status_every_s: 0,
+                match_config: Some(full_config),
+                ..Default::default()
+            })
+            .await;
+        let full_state = std::sync::Arc::new(tokio::sync::Mutex::new(ToolState::default()));
+        let mut full_session: Option<McpWsSession> = None;
+        let join_full = mcp_tool(
+            &full_url,
+            &mut full_session,
+            &full_state,
+            "join",
+            serde_json::json!({"name": "ThirdSeat"}),
+        )
+        .await;
+        assert!(join_full.contains("match_full"), "{join_full}");
+        assert_error_states_change(&join_full, "full room join");
+        let obs_full = mcp_tool(
+            &full_url,
+            &mut full_session,
+            &full_state,
+            "observe",
+            serde_json::json!({}),
+        )
+        .await;
+        assert!(
+            tool_message(&obs_full).contains("disconnected")
+                && tool_message(&obs_full).contains("match_full"),
+            "full room observe must never stay connecting: {obs_full}"
+        );
+        mcp_leave_session(&mut full_session, &full_state).await;
+        full_stop.send(()).unwrap();
+        full_server.await.unwrap().unwrap();
     }
 }

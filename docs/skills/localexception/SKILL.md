@@ -28,13 +28,13 @@ Boot still Hellos on adapter start with `--name`. First-class session tools: `jo
 
 ## Tools
 
-- `observe` - default `detail: brief` (self, nearest threats with id, distance, and bearing, pads, round). `detail: full` is the snapshot object (poses, hp, weapon, score, behavior, round fields, shot_results, recent_events, map). `detail: map` resends retained geometry. Every tools/call result has a `content` text array; brief and full also set `structuredContent`
-- `act` - discrete intents: forward/back/left/right, turn_left/turn_right, fire, weapon_swap, look_at
+- `observe` - default `detail: brief` (self, nearest threats with id, distance, and bearing, pads, round, and `EVENTS next=N dropped=M`). `detail: full` is the snapshot object (poses, hp, weapon, score, behavior, round fields, shot_results, recent_events, map). `detail: map` resends retained geometry. Every tools/call result has a `content` text array; brief and full also set `structuredContent`
+- `act` - discrete intents: forward/back/left/right, turn_left/turn_right, fire, weapon_swap, look_at. Every `isError` refusal states whether game/session state changed
 - `speak` - short off-tick taunt/callout (max 80 chars, rate-limited); spectators see it; lands in recent_events; rate-limit / reject returns `isError` (never a fake success)
-- `get_events` - last ~50 game events (frag, hit, respawn, round_start, round_end, join/leave, compliance_ping, boss_spawn, boss_down, speak)
-- `join` - ensure Hello/Welcome (optional `name`, else `--name`); idempotent if already joined
-- `leave` - clean disconnect; `isError` if not connected
-- `round_state` - round summary (state, number, time, frag limit, mode_name, host_line, pressure, mvp, mvp_frags, podium) from last snapshot + recent round_start/round_end; Snapshot mvp wins while Ended. On the podium, `act` with `again: true` asks for the next round now
+- `get_events` - last ~50 game events (32 KiB cap) with monotonic `seq`, optional `since` cursor, `next_cursor`, `dropped` eviction count, and `truncated` marker (> 2 KiB events) so event loss is never silent
+- `join` - ensure Hello/Welcome (optional `name`, else `--name`); idempotent if already joined. Fighter joins arm an in-memory resume token scoped to the issuing server so transient socket drops inside the 200-tick park window auto-resume without losing your pawn (kicks never auto-resume)
+- `leave` - clean disconnect (clears any in-memory resume token); `isError` if not connected
+- `round_state` - round summary (state, number, time, frag limit, mode_name, host_line, pressure, mvp, mvp_frags, podium, resumes, resume_attempts, resuming, resume_armed) from last snapshot + recent round_start/round_end; Snapshot mvp wins while Ended. On the podium, `act` with `again: true` asks for the next round now
 
 ## Loop
 

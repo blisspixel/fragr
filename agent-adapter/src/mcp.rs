@@ -41,6 +41,55 @@ pub struct ConnectionError {
     pub message: String,
 }
 
+/// Server error codes that are final kicks or admission refusals and must never
+/// trigger automatic session resume.
+pub fn is_final_disconnect_code(code: &str) -> bool {
+    matches!(
+        code,
+        "idle_timeout"
+            | "rate_limited"
+            | "malformed"
+            | "address_banned"
+            | "address_not_allowed"
+            | "venue_kick"
+            | "duel_seat_passed"
+            | "server_shutdown"
+            | "resume_rejected"
+            | "party_full"
+            | "match_full"
+            | "unsupported_gameplay"
+            | "unsupported_geometry"
+            | "join_rejected"
+    )
+}
+
+/// In-memory resume token scoped strictly to the issuing server URL.
+/// Never written to disk and always redacted from Debug output.
+#[derive(Clone, PartialEq, Eq)]
+pub struct ResumeSlot {
+    pub server_url: String,
+    token: String,
+}
+
+impl std::fmt::Debug for ResumeSlot {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ResumeSlot")
+            .field("server_url", &self.server_url)
+            .field("token", &"<redacted>")
+            .finish()
+    }
+}
+
+impl ResumeSlot {
+    pub fn new(server_url: String, token: String) -> Self {
+        Self { server_url, token }
+    }
+
+    pub fn token_for(&self, server_url: &str) -> Option<&str> {
+        (self.server_url == server_url && !self.token.is_empty()).then_some(self.token.as_str())
+    }
+}
+
 /// In-memory MCP tool state mirrored from the WebSocket receive loop.
 #[derive(Debug, Clone)]
 pub struct ToolState {
@@ -50,6 +99,14 @@ pub struct ToolState {
     pub record: Option<protocol::PlayerRecord>,
     pub mission: localexception_server::mission::MissionClient,
     pub recent_events: Vec<Value>,
+    /// Monotonic sequence number for each retained entry in `recent_events`.
+    pub recent_event_seqs: Vec<u64>,
+    /// Next sequence number to assign on `push_recent_event` (1-indexed).
+    pub next_event_seq: u64,
+    /// Highest event sequence evicted by the 50-event / 32 KiB ring caps.
+    pub evicted_through_seq: u64,
+    /// Highest event sequence explicitly cleared by `get_events(clear: true)`.
+    pub cleared_through_seq: u64,
     /// Dropped requests to name on the next brief, then forget.
     pub ignored_notices: Vec<Value>,
     pub player_id: Option<Uuid>,
@@ -60,6 +117,16 @@ pub struct ToolState {
     /// True after Welcome / successful join; false after leave or before join.
     pub connected: bool,
     pub connection_error: Option<ConnectionError>,
+    /// Current target server URL, used to scope in-memory resume tokens.
+    pub server_url: Option<String>,
+    /// In-memory resume token issued by `server_url`. Never persisted or logged.
+    pub resume_slot: Option<ResumeSlot>,
+    /// True while auto-resume is actively reconnecting after a transient drop.
+    pub resuming: bool,
+    /// Number of successful auto-resumes during this adapter session.
+    pub resume_count: u64,
+    /// Total auto-resume reconnect attempts made during this adapter session.
+    pub resume_attempts: u64,
     /// Display name from `--name` / `LOCALEXCEPTION_AGENT_NAME` (join reuses when args omit name).
     pub default_name: String,
     /// Name used for the current joined session.
@@ -98,12 +165,21 @@ impl Default for ToolState {
             record: None,
             mission: Default::default(),
             recent_events: Vec::new(),
+            recent_event_seqs: Vec::new(),
+            next_event_seq: 1,
+            evicted_through_seq: 0,
+            cleared_through_seq: 0,
             ignored_notices: Vec::new(),
             player_id: None,
             fragged_player: None,
             last_speak_tick: None,
             connected: false,
             connection_error: None,
+            server_url: None,
+            resume_slot: None,
+            resuming: false,
+            resume_count: 0,
+            resume_attempts: 0,
             default_name: "MCP Agent".to_string(),
             session_name: None,
             map: None,
@@ -115,6 +191,23 @@ impl Default for ToolState {
             world: protocol::WorldReader::new(),
             fun_metrics: false,
         }
+    }
+}
+
+impl ToolState {
+    /// Return the in-memory resume token only when scoped to `server_url`.
+    pub fn resume_token_for(&self, server_url: &str) -> Option<&str> {
+        self.resume_slot
+            .as_ref()
+            .and_then(|slot| slot.token_for(server_url))
+    }
+
+    /// Clear buffered events during a fresh connect without rewinding monotonic cursors.
+    pub fn clear_event_buffer_for_new_session(&mut self) {
+        let last = last_event_seq(self);
+        self.cleared_through_seq = self.cleared_through_seq.max(last);
+        self.recent_events.clear();
+        self.recent_event_seqs.clear();
     }
 }
 
@@ -229,17 +322,29 @@ fn optional_flag(arguments: &Value, tool: &str, key: &str) -> Result<bool, Strin
     }
 }
 
-fn events_clear(arguments: &Value) -> Result<bool, String> {
+fn events_params(arguments: &Value) -> Result<(Option<u64>, bool), String> {
     if arguments.is_null() {
-        return Ok(false);
+        return Ok((None, false));
     }
     let obj = arguments
         .as_object()
         .ok_or("schema error: get_events arguments must be an object")?;
-    if let Some(key) = obj.keys().find(|key| key.as_str() != "clear") {
+    if let Some(key) = obj
+        .keys()
+        .find(|key| !matches!(key.as_str(), "clear" | "since"))
+    {
         return Err(format!("schema error: unknown get_events field '{key}'"));
     }
-    optional_flag(arguments, "get_events", "clear")
+    let since = match obj.get("since") {
+        None | Some(Value::Null) => None,
+        Some(value) => Some(
+            value
+                .as_u64()
+                .ok_or("schema error: get_events field 'since' must be a non-negative integer")?,
+        ),
+    };
+    let clear = optional_flag(arguments, "get_events", "clear")?;
+    Ok((since, clear))
 }
 
 /// Validate MCP `act` arguments. Empty/missing args are OK (all defaults).
@@ -634,17 +739,76 @@ pub fn build_observe_result(state: &ToolState) -> Value {
     }
 }
 
+pub fn last_event_seq(state: &ToolState) -> u64 {
+    state.next_event_seq.saturating_sub(1)
+}
+
+pub fn events_dropped_since(state: &ToolState, since: u64) -> u64 {
+    let effective_since = since.max(state.cleared_through_seq);
+    state.evicted_through_seq.saturating_sub(effective_since)
+}
+
+#[cfg(test)]
 pub fn build_get_events_result(state: &mut ToolState, clear: bool) -> Value {
-    let events_copy = state.recent_events.clone();
-    if clear {
-        state.recent_events.clear();
+    build_get_events_result_since(state, None, clear)
+}
+
+pub fn build_get_events_result_since(
+    state: &mut ToolState,
+    since: Option<u64>,
+    clear: bool,
+) -> Value {
+    let cursor = since.unwrap_or(0);
+    let dropped = events_dropped_since(state, cursor);
+    let next_cursor = last_event_seq(state);
+    let mut events_out = Vec::new();
+    let mut any_truncated = false;
+    for (index, ev) in state.recent_events.iter().enumerate() {
+        let seq = state
+            .recent_event_seqs
+            .get(index)
+            .copied()
+            .unwrap_or((index + 1) as u64);
+        if seq <= cursor {
+            continue;
+        }
+        let mut item = match ev {
+            Value::Object(map) => {
+                let mut cloned = map.clone();
+                cloned.insert("seq".to_string(), Value::from(seq));
+                Value::Object(cloned)
+            }
+            other => serde_json::json!({
+                "seq": seq,
+                "value": other,
+            }),
+        };
+        if item.get("truncated").and_then(Value::as_bool) == Some(true) {
+            any_truncated = true;
+        } else if let Some(obj) = item.as_object_mut() {
+            obj.remove("truncated");
+        }
+        events_out.push(item);
     }
-    serde_json::json!({
-        "content": [{
-            "type": "text",
-            "text": format!("Recent events: {}", serde_json::to_string_pretty(&events_copy).unwrap())
-        }]
-    })
+    if clear {
+        state.cleared_through_seq = state.cleared_through_seq.max(next_cursor);
+        state.recent_events.clear();
+        state.recent_event_seqs.clear();
+    }
+    let structured = serde_json::json!({
+        "events": events_out,
+        "next_cursor": next_cursor,
+        "dropped": dropped,
+        "truncated": any_truncated,
+    });
+    let text = format!(
+        "Recent events (next_cursor={}, dropped={}, truncated={}): {}",
+        next_cursor,
+        dropped,
+        any_truncated,
+        serde_json::to_string_pretty(&structured["events"]).unwrap_or_else(|_| "[]".to_string())
+    );
+    tool_text_result(text, structured)
 }
 
 fn snap_field(snap: Option<&Value>, key: &str) -> Value {
@@ -800,7 +964,11 @@ pub fn build_round_state_result(state: &ToolState) -> Value {
             Value::Null
         },
         "last_round_start": last_round_start,
-        "last_round_end": last_round_end
+        "last_round_end": last_round_end,
+        "resumes": state.resume_count,
+        "resume_attempts": state.resume_attempts,
+        "resuming": state.resuming,
+        "resume_armed": state.resume_slot.is_some()
     })
 }
 
@@ -959,11 +1127,12 @@ fn tools_list_body() -> Value {
             },
             {
                 "name": "get_events",
-                "description": "Get recent game events (player joins/leaves, frags, Host reactions such as multikills, sprees, match point and sudden death, respawns, round start/end, speaks, input_ignored). Includes last 50 events. input_ignored is a request this fighter sent that the server did not apply.",
+                "description": "Get recent game events (player joins/leaves, frags, Host reactions such as multikills, sprees, match point and sudden death, respawns, round start/end, speaks, input_ignored) with monotonic seq numbers. Pass since (last next_cursor) to read only newer events. Returns next_cursor, dropped (events evicted by the 50-event or 32 KiB ring caps after since), and truncated (true when any returned event exceeded 2 KiB and was truncated with truncated: true). input_ignored is a request this fighter sent that the server did not apply.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
-                        "clear": {"type": "boolean", "default": false, "description": "Clear events after retrieving"}
+                        "since": {"type": "integer", "minimum": 0, "description": "Return only events with seq greater than this cursor (from previous next_cursor)"},
+                        "clear": {"type": "boolean", "default": false, "description": "Clear retained events after retrieving"}
                     },
                     "additionalProperties": false,
                     "required": []
@@ -1071,6 +1240,20 @@ pub(crate) fn tool_error_result(message: &str) -> Value {
         }],
         "isError": true
     })
+}
+
+/// Tool error for pre-send rejections where no game or session state changed.
+pub(crate) fn tool_error_unchanged(message: &str) -> Value {
+    let lower = message.to_ascii_lowercase();
+    if lower.contains("no game")
+        || lower.contains("no match")
+        || lower.contains("state changed")
+        || lower.contains("unchanged")
+    {
+        tool_error_result(message)
+    } else {
+        tool_error_result(&format!("{message}; no game or session state changed"))
+    }
 }
 
 pub(crate) fn tool_ok_text(message: &str) -> Value {
@@ -1203,6 +1386,23 @@ struct BriefThreat {
 /// Compact observation the brain already prints, plus the ids `act.look_at` needs.
 /// Threats are in the same engagement order as the scripted bot. At most eight.
 pub(crate) fn observe_brief(state: &mut ToolState) -> (String, Value) {
+    if state.resuming {
+        let text =
+            "SELF resuming: reconnecting to parked pawn\nENEMY none\nPADS none\nROUND resuming\n"
+                .to_string();
+        let structured = serde_json::json!({
+            "detail": "brief",
+            "status": "resuming",
+            "self_player_id": state.player_id.map(|id| id.to_string()),
+            "resumes": state.resume_count,
+            "resume_attempts": state.resume_attempts,
+            "events": {
+                "next_cursor": last_event_seq(state),
+                "dropped": events_dropped_since(state, 0),
+            }
+        });
+        return (text, structured);
+    }
     if let Some(error) = &state.connection_error {
         return (
             format!("SELF disconnected: {}: {}\n", error.code, error.message),
@@ -1441,6 +1641,11 @@ pub(crate) fn observe_brief(state: &mut ToolState) -> (String, Value) {
     text.push_str(&format!(
         "ROUND state={round_state} time_left={time_left} fighters={fighters}\n"
     ));
+    let events_next = last_event_seq(state);
+    let events_dropped = events_dropped_since(state, 0);
+    text.push_str(&format!(
+        "EVENTS next={events_next} dropped={events_dropped}\n"
+    ));
 
     let threat_json: Vec<Value> = threats
         .iter()
@@ -1486,6 +1691,10 @@ pub(crate) fn observe_brief(state: &mut ToolState) -> (String, Value) {
             "state": snapshot.round_state,
             "time_left": snapshot.round_time_left,
             "fighters": fighters,
+        },
+        "events": {
+            "next_cursor": events_next,
+            "dropped": events_dropped,
         }
     });
     if me.is_none() && waiting_after_frag(state) {
@@ -1686,7 +1895,7 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                             let (text, structured) = observe_brief(state);
                             tool_text_result(text, structured)
                         }
-                        Err(message) => tool_error_result(&message),
+                        Err(message) => tool_error_unchanged(&message),
                     }
                 }
 
@@ -1702,7 +1911,7 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                             pending_mission_continue = Some(request);
                             tool_ok_text("Continue submitted; observe to confirm server acceptance")
                         }
-                        _ => tool_error_result("Continue requires the current run id and attempt for its dead participant; observe first"),
+                        _ => tool_error_unchanged("Continue requires the current run id and attempt for its dead participant; observe first"),
                     }
                 }
 
@@ -1721,7 +1930,7 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                             )
                         }
                         Ok(None) => tool_ok_text("Already ready for this mission attempt"),
-                        Err(error) => tool_error_result(&error),
+                        Err(error) => tool_error_unchanged(&error),
                     }
                 }
 
@@ -1734,17 +1943,20 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                         .unwrap_or(Value::Null);
 
                     match validate_act_arguments(&arguments) {
+                        Ok(_) if state.resuming => tool_error_unchanged(
+                            "act rejected: auto-resume in progress for parked pawn; observe again shortly",
+                        ),
                         Ok(_) if state.connection_error.is_some() => {
                             let error = state.connection_error.as_ref().unwrap();
-                            tool_error_result(&format!(
+                            tool_error_unchanged(&format!(
                                 "act rejected: {}: {}",
                                 error.code, error.message
                             ))
                         }
                         Ok(_) if !state.connected || state.player_id.is_none() => {
-                            tool_error_result("act rejected: not connected; join and observe first")
+                            tool_error_unchanged("act rejected: not connected; join and observe first")
                         }
-                        Ok(_) if state.last_snapshot.is_none() => tool_error_result(
+                        Ok(_) if state.last_snapshot.is_none() => tool_error_unchanged(
                             "act rejected: connecting; wait for a snapshot and observe again",
                         ),
                         Ok(_)
@@ -1762,13 +1974,13 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                                 }) =>
                         {
                             if waiting_after_frag(state) {
-                                tool_error_result("act rejected: dead; observe again after respawn or the next round")
+                                tool_error_unchanged("act rejected: dead; observe again after respawn or the next round")
                             } else {
-                                tool_error_result("act rejected: not seated in this match; your body is absent from the latest snapshot")
+                                tool_error_unchanged("act rejected: not seated in this match; your body is absent from the latest snapshot")
                             }
                         }
                         Ok(action) => match reject_impossible_act(&action, state) {
-                            Err(message) => tool_error_result(&message),
+                            Err(message) => tool_error_unchanged(&message),
                             Ok(()) => {
                                 pending_action = Some(action);
                                 serde_json::json!({
@@ -1779,13 +1991,7 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                                 })
                             }
                         },
-                        Err(msg) => serde_json::json!({
-                            "content": [{
-                                "type": "text",
-                                "text": msg
-                            }],
-                            "isError": true
-                        }),
+                        Err(msg) => tool_error_unchanged(&msg),
                     }
                 }
 
@@ -1799,14 +2005,18 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
 
                     match validate_speak_arguments(&arguments) {
                         Ok(speak) => {
-                            if state.player_id.is_none() {
-                                tool_error_result(
+                            if state.resuming {
+                                tool_error_unchanged(
+                                    "speak rejected: auto-resume in progress for parked pawn; observe again shortly",
+                                )
+                            } else if state.player_id.is_none() {
+                                tool_error_unchanged(
                                     "speak rejected: not connected as a player (spectators cannot speak)",
                                 )
                             } else {
                                 let tick = snapshot_tick(state);
                                 if speak_rate_limited(state, tick) {
-                                    tool_error_result(
+                                    tool_error_unchanged(
                                         "speak rate limited; try again in a few seconds",
                                     )
                                 } else {
@@ -1816,7 +2026,7 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                                 }
                             }
                         }
-                        Err(msg) => tool_error_result(&msg),
+                        Err(msg) => tool_error_unchanged(&msg),
                     }
                 }
 
@@ -1866,7 +2076,7 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                                 tool_ok_text(&format!("Joining as '{}'; Hello pending", join_name))
                             }
                         }
-                        Err(msg) => tool_error_result(&msg),
+                        Err(msg) => tool_error_unchanged(&msg),
                     }
                 }
 
@@ -1880,10 +2090,12 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
 
                     match validate_no_arg_tool("leave", &arguments) {
                         Ok(()) => {
-                            if !state.connected {
-                                tool_error_result("leave rejected: not connected")
+                            if !state.connected && !state.resuming {
+                                tool_error_unchanged("leave rejected: not connected")
                             } else {
                                 state.connected = false;
+                                state.resuming = false;
+                                state.resume_slot = None;
                                 state.player_id = None;
                                 state.session_name = None;
                                 state.last_snapshot = None;
@@ -1895,7 +2107,7 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                                 tool_ok_text("Left arena; disconnecting")
                             }
                         }
-                        Err(msg) => tool_error_result(&msg),
+                        Err(msg) => tool_error_unchanged(&msg),
                     }
                 }
 
@@ -1909,7 +2121,7 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
 
                     match validate_no_arg_tool("round_state", &arguments) {
                         Ok(()) => tool_json_result(build_round_state_result(state)),
-                        Err(msg) => tool_error_result(&msg),
+                        Err(msg) => tool_error_unchanged(&msg),
                     }
                 }
 
@@ -1921,9 +2133,9 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                         .cloned()
                         .unwrap_or(Value::Null);
 
-                    match events_clear(&arguments) {
-                        Ok(clear) => build_get_events_result(state, clear),
-                        Err(error) => tool_error_result(&error),
+                    match events_params(&arguments) {
+                        Ok((since, clear)) => build_get_events_result_since(state, since, clear),
+                        Err(error) => tool_error_unchanged(&error),
                     }
                 }
 
@@ -1998,21 +2210,56 @@ fn push_ignored_notice(state: &mut ToolState, event: Value) {
     }
 }
 
+fn truncate_event_value(event_value: &Value, encoded: &str) -> Value {
+    let event_name = event_value
+        .get("event")
+        .and_then(Value::as_str)
+        .unwrap_or("truncated")
+        .to_string();
+    // Reserve space for wrapper JSON keys and seq stamping so stored JSON stays <= RECENT_EVENT_TEXT.
+    let prefix_budget = RECENT_EVENT_TEXT.saturating_sub(160);
+    let mut prefix = String::new();
+    for ch in encoded.chars() {
+        if prefix.len() + ch.len_utf8() > prefix_budget {
+            break;
+        }
+        prefix.push(ch);
+    }
+    serde_json::json!({
+        "event": event_name,
+        "truncated": true,
+        "raw_prefix": prefix,
+    })
+}
+
 /// Buffer a parsed or soft-prison raw event. Count and total bytes are both capped.
+/// Evicted events advance `evicted_through_seq`, and events above 2 KiB carry
+/// `"truncated": true` so silent loss is impossible.
 pub fn push_recent_event(state: &mut ToolState, event_value: Value) {
+    let seq = state.next_event_seq;
+    state.next_event_seq = state.next_event_seq.saturating_add(1);
     let encoded = serde_json::to_string(&event_value).unwrap_or_default();
     let stored = if encoded.len() > RECENT_EVENT_TEXT {
-        Value::String(encoded.chars().take(RECENT_EVENT_TEXT).collect())
+        truncate_event_value(&event_value, &encoded)
     } else {
         event_value
     };
     state.recent_events.push(stored);
+    state.recent_event_seqs.push(seq);
     while state.recent_events.len() > RECENT_EVENT_CAP {
         state.recent_events.remove(0);
+        if !state.recent_event_seqs.is_empty() {
+            let evicted = state.recent_event_seqs.remove(0);
+            state.evicted_through_seq = state.evicted_through_seq.max(evicted);
+        }
     }
     while event_bytes(&state.recent_events) > RECENT_EVENT_BYTES && !state.recent_events.is_empty()
     {
         state.recent_events.remove(0);
+        if !state.recent_event_seqs.is_empty() {
+            let evicted = state.recent_event_seqs.remove(0);
+            state.evicted_through_seq = state.evicted_through_seq.max(evicted);
+        }
     }
 }
 
@@ -2448,17 +2695,23 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
         }
         Ok(protocol::ServerMessage::Welcome {
             player_id,
+            resume,
             fun_metrics,
             ..
         }) => {
+            let same_resumed_pawn =
+                state.resuming && player_id.is_some() && state.player_id == player_id;
             state.fun_metrics = fun_metrics;
             state.fragged_player = None;
             state.connection_error = None;
+            state.resuming = false;
             state.map = None;
             state.last_snapshot = None;
-            state.loadout = None;
-            state.aim = None;
-            state.record = None;
+            if !same_resumed_pawn {
+                state.loadout = None;
+                state.aim = None;
+                state.record = None;
+            }
             state.mission = Default::default();
             // The map follows the Welcome; a new seat has seen nothing yet.
             state.pads = Default::default();
@@ -2466,6 +2719,16 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
             state.player_id = player_id;
             state.connected = true;
             state.ignored_notices.clear();
+            if player_id.is_some() {
+                if let (Some(url), Some(token)) = (
+                    state.server_url.clone(),
+                    resume.filter(|token| !token.is_empty()),
+                ) {
+                    state.resume_slot = Some(ResumeSlot::new(url, token));
+                }
+            } else {
+                state.resume_slot = None;
+            }
         }
         Ok(protocol::ServerMessage::Error { code, message }) => {
             push_recent_event(
@@ -2474,13 +2737,10 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
                     "event": "server_error", "code": code, "message": message,
                 }),
             );
-            if !state.connected
-                || matches!(
-                    code.as_str(),
-                    "party_full" | "match_full" | "unsupported_gameplay" | "unsupported_geometry"
-                )
-            {
+            if !state.connected || is_final_disconnect_code(&code) {
                 state.connected = false;
+                state.resuming = false;
+                state.resume_slot = None;
                 state.player_id = None;
                 state.map = None;
                 state.last_snapshot = None;
@@ -2488,7 +2748,17 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
                 state.aim = None;
                 state.record = None;
                 state.mission = Default::default();
-                state.connection_error = Some(ConnectionError { code, message });
+                let rendered_message = if code == "resume_rejected" {
+                    format!(
+                        "{message} (previous pawn expired or gone; no new pawn created; call join to enter)"
+                    )
+                } else {
+                    message
+                };
+                state.connection_error = Some(ConnectionError {
+                    code,
+                    message: rendered_message,
+                });
                 state.ignored_notices.clear();
             }
         }
@@ -4557,7 +4827,9 @@ mod mcp_tests {
                 assert_eq!(result["isError"], true);
                 assert_eq!(
                     result["content"][0]["text"],
-                    format!("schema error: act field '{field}' must be a boolean")
+                    format!(
+                        "schema error: act field '{field}' must be a boolean; no game or session state changed"
+                    )
                 );
             }
         }
@@ -5126,6 +5398,92 @@ mod mcp_tests {
         }
         assert_eq!(state.recent_events.len(), 50);
         assert_eq!(state.recent_events[0]["i"], 5);
+    }
+
+    #[test]
+    fn event_cursor_tracks_eviction_by_count_and_bytes_and_marks_truncation() {
+        let mut state = ToolState::default();
+        for i in 0..65u64 {
+            push_recent_event(
+                &mut state,
+                serde_json::json!({"event": "tick_note", "i": i}),
+            );
+        }
+        // 65 pushed, cap 50 -> seq 1..=15 evicted, 16..=65 retained.
+        let r0 = build_get_events_result_since(&mut state, None, false);
+        assert_eq!(r0["structuredContent"]["next_cursor"], 65);
+        assert_eq!(r0["structuredContent"]["dropped"], 15);
+        assert_eq!(r0["structuredContent"]["truncated"], false);
+        let events0 = r0["structuredContent"]["events"].as_array().unwrap();
+        assert_eq!(events0.len(), 50);
+        assert_eq!(events0[0]["seq"], 16);
+        assert_eq!(events0[49]["seq"], 65);
+
+        // Cursor inside evicted window reports exact remaining dropped count.
+        let r10 = build_get_events_result_since(&mut state, Some(10), false);
+        assert_eq!(r10["structuredContent"]["dropped"], 5);
+        assert_eq!(
+            r10["structuredContent"]["events"].as_array().unwrap().len(),
+            50
+        );
+
+        // Cursor at evicted boundary reports zero dropped and exact unseen tail.
+        let r60 = build_get_events_result_since(&mut state, Some(60), false);
+        assert_eq!(r60["structuredContent"]["dropped"], 0);
+        assert_eq!(
+            r60["structuredContent"]["events"].as_array().unwrap().len(),
+            5
+        );
+
+        // >2 KiB event carries explicit truncated: true marker on entry and envelope.
+        push_recent_event(
+            &mut state,
+            serde_json::json!({"event": "huge", "payload": "a".repeat(3000)}),
+        );
+        let r65 = build_get_events_result_since(&mut state, Some(65), false);
+        assert_eq!(r65["structuredContent"]["next_cursor"], 66);
+        assert_eq!(r65["structuredContent"]["truncated"], true);
+        let huge = &r65["structuredContent"]["events"][0];
+        assert_eq!(huge["seq"], 66);
+        assert_eq!(huge["truncated"], true);
+        assert!(serde_json::to_string(huge).unwrap().len() <= RECENT_EVENT_TEXT);
+
+        // Byte-cap (32 KiB) eviction advances dropped explicitly.
+        let mut byte_state = ToolState::default();
+        for i in 0..30u64 {
+            push_recent_event(
+                &mut byte_state,
+                serde_json::json!({"event": "wide", "i": i, "pad": "b".repeat(1500)}),
+            );
+        }
+        let rb = build_get_events_result_since(&mut byte_state, Some(0), false);
+        let dropped = rb["structuredContent"]["dropped"].as_u64().unwrap();
+        let kept = rb["structuredContent"]["events"].as_array().unwrap().len() as u64;
+        assert!(dropped > 0, "32 KiB byte cap must evict oldest wide events");
+        assert_eq!(dropped + kept, 30, "no silent event gap on byte eviction");
+
+        // Explicit clear is not miscounted as dropped.
+        let _ = build_get_events_result_since(&mut byte_state, None, true);
+        let after_clear = build_get_events_result_since(&mut byte_state, None, false);
+        assert_eq!(after_clear["structuredContent"]["dropped"], 0);
+        assert!(after_clear["structuredContent"]["events"]
+            .as_array()
+            .unwrap()
+            .is_empty());
+    }
+
+    #[test]
+    fn resume_slot_is_server_scoped_and_redacted_in_debug() {
+        let secret = "v1.super-secret-resume-token-12345";
+        let slot = ResumeSlot::new("ws://127.0.0.1:6767".into(), secret.into());
+        assert_eq!(slot.token_for("ws://127.0.0.1:6767"), Some(secret));
+        assert_eq!(slot.token_for("ws://127.0.0.1:6768"), None);
+        let dbg = format!("{slot:?}");
+        assert!(dbg.contains("<redacted>"), "{dbg}");
+        assert!(
+            !dbg.contains(secret),
+            "debug output leaked resume token: {dbg}"
+        );
     }
 
     #[test]

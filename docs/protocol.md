@@ -172,7 +172,14 @@ Initial handshake message. Must be sent immediately after connection.
   The native client stores the token with the canonical server URL that issued
   it and presents that token only when this hello names the same URL. A
   different server receives an empty string and is asked for its own token.
-  The stored token stays until a new one arrives or the fighter leaves.
+  The stored token stays until a new one arrives or the fighter leaves. The MCP
+  agent adapter follows the same in-memory, server-URL-scoped rule without
+  writing tokens to disk or logs: it auto-resumes transient socket drops with
+  bounded backoff (0 s, 1 s, 2 s, 4 s) inside the 200-tick park window, exposes
+  `resumes`, `resume_attempts`, `resuming` and `resume_armed` in `round_state`,
+  reports `resume_rejected` plainly without spawning a second pawn, and never
+  auto-resumes after server kicks (`idle_timeout`, `rate_limited`, `malformed`,
+  address kicks, `venue_kick`, `duel_seat_passed`, `server_shutdown`) or `leave`.
 - `seat`: optional, gameplay 59. The one-time token from a Duel `seat_call`
   (below, under Queue). While a Duel seat is held for a called watcher and
   it is the only free seat, a `human` or `agent` hello without that token is
@@ -4617,3 +4624,14 @@ A reader below 67 is refused by a shared room under Protocol version: at 65
 it would draw a hidden row at the origin, and at 66 a heard shot's cut trace. MCP `observe` reads the same
 filtered socket as a human fighter (see `agent-adapter/README.md`).
 Measurements: [BENCHMARK.md](BENCHMARK.md#interest-filtering-wave-22).
+
+### MCP event cursor and error state honesty
+
+Without changing the game wire protocol, the MCP adapter stamps each buffered
+event in `get_events` with a monotonic `seq` number and accepts an optional
+`since` cursor (`seq > since`). `get_events` returns `next_cursor`, `dropped`
+(count of events after `since` evicted by the 50-event or 32 KiB ring caps,
+excluding explicit `clear: true`), and `truncated` (true when any returned event
+exceeded 2 KiB and carries `"truncated": true`), and brief `observe` prints
+`EVENTS next=N dropped=M`. Every adapter `isError: true` tool error states
+explicitly whether game or session state changed.
