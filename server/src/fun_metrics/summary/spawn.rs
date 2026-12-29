@@ -42,7 +42,7 @@ impl SpawnEvidence {
         matches: u32,
         blocks: Vec<SpawnMatch>,
     ) -> Self {
-        let observed = (spawns > 0 && deaths <= spawns).then(|| deaths as f64 / spawns as f64);
+        let observed = (spawns > 0 && deaths <= spawns).then_some(deaths as f64 / spawns as f64);
         let worst_deaths = deaths
             .checked_add(unresolved)
             .filter(|&n| spawns > 0 && n <= spawns);
