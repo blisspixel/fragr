@@ -87,6 +87,11 @@ pub struct ToolState {
     /// The Welcome said this host keeps fun metrics: match-level tallies,
     /// never a callsign or id, shredded after 67 days.
     pub fun_metrics: bool,
+    /// Per-round facts accumulated strictly from messages delivered to this socket.
+    pub round_log: crate::debrief::RoundLog,
+    /// Latest match debrief built at `RoundEnd` or `leave`, kept in `round_state`
+    /// until the next round or session starts.
+    pub latest_debrief: Option<crate::debrief::RenderedDebrief>,
 }
 
 impl Default for ToolState {
@@ -114,6 +119,8 @@ impl Default for ToolState {
             booth: None,
             world: protocol::WorldReader::new(),
             fun_metrics: false,
+            round_log: crate::debrief::RoundLog::default(),
+            latest_debrief: None,
         }
     }
 }
@@ -647,6 +654,36 @@ pub fn build_get_events_result(state: &mut ToolState, clear: bool) -> Value {
     })
 }
 
+fn build_tool_debrief(state: &ToolState, trigger: &'static str) -> crate::debrief::RenderedDebrief {
+    crate::debrief::build_debrief(&crate::debrief::DebriefInput {
+        trigger,
+        player_id: state.player_id,
+        session_name: state.session_name.as_deref(),
+        record: state.record.as_ref(),
+        last_snapshot: state.last_snapshot.as_ref(),
+        map: state.map.as_ref(),
+        log: &state.round_log,
+    })
+}
+
+fn refresh_round_end_debrief(state: &mut ToolState) {
+    if state.player_id.is_none() && state.record.is_none() {
+        return;
+    }
+    let rendered = build_tool_debrief(state, "round_end");
+    let updated_event = rendered.event.clone();
+    let round = rendered.round;
+    state.latest_debrief = Some(rendered);
+    if let Some(slot) = state.recent_events.iter_mut().rev().find(|ev| {
+        ev.get("event").and_then(Value::as_str) == Some("round_debrief")
+            && ev.get("trigger").and_then(Value::as_str) == Some("round_end")
+            && (round.is_none()
+                || ev.get("round").and_then(Value::as_u64).map(|r| r as u32) == round)
+    }) {
+        *slot = updated_event;
+    }
+}
+
 fn snap_field(snap: Option<&Value>, key: &str) -> Value {
     snap.and_then(|s| s.get(key))
         .cloned()
@@ -800,7 +837,12 @@ pub fn build_round_state_result(state: &ToolState) -> Value {
             Value::Null
         },
         "last_round_start": last_round_start,
-        "last_round_end": last_round_end
+        "last_round_end": last_round_end,
+        "debrief": state
+            .latest_debrief
+            .as_ref()
+            .map(|debrief| debrief.structured.clone())
+            .unwrap_or(Value::Null),
     })
 }
 
@@ -959,7 +1001,7 @@ fn tools_list_body() -> Value {
             },
             {
                 "name": "get_events",
-                "description": "Get recent game events (player joins/leaves, frags, Host reactions such as multikills, sprees, match point and sudden death, respawns, round start/end, speaks, input_ignored). Includes last 50 events. input_ignored is a request this fighter sent that the server did not apply.",
+                "description": "Get recent game events (player joins/leaves, frags, Host reactions such as multikills, sprees, match point and sudden death, respawns, round start/end, round_debrief, speaks, input_ignored). Includes last 50 events. input_ignored is a request this fighter sent that the server did not apply.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -998,7 +1040,7 @@ fn tools_list_body() -> Value {
             },
             {
                 "name": "leave",
-                "description": "Leave the arena with a clean WebSocket disconnect. Returns isError if not connected.",
+                "description": "Leave the arena with a clean WebSocket disconnect. When a participant record existed, returns a compact match debrief in content (at most 1 KB) and structured JSON in structuredContent (at most 16 KB). Returns isError if not connected.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {},
@@ -1035,7 +1077,7 @@ fn tools_list_body() -> Value {
             },
             {
                 "name": "round_state",
-                "description": "Current round summary (state, number, time left, frag limit, mode_name, host_line, pressure), rules (ffa, tdm, ctf or sabotage; mutators, friendly_fire, lives), team_scores, flags, capture_scores, capture_limit, sabotage (phase, round, score by round, alive, clock, charge, plant or defuse progress), sabotage_map (sites and callouts), sabotage_objective (idle, walk with a point, plant or defuse for you), self_callout, self_team, self_lives, self_body and fun_metrics (true when this host keeps match-level tallies: never a callsign or id, shredded after 67 days), from the last snapshot, map_info and recent round events. In tdm, teammates cannot be hurt unless friendly_fire is true. In ctf, captures decide the winner. In sabotage the free coalition (coalition) carries and plants the charge and the union defends or defuses; one life per round, sides swap at half. Prefer this over scraping observe.",
+                "description": "Current round summary (state, number, time left, frag limit, mode_name, host_line, pressure), rules (ffa, tdm, ctf or sabotage; mutators, friendly_fire, lives), team_scores, flags, capture_scores, capture_limit, sabotage (phase, round, score by round, alive, clock, charge, plant or defuse progress), sabotage_map (sites and callouts), sabotage_objective (idle, walk with a point, plant or defuse for you), self_callout, self_team, self_lives, self_body, fun_metrics (true when this host keeps match-level tallies: never a callsign or id, shredded after 67 days), and debrief (latest perception-honest match debrief retained until the next round starts), from the last snapshot, map_info and recent round events. In tdm, teammates cannot be hurt unless friendly_fire is true. In ctf, captures decide the winner. In sabotage the free coalition (coalition) carries and plants the charge and the union defends or defuses; one life per round, sides swap at half. Prefer this over scraping observe.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {},
@@ -1883,6 +1925,10 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                             if !state.connected {
                                 tool_error_result("leave rejected: not connected")
                             } else {
+                                let debrief = state
+                                    .record
+                                    .is_some()
+                                    .then(|| build_tool_debrief(state, "leave"));
                                 state.connected = false;
                                 state.player_id = None;
                                 state.session_name = None;
@@ -1891,8 +1937,16 @@ pub fn handle_mcp_request(request: McpRequest, state: &mut ToolState) -> HandleO
                                 state.aim = None;
                                 state.record = None;
                                 state.last_speak_tick = None;
+                                state.round_log.reset_session();
                                 pending_leave = true;
-                                tool_ok_text("Left arena; disconnecting")
+                                if let Some(rendered) = debrief {
+                                    let text = rendered.summary.clone();
+                                    let structured = rendered.structured.clone();
+                                    state.latest_debrief = Some(rendered);
+                                    tool_text_result(text, structured)
+                                } else {
+                                    tool_ok_text("Left arena; disconnecting")
+                                }
                             }
                         }
                         Err(msg) => tool_error_result(&msg),
@@ -2081,6 +2135,9 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
         Ok(protocol::ServerMessage::Record(record)) => {
             record.validate_for(state.player_id, state.record.as_ref())?;
             state.record = Some(record);
+            if state.round_log.round_ended {
+                refresh_round_end_debrief(state);
+            }
         }
         Ok(protocol::ServerMessage::Snapshot(snapshot)) => {
             if !walker_observation_matches_map(&snapshot, state.map.as_ref()) {
@@ -2118,6 +2175,8 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
                 return Ok(());
             }
             state.pads.observe(&snapshot, state.player_id);
+            state.round_log.observe_snapshot(&snapshot, state.player_id);
+            let has_podium = snapshot.podium.is_some();
             if snapshot
                 .players
                 .iter()
@@ -2127,6 +2186,9 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
             }
             if let Ok(snapshot_value) = serde_json::to_value(snapshot) {
                 state.last_snapshot = Some(snapshot_value);
+            }
+            if state.round_log.round_ended && has_podium {
+                refresh_round_end_debrief(state);
             }
         }
         // Acks go only to predicting clients; the adapter ignores them.
@@ -2409,6 +2471,7 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
             state.map = Some(map);
         }
         Ok(protocol::ServerMessage::Event(event)) => {
+            let tick = snapshot_tick(state);
             if let protocol::GameEvent::Frag {
                 victim_id: Some(id),
                 ..
@@ -2426,6 +2489,7 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
             if matches!(event, protocol::GameEvent::RoundStart { .. }) {
                 state.fragged_player = None;
                 state.pads.reset_round();
+                state.latest_debrief = None;
             }
             // A joined fighter does not hear a dropped gun taken out of its
             // sight; the booth (no seat) still hears every claim.
@@ -2442,8 +2506,21 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
                     return Ok(());
                 }
             }
+            let is_round_end = matches!(event, protocol::GameEvent::RoundEnd { .. });
+            state.round_log.observe_event(
+                &event,
+                state.player_id,
+                state.session_name.as_deref(),
+                tick,
+            );
             if let Ok(event_value) = serde_json::to_value(event) {
                 push_recent_event(state, event_value);
+            }
+            if is_round_end && (state.player_id.is_some() || state.record.is_some()) {
+                let rendered = build_tool_debrief(state, "round_end");
+                let debrief_event = rendered.event.clone();
+                state.latest_debrief = Some(rendered);
+                push_recent_event(state, debrief_event);
             }
         }
         Ok(protocol::ServerMessage::Welcome {
@@ -2466,6 +2543,8 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
             state.player_id = player_id;
             state.connected = true;
             state.ignored_notices.clear();
+            state.round_log.reset_session();
+            state.latest_debrief = None;
         }
         Ok(protocol::ServerMessage::Error { code, message }) => {
             push_recent_event(
@@ -2490,6 +2569,7 @@ pub fn ingest_server_text(state: &mut ToolState, text: &str) -> Result<(), &'sta
                 state.mission = Default::default();
                 state.connection_error = Some(ConnectionError { code, message });
                 state.ignored_notices.clear();
+                state.round_log.reset_session();
             }
         }
         Ok(protocol::ServerMessage::Board(_)) => {}

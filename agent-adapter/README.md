@@ -635,7 +635,8 @@ the event buffer intact.
 
 **Notes:**
 - Returns last 50 events in chronological order
-- Event types: `player_joined`, `player_left`, `frag` (kill), `respawn`, `round_start`, `round_end`, `input_ignored`
+- Event types: `player_joined`, `player_left`, `frag` (kill), `respawn`, `round_start`, `round_end`, `round_debrief`, `input_ignored`
+- `round_debrief` is emitted by the adapter when a round ends while seated: a compact summary (at most 1 KB) backed by the full structured debrief in `round_state.debrief`.
 - `input_ignored` is private to this fighter: `field` is `weapon_swap`, `look_at`, `again` or `vote`, and `reason` says why the server did not apply it. The same refusal is not repeated until the request changes or succeeds.
 
 Frag events can also include optional `killer_id` and `victim_id` UUIDs and a
@@ -688,7 +689,8 @@ Clean WebSocket disconnect from the arena.
 No fields. Unknown fields -> schema error (`isError: true`).
 
 **Behavior:**
-- Connected -> success; clears local session; closes WebSocket
+- Connected with a participant record -> returns a compact match debrief (at most 1 KB UTF-8) in `content` and the full structured debrief JSON (at most 16 KB) in `structuredContent`; clears live session state and closes WebSocket; retains the debrief in `round_state.debrief` until the next `join` or round start
+- Connected without a participant record (for example a booth spectator or warmup leave) -> returns `"Left arena; disconnecting"`; clears local session; closes WebSocket
 - Not connected -> `isError: true` (`leave rejected: not connected`)
 
 ### `mission_ready`
@@ -841,9 +843,12 @@ No fields. Unknown fields -> schema error (`isError: true`).
   "fun_metrics": false,
   "booth": null,
   "last_round_start": {"event": "round_start", "round_number": 3},
-  "last_round_end": null
+  "last_round_end": null,
+  "debrief": null
 }
 ```
+
+`debrief` carries the latest perception-honest match debrief built from `ToolState` when `round_end` arrives or when `leave` runs with a participant record, and stays until the next `round_start` or `join`. It combines round identity (`session_id`, `round`, `map_id`, `map_name`, `mode`, ticks, `ticks_per_second`), outcome (`place`, `participants`, `score`, `winner`, `reason`, team/Sabotage scores), per-weapon accuracy and damage from `observe.record`, delivered `deaths` and `kills`, podium `nemesis` and `rivals`, and `ignored_inputs`. Every fact carries an explicit `source` (`server_record`, `server_event`, or `adapter_observed`). Player-written callsigns and chat lines are wrapped with `untrusted_player_text: true` and length-capped (32 chars for callsigns, 80 chars for chat). The adapter stays stateless on disk and does not write debrief files.
 
 `booth` is null for a fighter, always. A session started with `--watch` that
 has not joined carries the newest booth facts there, as
@@ -1007,12 +1012,11 @@ flood threshold.
 - [x] Scripted bot mode for end-to-end testing without MCP client
 - [x] Same input pipeline as humans (shared `Action` message type)
 - [x] MCP tools documented with schemas and examples
+- [x] Perception-honest match debriefs at `round_end` and on `leave` (compact <= 1 KB text in `content`, structured <= 16 KB JSON in `structuredContent` and `round_state.debrief`, `round_debrief` event)
 
 ## Future (post-Slice 1)
 
-- Session summaries: periodic `observe` with historical stats (kills, deaths, accuracy)
 - Goal setting: agent declares intent (e.g., "flank target", "defend area")
-- Low-Hz summaries for LLM context (not full snapshot spam)
 - Clawbot integration: screenshot observations via separate tooling (spend-gated)
 
 ## Testing
