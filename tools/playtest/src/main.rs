@@ -342,6 +342,47 @@ struct Cli {
     /// With --interest-survey: seconds per match.
     #[arg(long, requires = "interest_survey", default_value_t = 120, value_parser = clap::value_parser!(u32).range(5..=3600))]
     interest_seconds: u32,
+    /// Compare seeded `--bench-check` reports and traces (plus optional
+    /// `m19-departure` reports) collected across CI legs (#698). Writes
+    /// `--report` (and optional `--summary-md`) and prints a table.
+    /// Report-only by default; `--assert` fails on fewer than two legs or any
+    /// trace or M19 outcome divergence.
+    #[arg(long, value_name = "DIR", conflicts_with_all = [
+        "soak", "fanout_matrix", "traffic", "bot_survey", "sabotage_survey",
+        "ctf_route_smoke", "ctf_contested", "sabotage_route_smoke",
+        "sabotage_contested", "campaign_survey", "rewind_matrix", "ledge_scan",
+        "peek_probe", "map_timing", "bot_ladder", "interest_survey", "fun_summary"
+    ])]
+    compare_traces: Option<PathBuf>,
+    /// With --compare-traces: write a Markdown comparison summary here
+    /// (for example to append to `$GITHUB_STEP_SUMMARY`).
+    #[arg(long, value_name = "PATH", requires = "compare_traces")]
+    summary_md: Option<PathBuf>,
+}
+
+fn trace_compare_report(cli: &Cli, dir: &Path) -> Result<(), String> {
+    use localexception_playtest::trace_compare;
+    let report = trace_compare::compare_dir(dir)?;
+    print!("{}", trace_compare::table(&report));
+    write_json(&cli.report, &report)?;
+    if let Some(summary_path) = &cli.summary_md {
+        if let Some(parent) = summary_path.parent().filter(|p| !p.as_os_str().is_empty()) {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
+        }
+        let md = trace_compare::markdown_summary(&report);
+        std::fs::write(summary_path, md)
+            .map_err(|e| format!("cannot write {}: {e}", summary_path.display()))?;
+    }
+    println!("report: {}", cli.report.display());
+    let problems = trace_compare::check_agreement(&report);
+    for problem in &problems {
+        println!("divergence: {problem}");
+    }
+    if cli.assert && !problems.is_empty() {
+        return Err(problems.join("; "));
+    }
+    Ok(())
 }
 
 fn interest_report(cli: &Cli) -> Result<(), String> {
@@ -1144,6 +1185,13 @@ async fn main() {
         .with_writer(std::io::stderr)
         .init();
     let cli = Cli::parse();
+    if let Some(dir) = &cli.compare_traces {
+        if let Err(error) = trace_compare_report(&cli, dir) {
+            eprintln!("error: {error}");
+            std::process::exit(1);
+        }
+        return;
+    }
     if cli.peek_probe {
         if let Err(error) = peek_report(&cli).await {
             eprintln!("error: {error}");
@@ -2279,5 +2327,89 @@ mod tests {
             ..Default::default()
         };
         print_survey(&sab);
+    }
+
+    #[test]
+    fn compare_traces_cli_parses_and_handles_report_only_versus_assert() {
+        let parsed = Cli::try_parse_from([
+            "localexception-playtest",
+            "--compare-traces",
+            ".agents/trace-compare/legs",
+            "--summary-md",
+            ".agents/trace-compare/summary.md",
+            "--report",
+            ".agents/trace-compare/comparison.json",
+        ])
+        .unwrap();
+        assert_eq!(
+            parsed.compare_traces.as_deref(),
+            Some(Path::new(".agents/trace-compare/legs"))
+        );
+        assert_eq!(
+            parsed.summary_md.as_deref(),
+            Some(Path::new(".agents/trace-compare/summary.md"))
+        );
+        assert!(
+            Cli::try_parse_from(["localexception-playtest", "--summary-md", "out.md"]).is_err(),
+            "--summary-md requires --compare-traces"
+        );
+        assert!(
+            Cli::try_parse_from([
+                "localexception-playtest",
+                "--compare-traces",
+                "legs",
+                "--campaign-survey",
+            ])
+            .is_err(),
+            "--compare-traces conflicts with other modes"
+        );
+
+        let dir = std::env::temp_dir().join(format!(
+            "localexception-cli-trace-compare-{}",
+            uuid::Uuid::new_v4()
+        ));
+        let legs = dir.join("legs");
+        let mut trace = Vec::new();
+        let report = localexception_server::bench::run_bench_with_trace(
+            4,
+            10,
+            localexception_server::sim::MapKind::ArenaDuel,
+            42,
+            Some(&mut trace),
+        )
+        .unwrap();
+        let checked = localexception_server::bench::check_repeated(report).unwrap();
+        let leg_a = legs.join("ubuntu-24.04");
+        let leg_b = legs.join("windows-2025");
+        std::fs::create_dir_all(&leg_a).unwrap();
+        std::fs::create_dir_all(&leg_b).unwrap();
+        let bench_json = serde_json::to_string_pretty(&checked).unwrap();
+        for leg in [&leg_a, &leg_b] {
+            std::fs::write(leg.join("bench.json"), &bench_json).unwrap();
+            std::fs::write(leg.join("trace.ndjson"), &trace).unwrap();
+        }
+
+        let mut cli = Cli::try_parse_from([
+            "localexception-playtest",
+            "--compare-traces",
+            legs.to_str().unwrap(),
+            "--assert",
+        ])
+        .unwrap();
+        cli.report = dir.join("out/comparison.json");
+        cli.summary_md = Some(dir.join("out/summary.md"));
+        trace_compare_report(&cli, &legs).unwrap();
+        assert!(cli.report.is_file());
+        assert!(cli.summary_md.as_ref().unwrap().is_file());
+
+        // Removing the second leg leaves an incomplete set: report-only passes, --assert fails.
+        std::fs::remove_dir_all(&leg_b).unwrap();
+        assert!(trace_compare_report(&cli, &legs)
+            .unwrap_err()
+            .contains("at least two legs"));
+        cli.assert = false;
+        trace_compare_report(&cli, &legs).unwrap();
+
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

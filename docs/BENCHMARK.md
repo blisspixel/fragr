@@ -1401,6 +1401,35 @@ fail. A matching hash proves file integrity, not trusted authorship. Client repl
 a server trace and the nine-scene camera path remain future work. The menu
 comparison below captures its own bounded in-memory snapshot sequence.
 
+### Cross-system trace comparison (#698)
+
+`--bench-verify-trace` proves one recording's integrity, not agreement across
+operating systems, architectures or C math libraries. To measure whether seeded
+outcomes part across CI legs before deciding on a shared simulation math module
+(#698), CI runs the same `--bench 16 --bench-ticks 1200 --map 1 --seed 42 --bench-check --bench-trace`
+command on `ubuntu-24.04`, `windows-2025`, `macos-26` (arm64), and the exact
+`ubuntu-24.04` release binary inside a newer-glibc Linux container (`archlinux:latest`,
+recording `ldd --version`), plus the seed 49 `m19-departure` survey (`--max-seconds 400`)
+on both Linux glibc legs.
+
+```bash
+cargo run -p localexception-playtest --release --locked -- \
+  --compare-traces .agents/trace-compare/legs \
+  --report .agents/trace-compare/comparison.json \
+  --summary-md .agents/trace-compare/summary.md
+```
+
+Each leg subdirectory holds `bench.json`, `trace.ndjson`, optional `meta.json`,
+and optional `m19-departure.json`. `--compare-traces` verifies every leg's trace
+with `verify_trace`, confirms local `--bench-check` determinism and config
+agreement, compares `trace_sha256` and `frags` against the reference leg
+(`ubuntu-24.04` when present), pinpoints the first diverging record, tick and
+JSON field path on any hash mismatch, and compares the `deliberate`/`Assisted`
+`m19-departure` trial across legs that report it. CI runs the comparison
+report-only (`trace-compare`, off the required `test` critical path); passing
+`--assert` turns fewer than two legs or any trace or M19 divergence into a
+non-zero exit.
+
 ## Player benchmark
 
 Choose **Benchmark** from the main menu to measure the current quality tier or

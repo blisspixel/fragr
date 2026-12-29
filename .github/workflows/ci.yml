@@ -65,7 +65,15 @@ jobs:
         run: cargo test --workspace --locked
 
       - name: Benchmark, determinism, and budget gate
-        run: cargo run -p localexception-server --release --locked -- --bench 16 --bench-ticks 1200 --bench-check --bench-assert --seed 42
+        run: |
+          set -euo pipefail
+          out=".agents/trace-compare/ubuntu-24.04"
+          rm -rf "$out"
+          mkdir -p "$out"
+          cargo run -p localexception-server --release --locked -- --bench 16 --bench-ticks 1200 --map 1 --seed 42 --bench-check --bench-assert --bench-trace "$out/trace.ndjson" | tee "$out/bench.json"
+          ldd_out="$(ldd --version)"
+          libc_info="$(printf '%s' "${ldd_out%%$'\n'*}" | tr -d '\r\n"\\')"
+          printf '{"leg":"ubuntu-24.04","runner":"ubuntu-24.04","libc":"%s","commit":"%s"}\n' "$libc_info" "$GITHUB_SHA" > "$out/meta.json"
 
       - name: Agent playtest smoke
         run: cargo run -p localexception-playtest --locked -- --agents 4 --rounds 1 --frag-limit 3 --time-limit-seconds 45 --assert --report .agents/playtest/ci.json
@@ -82,6 +90,11 @@ jobs:
       - name: M19 market stress report
         # Continue the earned prefix; retain failures without an all-clear gate.
         run: cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-market --survey-seeds 1 --seed 42 --max-seconds 600 --report .agents/playtest/ci-m19-market.json
+
+      - name: M19 departure seed 49 trace leg (ubuntu-24.04)
+        # Report-only cross-glibc check (#698): compare deliberate/Assisted against
+        # the same release binary running in the newer-glibc container.
+        run: cargo run -p localexception-playtest --release --locked -- --campaign-survey --survey-mission m19-departure --survey-seeds 1 --seed 49 --max-seconds 400 --report .agents/trace-compare/ubuntu-24.04/m19-departure.json
 
       - name: Team deathmatch and mutator playtests
         run: |
@@ -118,8 +131,28 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      - name: Upload seeded trace leg (ubuntu-24.04)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trace-leg-ubuntu-24.04
+          path: .agents/trace-compare/ubuntu-24.04/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
       - name: Build release
         run: cargo build --workspace --release --locked
+
+      - name: Upload Linux release binaries for newer-glibc trace comparison
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trace-linux-release-bins
+          path: |
+            target/release/localexception-server
+            target/release/localexception-playtest
+          retention-days: 1
+          if-no-files-found: error
 
   coverage:
     runs-on: ubuntu-24.04
@@ -225,6 +258,34 @@ jobs:
           if ($IsWindows) { & ./tools/test_install.ps1 } else { bash tools/test_install.sh }
       - name: Build owned local server for client lifecycle checks
         run: cargo build -p localexception-server --release --locked
+      - name: Seeded trace leg (${{ matrix.os }})
+        shell: bash
+        env:
+          TRACE_LEG: ${{ matrix.os }}
+        run: |
+          set -euo pipefail
+          out=".agents/trace-compare/$TRACE_LEG"
+          rm -rf "$out"
+          mkdir -p "$out"
+          if [ "$TRACE_LEG" = "windows-2025" ]; then
+            server="./target/release/localexception-server.exe"
+            libc_info="windows-msvc-ucrt"
+          else
+            server="./target/release/localexception-server"
+            libc_info="macos-libSystem ($(sw_vers -productVersion | tr -d '\r\n"\\'))"
+          fi
+          "$server" --bench 16 --bench-ticks 1200 --map 1 --seed 42 --bench-check --bench-trace "$out/trace.ndjson" > "$out/bench.json"
+          printf '{"leg":"%s","runner":"%s","libc":"%s","commit":"%s"}\n' \
+            "$TRACE_LEG" "$TRACE_LEG" "$libc_info" "$GITHUB_SHA" > "$out/meta.json"
+      - name: Upload seeded trace leg (${{ matrix.os }})
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trace-leg-${{ matrix.os }}
+          path: .agents/trace-compare/${{ matrix.os }}/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
       - name: Download Godot 4.8-stable
         shell: pwsh
         env:
@@ -262,6 +323,87 @@ jobs:
           path: .agents/godot-check-*/
           include-hidden-files: true
           if-no-files-found: ignore
+
+  trace-newer-glibc:
+    # Report-only check (#698): run the exact ubuntu-24.04 release binaries
+    # inside a newer-glibc Linux container (>= 2.43, CORE-MATH imports) so only
+    # the math library changes. Off the critical path of the required test job.
+    needs: [workspace]
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - name: Download ubuntu-24.04 release binaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: trace-linux-release-bins
+          path: bin
+      - name: Run seeded bench and M19 departure on newer glibc
+        run: |
+          set -euo pipefail
+          chmod +x bin/localexception-server bin/localexception-playtest
+          out="$PWD/.agents/trace-compare/linux-newer-glibc"
+          rm -rf "$out"
+          mkdir -p "$out"
+          docker run --rm -i \
+            -u "$(id -u):$(id -g)" \
+            -v "$PWD/bin:/work/bin:ro" \
+            -v "$out:/work/out" \
+            -e GITHUB_SHA="$GITHUB_SHA" \
+            archlinux:latest \
+            bash -euo pipefail <<'EOF'
+          ldd_out="$(ldd --version)"
+          libc_info="$(printf '%s' "${ldd_out%%$'\n'*}" | tr -d '\r\n"\\')"
+          echo "container libc: $libc_info"
+          /work/bin/localexception-server --bench 16 --bench-ticks 1200 --map 1 --seed 42 --bench-check --bench-trace /work/out/trace.ndjson > /work/out/bench.json
+          /work/bin/localexception-playtest --campaign-survey --survey-mission m19-departure --survey-seeds 1 --seed 49 --max-seconds 400 --report /work/out/m19-departure.json
+          printf '{"leg":"linux-newer-glibc","runner":"archlinux:latest","libc":"%s","commit":"%s"}\n' "$libc_info" "$GITHUB_SHA" > /work/out/meta.json
+          EOF
+      - name: Upload seeded trace leg (linux-newer-glibc)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trace-leg-linux-newer-glibc
+          path: .agents/trace-compare/linux-newer-glibc/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
+  trace-compare:
+    # Report-only comparison across CI legs (#698): never fails the build.
+    needs: [workspace, portability, trace-newer-glibc]
+    if: ${{ !cancelled() && needs.workspace.result == 'success' }}
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - name: Download ubuntu-24.04 playtest binary
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: trace-linux-release-bins
+          path: bin
+      - name: Download seeded trace legs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: trace-leg-*
+          path: .agents/trace-compare/legs
+      - name: Compare seeded trace hashes and M19 departure outcomes
+        run: |
+          set -euo pipefail
+          chmod +x bin/localexception-playtest
+          bin/localexception-playtest --compare-traces .agents/trace-compare/legs \
+            --report .agents/trace-compare/comparison.json \
+            --summary-md .agents/trace-compare/summary.md
+          cat .agents/trace-compare/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain cross-system trace comparison report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: trace-comparison
+          path: |
+            .agents/trace-compare/comparison.json
+            .agents/trace-compare/summary.md
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
 
   soak:
     # Runs beside the test job, off its critical path. The long soak is local.
