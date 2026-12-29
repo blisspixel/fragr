@@ -463,34 +463,6 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build owned local server for client lifecycle checks
         run: cargo build -p localexception-server --release --locked
-      - name: Seeded trace leg (${{ matrix.os }})
-        shell: bash
-        env:
-          TRACE_LEG: ${{ matrix.os }}
-        run: |
-          set -euo pipefail
-          out=".agents/trace-compare/$TRACE_LEG"
-          rm -rf "$out"
-          mkdir -p "$out"
-          if [ "$TRACE_LEG" = "windows-2025" ]; then
-            server="./target/release/localexception-server.exe"
-            libc_info="windows-msvc-ucrt"
-          else
-            server="./target/release/localexception-server"
-            libc_info="macos-libSystem ($(sw_vers -productVersion | tr -d '\r\n"\\'))"
-          fi
-          "$server" --bench 16 --bench-ticks 1200 --map 1 --seed 42 --bench-check --bench-trace "$out/trace.ndjson" > "$out/bench.json"
-          printf '{"leg":"%s","runner":"%s","libc":"%s","commit":"%s"}\n' \
-            "$TRACE_LEG" "$TRACE_LEG" "$libc_info" "$GITHUB_SHA" > "$out/meta.json"
-      - name: Upload seeded trace leg (${{ matrix.os }})
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: trace-leg-${{ matrix.os }}
-          path: .agents/trace-compare/${{ matrix.os }}/
-          include-hidden-files: true
-          retention-days: 7
-          if-no-files-found: warn
 
       - name: Install Godot 4.8-stable
         run: |
