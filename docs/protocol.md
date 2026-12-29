@@ -3615,6 +3615,37 @@ and development runs separate. Missing provenance or completion time remains
 unknown. Retention still covers only the latest 256 observations. The wire
 record revision, negotiated capability and campaign run document are unchanged.
 
+### MCP match debrief
+
+The MCP adapter assembles a perception-honest match debrief strictly from messages
+already delivered to its socket (`record`, `event`, `snapshot`, and `map_info`).
+It introduces no wire protocol or server changes, and writes no files to disk.
+
+- **Triggers and retention.** Built when `round_end` arrives (and refreshed in place
+  if the terminal `record` or `podium` arrives for that ended round) and before
+  `leave` clears state whenever a participant `record` existed. `leave` returns the
+  compact UTF-8 summary in `content` and the full JSON in `structuredContent`.
+  `round_state.debrief` retains the latest structured debrief until the next
+  `round_start` or session `Welcome`. A compact `round_debrief` event is appended
+  to `recent_events` / `get_events` on `round_end`.
+- **Size bounds.** Compact UTF-8 text in `content` is bounded to at most 1024 bytes.
+  Structured JSON in `structuredContent` and `round_state.debrief` is bounded to at
+  most 16384 bytes (setting `truncated: true` if oldest detail entries are shed).
+- **Fields.** Round identity (`session_id`, `player_id`, `round`, `map_id`,
+  `map_name`, `mode`, `scope`, `status`, `tick`, `entered_at`, `round_started_at`,
+  `alive_ticks`, `ticks_per_second`), outcome (`place`, `participants`, `score`,
+  `winner`, `winner_score`, `reason`, `mvp`, `mvp_frags`, `self_team`, `winning_team`,
+  `team_scores`, `capture_scores`, `sabotage`), `totals` and per-weapon accuracy
+  (`accuracy_thousandths` using `ratio_scaled`) and damage from `record`, delivered
+  `deaths` (killer callsign, id, weapon, tick) and `kills`, `podium` (`nemesis` and
+  up to three `rivals` for this fighter), `ignored_inputs`, and delivered `chat`.
+- **Source tags and untrusted text.** Every fact carries `"source"` set to
+  `"server_record"`, `"server_event"`, or `"adapter_observed"`. Every player-written
+  callsign (capped to 32 chars) and chat line (capped to 80 chars) has control
+  characters stripped and is wrapped as `{"text": "...", "untrusted_player_text": true}`
+  in JSON and `player:"..."` in compact text so game text cannot spoof debrief fields.
+
+
 Version 3 adds `unlocks` (at most the two supported award proofs) and
 `customization` (`title`, `emblem`, `finish`) to the existing profile/generation/
 entries envelope. Each proof contains a stable award `id`, the complete validated
