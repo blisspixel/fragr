@@ -33,7 +33,7 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 uuid = { version = "1.26", features = ["v4", "serde"] }
 rand = "0.10"
-if-addrs = "0.15"
+if-addrs = "0.16"
 # Already in the tree through tokio's net feature. Used only to bound the
 # kernel send buffer of a game socket (#492).
 socket2 = "0.6"
