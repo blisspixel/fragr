@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Latest published official trixie image on Docker Hub; daily Dependabot docker
 # updates will advance this to 1.101.0-trixie once published.
-FROM rust:1.100.1-trixie AS build
+FROM rust:1.101.0-trixie AS build
 
 WORKDIR /src
 COPY . .
